@@ -13441,24 +13441,26 @@ function buildPackPBRMaterial(node, unitId = state.activeUnitId) {
             stats
           };
         }
-        // Check Rotary / Gatling / Shotgun BEFORE generic Cannon so Rotary Assault Cannons fire High-RPM bursts!
-        if (/(rotary|gatling|minigun|vulcan|autocannon|machinegun|mg|shotgun|scatter)/.test(txt)) {
+        // Check Rotary / Gatling / Shotgun / Pistol / Kinetic Gun BEFORE Beam Cannons so every non-laser gun fires continuous tracers!
+        const isEnergyGun = /(beam|laser|plasma|mega|buster|rail|magnum|photon|positron)/.test(txt);
+        if (/(rotary|gatling|minigun|vulcan|autocannon|machinegun|mg|shotgun|scatter|pistol|handgun|revolver|smg|submachine|carbine)/.test(txt) && !/(beam_shotgun|beam_cannon|mega_cannon)/.test(txt) && (!isEnergyGun || /(rotary|gatling|minigun|vulcan|machinegun|grenade|shotgun|scatter)/.test(txt))) {
           stats.staggerDealMult = 1.30;
           stats.firepowerDelta = 0.08 + massNorm * 0.06;
           stats.beamPowerScale = Number((0.92 + massNorm * 0.28).toFixed(2));
           stats.beamWidthScale = 0.94;
           return {
             slotGroup: sg,
-            roleBadge: 'HIGH-RPM ROTARY AUTOCANNON',
-            hudTag: 'ROTARY SHRED',
-            pros: ['Rapid 0.40s Fire Rate', '+30% Stagger Shred'],
+            roleBadge: 'CONTINUOUS BALLISTIC AUTOCANNON',
+            hudTag: 'BALLISTIC',
+            pros: ['Non-Stop Rapid Fire Rate', '+30% Stagger Shred'],
             cons: ['Lower Single-Shot Penetration vs Heavy Armor'],
-            effect: 'Fires relentless 4-round rotary tracer streams & brass shell ejections that shatter enemy ACS stability.',
-            flags: { weaponType: 'autocannon', isMeleePrimary: false },
+            effect: 'Fires continuous rapid ballistic tracer bursts & shell ejections without beam-capacitor downtime.',
+            flags: { weaponType: 'autocannon', isMeleePrimary: false, hasHandMegaBeam: false },
             stats
           };
         }
         if (/(bazooka|hyper_bazooka|hyper-launcher|launcher|rocket|mortar|mega_cannon|beam_cannon|buster_rifle|magnum|artillery|cannon)/.test(txt)) {
+          const isMegaEnergyBaz = /(mega|beam|buster|plasma|laser)/.test(txt);
           const pwr = Number((1.65 + massNorm * 0.65 + heavyTitleBonus).toFixed(2));
           const wid = Number((1.28 + massNorm * 0.45 + heavyTitleBonus * 0.5).toFixed(2));
           stats.firepowerDelta = 0.20 + massNorm * 0.10;
@@ -13468,12 +13470,14 @@ function buildPackPBRMaterial(node, unitId = state.activeUnitId) {
           stats.beamWidthScale = wid;
           return {
             slotGroup: sg,
-            roleBadge: `MEGA BAZOOKA TIER IV (${pwr.toFixed(1)}x)`,
+            roleBadge: isMegaEnergyBaz ? `MEGA BAZOOKA TIER IV (${pwr.toFixed(1)}x)` : `HEAVY KINETIC BAZOOKA (${pwr.toFixed(1)}x)`,
             hudTag: `BAZOOKA ${pwr.toFixed(1)}x`,
-            pros: [`+${Math.round(stats.firepowerDelta * 100)}% FP`, `${pwr.toFixed(1)}x Mega Laser Power`, `${wid.toFixed(1)}x Width`],
-            cons: [`Slow ${(2.25 + massNorm * 0.65).toFixed(1)}s Recharge`],
-            effect: `Caliber-scaled ${(massKg / 1000).toFixed(1)}t cannon blasts ${pwr.toFixed(1)}x Ultimate Mega Laser Beam + shockwave.`,
-            flags: { weaponType: 'bazooka', hasHandMegaBeam: true, isMeleePrimary: false },
+            pros: isMegaEnergyBaz ? [`+${Math.round(stats.firepowerDelta * 100)}% FP`, `${pwr.toFixed(1)}x Mega Laser Power`, `${wid.toFixed(1)}x Width`] : [`+${Math.round(stats.firepowerDelta * 100)}% FP`, 'Continuous Rocket & HE Shell Salvos'],
+            cons: [isMegaEnergyBaz ? `Slow ${(2.25 + massNorm * 0.65).toFixed(1)}s Recharge` : 'Heavy Recoil Backblast'],
+            effect: isMegaEnergyBaz
+              ? `Caliber-scaled ${(massKg / 1000).toFixed(1)}t cannon blasts ${pwr.toFixed(1)}x Ultimate Mega Laser Beam + shockwave.`
+              : `Kinetic ${(massKg / 1000).toFixed(1)}t bazooka launches continuous armor-piercing rockets & high-explosive shells.`,
+            flags: { weaponType: 'bazooka', hasHandMegaBeam: isMegaEnergyBaz, isMeleePrimary: false },
             stats
           };
         }
@@ -13791,7 +13795,8 @@ function buildPackPBRMaterial(node, unitId = state.activeUnitId) {
         } else if (/(sniper_bore|sniper_receiver|rail_coil|rail_plasma)/.test(ns)) {
           mods.weaponType = 'railgun'; mods.isMeleePrimary = false; mods.hasHandMegaBeam = true;
         } else if (/(bazooka_main|bazooka_ammo)/.test(ns)) {
-          mods.weaponType = 'bazooka'; mods.isMeleePrimary = false; mods.hasHandMegaBeam = true;
+          mods.weaponType = 'bazooka'; mods.isMeleePrimary = false;
+          mods.hasHandMegaBeam = Boolean(mods.hasHandMegaBeam && /(mega|beam|buster|plasma)/.test(((part?.name || '') + ' ' + ns).toLowerCase()));
         } else if (/(barrel_bl|barrel_br|barrel_top|cannon_body)/.test(ns)) {
           mods.weaponType = 'autocannon'; mods.isMeleePrimary = false; mods.hasHandMegaBeam = false;
         } else if (/(muzzle_diffuser|condenser_cell|barrel_l.*barrel_r|barrel_r.*barrel_l)/.test(ns)) {
@@ -14680,8 +14685,8 @@ function _initBattleVFXPool() {
     muzzleFlashes.push({ active: false, mesh: m, age: 0, dur: 0.11, baseScale: 1.0 });
   }
 
-  // 3. Ballistic Tracers InstancedMesh (64 instances, 1 draw call — bold anime streaks!)
-  const MAX_TRACERS = 64;
+  // 3. Ballistic Tracers InstancedMesh (256 instances, 1 draw call — continuous non-laser gunfire!)
+  const MAX_TRACERS = 256;
   const tracerGeo = new THREE.BoxGeometry(2.1, 2.1, 28.0);
   const tracerMat = new THREE.MeshBasicMaterial({
     color: 0xffd166,
@@ -15615,7 +15620,7 @@ function _getZoneMountPos(c, zoneKey, sideSign, outVec, tubeIdx = 0, totalTubes 
 // Physical rocket size & blast-impact scaler directly proportional to launcher tube/pod size (NEVER oversized blimps!)
 function _getRocketCaliberScale(c, zoneKey, isBazooka) {
   if (isBazooka) return Math.max(0.88, Math.min(1.15, (c?.mods?.beamWidthScale || 1.0) * 0.85));
-  if (zoneKey === 'sazabi_punuk_rockets') return 0.68;
+  if (zoneKey === 'sazabi_punuk_rockets') return 1.18;
   const packs = c?.unitCtx?.equippedPacks;
   let massKg = 0;
   if (packs) {
@@ -15832,8 +15837,8 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       slot.speed = item.isBazooka ? 480 : Math.max(340, 440 - (slot.caliberScale - 1.0) * 55);
       slot.attackerIdx = item.attackerIdx;
       slot.targetIdx = item.targetIdx;
-      slot.dmg = Math.round((item.isBazooka ? 175 : (isPunukUnder ? 24 : 66)) * slot.caliberScale);
-      slot.impact = Number(((item.isBazooka ? 20 : (isPunukUnder ? 4.5 : 9.5)) * slot.caliberScale).toFixed(1));
+      slot.dmg = Math.round((item.isBazooka ? 155 : (isPunukUnder ? 18 : 66)) * slot.caliberScale);
+      slot.impact = Number(((item.isBazooka ? 18 : (isPunukUnder ? 3.5 : 9.5)) * slot.caliberScale).toFixed(1));
       slot.isBazooka = item.isBazooka;
       slot.pos.copy(startPos);
       slot.p0.copy(startPos);
@@ -16819,31 +16824,35 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       const critMult = isCrit ? 1.65 : 1.0;
       if (isCrit && attacker.mods?.hasHeadSensor) battleAudio?.playLockOnPing();
 
-      // 5. SHIELD BLOCK CHECK (Melee Swords/Axes cleave through 50% of shield mitigation!)
+      // 5. SHIELD BLOCK CHECK (High-durability shields + dedicated shieldHp pool!)
       let isBlocked = false;
-      if (!opts.unblockable && target.hasShield) {
+      if (!opts.unblockable && target.hasShield && (target.shieldHp === undefined || target.shieldHp > 0)) {
         const toAttX = attacker.x - target.x, toAttZ = attacker.z - target.z;
         const len = Math.hypot(toAttX, toAttZ) || 1;
         const fwdDot = (Math.sin(target.yaw) * toAttX + Math.cos(target.yaw) * toAttZ) / len;
-        const inFrontCone = fwdDot > 0.57; // +-55 deg front shield arc
-        if (target.aiState === 'SHIELD_GUARD' || (inFrontCone && Math.random() < 0.35)) {
-          isBlocked = true;
-        }
+        if (target.aiState === 'SHIELD_GUARD' || (fwdDot > 0.44 && Math.random() < 0.46)) isBlocked = true;
       }
       const effMitigation = target.blockMitigation * (opts.isMelee ? (1.0 - (attacker.mods?.shieldPierce || 0.35)) : 1.0);
       const blockMult = isBlocked ? (1.0 - effMitigation) : 1.0;
+      const finalDmg = Math.max(12, Math.round(rawDmg * staggerMult * critMult * blockMult));
       if (isBlocked) {
         target.blockedCount++;
-        target.shieldBlockAnimTimer = 0.55; // Snap left shield arm sharply up to block!
+        target.shieldBlockAnimTimer = 0.55;
         target.animCtrl?.playOneShot(opts.isMelee || target.mods?.hasRamShield ? 'Shield_Parry_Bash' : 'Block_Impact', 0.88);
-        if (target.zoneAnim) target.zoneAnim.aux_shield = 1.0; // Physical shield impact recoil!
+        if (target.zoneAnim) target.zoneAnim.aux_shield = 1.0;
         const inDir = _bV5.set(target.x - attacker.x, 0, target.z - attacker.z).normalize();
         _triggerShieldHexRipple(target, hitPos, inDir);
-        _spawnCombatCallout(headWorld, opts.isMelee ? 'CLEAVED!' : 'BLOCKED!', 'block');
+        if (typeof target.shieldHp === 'number' && target.shieldHp > 0) {
+          const absorbed = Math.max(15, (rawDmg * staggerMult * critMult - finalDmg) * 0.72);
+          target.shieldHp = Math.max(0, target.shieldHp - absorbed);
+          if (target.shieldHp <= 0) _shatterUnitShield(target, hitPos);
+          else _spawnCombatCallout(headWorld, opts.isMelee ? 'CLEAVED!' : 'BLOCKED!', 'block');
+        } else {
+          _spawnCombatCallout(headWorld, opts.isMelee ? 'CLEAVED!' : 'BLOCKED!', 'block');
+        }
       }
 
       // 6. FINAL DAMAGE, KINETIC KNOCKBACK IMPULSE & SPECIAL GAUGE COMEBACK CHARGE
-      const finalDmg = Math.max(12, Math.round(rawDmg * staggerMult * critMult * blockMult));
       const kbDx = target.x - attacker.x, kbDz = target.z - attacker.z, kbLen = Math.hypot(kbDx, kbDz) || 1;
       const kbScale = Math.min(340, weaponImpact * (opts.isMelee ? 9.5 : 5.2) * (isBlocked ? 0.32 : 1.0) * (target.mods?.staggerResist || 1.0));
       target.vx = (target.vx || 0) + (kbDx / kbLen) * kbScale; target.vz = (target.vz || 0) + (kbDz / kbLen) * kbScale;
@@ -16966,11 +16975,10 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       const allowedBreaks = thresholds.filter(th => hpPct <= th).length;
       if (target.brokenZones.size >= allowedBreaks) return;
 
-      // Priority order of visible breakable body zones — NEVER hide core nativeBackpackMeshes so Gundam's default backpack NEVER disappears!
+      // Priority order of breakable armor zones (Shield NEVER breaks here — governed by durable shieldHp pool!)
       const zoneOrder = [
-        { key: 'aux_shield', label: 'SHIELD SHATTERED!', nativeKey: 'nativeLeftHoldMeshes', yOff: 102 },
-        { key: 'shoulder_pods', label: 'SHOULDER ARMOR BLOWN OFF!', nativeKey: 'nativeShoulderShieldMeshes', yOff: 148 },
         { key: 'waist_ordnance', label: 'WAIST POD SHATTERED!', nativeKey: 'nativeLowerPropellantMeshes', yOff: 96 },
+        { key: 'shoulder_pods', label: 'SHOULDER ARMOR BLOWN OFF!', nativeKey: 'nativeShoulderShieldMeshes', yOff: 148 },
         { key: 'dorsal_pack', label: 'DORSAL PACK DAMAGED!', nativeKey: null, yOff: 138 },
         { key: 'head_sensor', label: 'HEAD SENSOR CRUSHED!', nativeKey: 'nativeHeadHornMeshes', yOff: 170 },
         { key: 'chest_armor', label: 'CHEST ARMOR BREACHED!', nativeKey: 'nativeChestVentMeshes', yOff: 126 },
@@ -16980,6 +16988,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
 
       for (const z of zoneOrder) {
         if (target.brokenZones.has(z.key)) continue;
+        if (z.key === 'shoulder_pods' && target.id === 'enemy_zaku' && !u.slotOccupancy?.shoulder_pods && (target.shieldHp ?? 1) > 0) continue;
         const hiddenNow = [];
         const sock = u.socketRig?.[z.key];
         const conts = [sock?.payloadContainer, sock?.bilateralLeftContainer, sock?.bilateralRightContainer].filter(Boolean);
@@ -17165,10 +17174,16 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         _spawnBeamBolt(c.idx, target.idx, muz, tgtP, { palette: pal, dmg: 265, impact: 28, isRail: true, isSpecial: true, widthScale: 1.35, lenScale: 1.55, speed: 1220, pitch: 0.92 });
         _startOverchargedMelee('HYPER SABER OVERDRIVE');
       } else if (isHandMega) {
-        const isBaz = (wt === 'bazooka');
-        c.actionTag = isBaz ? 'MEGA BAZOOKA BEAM' : 'RAIL LASER BEAM';
-        _spawnCombatCallout(headW, isBaz ? 'ULTIMATE MEGA BAZOOKA BEAM!' : 'PRECISION RAIL LASER!', 'special');
-        _triggerMegaBeamFromBarrel(c, target, 'aux_weapon', 1, true);
+        if (!c.mods?.hasHandMegaBeam && wt === 'bazooka') {
+          c.actionTag = 'KINETIC BAZOOKA BARRAGE';
+          _spawnCombatCallout(headW, 'HYPER ROCKET BARRAGE!', 'special');
+          _queueItanoSalvo(c.idx, target.idx, 'aux_weapon', 5, true);
+        } else {
+          const isBaz = (wt === 'bazooka');
+          c.actionTag = isBaz ? 'MEGA BAZOOKA BEAM' : 'RAIL LASER BEAM';
+          _spawnCombatCallout(headW, isBaz ? 'ULTIMATE MEGA BAZOOKA BEAM!' : 'PRECISION RAIL LASER!', 'special');
+          _triggerMegaBeamFromBarrel(c, target, 'aux_weapon', 1, true);
+        }
       } else if (wt === 'melee_whip' && c.id === 'enemy_gouf') {
         const wd = Math.hypot(target.x - c.x, target.z - c.z);
         if (wd <= 235 && Math.abs(target.y - c.y) <= 155) {
@@ -17234,6 +17249,15 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       if (c.zoneAnim) c.zoneAnim.aux_weapon = 1.0; // Physical mounted weapon slide recoil!
 
       if (wt === 'bazooka') {
+        if (!c.mods?.hasHandMegaBeam) {
+          c.actionTag = 'KINETIC BAZOOKA';
+          _queueItanoSalvo(c.idx, target.idx, 'aux_weapon', 2, true);
+          for (let b = 0; b < 3; b++) _spawnBallisticTracer(c.idx, target.idx, muz, tgt, 52);
+          const backP = _bV3.copy(muz).addScaledVector(_bV4.set(Math.sin(c.yaw), 0, Math.cos(c.yaw)), -42 * c.unitCtx.heightScale);
+          _spawnSmoke(backP, 2, 1.25); _spawnSparks(backP, 10, null, 0.8);
+          c.fireCooldown = 1.12;
+          return;
+        }
         c.actionTag = 'HYPER BAZOOKA';
         const fireRockets = (((c._bazShot || 0) % 2) === 0);
         c._bazShot = (c._bazShot || 0) + 1;
@@ -17256,15 +17280,15 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         c.fireCooldown = 2.45;
       } else if (wt === 'autocannon') {
         const dMg = Math.hypot(target.x - c.x, target.z - c.z);
-        if (c.mods?.hasLeftHandMelee && dMg < 480 && c.aiState !== 'MELEE_RUSH' && c.aiState !== 'STAGGERED' && c.aiState !== 'SHIELD_GUARD' && Math.random() < 0.62) {
-          if (typeof _pickNextMeleeSlashStyle === 'function') _pickNextMeleeSlashStyle(c);
-          c.aiState = 'MELEE_RUSH'; c.meleeStage = 'APPROACH'; c.meleeApproachTimer = 2.6; c.stateTimer = 4.0; c.meleePhase = 0; c.meleeHitDone = false; c.meleeHit2Done = false; c.actionTag = 'HEAT HAWK RUSH'; c.fireCooldown = 0.95; return;
-        }
-        c.actionTag = 'GATLING';
-        for (let b = 0; b < 4; b++) { _spawnBallisticTracer(c.idx, target.idx, muz, tgt, 72); }
+        c.actionTag = c.id === 'enemy_zaku' ? '120MM MG' : 'AUTOCANNON';
+        for (let b = 0; b < 5; b++) _spawnBallisticTracer(c.idx, target.idx, muz, tgt, 56);
         const rightDir = _bV3.set(Math.cos(c.yaw), 0.35, -Math.sin(c.yaw)).normalize();
         _spawnSparks(muz, 5, rightDir, 0.55);
-        c.fireCooldown = 0.44;
+        c.fireCooldown = 0.28;
+        if (c.mods?.hasLeftHandMelee && dMg < 235 && c.aiState !== 'MELEE_RUSH' && c.aiState !== 'STAGGERED' && c.aiState !== 'SHIELD_GUARD' && Math.random() < 0.26) {
+          if (typeof _pickNextMeleeSlashStyle === 'function') _pickNextMeleeSlashStyle(c);
+          c.aiState = 'MELEE_RUSH'; c.meleeStage = 'APPROACH'; c.meleeApproachTimer = 2.4; c.stateTimer = 3.8; c.meleePhase = 0; c.meleeHitDone = false; c.meleeHit2Done = false; c.actionTag = 'HEAT HAWK RUSH';
+        }
       } else if (wt === 'beam_shotgun') {
         c.actionTag = 'SHOT-RIFLE';
         for (let p = 0; p < 3; p++) {
@@ -17275,19 +17299,19 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         c.fireCooldown = 0.96;
       } else if (wt === 'melee_whip') {
         const d = Math.hypot(target.x - c.x, target.z - c.z);
-        if (d <= 235 && Math.abs(target.y - c.y) <= 145 && Math.random() < 0.52) {
+        if (c.aiState !== 'SHIELD_GUARD' && d <= 235 && Math.abs(target.y - c.y) <= 145 && Math.random() < 0.44) {
           c.actionTag = 'HEAT ROD';
           _triggerElectricWhip(c, target);
           _applyCombatHit(c, target, 245, 28, tgt, { explosionScale: 0.95 });
-          c.fireCooldown = 0.95;
+          c.fireCooldown = 0.88;
         } else {
-          c.actionTag = 'VULCAN';
-          for (let b = 0; b < 4; b++) _spawnBallisticTracer(c.idx, target.idx, muz, tgt, 60);
-          if (d < 520 && c.aiState !== 'MELEE_RUSH' && c.aiState !== 'STAGGERED' && c.aiState !== 'SHIELD_GUARD' && Math.random() < 0.62) {
+          c.actionTag = '75MM VULCAN';
+          for (let b = 0; b < 4; b++) _spawnBallisticTracer(c.idx, target.idx, muz, tgt, 52);
+          c.fireCooldown = 0.30;
+          if (d < 460 && c.aiState !== 'MELEE_RUSH' && c.aiState !== 'STAGGERED' && c.aiState !== 'SHIELD_GUARD' && Math.random() < 0.42) {
             if (typeof _pickNextMeleeSlashStyle === 'function') _pickNextMeleeSlashStyle(c);
-            c.aiState = 'MELEE_RUSH'; c.meleeStage = 'APPROACH'; c.meleeApproachTimer = 2.6; c.stateTimer = 4.0; c.meleePhase = 0; c.meleeHitDone = false; c.meleeHit2Done = false;
+            c.aiState = 'MELEE_RUSH'; c.meleeStage = 'APPROACH'; c.meleeApproachTimer = 2.4; c.stateTimer = 3.8; c.meleePhase = 0; c.meleeHitDone = false; c.meleeHit2Done = false;
           }
-          c.fireCooldown = 0.46;
         }
       } else if (wt === 'melee') {
         const dMel = Math.hypot(target.x - c.x, target.z - c.z);
@@ -20187,8 +20211,8 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
             sp.armR.z.step(dt, tgtArmRz)
           );
           rig.forearmR.rotation.set(Math.max(-2.0, Math.min(-0.14, sp.foreR.x.step(dt, tgtForeRx))), 0, 0, 'XYZ');
-          // FinalIK World-Space Barrel Aim-IK: locks firearm barrel DEAD-ON target with strict 1-DoF elbow!
-          if (c.aiState !== 'SHIELD_GUARD') _solveWeaponAimIK(c, rig, target, rec, wt);
+          // FinalIK World-Space Barrel Aim-IK: locks firearm barrel DEAD-ON target even during SHIELD_GUARD suppression!
+          if (c.aiState !== 'SHIELD_GUARD' || wt === 'autocannon' || (wt === 'bazooka' && !c.mods.hasHandMegaBeam)) _solveWeaponAimIK(c, rig, target, rec, wt);
         } else {
           // Preserve fluid ISB AnimationMixer arm/clavicle/elbow/wrist motion during 8-way locomotion!
           sp.armR.x.reset(rig.armR.rotation.x); sp.armR.y.reset(rig.armR.rotation.y); sp.armR.z.reset(rig.armR.rotation.z); sp.foreR.x.reset(rig.forearmR.rotation.x);
@@ -20355,6 +20379,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
 
       c.stateTimer -= dt;
       c.fireCooldown -= dt;
+      c.ballisticCooldown = (c.ballisticCooldown ?? 0.5) - dt;
       c.secondaryCooldown -= dt;
       c.heavyOrdnanceCooldown = (c.heavyOrdnanceCooldown ?? 5.5) - dt;
       c.recentThreatTimer = Math.max(0, (c.recentThreatTimer || 0) - dt);
@@ -20403,18 +20428,10 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         c.actionTag = incomingMegaThreat ? 'BRACE MEGA!' : 'GUARD DIVE!';
       }
 
-      // =========================================================================
-      // DAVE MARK GDC UTILITY AI + SOFTMAX BOLTZMANN DECISION ENGINE (tau = 0.24)
-      // Produces natural, proportional ground-first combat (~48% Walk/Guard,
-      // ~25% Boost-Skate, ~14% Tactical Aerial Flight, ~13% Opportunistic Melee)!
-      // =========================================================================
       if (c.stateTimer <= 0) {
-        const prevState = c.aiState;
-        const wasAir = (prevState === 'AERIAL_SOAR');
+        const prevState = c.aiState, wasAir = (prevState === 'AERIAL_SOAR');
         if (battleEngine.meleeTokenHolder === c.idx) battleEngine.meleeTokenHolder = -1;
-
         if (prevState === 'MELEE_RUSH') {
-          // Snappy post-combo reset so sword fighters re-engage fiercely!
           const hopAir = c.boostEnergy > 70 && airborneCount === 0 && Math.random() < 0.22;
           c.aiState = hopAir ? 'AERIAL_SOAR' : 'BOOST_SKATE';
           c.stateTimer = hopAir ? (1.4 + Math.random() * 0.6) : (1.1 + Math.random() * 0.5);
@@ -20483,6 +20500,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       const baseSpd = 215 * c.speed, kiteVec = { x: 0, z: 0 };
       let moveX = 0, moveZ = 0, targetY = 0;
 
+      const hasBallisticPrimary = (c.mods.weaponType === 'autocannon' || c.mods.weaponType === 'melee_whip' || (c.mods.weaponType === 'bazooka' && !c.mods.hasHandMegaBeam));
       if (c.aiState === 'GROUND_STRIDE') {
         if (!hasMelee && typeof _computeRangedKiteMove === 'function' && _computeRangedKiteMove(c, closeThreat, baseSpd * 1.15, kiteVec)) {
           moveX = kiteVec.x; moveZ = kiteVec.z;
@@ -20521,6 +20539,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         const trail = battleEngine.vfx.swordTrails[c.idx];
 
         if (c.meleeStage !== 'STRIKE') {
+          if (hasBallisticPrimary && c.fireCooldown <= 0) _firePrimaryWeapon(c, target);
           // PHASE 1 — APPROACH: Fierce supersonic boost intercept so sword duels connect aggressively!
           c.meleePhase = 0;
           if (trail) trail.activeTimer = 0;
@@ -20618,11 +20637,16 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         moveX = -(dx / dist) * baseSpd * 0.28;
         moveZ = -(dz / dist) * baseSpd * 0.28;
         targetY = c.y > 40 ? c.y : 0;
+        if (hasBallisticPrimary && c.fireCooldown <= 0) _firePrimaryWeapon(c, target);
       } else if (c.aiState === 'SPECIAL_ULTIMATE') {
         moveX = 0; moveZ = 0;
         targetY = c.y > 40 ? c.y : 22;
       }
 
+      if (c.ballisticCooldown <= 0 && c.aiState !== 'STAGGERED') {
+        if (typeof _fireContinuousBallisticGuns === 'function') _fireContinuousBallisticGuns(c, target);
+        c.ballisticCooldown = 0.68 + Math.random() * 0.22;
+      }
       // Proportional Heavy Over-Shoulder Artillery (7.2 - 10.2s) & Light Secondary Pods (3.0 - 4.4s)
       if (c.heavyOrdnanceCooldown <= 0 && c.aiState !== 'STAGGERED') {
         const firedHeavy = typeof _fireHeavyOrdnance === 'function' && _fireHeavyOrdnance(c, target);
@@ -21841,6 +21865,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         const randRefl = 0.90 + Math.random() * 0.20;   // +-10%
 
         const maxHp = Math.round((base.hp + mods.hpBonus) * (0.96 + Math.random() * 0.08));
+        const maxShieldHp = mods.hasShield ? Math.round((22000 + (mods.hpBonus || 0) * 0.85) * (1.0 + (mods.blockBonus || 0) * 1.5)) : 0;
         // Ground-first proportional tactical opening: 3 units on deck (Walk / Skate), 0 forced flyers at bell!
         const startY = 0;
         const initOrbitAngle = Math.atan2(slot.z, slot.x);
@@ -21879,9 +21904,11 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
           actionTag: '',
           hp: maxHp,
           maxHp,
+          shieldHp: maxShieldHp,
+          maxShieldHp,
           firepower: base.firepower * mods.firepowerMult * randInit,
           speed: base.speed * mods.speedMult * randRefl,
-          blockMitigation: Math.min(0.78, base.blockMitigation + mods.blockBonus),
+          blockMitigation: Math.min(0.86, base.blockMitigation + 0.16 + mods.blockBonus),
           evadeChance: Math.min(0.32, (base.evadeChance + mods.evadeBonus) * randRefl),
           critBonus: base.critBonus + mods.critBonus,
           stagger: 0,
@@ -21902,6 +21929,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
           targetIdx: (idx + 1) % state.lineupUnits.length,
           lastAttackerIdx: -1,
           fireCooldown: 0.55 + idx * 0.22,
+          ballisticCooldown: 0.42 + idx * 0.16,
           secondaryCooldown: 1.6 + idx * 0.65,
           heavyOrdnanceCooldown: 4.8 + idx * 1.15,
           strafeSign: Math.random() < 0.5 ? 1 : -1,
@@ -22437,6 +22465,55 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         if (c.y <= 3.0) c.animCtrl?.playOneShot('Dodge_Back_Hop', 0.92);
       }
       return true;
+    }
+
+    function _shatterUnitShield(target, fallbackHitPos) {
+      const u = target?.unitCtx;
+      if (!u || !target.hasShield) return;
+      target.hasShield = false;
+      target.shieldHp = 0;
+      if (!Array.isArray(u._battleBrokenMeshes)) u._battleBrokenMeshes = [];
+      const hiddenNow = [];
+      const shSock = u.socketRig?.aux_shield;
+      [shSock?.payloadContainer, shSock?.bilateralLeftContainer, shSock?.bilateralRightContainer].filter(Boolean).forEach(ct => {
+        if (ct.visible && ct.children.length > 0) { ct.visible = false; hiddenNow.push(ct); }
+      });
+      if (hiddenNow.length === 0) {
+        const nKey = target.id === 'enemy_zaku' ? 'nativeShoulderShieldMeshes' : 'nativeLeftHoldMeshes';
+        (u.kinematicRig?.[nKey] || []).forEach(m => {
+          const ln = (m?.name || '').toLowerCase();
+          if (m && m.visible && ln.includes('shield') && !ln.includes('hawk')) { m.visible = false; hiddenNow.push(m); }
+        });
+      }
+      hiddenNow.forEach(m => u._battleBrokenMeshes.push(m));
+      const pos = _bV5.set(target.x, target.y + 104 * (u.heightScale || 1.0), target.z);
+      if (fallbackHitPos && _isAnchorNearCombatant(target, fallbackHitPos)) pos.lerp(fallbackHitPos, 0.4);
+      _spawnArmorDebris(pos, 12, 1.2, _sampleMeshColors(hiddenNow, _UNIT_DEBRIS_PALETTES[target.id] || [0xeef2f7, 0x2563eb]));
+      _spawnExplosion(pos, 1.25, false);
+      _spawnCombatCallout(_bV6.set(target.x, target.y + 162 * (u.heightScale || 1.0), target.z), 'SHIELD SHATTERED!', 'stagger');
+    }
+
+    function _fireContinuousBallisticGuns(c, target) {
+      const tgt = _bV2.set(target.x, target.y + (94 + (Math.random() - 0.5) * 16) * target.unitCtx.heightScale, target.z);
+      if (c.mods.hasShoulderAutocannon) {
+        if (c.zoneAnim) c.zoneAnim.shoulder_pods = 0.65;
+        const pL = _getZoneMountPos(c, 'shoulder_pods', 1, _bV1).clone(), pR = _getZoneMountPos(c, 'shoulder_pods', -1, _bV3).clone();
+        for (let v = 0; v < 2; v++) { _spawnBallisticTracer(c.idx, target.idx, pL, tgt, 36); _spawnBallisticTracer(c.idx, target.idx, pR, tgt, 36); }
+      }
+      if ((c.mods.hasGatlingShield || c.mods.hasRotaryShield) && c.hasShield) {
+        if (c.zoneAnim) c.zoneAnim.aux_shield = 0.55;
+        const sp = new THREE.Vector3(), sn = _bV3; _getShieldAnchor(c, sp, sn);
+        for (let v = 0; v < (c.mods.hasRotaryShield ? 4 : 3); v++) _spawnBallisticTracer(c.idx, target.idx, sp, tgt, 34);
+      }
+      if (!c.mods.hasChestBeam && c.mods.hasChestVulcan) {
+        if (c.zoneAnim) c.zoneAnim.chest_armor = 0.5;
+        const cp = _getNamedBoneAnchor(c, 'chest', 132, 18, _bV1).clone();
+        for (let v = 0; v < 3; v++) _spawnBallisticTracer(c.idx, target.idx, cp, tgt, 34);
+      }
+      if (c.mods.hasHeadVulcan || (c.id === 'vanguard_rx' && !c.mods.hasHeadBeam)) {
+        const hp = c.mods.hasHeadVulcan ? _getZoneMountPos(c, 'head_sensor', 0, _bV1).clone() : _getNamedBoneAnchor(c, 'head_vulcan', 164, 14, _bV1).clone();
+        for (let v = 0; v < 3; v++) _spawnBallisticTracer(c.idx, target.idx, hp, tgt, 28);
+      }
     }
 
     function _computeRangedKiteMove(c, threat, spd, out) {
