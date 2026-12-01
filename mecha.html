@@ -6494,10 +6494,11 @@ function buildPackPBRMaterial(node, unitId = state.activeUnitId) {
 
         let targetGroup = torso;
         const isHeatHawk = n.includes('zaku_hawk') || n.includes('heat_hawk');
-        const isHandWeapon = n.includes('mg_') || isHeatHawk || (!n.includes('backpack') && n.includes('saber')) || n.includes('rifle');
+        const isForearmShieldPart = n.includes('rx78_stock_shield') || n.includes('gouf_knight_shield') || n.includes('gouf_shield_') || n.includes('sazabi_shield_');
+        const isHandWeapon = !isForearmShieldPart && (n.includes('mg_') || isHeatHawk || (!n.includes('backpack') && n.includes('saber')) || n.includes('rifle'));
         if (n.includes('manipulator_fist') || n.includes('_fist_') || n.includes('fist_') || n.includes('hand') || isHandWeapon) {
           targetGroup = isRight ? handR : (isLeft ? handL : torso);
-        } else if (n.includes('forearm') || n.includes('gauntlet') || n.includes('rg_cuff') || n.includes('wrist') || n.includes('elbow') || (n.includes('shield') && !n.includes('shoulder') && gc.y < 125.0)) {
+        } else if (isForearmShieldPart || n.includes('forearm') || n.includes('gauntlet') || n.includes('rg_cuff') || n.includes('wrist') || n.includes('elbow') || (n.includes('shield') && !n.includes('shoulder') && gc.y < 125.0)) {
           targetGroup = isRight ? forearmR : (isLeft ? forearmL : torso);
         } else if (n.includes('neck_column') || n.includes('neck_inner') || n.includes('neck_collar') || n.includes('collar_neck')) {
           targetGroup = neck;
@@ -6505,7 +6506,7 @@ function buildPackPBRMaterial(node, unitId = state.activeUnitId) {
           targetGroup = head;
         } else if (n.includes('clavicle') || n.includes('shoulder_pin') || n.includes('shoulder_yoke')) {
           targetGroup = isRight ? clavicleR : (isLeft ? clavicleL : torso);
-        } else if (n.includes('shoulder') || n.includes('pauldron') || n.includes('spike') || n.includes('horn') || n.includes('bicep') || n.includes('humerus') || n.includes('upper_arm') || n.includes('binder') || (n.includes('shield') && gc.y >= 125.0)) {
+        } else if (n.includes('shoulder') || n.includes('pauldron') || n.includes('spike') || n.includes('horn') || n.includes('bicep') || n.includes('humerus') || n.includes('upper_arm') || n.includes('binder') || (!isForearmShieldPart && n.includes('shield') && gc.y >= 125.0)) {
           targetGroup = isRight ? armR : (isLeft ? armL : torso);
         } else if (n.includes('ankle_universal') || n.includes('ankle_gimbal') || n.includes('ankle_joint') || n.includes('foot') || n.includes('boot') || n.includes('toe') || n.includes('heel') || n.includes('sole') || n.includes('instep')) {
           targetGroup = isRight ? footR : (isLeft ? footL : pelvis);
