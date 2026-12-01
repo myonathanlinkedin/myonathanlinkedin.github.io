@@ -7596,7 +7596,7 @@ function buildPackPBRMaterial(node, unitId = state.activeUnitId) {
       await loadAdapterTemplate();
 
       return new Promise((resolve, reject) => {
-        const vTag = encodeURIComponent((state.catalog?.last_synthesized_utc || Date.now()) + '_v20261130_r97');
+        const vTag = encodeURIComponent((state.catalog?.last_synthesized_utc || Date.now()) + '_v20261201_r98');
         const bustUrl = spec.glbUrl.includes('?') ? spec.glbUrl : `${spec.glbUrl}?v=${vTag}`;
         const onGltfReady = async (gltf) => {
           if (state.unitLoadToken !== myUnitToken) {
@@ -7976,7 +7976,7 @@ function buildPackPBRMaterial(node, unitId = state.activeUnitId) {
     }
 
     function fetchLineupGltf(spec) {
-      const vTag = encodeURIComponent((state.catalog?.last_synthesized_utc || Date.now()) + '_v20261130_r97');
+      const vTag = encodeURIComponent((state.catalog?.last_synthesized_utc || Date.now()) + '_v20261201_r98');
       const url = spec.glbUrl.includes('?') ? spec.glbUrl : `${spec.glbUrl}?v=${vTag}`;
       return new Promise((resolve, reject) => {
         fetch(url, { cache: 'no-store' })
@@ -16051,7 +16051,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
 
     function _ensureGoufUniversalWhip() {
       if (goufUniversalWhip) return goufUniversalWhip;
-      const WHIP_NODES = 34;
+      const WHIP_NODES = 54;
       const whipGroup = new THREE.Group();
       whipGroup.name = 'gouf_universal_verlet_whip_group';
       whipGroup.visible = false;
@@ -16147,7 +16147,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         active: false,
         initialized: false,
         ownerKey: '',
-        restSegLen: 4.55,
+        restSegLen: 4.65,
         lashTimer: 0,
         lashDur: 0.96,
         lashTargetIdx: -1,
@@ -16172,7 +16172,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
 
     function _triggerElectricWhip(attacker, target) {
       const vfx = battleEngine.vfx;
-      if (!vfx || !target || Math.hypot(target.x - attacker.x, target.z - attacker.z) > 265) return;
+      if (!vfx || !target || Math.hypot(target.x - attacker.x, target.z - attacker.z) > 385) return;
       // Crack Gouf's physical 34-node Verlet rope Heat Rod with curved travelling S-wave + electric surge (NEVER a straight pole!)
       if (attacker.id === 'enemy_gouf') {
         const whip = _ensureGoufUniversalWhip();
@@ -16256,14 +16256,14 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       if (state.activeUnitId === 'enemy_gouf' && state.kinematicRig && state.explodedFactor < 0.05 && !state.slotOccupancy?.aux_weapon) {
         return {
           mode: 'single',
-          key: `single:${mechaGroup?.uuid || 'gouf'}:${state.chassisParts?.length || 0}`,
+          key: `single:${mechaRoot?.uuid || 'gouf'}:${state.chassisParts?.length || 0}`,
           combatant: null,
           unitCtx: null,
-          holder: mechaGroup,
+          holder: mechaRoot,
           chassisParts: state.chassisParts,
           kinematicRig: state.kinematicRig,
           heightScale: 1.0,
-          yaw: mechaGroup?.rotation?.y || 0
+          yaw: mechaRoot?.rotation?.y || 0
         };
       }
       return null;
@@ -16415,8 +16415,8 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       const SUBSTEPS = 2;
       const subDt = dt / SUBSTEPS;
       const subDtSq = subDt * subDt;
-      const grav = (isLashing ? -160 : -560) * scale;
-      const airDamp = isLashing ? 0.988 : 0.982;
+      const grav = (isLashing ? -35 : (isMeleeStance ? -55 : -560)) * scale;
+      const airDamp = (isLashing || isMeleeStance) ? 0.986 : 0.982;
       const fwdX = Math.sin(ctx.yaw);
       const fwdZ = Math.cos(ctx.yaw);
       const rightX = Math.cos(ctx.yaw);
@@ -16443,7 +16443,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
           const cur = whip.pos[i];
           const prv = whip.prev[i];
           const u = i / (n - 1);
-          const onFloor = cur.y <= floorY + 0.45;
+          const onFloor = !isLashing && !isMeleeStance && cur.y <= floorY + 0.45;
           const damp = onFloor ? 0.78 : airDamp;
 
           let vx = (cur.x - prv.x) * damp;
@@ -16466,43 +16466,38 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
           let az = 0;
 
           if (isLashing) {
-            // 3-PHASE CURVED WHIP CRACK (Windup S-wave -> Parabolic Strike Arc -> Elastic Recoil)
-            const wavePhase = elapsed * 24.0 - u * 7.8;
-            const sinW = Math.sin(wavePhase);
-            if (lashProg < 0.28) {
-              // Phase 1: Windup travelling S-wave curls whip wide & upward!
-              const windPow = 1450 * scale * Math.sin(u * Math.PI);
-              ax += perpX * (windPow * 0.9 + sinW * 950 * scale);
-              ay += (920 + Math.cos(wavePhase) * 480) * scale * u;
-              az += perpZ * (windPow * 0.9 + sinW * 950 * scale);
-            } else if (lashProg < 0.68 && hasStrikeTgt) {
-              // Phase 2: High-velocity CURVED strike arc (strong lateral + upward S-bow -> NEVER a straight pole!)
-              const bow = Math.sin(u * Math.PI) * (44.0 * scale) * (1.0 - 0.35 * lashProg);
-              const sRip = Math.sin(u * Math.PI * 2.2 - elapsed * 28.0) * (16.0 * scale) * Math.sin(u * Math.PI);
-              const desiredX = anchor.x + (strikeX - anchor.x) * u + perpX * (bow + sRip);
-              const desiredY = anchor.y + (strikeY - anchor.y) * u + Math.sin(u * Math.PI) * (34.0 * scale) + Math.cos(u * 6.5 - elapsed * 24.0) * 9.0 * scale;
-              const desiredZ = anchor.z + (strikeZ - anchor.z) * u + perpZ * (bow + sRip);
-              const pullK = (u > 0.3 ? 115 : 65);
-              ax += (desiredX - cur.x) * pullK;
-              ay += (desiredY - cur.y) * pullK;
-              az += (desiredZ - cur.z) * pullK;
+            const wavePhase = elapsed * 24.0 - u * 8.2, sinW = Math.sin(wavePhase);
+            if (lashProg < 0.30) {
+              const liftArch = Math.sin(u * Math.PI * 0.92), liftK = 95 + 55 * u;
+              const tX = anchor.x + (-rightX * (78 * u + 28 * liftArch) + perpX * (38 * liftArch) - fwdX * 22 * u) * scale;
+              const tY = anchor.y + (58 * liftArch + 34 * u + sinW * 16) * scale;
+              const tZ = anchor.z + (-rightZ * (78 * u + 28 * liftArch) + perpZ * (38 * liftArch) - fwdZ * 22 * u) * scale;
+              ax += (tX - cur.x) * liftK; ay += (tY - cur.y) * liftK; az += (tZ - cur.z) * liftK;
+            } else if (lashProg < 0.72 && hasStrikeTgt) {
+              const bow = Math.sin(u * Math.PI) * (58.0 * scale) * (1.0 - 0.30 * lashProg);
+              const sRip = Math.sin(u * Math.PI * 2.4 - elapsed * 28.0) * (18.0 * scale) * Math.sin(u * Math.PI);
+              const dX = anchor.x + (strikeX - anchor.x) * u + perpX * (bow + sRip);
+              const dY = anchor.y + (strikeY - anchor.y) * u + Math.sin(u * Math.PI) * (52.0 * scale) + Math.cos(u * 6.5 - elapsed * 24.0) * 11.0 * scale;
+              const dZ = anchor.z + (strikeZ - anchor.z) * u + perpZ * (bow + sRip);
+              const pullK = (u > 0.25 ? 125 : 75);
+              ax += (dX - cur.x) * pullK; ay += (dY - cur.y) * pullK; az += (dZ - cur.z) * pullK;
             } else {
-              // Phase 3: Elastic whip follow-through & gravity drop!
-              ax += perpX * sinW * 420 * scale * u;
-              az += perpZ * sinW * 420 * scale * u;
+              ax += (-rightX * 480 + perpX * sinW * 520) * scale * u;
+              ay += (260 * Math.sin(u * Math.PI)) * scale;
+              az += (-rightZ * 480 + perpZ * sinW * 520) * scale * u;
             }
           } else if (isBoostStance) {
-            // Hangar BoostJump: trailing aerodynamic slipstream backward + sinusoidal ribbon flutter!
             const flut = Math.sin(elapsed * 9.5 - u * 6.2) * 280 * scale * u;
             ax += (-fwdX * 520 + rightX * flut) * scale;
             ay += (180 + Math.cos(elapsed * 8.0 - u * 5.0) * 140) * scale * u;
             az += (-fwdZ * 520 + rightZ * flut) * scale;
           } else if (isMeleeStance) {
-            // Hangar MeleeSlash: dramatic inertial whip-crack ripple following forearm swing!
-            const whipWave = Math.sin(elapsed * 11.0 - u * 6.5) * 460 * scale * Math.sin(u * Math.PI * 0.9);
-            ax += (rightX * whipWave + fwdX * 260 * u) * scale;
-            ay += (185 + Math.cos(elapsed * 11.0 - u * 5.2) * 220) * scale * u;
-            az += (rightZ * whipWave + fwdZ * 260 * u) * scale;
+            const cyc = (elapsed * 0.92) % 1.0, sw = Math.sin(cyc * Math.PI * 2.0 - u * 4.8), arch = Math.sin(u * Math.PI * 0.92);
+            const outR = (74 + 54 * Math.sin(cyc * Math.PI)) * u + 26 * arch, fwdR = (24 + 92 * Math.sin(cyc * Math.PI)) * u;
+            const dX = anchor.x + (-rightX * outR + fwdX * fwdR + rightX * sw * 22 * u) * scale;
+            const dY = anchor.y + (56 * arch + 28 * u * Math.cos(cyc * Math.PI * 2.0) + sw * 16) * scale;
+            const dZ = anchor.z + (-rightZ * outR + fwdZ * fwdR + rightZ * sw * 22 * u) * scale;
+            ax += (dX - cur.x) * 88; ay += (dY - cur.y) * 88; az += (dZ - cur.z) * 88;
           } else if (ctx.mode === 'battle') {
             // Free flight/skating aerodynamic whip trail in Battle Arena!
             const ripple = Math.sin(elapsed * 6.8 - u * 5.2) * (140 + Math.min(260, anchorSpeed * 0.65)) * scale * u;
@@ -20241,6 +20236,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       if (rig.head) rig.head.rotation.y = Math.max(-0.65, Math.min(0.65, rig.head.rotation.y));
       if (rig.forearmR) rig.forearmR.rotation.set(Math.max(-2.05, Math.min(-0.14, rig.forearmR.rotation.x)), 0, 0, 'XYZ');
       if (rig.forearmL) rig.forearmL.rotation.set(Math.max(-2.05, Math.min(-0.14, rig.forearmL.rotation.x)), 0, 0, 'XYZ');
+      if (rig.handL && c.mods?.hasForearmShield) rig.handL.rotation.set(0, 0, 0, 'XYZ');
       if (rig.shinR) rig.shinR.rotation.set(Math.max(0.06, Math.min(2.25, rig.shinR.rotation.x)), 0, 0, 'XYZ');
       if (rig.shinL) rig.shinL.rotation.set(Math.max(0.06, Math.min(2.25, rig.shinL.rotation.x)), 0, 0, 'XYZ');
       const gW = c.y <= 14.0 ? 1.0 : Math.max(0.0, 1.0 - (c.y - 14.0) / 28.0);
