@@ -7596,7 +7596,7 @@ function buildPackPBRMaterial(node, unitId = state.activeUnitId) {
       await loadAdapterTemplate();
 
       return new Promise((resolve, reject) => {
-        const vTag = encodeURIComponent((state.catalog?.last_synthesized_utc || Date.now()) + '_v20261201_r98');
+        const vTag = encodeURIComponent((state.catalog?.last_synthesized_utc || Date.now()) + '_v20261201_r99');
         const bustUrl = spec.glbUrl.includes('?') ? spec.glbUrl : `${spec.glbUrl}?v=${vTag}`;
         const onGltfReady = async (gltf) => {
           if (state.unitLoadToken !== myUnitToken) {
@@ -7976,7 +7976,7 @@ function buildPackPBRMaterial(node, unitId = state.activeUnitId) {
     }
 
     function fetchLineupGltf(spec) {
-      const vTag = encodeURIComponent((state.catalog?.last_synthesized_utc || Date.now()) + '_v20261201_r98');
+      const vTag = encodeURIComponent((state.catalog?.last_synthesized_utc || Date.now()) + '_v20261201_r99');
       const url = spec.glbUrl.includes('?') ? spec.glbUrl : `${spec.glbUrl}?v=${vTag}`;
       return new Promise((resolve, reject) => {
         fetch(url, { cache: 'no-store' })
