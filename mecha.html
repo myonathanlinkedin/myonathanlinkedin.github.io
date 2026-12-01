@@ -6858,17 +6858,25 @@ function buildSocketRigForUnit(model, spec, rig) {
   const isSazabi = spec.id === 'enemy_sazabi';
   const isGouf = spec.id === 'enemy_gouf';
   const isZaku = spec.id === 'enemy_zaku';
-  // Per-unit calibrated raw-mm anatomical socket coordinates (RX-78 Vanguard kept 100% canonical;
-  // Zaku-II, Gouf & Sazabi calibrated to exact measured outer dome/pectoral/pauldron/calf/forearm bounds!)
-  const headHeightY = isSazabi ? 199.5 : (isGouf ? 176.5 : (isZaku ? 176.5 : 172.8));
-  const headScale = isSazabi ? 0.94 : (isGouf ? 0.96 : (isZaku ? 0.96 : 0.94));
+  // Per-unit calibrated raw-mm anatomical socket coordinates & zone scales
+  // Compensates for model normalization (RX 0.991, Zaku 0.989, Gouf 0.929, Sazabi 0.813)
+  // AND each unit's actual armor width/limb girth so all 8-zone item parts fit proportionally!
+  const headHeightY = isSazabi ? 200.5 : (isGouf ? 176.5 : (isZaku ? 176.5 : 172.8));
+  const headScale = isSazabi ? 1.20 : (isGouf ? 1.12 : (isZaku ? 1.08 : 0.94));
   // Calibrated per-unit torso front face Z + arm/fist coordinates matched to Katoki Ver.Ka V-taper CAD!
   const isHeroRX78 = !spec.isZeonEnemy && spec.id !== 'rival_frame';
-  const chestFrontZ = isSazabi ? 19.5 : (isGouf ? 16.0 : (isZaku ? 14.4 : (isHeroRX78 ? 15.8 : 12.6)));
-  const chestFrontY = isSazabi ? 162.0 : 149.0;
+  const chestFrontZ = isSazabi ? 19.8 : (isGouf ? 16.0 : (isZaku ? 14.6 : (isHeroRX78 ? 15.8 : 12.6)));
+  const chestFrontY = isSazabi ? 162.5 : 149.5;
   const chestPitchX = 0.0;
-  const chestScale = isSazabi ? 1.12 : (isGouf ? 1.08 : (isZaku ? 1.06 : 1.09));
-  const dorsalBackZ = isSazabi ? -14.3 : (isGouf ? -14.0 : (isZaku ? -13.7 : -9.6));
+  const chestScale = isSazabi ? 1.30 : (isGouf ? 1.18 : (isZaku ? 1.16 : 1.09));
+  const dorsalBackZ = isSazabi ? -14.5 : (isGouf ? -14.0 : (isZaku ? -13.7 : -9.6));
+  const dorsalHeightY = isSazabi ? 160.5 : (isGouf ? 144.0 : (isZaku ? 143.0 : 141.5));
+  const dorsalScale = isSazabi ? 1.26 : (isGouf ? 1.10 : (isZaku ? 1.05 : 1.0));
+  const shoulderScale = isSazabi ? 1.26 : (isGouf ? 1.14 : (isZaku ? 1.08 : 1.0));
+  const weaponScale = isSazabi ? 1.26 : (isGouf ? 1.10 : (isZaku ? 1.04 : 0.96));
+  const shieldScale = isSazabi ? 1.28 : (isGouf ? 1.12 : (isZaku ? 1.06 : 0.96));
+  const legScale = isSazabi ? 1.28 : (isGouf ? 1.14 : (isZaku ? 1.08 : 1.0));
+  const legHeightY = isSazabi ? 46.0 : (isGouf ? 40.5 : (isZaku ? 39.0 : 38.0));
   const fistX = rSign * (isSazabi ? 42.9 : (isGouf ? 39.2 : (isZaku ? 38.8 : 31.0)));
   const fistY = isSazabi ? 101.5 : (isGouf ? 92.8 : (isZaku ? 92.5 : 91.5));
   const fistZ = isSazabi ? 10.1 : (isGouf ? 10.3 : (isZaku ? 10.0 : 7.4));
@@ -6909,7 +6917,7 @@ function buildSocketRigForUnit(model, spec, rig) {
       adapterId: 'ADP-HP03-SHOULDER',
       worldPos: [0.0, 148.0, 0.0],
       rot: [0, 0, 0],
-      scale: 1.0,
+      scale: shoulderScale,
       dockedZ: 0.0,
       slideSign: -1.0,
       showBracket: false,
@@ -6920,9 +6928,9 @@ function buildSocketRigForUnit(model, spec, rig) {
     dorsal_pack: createPhysicalAdapterSocket(rig.torso, {
       slotGroup: 'dorsal_pack',
       adapterId: 'ADP-HP00-DORSAL',
-      worldPos: [0.0, 141.5, dorsalBackZ],
+      worldPos: [0.0, dorsalHeightY, dorsalBackZ],
       rot: [0, 0, 0],
-      scale: 1.0,
+      scale: dorsalScale,
       dockedZ: 0.0,
       slideSign: -1.0,
       showBracket: false,
@@ -6937,7 +6945,7 @@ function buildSocketRigForUnit(model, spec, rig) {
       adapterId: 'ADP-HP11-WEAPON',
       worldPos: [fistX, fistY, fistZ],
       rot: [0.76, 0, 0],
-      scale: 0.94,
+      scale: weaponScale,
       showBracket: false,
       dockedZ: 0.0,
       slideSign: 1.0,
@@ -6950,7 +6958,7 @@ function buildSocketRigForUnit(model, spec, rig) {
       adapterId: 'ADP-HP07-FOREARM',
       worldPos: [forearmOuterX, forearmOuterY, forearmOuterZ],
       rot: [0, 0, 0],
-      scale: 0.95,
+      scale: shieldScale,
       showBracket: false,
       dockedZ: 0.0,
       slideSign: -1.0,
@@ -6965,11 +6973,11 @@ function buildSocketRigForUnit(model, spec, rig) {
       adapterId: 'ADP-HP13-WAIST',
       worldPos: [
         0.0,
-        isSazabi ? 130.0 : (isGouf ? 120.5 : (isZaku ? 120.5 : (spec.id === 'rival_frame' ? 115.2 : 120.0))),
+        isSazabi ? 131.5 : (isGouf ? 121.0 : (isZaku ? 121.0 : (spec.id === 'rival_frame' ? 115.2 : 120.0))),
         isSazabi ? 2.8 : (isGouf ? 2.4 : (isZaku ? 2.2 : 2.6))
       ],
       rot: [0, 0, 0],
-      scale: isSazabi ? 1.15 : (isGouf ? 1.08 : (isZaku ? 1.06 : 1.0)),
+      scale: isSazabi ? 1.32 : (isGouf ? 1.20 : (isZaku ? 1.16 : 1.0)),
       dockedZ: 0.0,
       slideSign: 1.0,
       showBracket: false,
@@ -6980,9 +6988,9 @@ function buildSocketRigForUnit(model, spec, rig) {
     leg_thrusters: createPhysicalAdapterSocket(rig.pelvis, {
       slotGroup: 'leg_thrusters',
       adapterId: 'ADP-HP24-CALF',
-      worldPos: [0.0, 38.0, -1.0],
+      worldPos: [0.0, legHeightY, -1.0],
       rot: [0, 0, 0],
-      scale: 1.0,
+      scale: legScale,
       dockedZ: 0.0,
       slideSign: -1.0,
       showBracket: false,
@@ -7026,10 +7034,11 @@ function buildSocketRigForUnit(model, spec, rig) {
   const makeContourLegContainer = (shinBone, xSign) => {
     const cont = new THREE.Group();
     cont.rotation.set(0, xSign * legYawRad, xSign * legFlareRad, 'XYZ');
-    const pLocal = new THREE.Vector3(xSign * 31.0, 0.0, -1.5).applyEuler(cont.rotation);
+    cont.scale.setScalar(legScale);
+    const pLocal = new THREE.Vector3(xSign * 31.0, 0.0, -1.5).multiplyScalar(legScale).applyEuler(cont.rotation);
     cont.position.set(
       (xSign * legWallX) - shinBone.userData.worldOrigin.x - pLocal.x,
-      38.0 - shinBone.userData.worldOrigin.y - pLocal.y,
+      legHeightY - shinBone.userData.worldOrigin.y - pLocal.y,
       legWallZ - shinBone.userData.worldOrigin.z - pLocal.z
     );
     shinBone.add(cont);
@@ -8959,6 +8968,12 @@ function setIsolatedZone(zoneKey) {
           rightGrp.scale.set(...part._genomeScale);
           leftGrp.scale.set(...part._genomeScale);
         }
+        // Apply per-unit calibrated shoulder_pods size (leg_thrusters already inherit legScale on legRCont/legLCont)
+        if (slotGroup === 'shoulder_pods') {
+          const shScale = socket.wrapper?.scale?.x || 1.0;
+          rightGrp.scale.multiplyScalar(shScale);
+          leftGrp.scale.multiplyScalar(shScale);
+        }
         const children = [];
         packModel.traverse(n => {
           if (n.isMesh && !n.userData?.isBellGlowChild && !n.userData?.isMuzzleGlowChild) children.push(n);
@@ -9319,8 +9334,8 @@ function setIsolatedZone(zoneKey) {
         if (slotGroup === 'head_sensor' && crownMeshes.length > 0 && (state.activeUnitId === 'enemy_sazabi' || state.activeUnitId === 'enemy_gouf' || state.activeUnitId === 'rival_frame')) {
           const isSaz = state.activeUnitId === 'enemy_sazabi';
           const isGouf = state.activeUnitId === 'enemy_gouf';
-          const hs = isSaz ? 1.15 : (isGouf ? 1.20 : 1.0);
-          const cs = 0.60; // Sleek single-side tactical scale sitting flush on the right helmet temple
+          const hs = socket.wrapper?.scale?.x || (isSaz ? 1.20 : (isGouf ? 1.12 : 1.0));
+          const cs = isSaz ? 0.66 : 0.70; // Sleek single-side tactical scale sitting flush on the right helmet temple
           const bridgeMat = getSharedMechaMaterial({ color: 0x262f3c, roughness: 0.34, metalness: 0.78, materialClass: 'metal_gunmetal' });
           const goldBoltMat = getSharedMechaMaterial({ color: 0xeab308, roughness: 0.22, metalness: 0.90, materialClass: 'metal_gold' });
 
