@@ -2973,6 +2973,11 @@ border-color: rgba(244, 63, 94, 0.55);
 background: rgba(244, 63, 94, 0.16);
 color: #fecdd3;
 }
+.battle-ctrl-btn.nofly-on {
+border-color: rgba(251, 146, 60, 0.78);
+background: rgba(251, 146, 60, 0.24);
+color: #fed7aa;
+}
 
 .battle-victory-banner {
 position: fixed;
@@ -3369,6 +3374,10 @@ letter-spacing: -0.02em;
 text-align: center;
 overflow: hidden;
 text-overflow: ellipsis;
+}
+
+.battle-ctrl-btn.exit {
+grid-column: 1 / -1;
 }
 
 /* Position Audio Mixer & Battle Toasts cleanly ABOVE the 3-row dock with ZERO overlap! */
@@ -3964,6 +3973,7 @@ grid-template-columns: 1fr;
     <div id="battle-cinema-bar" class="battle-cinema-bar glass-hud">
       <button id="btn-battle-hide-bar" class="battle-hide-bar-tab" title="Hide Bottom Control Bar Only (Keep Top Unit HUD Visible, Hotkey: C)">▾ HIDE BAR</button>
       <button id="btn-battle-special" class="battle-ctrl-btn special" title="Overcharge all living units to unleash Special Ultimates">⚡ SPECIAL BARRAGE</button>
+      <button id="btn-battle-nofly" class="battle-ctrl-btn" title="Dilarang Terbang: Paksa semua unit bertarung penuh di darat selama Battle Royale">🚫 NO FLY</button>
       <button id="btn-battle-slowmo" class="battle-ctrl-btn" title="Toggle 0.25x Bullet-Time Slow Motion (60fps Free Camera)">⏱️ SLOW-MO 0.25×</button>
       <button id="btn-battle-autocam" class="battle-ctrl-btn active" title="Toggle Dynamic Cinematic Action Camera Director">🎥 AUTO-CAM</button>
       <button id="btn-battle-audio-mixer" class="battle-ctrl-btn" title="Open BGM & SFX Volume / Mute Mixer Toolbar">🎛️ AUDIO</button>
@@ -13957,6 +13967,7 @@ const battleEngine = {
   roundOver: false,
   winnerId: null,
   slowMo: false,
+  noFlyMode: false,
   autoCam: true,
   camShotMode: 'WIDE_ORBIT', // WIDE_ORBIT | LOW_HERO_PAN | CRANE_OVERVIEW
   camShotTimer: 0,
@@ -16856,7 +16867,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       const kbDx = target.x - attacker.x, kbDz = target.z - attacker.z, kbLen = Math.hypot(kbDx, kbDz) || 1;
       const kbScale = Math.min(340, weaponImpact * (opts.isMelee ? 9.5 : 5.2) * (isBlocked ? 0.32 : 1.0) * (target.mods?.staggerResist || 1.0));
       target.vx = (target.vx || 0) + (kbDx / kbLen) * kbScale; target.vz = (target.vz || 0) + (kbDz / kbLen) * kbScale;
-      if (opts.isMelee || weaponImpact >= 24) target.vy = Math.min(260, (target.vy || 0) + kbScale * 0.36);
+      if (!battleEngine.noFlyMode && (opts.isMelee || weaponImpact >= 24)) target.vy = Math.min(260, (target.vy || 0) + kbScale * 0.36);
       const spOverdrive = battleEngine.overdriveActive ? 1.50 : 1.0;
       target.lastAttackerIdx = attacker.idx;
       target.hp = Math.max(0, target.hp - finalDmg);
@@ -17244,7 +17255,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       if (wt !== 'melee' && wt !== 'melee_whip') {
         const imp = wt === 'bazooka' ? 175 : (wt === 'railgun' ? 74 : (wt === 'beam_shotgun' ? 105 : (wt === 'autocannon' ? 32 : 58)));
         c.vx = (c.vx || 0) - Math.sin(c.yaw) * imp; c.vz = (c.vz || 0) - Math.cos(c.yaw) * imp;
-        if (c.y > 12 && imp >= 100) c.vy = (c.vy || 0) + 38;
+        if (!battleEngine.noFlyMode && c.y > 12 && imp >= 100) c.vy = (c.vy || 0) + 38;
       }
       if (c.zoneAnim) c.zoneAnim.aux_weapon = 1.0; // Physical mounted weapon slide recoil!
 
@@ -20432,7 +20443,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         const prevState = c.aiState, wasAir = (prevState === 'AERIAL_SOAR');
         if (battleEngine.meleeTokenHolder === c.idx) battleEngine.meleeTokenHolder = -1;
         if (prevState === 'MELEE_RUSH') {
-          const hopAir = c.boostEnergy > 70 && airborneCount === 0 && Math.random() < 0.22;
+          const hopAir = !battleEngine.noFlyMode && c.boostEnergy > 70 && airborneCount === 0 && Math.random() < 0.22;
           c.aiState = hopAir ? 'AERIAL_SOAR' : 'BOOST_SKATE';
           c.stateTimer = hopAir ? (1.4 + Math.random() * 0.6) : (1.1 + Math.random() * 0.5);
           c.orbitRadius = hasMelee ? (380 + Math.random() * 340) : (780 + Math.random() * 540);
@@ -20450,8 +20461,8 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
           scores.GROUND_STRIDE = 0.72 + (1.0 - energyFrac) * 0.36 + (dist >= prefMin && dist <= prefMax * 1.6 ? 0.14 : 0.0) + (wasAir ? 0.32 : 0.0) - (prevState === 'GROUND_STRIDE' ? 0.16 : 0.0) - (tooCloseRanged ? 0.24 : 0.0);
           scores.BOOST_SKATE = energyFrac > 0.20 ? (0.58 + (dist > prefMax ? 0.22 : 0.0) + (tooCloseRanged ? 0.44 : 0.0) + (c.mods.hasLegThrusters ? 0.22 : 0.0) - (prevState === 'BOOST_SKATE' ? 0.18 : 0.0)) : -2.0;
           const maxFlyers = (c.mods.hasDorsalAero || tooCloseRanged) ? 2 : 1;
-          scores.AERIAL_SOAR = (energyFrac >= (tooCloseRanged ? 0.44 : 0.58) && airborneCount < maxFlyers && !wasAir)
-            ? (0.34 + (tooCloseRanged ? 0.28 : 0.0) + (c.mods.hasDorsalAero ? 0.26 : 0.0) + (c.id === 'enemy_sazabi' ? 0.08 : 0.0) + Math.max(0, energyFrac - 0.55) * 0.35) : -2.0;
+          scores.AERIAL_SOAR = (!battleEngine.noFlyMode && energyFrac >= (tooCloseRanged ? 0.44 : 0.58) && airborneCount < maxFlyers && !wasAir)
+            ? (0.34 + (tooCloseRanged ? 0.28 : 0.0) + (c.mods.hasDorsalAero ? 0.26 : 0.0) + (c.id === 'enemy_sazabi' ? 0.08 : 0.0) + Math.max(0, energyFrac - 0.55) * 0.35) : -9.0;
           scores.SHIELD_GUARD = c.hasShield
             ? (0.24 + (highThreat ? 0.38 : 0.0) + (incomingMegaThreat ? 0.40 : (incomingMeleeDive && hasMelee ? 0.26 : 0.0)) + stagFrac * 0.28 + (hpFrac < 0.4 ? 0.14 : 0.0) - (prevState === 'SHIELD_GUARD' ? 0.48 : 0.0) - (tooCloseRanged ? 0.38 : 0.0)) : -2.0;
           // U5. MELEE_RUSH: FIERCE & AGGRESSIVE for sword/axe/whip fighters; HARD-BLOCKED (-9.0) for ranged-only units!
@@ -20521,16 +20532,17 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
           const toX = slotX - c.x, toZ = slotZ - c.z, toD = Math.hypot(toX, toZ) || 1, skateSpd = baseSpd * 1.85;
           moveX = (toX / toD) * skateSpd; moveZ = (toZ / toD) * skateSpd;
         }
-        targetY = 18 + Math.sin(elapsed * 4.5 + c.idx) * 4.5;
+        targetY = battleEngine.noFlyMode ? 0 : (18 + Math.sin(elapsed * 4.5 + c.idx) * 4.5);
         if (c.fireCooldown <= 0) _firePrimaryWeapon(c, target);
       } else if (c.aiState === 'AERIAL_SOAR') {
+        if (battleEngine.noFlyMode) { c.aiState = 'GROUND_STRIDE'; c.stateTimer = 0.8; targetY = 0; }
         if (!hasMelee && typeof _computeRangedKiteMove === 'function' && _computeRangedKiteMove(c, closeThreat, baseSpd * 1.32, kiteVec)) {
           moveX = kiteVec.x; moveZ = kiteVec.z;
         } else {
           const toX = slotX - c.x, toZ = slotZ - c.z, toD = Math.hypot(toX, toZ) || 1, flySpd = baseSpd * 1.18;
           moveX = (toX / toD) * Math.min(flySpd, toD * 1.6); moveZ = (toZ / toD) * Math.min(flySpd, toD * 1.6);
         }
-        targetY = (c.flightAlt || 220) + Math.sin(elapsed * 1.5 + c.idx * 1.7) * 22;
+        targetY = battleEngine.noFlyMode ? 0 : ((c.flightAlt || 220) + Math.sin(elapsed * 1.5 + c.idx * 1.7) * 22);
         if (c.fireCooldown <= 0) _firePrimaryWeapon(c, target);
       } else if (c.aiState === 'MELEE_RUSH') {
         const dirX = dx / dist, dirZ = dz / dist;
@@ -20601,20 +20613,20 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
               c.vx *= Math.max(0, 1 - dt * 11.0);
               c.vz *= Math.max(0, 1 - dt * 11.0);
             }
-            if (isHelmLeap && c.meleePhase >= 0.14 && c.meleePhase < 0.44) {
+            if (!battleEngine.noFlyMode && isHelmLeap && c.meleePhase >= 0.14 && c.meleePhase < 0.44) {
               if (!c._helmLeaped) { c._helmLeaped = true; c.vy = 435; _spawnShockRing(_bV1.set(c.x, Math.max(2, c.y + 2), c.z), 72, 0x38bdf8, _bUp); }
               targetY = Math.max(8, target.y + 115);
             } else if (isHelmLeap && c.meleePhase >= 0.44) {
               if (c._helmLeaped) { c._helmLeaped = false; c.vy = Math.min(c.vy || 0, -540); }
-              targetY = Math.max(0, target.y);
+              targetY = battleEngine.noFlyMode ? 0 : Math.max(0, target.y);
             } else {
               c._helmLeaped = false;
-              targetY = Math.max(8, target.y + 4);
+              targetY = battleEngine.noFlyMode ? 0 : Math.max(8, target.y + 4);
             }
           } else {
             moveX = -dirX * baseSpd * 2.0;
             moveZ = -dirZ * baseSpd * 2.0;
-            targetY = Math.max(24, c.y + 18);
+            targetY = battleEngine.noFlyMode ? 0 : Math.max(24, c.y + 18);
           }
           if (trail && !c._didWhipThisStrike && c.meleePhase >= 0.18 && c.meleePhase <= 0.86) trail.activeTimer = 0.42;
           const reachBonus = (isSpin360 ? 28 : (isThrust ? 22 : 0)) + 24;
@@ -20636,11 +20648,11 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       } else if (c.aiState === 'SHIELD_GUARD') {
         moveX = -(dx / dist) * baseSpd * 0.28;
         moveZ = -(dz / dist) * baseSpd * 0.28;
-        targetY = c.y > 40 ? c.y : 0;
+        targetY = (!battleEngine.noFlyMode && c.y > 40) ? c.y : 0;
         if (hasBallisticPrimary && c.fireCooldown <= 0) _firePrimaryWeapon(c, target);
       } else if (c.aiState === 'SPECIAL_ULTIMATE') {
         moveX = 0; moveZ = 0;
-        targetY = c.y > 40 ? c.y : 22;
+        targetY = (!battleEngine.noFlyMode && c.y > 40) ? c.y : (battleEngine.noFlyMode ? 0 : 22);
       }
 
       if (c.ballisticCooldown <= 0 && c.aiState !== 'STAGGERED') {
@@ -20677,7 +20689,10 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       const GRAV = -640.0;
       c.vy = Number.isFinite(c.vy) ? c.vy : 0;
       let thrustAy = 0;
-      if (c.aiState === 'AERIAL_SOAR' || (c.aiState === 'MELEE_RUSH' && targetY > 20)) {
+      if (battleEngine.noFlyMode) {
+        targetY = 0;
+        if (c.y > 0) c.vy = Math.min(c.vy, -140);
+      } else if (c.aiState === 'AERIAL_SOAR' || (c.aiState === 'MELEE_RUSH' && targetY > 20)) {
         const maxLift = (c.mods.hasDorsalAero ? 1020 : 940) / Math.sqrt(mass);
         thrustAy = Math.max(0, Math.min(maxLift, (targetY - c.y) * 6.8 - c.vy * 4.4 - GRAV));
       } else if (c.aiState === 'BOOST_SKATE' || c.aiState === 'MELEE_RUSH') {
@@ -20687,7 +20702,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         thrustAy = Math.max(0, Math.min(1080, (targetY - c.y) * 12.0 - c.vy * 5.0 - GRAV));
       }
       c.vy += (GRAV + thrustAy) * dt;
-      c.vy = Math.max(-680, Math.min(c.aiState === 'AERIAL_SOAR' ? 320 : 540, c.vy));
+      c.vy = Math.max(-680, Math.min(battleEngine.noFlyMode ? 0 : (c.aiState === 'AERIAL_SOAR' ? 320 : 540), c.vy));
       c.y += c.vy * dt;
       if (c.y <= 0) {
         const impactVy = Math.abs(c.vy);
@@ -22259,6 +22274,18 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       else enterBattleRoyale();
     });
     document.getElementById('btn-battle-special')?.addEventListener('click', triggerBattleSpecialBarrage);
+    document.getElementById('btn-battle-nofly')?.addEventListener('click', (e) => {
+      battleEngine.noFlyMode = !battleEngine.noFlyMode;
+      e.currentTarget.classList.toggle('active', battleEngine.noFlyMode);
+      e.currentTarget.classList.toggle('nofly-on', battleEngine.noFlyMode);
+      if (battleEngine.noFlyMode) {
+        battleEngine.combatants?.forEach(c => {
+          if (c.alive && c.aiState === 'AERIAL_SOAR') { c.aiState = 'GROUND_STRIDE'; c.stateTimer = 0.6; }
+          if (c.alive && c.y > 0) c.vy = Math.min(c.vy || 0, -240);
+        });
+      }
+      showToast(battleEngine.noFlyMode ? '🚫 NO-FLY ON — Semua unit bertarung di darat (Dilarang Terbang)!' : '🚀 NO-FLY OFF — Unit bebas terbang & bermanuver di udara');
+    });
     document.getElementById('btn-battle-slowmo')?.addEventListener('click', (e) => {
       battleEngine.slowMo = !battleEngine.slowMo;
       e.currentTarget.classList.toggle('active', battleEngine.slowMo);
@@ -22441,7 +22468,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       c.kiteCooldown = 1.50;
       c.orbitRadius = 960 + Math.random() * 520;
       c.orbitAngle = Math.atan2(c.z + dir.z * 520, c.x + dir.x * 520);
-      if (c.boostEnergy >= 44 && airborneCount < 2 && (threat.isRushingMe || threat.dist < 350) && Math.random() < 0.36) {
+      if (!battleEngine.noFlyMode && c.boostEnergy >= 44 && airborneCount < 2 && (threat.isRushingMe || threat.dist < 350) && Math.random() < 0.36) {
         c.aiState = 'AERIAL_SOAR';
         c.stateTimer = 2.6 + Math.random() * 1.0;
         c.flightAlt = 175 + Math.random() * 135;
