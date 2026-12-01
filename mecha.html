@@ -13436,6 +13436,7 @@ function buildPackPBRMaterial(node, unitId = state.activeUnitId) {
           const isBunker = /(bunker|pile)/.test(txt);
           const isLance = /(lance|spear|naginata|glaive|pike)/.test(txt);
           const isHeavyAxe = /(axe|tomahawk|hawk|halberd|scythe|hammer|mace|cleaver)/.test(txt);
+          const isThrowRocket = isBunker || (isLance && /(kinetic|fin-nozzle|bunker|breach|piercer|sturm|faust|rocket)/.test(txt));
           const sub = isBunker ? 'pile_bunker' : (isLance ? 'lance' : (isHeavyAxe ? 'axe_heavy' : 'saber'));
           stats.meleeMult = isBunker ? 1.58 : (isHeavyAxe ? 1.52 : 1.46);
           stats.shieldPierce = isBunker ? 0.68 : (isHeavyAxe ? 0.58 : 0.50);
@@ -13444,16 +13445,18 @@ function buildPackPBRMaterial(node, unitId = state.activeUnitId) {
           stats.firepowerDelta = 0.08;
           return {
             slotGroup: sg,
-            roleBadge: isBunker ? 'PILE BUNKER BREACHER' : (isLance ? 'CQC ASSAULT LANCE' : (isHeavyAxe ? 'HEAVY MELEE CHOPPER' : 'CQC MELEE BLADE')),
-            hudTag: isBunker ? 'PILE BUNKER' : (isLance ? 'LANCE THRUST' : (isHeavyAxe ? 'HEAVY AXE' : 'MELEE 2.1x')),
-            pros: [`+${Math.round((stats.meleeMult - 1) * 100)}% Melee`, `${Math.round(stats.shieldPierce * 100)}% Shield Pierce`, '+Rush Speed'],
-            cons: ['Zero Ranged Primary Fire (Must Close Gap)'],
-            effect: isBunker
-              ? 'Explosive hydraulic Pile Bunker punctures shields (68% pierce) with brutal Stinger Thrust stagger!'
-              : (isLance ? 'Long-reach thrusting polearm specializing in Stinger Thrusts & 360 Cyclone sweeps.'
-                : (isHeavyAxe ? 'Heavy wide-arc overhead axe/scythe chops & Helm-Breaker slams.'
-                  : 'Agile 8-style kenjutsu saber combos (Cyclone 360, X-Slash, Helm-Breaker, Backhand).')),
-            flags: { weaponType: 'melee', meleeSubStyle: sub, isMeleePrimary: true, hasHandMegaBeam: false },
+            roleBadge: isThrowRocket ? 'THROWABLE ROCKET LANCE' : (isBunker ? 'PILE BUNKER BREACHER' : (isLance ? 'CQC ASSAULT LANCE' : (isHeavyAxe ? 'HEAVY MELEE CHOPPER' : 'CQC MELEE BLADE'))),
+            hudTag: isThrowRocket ? 'THROW ROCKET' : (isBunker ? 'PILE BUNKER' : (isLance ? 'LANCE THRUST' : (isHeavyAxe ? 'HEAVY AXE' : 'MELEE 2.1x'))),
+            pros: isThrowRocket ? ['Throws as Explosive Rocket (~2,150 HP)', '+Melee Backup -> Default Weapon', '+Rush Speed'] : [`+${Math.round((stats.meleeMult - 1) * 100)}% Melee`, `${Math.round(stats.shieldPierce * 100)}% Shield Pierce`, '+Rush Speed'],
+            cons: ['Zero Gunfire (Must Close or Throw)'],
+            effect: isThrowRocket
+              ? 'Handheld rocket-profile warhead weapon: launches from hand with blazing yellow exhaust for massive HP damage, then reverts to default weapon!'
+              : (isBunker
+                ? 'Explosive hydraulic Pile Bunker punctures shields (68% pierce) with brutal Stinger Thrust stagger!'
+                : (isLance ? 'Long-reach thrusting polearm specializing in Stinger Thrusts & 360 Cyclone sweeps.'
+                  : (isHeavyAxe ? 'Heavy wide-arc overhead axe/scythe chops & Helm-Breaker slams.'
+                    : 'Agile 8-style kenjutsu saber combos (Cyclone 360, X-Slash, Helm-Breaker, Backhand).'))),
+            flags: { weaponType: 'melee', meleeSubStyle: sub, isMeleePrimary: true, hasHandMegaBeam: false, hasThrowableHandRocket: isThrowRocket },
             stats
           };
         }
@@ -13807,6 +13810,7 @@ function buildPackPBRMaterial(node, unitId = state.activeUnitId) {
           mods.weaponType = 'melee';
           mods.isMeleePrimary = true;
           mods.hasHandMegaBeam = false;
+          if (isLance) mods.hasThrowableHandRocket = true;
           mods.meleeSubStyle = isLance ? 'pile_bunker' : (isGlaive ? 'lance' : (isAxe ? 'axe_heavy' : 'saber'));
         } else if (/(sniper_bore|sniper_receiver|rail_coil|rail_plasma)/.test(ns)) {
           mods.weaponType = 'railgun'; mods.isMeleePrimary = false; mods.hasHandMegaBeam = true;
@@ -15253,6 +15257,7 @@ function _inspectMountedLoadoutForCombat(unitCtx, base) {
     meleeSubStyle: 'saber',
     isMeleePrimary: base.stockWeaponType === 'melee' || base.stockWeaponType === 'melee_whip',
     hasHandMegaBeam: false,
+    hasThrowableHandRocket: false,
     hasShield: base.stockHasShield,
     hasForearmShield: base.stockHasShield && unitCtx?.id !== 'enemy_zaku',
     hasLeftHandMelee: unitCtx?.id === 'enemy_zaku',
@@ -15309,6 +15314,7 @@ function _inspectMountedLoadoutForCombat(unitCtx, base) {
       if (f.meleeSubStyle !== undefined) mods.meleeSubStyle = f.meleeSubStyle;
       if (f.isMeleePrimary !== undefined) mods.isMeleePrimary = f.isMeleePrimary;
       if (f.hasHandMegaBeam !== undefined) mods.hasHandMegaBeam = f.hasHandMegaBeam;
+      if (f.hasThrowableHandRocket !== undefined) mods.hasThrowableHandRocket = f.hasThrowableHandRocket;
       for (const k of [
         'hasShield', 'hasForearmShield', 'hasGatlingShield', 'hasRotaryShield', 'hasShieldMissiles', 'hasRamShield',
         'hasShoulderMissiles', 'hasShoulderBeams', 'hasShoulderBazooka', 'hasShoulderShield', 'hasShoulderAutocannon',
@@ -17214,11 +17220,11 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         c.stateTimer = 4.4; c.meleePhase = 0; c.meleeHitDone = false; c.meleeHit2Done = false;
       };
 
-      // 1. Hand Weapon Special (strictly obeys equipped hand weapon type & real muzzle bore on ALL 4 units!)
+      // 1. Hand Weapon Special (strictly obeys equipped hand weapon: melee NEVER shoots phantom beams/bullets!)
       if (isHandMelee) {
-        const muz = _getMuzzleWorldPos(c, _bV2), tgtP = _bV3.set(target.x, target.y + 98 * target.unitCtx.heightScale, target.z);
-        const pal = c.id === 'enemy_gouf' ? 'cyan' : (c.id === 'enemy_zaku' ? 'gold' : 'pink');
-        _spawnBeamBolt(c.idx, target.idx, muz, tgtP, { palette: pal, dmg: 265, impact: 28, isRail: true, isSpecial: true, widthScale: 1.35, lenScale: 1.55, speed: 1220, pitch: 0.92 });
+        if (c.mods?.hasThrowableHandRocket && !c.handRocketThrown && typeof _throwHandheldRocket === 'function') {
+          _throwHandheldRocket(c, target);
+        }
         _startOverchargedMelee('HYPER SABER OVERDRIVE');
       } else if (isHandMega) {
         if (!c.mods?.hasHandMegaBeam && wt === 'bazooka') {
@@ -17281,6 +17287,9 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
     }
 
     function _firePrimaryWeapon(c, target) {
+      if (c.mods?.hasThrowableHandRocket && !c.handRocketThrown && battleEngine.roundTime > 0.9 && typeof _throwHandheldRocket === 'function') {
+        if (_throwHandheldRocket(c, target)) { c.fireCooldown = 1.25; return; }
+      }
       const muz = _getMuzzleWorldPos(c, _bV1).clone();
       const tgt = _bV2.set(target.x, target.y + (94 + (Math.random() - 0.5) * 20) * target.unitCtx.heightScale, target.z).clone();
       const wt = c.mods.weaponType;
@@ -17346,33 +17355,28 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         c.fireCooldown = 0.96;
       } else if (wt === 'melee_whip') {
         const d = Math.hypot(target.x - c.x, target.z - c.z);
-        if (c.aiState !== 'SHIELD_GUARD' && d <= 235 && Math.abs(target.y - c.y) <= 145 && Math.random() < 0.44) {
+        if (c.aiState !== 'SHIELD_GUARD' && d <= 235 && Math.abs(target.y - c.y) <= 145) {
           c.actionTag = 'HEAT ROD';
           _triggerElectricWhip(c, target);
           _applyCombatHit(c, target, 245, 28, tgt, { explosionScale: 0.95 });
           c.fireCooldown = 0.88;
         } else {
-          c.actionTag = '75MM VULCAN';
-          for (let b = 0; b < 4; b++) _spawnBallisticTracer(c.idx, target.idx, muz, tgt, 52);
-          c.fireCooldown = 0.30;
-          if (d < 460 && c.aiState !== 'MELEE_RUSH' && c.aiState !== 'STAGGERED' && c.aiState !== 'SHIELD_GUARD' && Math.random() < 0.42) {
+          c.actionTag = 'HEAT SABER CHARGE!';
+          c.fireCooldown = 0.65;
+          if (c.aiState !== 'MELEE_RUSH' && c.aiState !== 'STAGGERED' && c.aiState !== 'SHIELD_GUARD' && c.boostEnergy > 14 && Math.random() < 0.72) {
             if (typeof _pickNextMeleeSlashStyle === 'function') _pickNextMeleeSlashStyle(c);
-            c.aiState = 'MELEE_RUSH'; c.meleeStage = 'APPROACH'; c.meleeApproachTimer = 2.4; c.stateTimer = 3.8; c.meleePhase = 0; c.meleeHitDone = false; c.meleeHit2Done = false;
+            c.aiState = 'MELEE_RUSH'; c.meleeStage = 'APPROACH'; c.meleeApproachTimer = 2.6; c.stateTimer = 4.0; c.meleePhase = 0; c.meleeHitDone = false; c.meleeHit2Done = false;
           }
         }
       } else if (wt === 'melee') {
         const dMel = Math.hypot(target.x - c.x, target.z - c.z);
-        if (dMel > 220) {
-          const hp = _getNamedBoneAnchor(c, 'head_vulcan', 164, 14, _bV3).clone();
-          for (let v = 0; v < 4; v++) _spawnBallisticTracer(c.idx, target.idx, hp, tgt, 46);
-          c.actionTag = 'SABER CHARGE!';
-        } else c.actionTag = 'SABER DUEL!';
-        if (c.aiState !== 'MELEE_RUSH' && c.aiState !== 'STAGGERED' && c.aiState !== 'SHIELD_GUARD' && c.boostEnergy > 14 && Math.random() < 0.80) {
+        c.actionTag = dMel > 220 ? 'SABER CHARGE!' : 'SABER DUEL!';
+        if (c.aiState !== 'MELEE_RUSH' && c.aiState !== 'STAGGERED' && c.aiState !== 'SHIELD_GUARD' && c.boostEnergy > 14 && Math.random() < 0.85) {
           if (typeof _pickNextMeleeSlashStyle === 'function') _pickNextMeleeSlashStyle(c);
           c.aiState = 'MELEE_RUSH'; c.meleeStage = 'APPROACH'; c.meleeApproachTimer = 2.8;
           c.stateTimer = 4.2; c.meleePhase = 0; c.meleeHitDone = false; c.meleeHit2Done = false;
         }
-        c.fireCooldown = 0.68;
+        c.fireCooldown = 0.62;
       } else {
         c.actionTag = 'BEAM RIFLE';
         const pal = c.id === 'enemy_sazabi' ? 'emerald' : (c.id === 'enemy_gouf' ? 'cyan' : 'pink');
@@ -17440,9 +17444,6 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       if (c.id === 'enemy_sazabi' && !c.mods.hasDorsalMissiles && !c.mods.hasDorsalArtillery && !c.mods.hasDorsalFunnels && !c.mods.hasDorsalAero) {
         actions.push(() => { c.actionTag = 'PUNUK ROCKETS'; if (c.zoneAnim) c.zoneAnim.dorsal_pack = 1.0; _queueItanoSalvo(c.idx, target.idx, 'sazabi_punuk_rockets', 6, false); });
         actions.push(() => { c.actionTag = '3 FUNNELS'; if (c.zoneAnim) c.zoneAnim.dorsal_pack = 1.0; _launchOrbitFunnels(c, target.idx, 3, 'emerald'); });
-      }
-      if (c.id === 'vanguard_rx' && !c.mods.hasHeadBeam && !c.mods.hasHeadVulcan) {
-        actions.push(() => { c.actionTag = '60MM VULCANS'; const hp = _getNamedBoneAnchor(c, 'head_vulcan', 164, 14, _bV1).clone(); for (let v = 0; v < 5; v++) _spawnBallisticTracer(c.idx, target.idx, hp, tgt, 42); });
       }
       if (c.mods.hasDorsalMissiles) actions.push(() => { c.actionTag = 'DORSAL ROCKETS'; if (c.zoneAnim) c.zoneAnim.dorsal_pack = 1.0; _queueItanoSalvo(c.idx, target.idx, 'dorsal_pack', 6, false); });
       if (c.mods.hasDorsalFunnels) actions.push(() => { c.actionTag = 'ORBIT BITS'; if (c.zoneAnim) c.zoneAnim.dorsal_pack = 1.0; _launchOrbitFunnels(c, target.idx, 3, 'cyan'); });
@@ -20886,7 +20887,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
 
           const scores = {};
           scores.GROUND_STRIDE = 0.72 + (1.0 - energyFrac) * 0.36 + (dist >= prefMin && dist <= prefMax * 1.6 ? 0.14 : 0.0) + (wasAir ? 0.32 : 0.0) - (prevState === 'GROUND_STRIDE' ? 0.16 : 0.0) - (tooCloseRanged ? 0.24 : 0.0);
-          scores.BOOST_SKATE = energyFrac > 0.20 ? (0.58 + (dist > prefMax ? 0.22 : 0.0) + (tooCloseRanged ? 0.44 : 0.0) + (c.mods.hasLegThrusters ? 0.22 : 0.0) - (prevState === 'BOOST_SKATE' ? 0.18 : 0.0)) : -2.0;
+          scores.BOOST_SKATE = (!battleEngine.noFlyMode && energyFrac > 0.20) ? (0.58 + (dist > prefMax ? 0.22 : 0.0) + (tooCloseRanged ? 0.44 : 0.0) + (c.mods.hasLegThrusters ? 0.22 : 0.0) - (prevState === 'BOOST_SKATE' ? 0.18 : 0.0)) : -9.0;
           const maxFlyers = (c.mods.hasDorsalAero || tooCloseRanged) ? 2 : 1;
           scores.AERIAL_SOAR = (!battleEngine.noFlyMode && energyFrac >= (tooCloseRanged ? 0.44 : 0.58) && airborneCount < maxFlyers && !wasAir)
             ? (0.34 + (tooCloseRanged ? 0.28 : 0.0) + (c.mods.hasDorsalAero ? 0.26 : 0.0) + (c.id === 'enemy_sazabi' ? 0.08 : 0.0) + Math.max(0, energyFrac - 0.55) * 0.35) : -9.0;
@@ -20951,12 +20952,14 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         targetY = 0;
         if (c.fireCooldown <= 0) _firePrimaryWeapon(c, target);
       } else if (c.aiState === 'BOOST_SKATE') {
-        if (!hasMelee && typeof _computeRangedKiteMove === 'function' && _computeRangedKiteMove(c, closeThreat, baseSpd * 1.95, kiteVec)) {
+        if (battleEngine.noFlyMode) { c.aiState = 'GROUND_STRIDE'; c.stateTimer = 1.0; }
+        const skMult = battleEngine.noFlyMode ? 0.95 : 1.85;
+        if (!hasMelee && typeof _computeRangedKiteMove === 'function' && _computeRangedKiteMove(c, closeThreat, baseSpd * (battleEngine.noFlyMode ? 1.05 : 1.95), kiteVec)) {
           moveX = kiteVec.x; moveZ = kiteVec.z;
         } else if (dist < 240) {
-          moveX = -(dx / dist) * baseSpd * 1.45; moveZ = -(dz / dist) * baseSpd * 1.45;
+          moveX = -(dx / dist) * baseSpd * (battleEngine.noFlyMode ? 0.78 : 1.45); moveZ = -(dz / dist) * baseSpd * (battleEngine.noFlyMode ? 0.78 : 1.45);
         } else {
-          const toX = slotX - c.x, toZ = slotZ - c.z, toD = Math.hypot(toX, toZ) || 1, skateSpd = baseSpd * 1.85;
+          const toX = slotX - c.x, toZ = slotZ - c.z, toD = Math.hypot(toX, toZ) || 1, skateSpd = baseSpd * skMult;
           moveX = (toX / toD) * skateSpd; moveZ = (toZ / toD) * skateSpd;
         }
         targetY = battleEngine.noFlyMode ? 0 : (18 + Math.sin(elapsed * 4.5 + c.idx) * 4.5);
@@ -20983,10 +20986,10 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
           c.meleePhase = 0;
           if (trail) trail.activeTimer = 0;
           c.meleeApproachTimer = (c.meleeApproachTimer || 2.6) - dt;
-          const rushSpd = baseSpd * 4.25;
+          const rushSpd = baseSpd * (battleEngine.noFlyMode ? 1.68 : 4.25);
           moveX = dirX * rushSpd;
           moveZ = dirZ * rushSpd;
-          targetY = Math.max(8, target.y + 4);
+          targetY = battleEngine.noFlyMode ? 0 : Math.max(8, target.y + 4);
           if (dist <= engageDist && Math.abs(target.y - c.y) <= 145) {
             const doWhip = Boolean(c.pendingWhipOverdrive) || (isWhip && Math.random() < 0.42);
             c._didWhipThisStrike = doWhip;
@@ -21165,7 +21168,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       const azW = (c.vz - prevVz) / Math.max(0.008, dt);
       const localFwdAcc = axW * fwdX + azW * fwdZ;
       const localSideAcc = axW * rightX + azW * rightZ;
-      const isAirOrBoost = (c.aiState === 'AERIAL_SOAR' || c.aiState === 'BOOST_SKATE' || c.aiState === 'MELEE_RUSH' || c.y > 16);
+      const isAirOrBoost = !battleEngine.noFlyMode && (c.aiState === 'AERIAL_SOAR' || c.aiState === 'BOOST_SKATE' || c.aiState === 'MELEE_RUSH' || c.y > 16);
       const desiredPitch = isAirOrBoost
         ? Math.max(-0.22, Math.min(0.34, (localFwdSpd / 460) * 0.22 + localFwdAcc * 0.00028 - c.vy * 0.00038))
         : Math.max(-0.10, Math.min(0.10, localFwdAcc * 0.00018));
@@ -21203,7 +21206,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       // Update AMBAC Boost Jet Plumes, Exhaust Smoke & Contrails STRICTLY from ACTUAL 3D Booster Nozzle Bells ("corong roket")!
       const plume = battleEngine.vfx.jetPlumes[c.idx];
       if (plume) {
-        const showPlume = isAirOrBoost || c.y > 14;
+        const showPlume = !battleEngine.noFlyMode && (isAirOrBoost || c.y > 14);
         plume.left.visible = showPlume;
         plume.right.visible = showPlume;
         const leftNozzle = _bV4.set(0, 0, 0), rightNozzle = _bV5.set(0, 0, 0);
@@ -21369,7 +21372,8 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         if (mb?.mat?.uniforms?.uTime) mb.mat.uniforms.uTime.value = elapsed;
       });
 
-      // Process staggered ripple missile queue
+      // Process staggered ripple missile queue & thrown handheld rocket weapons
+      if (typeof _updateThrownHandRockets === 'function') _updateThrownHandRockets(dt, elapsed);
       for (let i = battleEngine.rippleQueue.length - 1; i >= 0; i--) {
         const item = battleEngine.rippleQueue[i];
         item.delay -= dt;
@@ -22217,6 +22221,177 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
     }
 
     // =========================================================================
+    // K. THROWABLE HANDHELD ROCKET WEAPON (THROW -> YELLOW ROCKET -> BIG BLAST -> DEFAULT WEAPON)
+    // =========================================================================
+    const _thrownHandRockets = [];
+    const _thrFlameGeo = new THREE.ConeGeometry(5.4, 42, 8, 1, true);
+    _thrFlameGeo.rotateX(-Math.PI * 0.5);
+    _thrFlameGeo.translate(0, 0, -21);
+    const _thrFlameMat = new THREE.MeshBasicMaterial({
+      color: 0xfde047, transparent: true, opacity: 0.96,
+      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+    });
+    const _thrGlowSphereGeo = new THREE.SphereGeometry(12.5, 10, 8);
+    const _thrGlowSphereMat = new THREE.MeshBasicMaterial({
+      color: 0xfacc15, transparent: true, opacity: 0.56,
+      blending: THREE.AdditiveBlending, depthWrite: false
+    });
+
+    function _clearThrownHandRockets() {
+      const vfxGroup = battleEngine.vfx?.group;
+      while (_thrownHandRockets.length > 0) {
+        const r = _thrownHandRockets.pop();
+        if (r?.grp && vfxGroup) vfxGroup.remove(r.grp);
+      }
+    }
+
+    function _revertCombatantToDefaultWeapon(c) {
+      if (!c || !c.unitCtx) return;
+      const u = c.unitCtx, rig = u.kinematicRig;
+      const auxCont = u.socketRig?.aux_weapon?.payloadContainer;
+      if (auxCont) auxCont.visible = false;
+      const isStockSaber = !!rig?.nativeRightWeaponMeshes?.some(m => (m.name || '').toLowerCase().includes('rx78_stock_saber_'));
+      rig?.nativeRightWeaponMeshes?.forEach(m => { if (m) m.visible = true; });
+      if (rig?.backpackSaberHilts?.r) {
+        const hasDorsal = Boolean(u.socketRig?.dorsal_pack?.payloadContainer?.visible && u.socketRig.dorsal_pack.payloadContainer.children.length > 0);
+        rig.backpackSaberHilts.r.visible = !isStockSaber && !hasDorsal;
+      }
+      c.mods.hasThrowableHandRocket = false;
+      c.mods.weaponType = c.base.stockWeaponType;
+      c.mods.isMeleePrimary = (c.base.stockWeaponType === 'melee' || c.base.stockWeaponType === 'melee_whip');
+      c.mods.hasHandMegaBeam = false;
+      c.mods.meleeSubStyle = 'saber';
+      c.mods.hasMeleeWeapon = Boolean(c.base.stockMelee || c.mods.hasWaistMelee || c.mods.hasRamShield || c.mods.hasLegRam);
+      c._barrelAxisCache = null; c._gunMuzzleCache = null;
+      c.actionTag = 'DEFAULT WEAPON!';
+      if (c.alive) {
+        _spawnCombatCallout(_bV4.set(c.x, c.y + 168 * (u.heightScale || 1), c.z), '↩ DEFAULT WEAPON!', 'special');
+      }
+    }
+
+    function _throwHandheldRocket(c, target) {
+      const vfxGroup = battleEngine.vfx?.group;
+      if (!c || !c.alive || !c.mods?.hasThrowableHandRocket || c.handRocketThrown || !vfxGroup) return false;
+      const u = c.unitCtx, hs = u?.heightScale || 1.0;
+      const auxCont = u?.socketRig?.aux_weapon?.payloadContainer;
+      const startPos = new THREE.Vector3();
+      if (auxCont && _getFastWorldCenter(auxCont, startPos) && _isAnchorNearCombatant(c, startPos)) {
+        // exact hand weapon position
+      } else {
+        startPos.set(c.x + Math.sin(c.yaw) * 26 * hs, c.y + 118 * hs, c.z + Math.cos(c.yaw) * 26 * hs);
+      }
+
+      c.handRocketThrown = true;
+      c.actionTag = 'ROCKET THROW!';
+      c.weaponRecoil = 1.1;
+
+      const grp = new THREE.Group();
+      grp.position.copy(startPos);
+      if (auxCont && auxCont.children.length > 0) {
+        const clone = auxCont.clone(true);
+        auxCont.updateWorldMatrix(true, false);
+        auxCont.getWorldScale(_bScale);
+        clone.visible = true;
+        clone.position.set(0, 0, 0);
+        clone.rotation.set(Math.PI * 0.5, 0, 0);
+        clone.scale.copy(_bScale);
+        grp.add(clone);
+      } else {
+        const fb = new THREE.Mesh(new THREE.ConeGeometry(5, 42, 8), new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xfde047, emissiveIntensity: 3.0 }));
+        fb.rotation.x = Math.PI * 0.5;
+        grp.add(fb);
+      }
+      const flame = new THREE.Mesh(_thrFlameGeo, _thrFlameMat);
+      flame.position.set(0, 0, -14 * hs);
+      grp.add(flame);
+      const aura = new THREE.Mesh(_thrGlowSphereGeo, _thrGlowSphereMat);
+      aura.position.set(0, 0, -6 * hs);
+      grp.add(aura);
+      const pl = new THREE.PointLight(0xfde047, 32, 340, 1.4);
+      pl.position.set(0, 0, -10 * hs);
+      grp.add(pl);
+      vfxGroup.add(grp);
+
+      if (auxCont) auxCont.visible = false;
+
+      const tgtPos = target
+        ? new THREE.Vector3(target.x, target.y + 92 * (target.unitCtx?.heightScale || 1), target.z)
+        : new THREE.Vector3(c.x + Math.sin(c.yaw) * 450, c.y + 92, c.z + Math.cos(c.yaw) * 450);
+      const dir = tgtPos.clone().sub(startPos).normalize();
+      dir.y += 0.24;
+      dir.normalize();
+
+      _thrownHandRockets.push({
+        grp, pos: startPos.clone(), vel: dir.multiplyScalar(820),
+        attackerIdx: c.idx, targetIdx: target ? target.idx : -1,
+        age: 0, maxAge: 2.6, dmg: 2400, impact: 64, trailAcc: 0
+      });
+      c.animCtrl?.playOneShot('LeftHand_Axe_Chop', 0.92);
+      _spawnCombatCallout(_bV4.set(c.x, c.y + 168 * hs, c.z), '🚀 ROCKET THROW!', 'special');
+      _spawnMuzzleFlash(startPos, 1.45);
+      battleAudio?.playRocketLaunch();
+      return true;
+    }
+
+    function _updateThrownHandRockets(dt, elapsed) {
+      const vfxGroup = battleEngine.vfx?.group;
+      for (let i = _thrownHandRockets.length - 1; i >= 0; i--) {
+        const r = _thrownHandRockets[i];
+        r.age += dt;
+        const tgt = r.targetIdx >= 0 ? battleEngine.combatants?.[r.targetIdx] : null;
+        if (tgt && tgt.alive) {
+          const tgtP = _bV2.set(tgt.x, tgt.y + 92 * (tgt.unitCtx?.heightScale || 1), tgt.z);
+          const toTgt = _bV3.subVectors(tgtP, r.pos);
+          const dTgt = toTgt.length();
+          if (dTgt > 1) {
+            toTgt.multiplyScalar(840 / dTgt);
+            r.vel.lerp(toTgt, Math.min(1, dt * 6.5));
+          }
+        } else {
+          r.vel.y -= 180 * dt;
+        }
+        r.pos.addScaledVector(r.vel, dt);
+        r.grp.position.copy(r.pos);
+        r.grp.lookAt(_bV1.copy(r.pos).add(r.vel));
+
+        r.trailAcc += dt;
+        if (r.trailAcc >= 0.028) {
+          r.trailAcc = 0;
+          _spawnSparks(r.pos, 3, _bUp, 0.45);
+          _spawnSmoke(r.pos, 1, 0.85);
+        }
+
+        let hitTarget = null;
+        if (tgt && tgt.alive) {
+          const tPos = _bV2.set(tgt.x, tgt.y + 92 * (tgt.unitCtx?.heightScale || 1), tgt.z);
+          if (r.pos.distanceTo(tPos) <= (tgt.hitboxRadius || 26) + 28) hitTarget = tgt;
+        }
+        const hitFloor = (r.pos.y <= 8);
+        if (hitTarget || hitFloor || r.age >= r.maxAge) {
+          if (!hitTarget) {
+            let bestD = 240;
+            for (const o of (battleEngine.combatants || [])) {
+              if (!o.alive || o.idx === r.attackerIdx) continue;
+              const d = Math.hypot(o.x - r.pos.x, o.z - r.pos.z);
+              if (d < bestD) { bestD = d; hitTarget = o; }
+            }
+          }
+          _spawnExplosion(r.pos, 2.25, true);
+          _spawnShockRing(r.pos, 158, 0xfacc15, _bUp);
+          _spawnSparks(r.pos, 32, _bUp, 1.55);
+          _spawnArmorDebris(r.pos, 12, 1.25, [0xfde047, 0xf97316, 0x475569]);
+          _addTrauma(0.42);
+          const att = battleEngine.combatants?.[r.attackerIdx];
+          if (hitTarget && hitTarget.alive && att) {
+            _applyCombatHit(att, hitTarget, r.dmg, r.impact, r.pos.clone(), { explosionScale: 2.2 });
+          }
+          if (vfxGroup) vfxGroup.remove(r.grp);
+          _thrownHandRockets.splice(i, 1);
+          if (att) _revertCombatantToDefaultWeapon(att);
+        }
+      }
+    }
+    // =========================================================================
     // J. MAIN LOOP ENTRY, ROUND RESET, ENTER / EXIT / REMATCH CONTROLLERS
     // =========================================================================
     function _resetAllBattleVFXPools() {
@@ -22274,6 +22449,13 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         u._battleBrokenMeshes.forEach(m => { if (m) m.visible = true; });
         u._battleBrokenMeshes.length = 0;
       }
+      const auxCont = u.socketRig?.aux_weapon?.payloadContainer;
+      if (auxCont) auxCont.visible = true;
+      const hasAuxWep = Boolean(auxCont && auxCont.children.length > 0);
+      if (Array.isArray(u.kinematicRig?.nativeRightWeaponMeshes)) {
+        u.kinematicRig.nativeRightWeaponMeshes.forEach(m => { if (m) m.visible = !hasAuxWep; });
+      }
+      if (typeof _clearThrownHandRockets === 'function') _clearThrownHandRockets();
       // Guarantee core stock backpack is ALWAYS visible whenever no modular dorsal_pack is mounted!
       const dpCont = u.socketRig?.dorsal_pack?.payloadContainer;
       const hasVisibleDorsal = Boolean(dpCont && dpCont.visible && dpCont.children.length > 0);
@@ -22730,7 +22912,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       e.currentTarget.classList.toggle('nofly-on', battleEngine.noFlyMode);
       if (battleEngine.noFlyMode) {
         battleEngine.combatants?.forEach(c => {
-          if (c.alive && c.aiState === 'AERIAL_SOAR') { c.aiState = 'GROUND_STRIDE'; c.stateTimer = 0.6; }
+          if (c.alive && (c.aiState === 'AERIAL_SOAR' || c.aiState === 'BOOST_SKATE')) { c.aiState = 'GROUND_STRIDE'; c.stateTimer = 0.6; }
           if (c.alive && c.y > 0) c.vy = Math.min(c.vy || 0, -240);
         });
       }
@@ -22927,7 +23109,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         c.animCtrl?.playOneShot('Takeoff_Launch', 0.92);
         _spawnShockRing(_bV1.set(c.x, Math.max(2, c.y + 2), c.z), 78, 0x38bdf8, _bUp);
         battleAudio?.playThrusterBoost();
-      } else if (c.boostEnergy >= 16) {
+      } else if (!battleEngine.noFlyMode && c.boostEnergy >= 16) {
         c.aiState = 'BOOST_SKATE';
         c.stateTimer = 1.9 + Math.random() * 0.8;
         c.vx = dir.x * 450; c.vz = dir.z * 450;
@@ -22937,9 +23119,9 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       } else {
         c.aiState = 'GROUND_STRIDE';
         c.stateTimer = 1.55;
-        c.vx = dir.x * 270; c.vz = dir.z * 270;
-        c.actionTag = 'BACKSTEP KITE';
-        if (c.y <= 3.0) c.animCtrl?.playOneShot('Dodge_Back_Hop', 0.92);
+        c.vx = dir.x * 235; c.vz = dir.z * 235;
+        c.actionTag = battleEngine.noFlyMode ? 'FOOT EVADE' : 'BACKSTEP KITE';
+        if (c.y <= 3.0 && !battleEngine.noFlyMode) c.animCtrl?.playOneShot('Dodge_Back_Hop', 0.92);
       }
       return true;
     }
@@ -22987,8 +23169,8 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         const cp = _getNamedBoneAnchor(c, 'chest', 132, 18, _bV1).clone();
         for (let v = 0; v < 3; v++) _spawnBallisticTracer(c.idx, target.idx, cp, tgt, 34);
       }
-      if (c.mods.hasHeadVulcan || (c.id === 'vanguard_rx' && !c.mods.hasHeadBeam)) {
-        const hp = c.mods.hasHeadVulcan ? _getZoneMountPos(c, 'head_sensor', 0, _bV1).clone() : _getNamedBoneAnchor(c, 'head_vulcan', 164, 14, _bV1).clone();
+      if (c.mods.hasHeadVulcan) {
+        const hp = _getZoneMountPos(c, 'head_sensor', 0, _bV1).clone();
         for (let v = 0; v < 3; v++) _spawnBallisticTracer(c.idx, target.idx, hp, tgt, 28);
       }
     }
@@ -23797,6 +23979,20 @@ window.__mechaDebug = {
     if (!tc) return;
     if (typeof toggleRun === 'boolean') tc.toggleRun = toggleRun;
     tc.keysPressed = { ...keys };
+  },
+  getBattleVfxCounts: () => {
+    const vfx = battleEngine.vfx;
+    return vfx ? {
+      tracers: vfx.tracers.filter(x => x.active).length,
+      beams: vfx.beams.filter(x => x.active).length,
+      missiles: vfx.missiles.filter(x => x.active).length,
+      thrownRockets: typeof _thrownHandRockets !== 'undefined' ? _thrownHandRockets.length : 0
+    } : null;
+  },
+  throwHandRocket: (idx = 0) => {
+    const c = battleEngine.combatants?.[idx];
+    const tgt = c ? battleEngine.combatants?.[c.targetIdx] : null;
+    return (typeof _throwHandheldRocket === 'function' && c) ? _throwHandheldRocket(c, tgt) : false;
   }
 };
 
