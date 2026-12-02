@@ -7078,7 +7078,7 @@ function buildSocketRigForUnit(model, spec, rig) {
   const chestScale = isSazabi ? 1.38 : (isGouf ? 1.22 : (isZaku ? 1.24 : 1.09));
   const dorsalBackZ = isSazabi ? -11.8 : (isGouf ? -11.8 : (isZaku ? -11.6 : -10.8));
   const dorsalHeightY = isSazabi ? 167.5 : (isGouf ? 150.5 : (isZaku ? 149.5 : 148.0));
-  const dorsalScale = isSazabi ? 1.82 : (isGouf ? 1.62 : (isZaku ? 1.56 : 1.49));
+  const dorsalScale = isSazabi ? 1.64 : (isGouf ? 1.44 : (isZaku ? 1.40 : 1.34));
   const shoulderScale = isSazabi ? 1.52 : (isGouf ? 1.38 : (isZaku ? 1.34 : 1.26));
   const weaponScale = isSazabi ? 1.34 : (isGouf ? 1.19 : (isZaku ? 1.14 : 1.07));
   const shieldScale = isSazabi ? 1.64 : (isGouf ? 1.48 : (isZaku ? 1.44 : 1.36));
@@ -9691,10 +9691,10 @@ function _attachLoadedPartToActiveState(part, packModel, slotGroup, silent = fal
       if (Number.isFinite(targetFrontZ) && targetFrontZ < 0.35 && targetFrontZ > -20.0) {
         packModel.position.z += (0.65 - targetFrontZ);
       }
-      // Keep dorsal backpack seated at canonical spine socket (never jack entire pack up behind helmet!):
-      // nudge ONLY individual overhanging thruster bells/nozzles slightly up (+Y) & back (-Z) so corong roket clear waist belt cleanly!
-      const dScaleY = Math.abs((socket.wrapper?.scale?.y || 1.49) * (packModel.scale?.y || 1.0));
-      const dScaleZ = Math.abs((socket.wrapper?.scale?.z || 1.49) * (packModel.scale?.z || 1.0));
+      // Keep dorsal backpack rigidly intact at canonical spine socket (never detach sub-meshes from pylons!):
+      // gently tuck ONLY overhanging bottom thruster bells slightly up (+Y <= 1.8mm) & back (-Z <= 0.8mm) inside their sockets.
+      const dScaleY = Math.abs((socket.wrapper?.scale?.y || 1.34) * (packModel.scale?.y || 1.0));
+      const dScaleZ = Math.abs((socket.wrapper?.scale?.z || 1.34) * (packModel.scale?.z || 1.0));
       const anchorY = socket.worldPos ? socket.worldPos[1] : 148.0;
       const uid = state.activeUnitId;
       const minClearWorldY = uid === 'enemy_sazabi' ? 144.5 : (uid === 'enemy_gouf' ? 136.0 : (uid === 'enemy_zaku' ? 136.8 : 125.0));
@@ -9708,24 +9708,9 @@ function _attachLoadedPartToActiveState(part, packModel, slotGroup, silent = fal
         if (!isNozzleBell) return;
         const curWorldBotY = anchorY + (m.geometry.boundingBox.min.y + (m.position?.y || 0)) * dScaleY;
         if (curWorldBotY < minClearWorldY) {
-          const liftY = Math.min(4.2, (minClearWorldY - curWorldBotY) / Math.max(0.5, dScaleY));
+          const liftY = Math.min(1.8, (minClearWorldY - curWorldBotY) / Math.max(0.5, dScaleY));
           m.position.y += liftY;
-          m.position.z -= Math.min(2.4, liftY * 0.55) / Math.max(0.5, dScaleZ * 0.68);
-          m.userData.initialPosition = m.position.clone();
-        }
-      });
-      // Prevent over-shoulder dorsal artillery / missile salvo pods from colliding with shoulder_pods turrets & shields!
-      packMeshes.forEach(m => {
-        const nm = (m.name || '').toLowerCase();
-        if (nm.includes('dovetail') || !m.geometry?.boundingBox) return;
-        if (nm.includes('core') || nm.includes('spine') || nm.includes('fuselage') || nm.includes('chassis') || nm.includes('adapter_dorsal')) return;
-        const bb = m.geometry.boundingBox;
-        const gc = m.userData.geomCenter;
-        if (bb.max.y > 10.0 && bb.max.z > -12.0 && gc && Math.abs(gc.x) > 9.5) {
-          const sgnX = gc.x >= 0 ? 1 : -1;
-          m.position.x -= sgnX * 4.5;
-          m.position.y += 5.0;
-          m.position.z -= 5.2;
+          m.position.z -= Math.min(0.8, liftY * 0.4) / Math.max(0.5, dScaleZ * 0.72);
           m.userData.initialPosition = m.position.clone();
         }
       });
