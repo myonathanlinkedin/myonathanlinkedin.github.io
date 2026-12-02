@@ -3721,7 +3721,6 @@ grid-template-columns: 1fr;
       <div class="loadout-filter-bar">
         <div class="filter-unit-chips" id="filter-unit-chips">
           <button class="filter-chip active" data-unit="all">All Suits (<span id="count-all-units">0</span>)</button>
-          <button class="filter-chip" data-unit="vanguard_rx">⚔️ RX-78</button>
           <button class="filter-chip" data-unit="vanguard_rx">⚔️ VX-01</button>
           <button class="filter-chip" data-unit="enemy_zaku">👁️ Ironclad</button>
           <button class="filter-chip" data-unit="enemy_gouf">⚡ Stormblade</button>
@@ -5384,19 +5383,14 @@ const _decalMaterialsToRefresh = [];
       if (mc === 'armor_white' || mc === 'armor_painted' || mc === 'armor_gloss') {
         if (mat.map) mat.map = mechaPBR.albedoDetailMap;
         if (mat.roughnessMap) mat.roughnessMap = mechaPBR.roughnessMap;
-        if (mechaPBR.normalMap) {
-          mat.normalMap = mechaPBR.normalMap;
-          mat.normalScale = new THREE.Vector2(0.88, 0.88);
-          mat.bumpMap = null;
-        }
+        // Keep height-derived bumpMap clean across box-projected UV seams & mirrored limbs (zero tangent-flip artifacts!)
+        mat.normalMap = null;
+        if (mechaPBR.bumpMap && mat.bumpMap) mat.bumpMap = mechaPBR.bumpMap;
         mat.needsUpdate = true;
       } else if (mc === 'metal_brushed' || mc === 'metal_gold' || mc === 'metal_gunmetal') {
         if (mat.roughnessMap) mat.roughnessMap = mechaPBR.metalRoughnessMap;
-        if (mechaPBR.metalNormalMap) {
-          mat.normalMap = mechaPBR.metalNormalMap;
-          mat.normalScale = new THREE.Vector2(0.54, 0.54);
-          mat.bumpMap = null;
-        }
+        mat.normalMap = null;
+        if (mechaPBR.metalBumpMap && mat.bumpMap) mat.bumpMap = mechaPBR.metalBumpMap;
         mat.needsUpdate = true;
       }
     });
@@ -5524,11 +5518,11 @@ function injectGunplaStudioShader(mat, materialClass = 'armor_painted') {
   const isGloss = materialClass === 'armor_gloss';
   // Balanced Bandai PG Unleashed Studio v7: preserves Vanguard's bright crisp studio luster while adding
   // subtle triplanar micro-grain & screen-space bevel catchlights across ALL modular pack colors!
-  const edgeChipStrength = isPolymer ? 0.02 : (isMetal ? 0.18 : (isWhite ? 0.18 : (isGloss ? 0.16 : 0.20)));
-  const cavityWashStrength = isPolymer ? 0.28 : (isMetal ? 0.46 : (isWhite ? 0.40 : 0.46));
-  const grainStrength = isPolymer ? 0.08 : (isMetal ? 0.09 : 0.045);
-  const rimGain = isPolymer ? 0.04 : (isMetal ? 0.14 : (isGloss ? 0.11 : 0.09));
-  const cacheTag = `gunpla_pbr_studio_v7_balanced_${materialClass}`;
+  const edgeChipStrength = isPolymer ? 0.01 : (isMetal ? 0.10 : (isWhite ? 0.09 : (isGloss ? 0.08 : 0.10)));
+  const cavityWashStrength = isPolymer ? 0.18 : (isMetal ? 0.28 : (isWhite ? 0.24 : 0.28));
+  const grainStrength = isPolymer ? 0.05 : (isMetal ? 0.06 : 0.03);
+  const rimGain = isPolymer ? 0.04 : (isMetal ? 0.13 : (isGloss ? 0.10 : 0.08));
+  const cacheTag = `gunpla_pbr_studio_v8_clean_${materialClass}`;
   mat.customProgramCacheKey = () => cacheTag;
   mat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
@@ -5545,7 +5539,7 @@ function injectGunplaStudioShader(mat, materialClass = 'armor_painted') {
         `#include <begin_vertex>
             vBakedMask = aBakedMask.rgb;
             vMechaWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
-            vMechaWorldNormal = normalize(mat3(modelMatrix) * objectNormal);`
+            vMechaWorldNormal = normalize(normalMatrix * objectNormal);`
       );
 
     shader.fragmentShader = shader.fragmentShader
@@ -6664,6 +6658,11 @@ function buildProceduralKinematicRig(model, spec, opts = null) {
 
     const origin = targetGroup.userData.worldOrigin;
     mesh.position.sub(origin);
+    // Seat VX-01 stock beam saber hilt dead-center inside closed fist bore (no gap below fingers)
+    if (n.includes('rx78_stock_saber_')) {
+      mesh.position.y += 1.15;
+      mesh.position.z -= 0.35;
+    }
     mesh.userData.initialPosition = mesh.position.clone();
     mesh.userData.pivotOrigin = origin.clone();
     targetGroup.add(mesh);
@@ -7073,11 +7072,11 @@ function buildSocketRigForUnit(model, spec, rig) {
   const headScale = isSazabi ? 1.38 : (isGouf ? 1.28 : (isZaku ? 1.24 : 1.12));
   // Calibrated per-unit torso front face Z + arm/fist coordinates matched to Katoki Mk.II Spec V-taper CAD!
   const isHeroRX78 = !spec.isZeonEnemy && spec.id !== 'rival_frame';
-  const chestFrontZ = isSazabi ? 20.6 : (isGouf ? 16.8 : (isZaku ? 15.4 : (isHeroRX78 ? 16.5 : 13.4)));
-  const chestFrontY = isSazabi ? 162.5 : 149.5;
+  const chestFrontZ = isSazabi ? 19.5 : (isGouf ? 16.0 : (isZaku ? 14.4 : (isHeroRX78 ? 15.8 : 12.6)));
+  const chestFrontY = isSazabi ? 162.0 : 149.0;
   const chestPitchX = 0.0;
-  const chestScale = isSazabi ? 1.48 : (isGouf ? 1.36 : (isZaku ? 1.34 : 1.24));
-  const dorsalBackZ = isSazabi ? -17.3 : (isGouf ? -16.8 : (isZaku ? -16.5 : -12.4));
+  const chestScale = isSazabi ? 1.12 : (isGouf ? 1.08 : (isZaku ? 1.06 : 1.09));
+  const dorsalBackZ = isSazabi ? -15.0 : (isGouf ? -14.9 : (isZaku ? -15.0 : -10.8));
   const dorsalHeightY = isSazabi ? 160.5 : (isGouf ? 144.0 : (isZaku ? 143.0 : 141.5));
   const dorsalScale = isSazabi ? 1.82 : (isGouf ? 1.62 : (isZaku ? 1.56 : 1.49));
   const shoulderScale = isSazabi ? 1.52 : (isGouf ? 1.38 : (isZaku ? 1.34 : 1.26));
@@ -7085,10 +7084,10 @@ function buildSocketRigForUnit(model, spec, rig) {
   const shieldScale = isSazabi ? 1.64 : (isGouf ? 1.48 : (isZaku ? 1.44 : 1.36));
   const legScale = isSazabi ? 1.54 : (isGouf ? 1.38 : (isZaku ? 1.32 : 1.24));
   const legHeightY = isSazabi ? 46.0 : (isGouf ? 40.5 : (isZaku ? 39.0 : 38.0));
-  const fistX = rSign * (isSazabi ? 43.2 : (isGouf ? 39.5 : (isZaku ? 39.0 : 31.3)));
-  const fistY = isSazabi ? 101.5 : (isGouf ? 92.8 : (isZaku ? 92.5 : 91.5));
-  const fistZ = isSazabi ? 10.1 : (isGouf ? 10.3 : (isZaku ? 10.0 : 7.4));
-  const forearmOuterX = lSign * (isSazabi ? 51.2 : (isGouf ? 44.8 : (isZaku ? 43.9 : 36.0)));
+  const fistX = rSign * (isSazabi ? 42.8 : (isGouf ? 39.2 : (isZaku ? 38.8 : 31.1)));
+  const fistY = isSazabi ? 101.2 : (isGouf ? 92.5 : (isZaku ? 92.3 : 91.2));
+  const fistZ = isSazabi ? 10.1 : (isGouf ? 10.3 : (isZaku ? 10.0 : 7.2));
+  const forearmOuterX = lSign * (isSazabi ? 49.6 : (isGouf ? 43.6 : (isZaku ? 42.8 : 34.8)));
   const forearmOuterY = isSazabi ? 122.0 : 109.5;
   const forearmOuterZ = isSazabi ? 4.0 : 4.2;
 
@@ -9586,7 +9585,7 @@ function setIsolatedZone(zoneKey) {
           const fistW = isSaz ? [lSign * 42.88, 101.66, 10.56]
             : (isGouf ? [lSign * 39.25, 93.09, 10.32]
             : (isZaku ? [lSign * 38.85, 93.06, 10.31] : [lSign * 31.18, 92.27, 6.93]));
-          const fwPos = socket.worldPos || [lSign * 36.0, 109.5, 4.2];
+          const fwPos = socket.worldPos || [lSign * 34.8, 109.5, 4.2];
           const xFlip = lSign > 0 ? -1.0 : 1.0;
           const palmLx = (xFlip * (fistW[0] - fwPos[0])) / shS;
           const palmLy = (fistW[1] - fwPos[1]) / shS;
@@ -9594,33 +9593,38 @@ function setIsolatedZone(zoneKey) {
 
           let hasClampToZero = false;
           const handles = [];
-          let innerWallMaxX = -12.0;
+          let innerWallMaxX = -18.0;
           packMeshes.forEach(m => {
             const nm = (m.name || '').toLowerCase();
-            if (nm.includes('c_clamp') || (nm.includes('forearm_clamp') && m.geometry?.boundingBox?.max.x >= -0.2)) {
+            if (nm.includes('dovetail') || !m.geometry?.boundingBox) return;
+            const bb = m.geometry.boundingBox;
+            const px = m.position?.x || 0;
+            const mMaxX = bb.max.x + px;
+            if (nm.includes('c_clamp') || (nm.includes('forearm_clamp') && mMaxX >= 0.4)) {
               hasClampToZero = true;
             }
             if (nm.includes('shield_handle') || nm.includes('handle_dark')) {
               handles.push(m);
-            } else if (m.geometry?.boundingBox && (nm.includes('shield_frame') || nm.includes('tower_shield') || nm.includes('forearm_clamp'))) {
-              innerWallMaxX = Math.max(innerWallMaxX, m.geometry.boundingBox.max.x);
+            } else if (!nm.includes('pin_gold') && !nm.includes('claw') && !nm.includes('wing')) {
+              innerWallMaxX = Math.max(innerWallMaxX, mMaxX);
             }
           });
-          // For clamp geometries starting slightly outward (e.g. x_max = -1.7), seat shield inward flush onto forearm
-          if (!hasClampToZero && innerWallMaxX < -0.5) {
-            packModel.position.x += (-0.25 - innerWallMaxX);
+          // Ensure BOTH c-clamps and lateral clamp blocks/slabs seat flush inward onto mid-forearm armor
+          const shXSign = (packModel.scale.x < 0) ? -1.0 : 1.0;
+          if (!hasClampToZero && Number.isFinite(innerWallMaxX) && innerWallMaxX < 0.75 && innerWallMaxX > -16.0) {
+            packModel.position.x += (0.85 - innerWallMaxX) * shXSign;
           }
 
           if (handles.length > 0) {
             const invGripScale = Math.max(0.55, Math.min(1.0, 1.02 / shS));
             const bridgeMat = getSharedMechaMaterial({ color: 0x222936, roughness: 0.36, metalness: 0.78, materialClass: 'metal_gunmetal' });
+            const tgtLx = palmLx - packModel.position.x * shXSign;
             handles.forEach(h => {
               const bb = h.geometry?.boundingBox;
               if (!bb) return;
               const gripPx = bb.max.x - 1.1;
               const gripPy = 0.5 * (bb.min.y + bb.max.y);
               const gripPz = bb.max.z - 1.2;
-              const tgtLx = palmLx - packModel.position.x;
               h.scale.setScalar(invGripScale);
               h.position.set(
                 tgtLx - gripPx * invGripScale,
@@ -9630,7 +9634,6 @@ function setIsolatedZone(zoneKey) {
               h.userData.initialPosition = h.position.clone();
             });
             // Machined dark standoff strut bridging relocated handle grip cleanly back into inner shield wall
-            const tgtLx = palmLx - packModel.position.x;
             const shieldAttachX = Math.min(-3.5, innerWallMaxX - 1.2);
             const bridgeSpan = Math.max(2.0, tgtLx - shieldAttachX);
             const brGeo = new THREE.BoxGeometry(bridgeSpan, 2.2 / shS, 2.6 / shS);
@@ -9644,6 +9647,62 @@ function setIsolatedZone(zoneKey) {
             brMesh.userData.isModularPack = true;
             packModel.add(brMesh);
             state.chassisParts.push(brMesh);
+          }
+        }
+        // Flush Dorsal Pack Backplate Seating (dorsal_pack):
+        // Seats main dorsal housing front wall (`max.z`) flush onto the unit rear torso plate with 0.0mm air gap!
+        if (slotGroup === 'dorsal_pack') {
+          let coreFrontZ = -Infinity;
+          let anyBodyZ = -Infinity;
+          packMeshes.forEach(m => {
+            const nm = (m.name || '').toLowerCase();
+            if (nm.includes('dovetail') || !m.geometry?.boundingBox) return;
+            const mz = m.geometry.boundingBox.max.z + (m.position?.z || 0);
+            if (nm.includes('pin') || nm.includes('bolt') || nm.includes('plug') || nm.includes('barrel') || nm.includes('cannon') || nm.includes('rail') || nm.includes('wing') || nm.includes('fin') || nm.includes('binder') || nm.includes('rudder') || nm.includes('shield')) {
+              return;
+            }
+            anyBodyZ = Math.max(anyBodyZ, mz);
+            if (nm.includes('dorsal') || nm.includes('core') || nm.includes('spine') || nm.includes('hub') || nm.includes('fuselage') || nm.includes('housing') || nm.includes('reactor') || nm.includes('chassis')) {
+              coreFrontZ = Math.max(coreFrontZ, mz);
+            }
+          });
+          const targetFrontZ = Number.isFinite(coreFrontZ) ? coreFrontZ : anyBodyZ;
+          if (Number.isFinite(targetFrontZ) && targetFrontZ < 0.35 && targetFrontZ > -20.0) {
+            packModel.position.z += (0.65 - targetFrontZ);
+          }
+        }
+        // Exact Right-Fist Grip Auto-Centering (aux_weapon):
+        // Locks pistol grips, saber hilts, and palm latches dead-center inside the closed manipulator fingers!
+        if (slotGroup === 'aux_weapon') {
+          let primaryGrip = null;
+          let palmLatch = null;
+          packMeshes.forEach(m => {
+            const nm = (m.name || '').toLowerCase();
+            if (nm.includes('dovetail') || !m.geometry?.boundingBox) return;
+            if (nm.includes('rifle_grip') || nm.includes('pistol_grip')) {
+              primaryGrip = { m, mode: 'pistol' };
+            } else if (!primaryGrip && (nm.includes('saber_hilt') || nm.includes('melee_grip'))) {
+              primaryGrip = { m, mode: 'melee' };
+            } else if (!palmLatch && nm.includes('palm_latch')) {
+              palmLatch = m;
+            }
+          });
+          const ref = primaryGrip?.m || palmLatch;
+          if (ref) {
+            const bb = ref.geometry.boundingBox;
+            const rx = 0.5 * (bb.min.x + bb.max.x) + (ref.position?.x || 0);
+            let ry = 0.5 * (bb.min.y + bb.max.y) + (ref.position?.y || 0);
+            let rz = 0.5 * (bb.min.z + bb.max.z) + (ref.position?.z || 0);
+            if (!primaryGrip && palmLatch) {
+              ry = bb.min.y * 0.42 + bb.max.y * 0.58 + (ref.position?.y || 0);
+              rz *= 0.72;
+            } else if (primaryGrip?.mode === 'melee' && palmLatch) {
+              palmLatch.scale.multiplyScalar(0.62);
+            }
+            const xSign = packModel.scale.x < 0 ? -1.0 : 1.0;
+            packModel.position.x -= rx * Math.abs(packModel.scale.x || 1.0) * xSign;
+            packModel.position.y -= ry * Math.abs(packModel.scale.y || 1.0);
+            packModel.position.z -= rz * Math.abs(packModel.scale.z || 1.0);
           }
         }
         // Horn-Safe Clean SINGLE-SIDE Tactical Cranial Mount (r70):
@@ -11958,7 +12017,6 @@ function setIsolatedZone(zoneKey) {
         ];
 
         this._bindUi();
-        setTimeout(() => { this._renderTrackBuffer(0).catch(() => { }); }, 250);
       }
 
       _midi(m) { return 440.0 * Math.pow(2.0, (m - 69.0) / 12.0); }
@@ -12017,7 +12075,8 @@ function setIsolatedZone(zoneKey) {
               const res = await fetch(tr.audioUrl);
               if (res.ok) {
                 const ab = await res.arrayBuffer();
-                const targetCtx = this.ctx || new (window.AudioContext || window.webkitAudioContext)();
+                if (!this.ctx && typeof this._initCtx === 'function') this._initCtx();
+                const targetCtx = this.ctx;
                 if (targetCtx && typeof targetCtx.decodeAudioData === 'function') {
                   const decoded = await targetCtx.decodeAudioData(ab);
                   if (decoded) {
@@ -12828,7 +12887,8 @@ function setIsolatedZone(zoneKey) {
                 const res = await fetch(tr.audioUrl);
                 if (res.ok) {
                   const ab = await res.arrayBuffer();
-                  const targetCtx = this.ctx || new (window.AudioContext || window.webkitAudioContext)();
+                  if (!this.ctx && typeof this._initCtx === 'function') this._initCtx();
+                  const targetCtx = this.ctx;
                   if (targetCtx && typeof targetCtx.decodeAudioData === 'function') {
                     const decoded = await targetCtx.decodeAudioData(ab);
                     if (decoded) {
@@ -14265,8 +14325,8 @@ function _makeAnimeFireballMat() {
             );
           }
           float _fbm(vec3 p) {
-            float v = 0.0, a = 0.55;
-            for (int k = 0; k < 4; k++) { v += a * _fn(p); p = p * 2.1 + vec3(13.7, 7.3, 19.1); a *= 0.48; }
+            float v = 0.0, a = 0.62;
+            for (int k = 0; k < 2; k++) { v += a * _fn(p); p = p * 2.1 + vec3(13.7, 7.3, 19.1); a *= 0.45; }
             return v;
           }
           void main() {
@@ -14274,7 +14334,7 @@ function _makeAnimeFireballMat() {
             float rimSoft = pow(facing, 1.15);
             vec3 np = normalize(vLocalPos) * 2.3 + vec3(uSeed, -uProgress * 3.8, uSeed * 1.3);
             float n1 = _fbm(np);
-            float n2 = _fbm(np * 2.2 + vec3(n1 * 1.8));
+            float n2 = _fn(np * 2.2 + vec3(n1 * 1.5));
             float heat = clamp((1.0 - uProgress * 0.92) * (0.48 + n2 * 0.72) + facing * 0.22 - uProgress * 0.25, 0.0, 1.0);
 
             vec3 cWhite = vec3(1.0, 0.96, 0.84) * 2.1;
@@ -14703,9 +14763,9 @@ function _makeCurvedPlumeGeo(topR, botR, len, radSeg = 32, hSeg = 34) {
   return g;
 }
 
-const _sharedPlumeOuterGeo = _makeCurvedPlumeGeo(4.85, 0.08, 104, 32, 34);
-const _sharedPlumeCoreGeo = _makeCurvedPlumeGeo(2.85, 0.04, 82, 26, 28);
-const _sharedPlumeThroatGeo = _makeCurvedPlumeGeo(5.1, 2.2, 16, 24, 8);
+const _sharedPlumeOuterGeo = _makeCurvedPlumeGeo(4.85, 0.08, 104, 18, 14);
+const _sharedPlumeCoreGeo = _makeCurvedPlumeGeo(2.85, 0.04, 82, 16, 12);
+const _sharedPlumeThroatGeo = _makeCurvedPlumeGeo(5.1, 2.2, 16, 16, 4);
 
 const _GLSL_NOISE_3D = `
   float hash31(vec3 p) {
@@ -14733,11 +14793,11 @@ const _GLSL_NOISE_3D = `
   }
   float fbm3(vec3 p) {
     float v = 0.0;
-    float a = 0.54;
-    for (int k = 0; k < 4; k++) {
+    float a = 0.58;
+    for (int k = 0; k < 2; k++) {
       v += a * vnoise3(p);
       p = p * 2.07 + vec3(17.1, 31.7, 11.3);
-      a *= 0.48;
+      a *= 0.45;
     }
     return v;
   }
@@ -14802,7 +14862,7 @@ function _makeThrusterPlumeMat(colRgb, mode, seedVal = 0.0) {
         vec3 flowPos = vec3(ring.xy * (1.25 + d * 1.1), d * 5.8 - uTime * 11.5 + uSeed);
         float warp = fbm3(flowPos * 0.85 + vec3(0.0, 0.0, -uTime * 3.0));
         float plasma = fbm3(flowPos * 1.45 + vec3(warp * 2.1, -warp * 1.8, -uTime * 5.5));
-        float fineLick = fbm3(flowPos * 3.1 + vec3(plasma * 2.4, warp * 1.6, -uTime * 8.0));
+        float fineLick = vnoise3(flowPos * 3.1 + vec3(plasma * 2.4, warp * 1.6, -uTime * 8.0));
 
         // 5 pulsing supersonic Mach shock diamonds along exhaust spine
         float machWave = pow(max(0.0, sin(d * 31.416 - uTime * 26.0 + warp * 1.4 + uSeed)), 4.5);
@@ -15140,8 +15200,8 @@ function _initBattleVFXPool() {
     fireCooldown: 0.55 + (idx % 6) * 0.16, palette: 'emerald'
   }));
 
-  // 10. Volumetric FBM Explosions & Damage FX: Plasma Fireballs (24), Shockwave Shaders (24), Radiant Sparks (260), Volumetric FBM Smoke (128), Core Flash
-  const fireGeo = new THREE.IcosahedronGeometry(1.0, 4);
+  // 10. Volumetric FBM Explosions & Damage FX: Plasma Fireballs (24), Shockwave Shaders (24), Radiant Sparks (260), Volumetric Smoke (64), Core Flash
+  const fireGeo = new THREE.IcosahedronGeometry(1.0, 2);
   const fireballs = [];
   for (let i = 0; i < 24; i++) {
     const mat = _makeAnimeFireballMat();
@@ -15237,8 +15297,8 @@ function _initBattleVFXPool() {
     active: false, pos: new THREE.Vector3(), vel: new THREE.Vector3(), age: 0, maxAge: 0.65, scale: 1.0
   }));
 
-  const MAX_SMOKE = 128;
-  const smokeGeo = new THREE.IcosahedronGeometry(6.4, 3);
+  const MAX_SMOKE = 64;
+  const smokeGeo = new THREE.IcosahedronGeometry(6.4, 1);
   const smokeAgeArr = new Float32Array(MAX_SMOKE);
   const smokeHeatArr = new Float32Array(MAX_SMOKE);
   const smokeSeedArr = new Float32Array(MAX_SMOKE);
@@ -15295,7 +15355,7 @@ function _initBattleVFXPool() {
         float edgeFade = pow(facing, 1.65);
         vec3 sampleP = normalize(vLocal) * 2.15 + vec3(vSeed * 0.8, -uTime * 0.55 - vProg * 2.1, vSeed * 0.4);
         float w = fbm3(sampleP);
-        float billow = fbm3(sampleP * 1.9 + vec3(w * 1.5));
+        float billow = w * 0.72 + vnoise3(sampleP * 2.1 + vec3(w * 1.4)) * 0.28;
 
         float fadeLife = smoothstep(0.0, 0.10, vProg) * pow(max(0.0, 1.0 - vProg), 1.25);
         float erode = smoothstep(0.18 + vProg * 0.42, 0.68 + vProg * 0.28, billow + facing * 0.35);
