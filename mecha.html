@@ -4043,10 +4043,10 @@ grid-template-columns: 1fr;
     const _isLocalMechaHost = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
     const MECHA_ASSETS_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/main';
     // Immutable commit-pinned baseline CDN bypasses Fastly raw.githubusercontent.com 300s /main/ edge cache!
-    const MECHA_BASELINE_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/1992705d45c37bb5d20c9cb1e53b4ff4b7ea0bad';
+    const MECHA_BASELINE_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/7dae3c2e0691f843a82fafb91a371cad6c71cfc2';
 
     // Enemy GLBs pinned to immutable commit (bypasses 300s /main/ edge cache)
-    const MECHA_ENEMY_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/1992705d45c37bb5d20c9cb1e53b4ff4b7ea0bad';
+    const MECHA_ENEMY_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/7dae3c2e0691f843a82fafb91a371cad6c71cfc2';
 
     const HERO_RX78_SPEC = {
       id: 'vanguard_rx',
@@ -11902,11 +11902,15 @@ function setIsolatedZone(zoneKey) {
         rocket_launch: 'rocket_launch.mp3',
         melee_slash: 'melee_slash.mp3',
         melee_impact: 'melee_impact.mp3',
+        melee_impact_crash: 'melee_impact_crash.mp3',
         shield_energy: 'shield_energy.mp3',
         electric_whip: 'electric_whip.mp3',
         explosion_boom: 'explosion_boom.mp3',
         explosion_missile: 'explosion_missile.mp3',
         thruster_boost: 'thruster_boost.mp3',
+        flight_jet: 'flight_jet.mp3',
+        footstep: 'footstep.mp3',
+        footstep_heavy: 'footstep_heavy.mp3',
         power_down: 'power_down.mp3',
         snap_click: 'snap_click.mp3',
       };
@@ -12050,6 +12054,18 @@ function setIsolatedZone(zoneKey) {
         };
         window.addEventListener('pointerdown', _warmSfx, { once: true, passive: true });
         window.addEventListener('keydown', _warmSfx, { once: true, passive: true });
+        if (!window.__mechaUiClickSnapBound) {
+          window.__mechaUiClickSnapBound = true;
+          document.addEventListener('click', (ev) => {
+            try {
+              const tgt = ev.target?.closest?.('button, [role="button"], .btn, .roster-card, .part-card, input[type="range"]');
+              if (!tgt) return;
+              const nowMs = performance.now();
+              if (nowMs - (battleAudio._lastManualSnapTs || 0) < 65) return;
+              battleAudio.playGunplaSnapClick();
+            } catch (_) { }
+          }, { passive: true });
+        }
       }
 
       battleAudio.playBeamFire = function (pitch = 1.0, pan = null) {
@@ -12079,9 +12095,10 @@ function setIsolatedZone(zoneKey) {
         _triggerSample(this, 'slash', 125, 'melee_slash', { rate: 0.93 + Math.random() * 0.14, gain: 0.34, maxDur: 0.72, pan });
       };
 
-      // Clean non-metallic impact thud on melee hits / collisions (zero iron sword clang!)
+      // Convincing heavy steel/iron mecha armor slam on melee strikes (zero fist-slap mediocrity!)
       battleAudio.playMeleeClash = function (pan = null) {
-        _triggerSample(this, 'clash', 140, 'melee_impact', { rate: 0.92 + Math.random() * 0.14, gain: 0.28, maxDur: 0.30, pan });
+        const key = Math.random() < 0.60 ? 'melee_impact' : 'melee_impact_crash';
+        _triggerSample(this, 'clash', 140, key, { rate: 0.90 + Math.random() * 0.14, gain: 0.34, maxDur: 0.48, pan });
       };
 
       // Clean non-metallic energy barrier absorb on shield blocks (zero metal ricochet!)
@@ -12105,6 +12122,38 @@ function setIsolatedZone(zoneKey) {
         _triggerSample(this, 'boost', 260, 'thruster_boost', { rate: 0.94 + Math.random() * 0.12, gain: 0.26, maxDur: 0.58, pan });
       };
 
+      battleAudio.playFlightHover = function (isSoaring = true, pan = null) {
+        _triggerSample(this, 'flight', 780, 'flight_jet', { rate: 0.94 + Math.random() * 0.12, gain: isSoaring ? 0.24 : 0.17, maxDur: 1.15, pan });
+      };
+
+      battleAudio.playFootstep = function (isHeavy = false, pan = null) {
+        _triggerSample(this, isHeavy ? 'stepHeavy' : 'step', isHeavy ? 210 : 300, isHeavy ? 'footstep_heavy' : 'footstep', {
+          rate: 0.90 + Math.random() * 0.18,
+          gain: isHeavy ? 0.28 : 0.22,
+          maxDur: 0.28,
+          pan,
+        });
+      };
+
+      battleAudio.tickHangarLocomotionSfx = function (stance, dt) {
+        if (this._lastLocomotionStance !== stance) {
+          this._lastLocomotionStance = stance;
+          this._hangarStepTimer = 0.08;
+        }
+        if (stance === 'SprintRun' || stance === 'PatrolMarch') {
+          const isRun = stance === 'SprintRun';
+          const interval = isRun ? 0.35 : 0.58;
+          this._hangarStepTimer = (this._hangarStepTimer || 0) + Math.max(0, dt || 0);
+          if (this._hangarStepTimer >= interval) {
+            this._hangarStepTimer -= interval;
+            this._hangarStepSide = -(this._hangarStepSide || 1);
+            this.playFootstep(isRun, this._hangarStepSide * 0.14);
+          }
+        } else if (stance === 'BoostJump') {
+          this.playFlightHover(true, 0);
+        }
+      };
+
       battleAudio.playStaggerAlert = function (pan = null) {
         _triggerSample(this, 'stagger', 420, 'power_down', { rate: 1.0, gain: 0.26, maxDur: 0.52, pan });
       };
@@ -12114,10 +12163,12 @@ function setIsolatedZone(zoneKey) {
       };
 
       battleAudio.playGunplaSnapClick = function () {
+        this._lastManualSnapTs = performance.now();
         _triggerSample(this, 'snap', 40, 'snap_click', { rate: 1.0 + (Math.random() - 0.5) * 0.08, gain: 0.22, maxDur: 0.10, pan: 0, bypassCooldown: true });
       };
 
       battleAudio.playGunplaUnlatch = function () {
+        this._lastManualSnapTs = performance.now();
         _triggerSample(this, 'unlatch', 40, 'snap_click', { rate: 0.78, gain: 0.18, maxDur: 0.09, pan: 0, bypassCooldown: true });
       };
 
@@ -20324,6 +20375,16 @@ window.__mixamoCatalog = {
         }
         c.animCtrl.mixer.update(dt);
       }
+      const sfxPan = Math.max(-0.65, Math.min(0.65, c.x / 900));
+      if (!battleEngine.noFlyMode && (c.aiState === 'AERIAL_SOAR' || c.aiState === 'BOOST_SKATE' || c.y > 24)) {
+        battleAudio?.playFlightHover?.(c.aiState === 'AERIAL_SOAR' || c.y > 50, sfxPan);
+      } else if (c.y <= 8 && horizSpd > 38 && c.aiState !== 'STAGGERED' && c.aiState !== 'SHIELD_GUARD') {
+        c._sfxStepAccum = (c._sfxStepAccum || 0) + dt * (horizSpd / 135);
+        if (c._sfxStepAccum >= 1.0) {
+          c._sfxStepAccum -= 1.0;
+          battleAudio?.playFootstep?.(horizSpd > 195, sfxPan);
+        }
+      }
 
       // Apply landing knee squash + weighty recoil knee-brace compression cleanly on pelvis height
       if (rig.pelvis?.userData?.restPos && (squash > 0.01 || rec > 0.04)) {
@@ -20949,6 +21010,7 @@ window.__mixamoCatalog = {
         c.vy = 0;
         if (prevY > 12 || impactVy > 130) {
           c.landingSquash = Math.max(c.landingSquash || 0, Math.min(1.0, Math.max(0.35, impactVy / 340)));
+          battleAudio?.playFootstep?.(true, Math.max(-0.65, Math.min(0.65, c.x / 900)));
           // Crisp weighty landing brace ONLY (NEVER random Koprol roll on normal landings!)
           c.animCtrl?.playOneShot('Hard_Landing', Math.min(0.90, 0.52 + impactVy / 540));
           _spawnShockRing(_bV1.set(c.x, 1.5, c.z), 44 + Math.min(48, impactVy * 0.12), 0x94a3b8, _bUp);
@@ -24277,6 +24339,9 @@ function animate() {
   // 1b. Universal 34-Node Verlet Rope Physics for Gouf Heat Rod (Single-Unit, Lineup & Battle!)
   if (!state.battleMode && typeof updateUniversalGoufHeatRod === 'function') {
     updateUniversalGoufHeatRod(delta, elapsed);
+  }
+  if (!state.battleMode && state.animPlaying && state.explodedFactor < 0.05) {
+    battleAudio?.tickHangarLocomotionSfx?.(state.activeStance, delta);
   }
 
   if (state.renderMode === 'hologram') {
