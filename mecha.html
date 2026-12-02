@@ -7180,8 +7180,8 @@ function buildSocketRigForUnit(model, spec, rig) {
       adapterId: 'ADP-HP13-WAIST',
       worldPos: [
         0.0,
-        isSazabi ? 131.5 : (isGouf ? 130.5 : (isZaku ? 131.5 : (spec.id === 'rival_frame' ? 115.2 : 120.0))),
-        isSazabi ? 2.8 : (isGouf ? 1.8 : (isZaku ? 1.8 : 2.6))
+        isSazabi ? 139.5 : (isGouf ? 130.5 : (isZaku ? 131.5 : (spec.id === 'rival_frame' ? 115.2 : 120.0))),
+        isSazabi ? 6.2 : (isGouf ? 1.8 : (isZaku ? 1.8 : 2.6))
       ],
       rot: [0, 0, 0],
       scale: isSazabi ? 1.62 : (isGouf ? 1.48 : (isZaku ? 1.42 : 1.26)),
@@ -9430,51 +9430,51 @@ function _attachLoadedPartToActiveState(part, packModel, slotGroup, silent = fal
           const rollDeg = isWM ? (sgn * (m.isHanging ? 46.0 : 42.0)) : (sgn * 14.0);
           const lpX = isWM ? (sgn * m.hubInnerAbsX) : (sgn * (m.hubInnerAbsX + 2.5));
           const lpY = isWM ? (m.pMinY + (m.isHanging ? 14.5 : 9.0)) : (m.pMinY + 2.0);
-          const tpX = isWM ? (sgn * 41.0) : (sgn * 36.5);
-          const tpY = isWM ? (m.isHanging ? 186.0 : 183.5) : 177.5;
-          const tpZ = isWM ? -11.5 : 3.5;
+          const tpX = isWM ? (sgn * 41.0) : (sgn * 36.0);
+          const tpY = isWM ? (m.isHanging ? 186.0 : 183.5) : 175.0;
+          const tpZ = isWM ? -11.5 : 8.5;
           const domeC = [sgn * 32.4, 151.0, 0.0];
           const [fx, fy, fz] = applyMekarTransform(
             grp, anc, m, sgn, rollDeg, lpX, lpY, -0.6,
             tpX, tpY, tpZ, domeC, 21.6,
-            isWM ? 174.5 : 175.8,
+            isWM ? 174.5 : 174.0,
             isWM ? 28.0 : 36.5
           );
-          addWorldAngledHinge(bGrp, anc, sgn * (isWM ? 36.5 : 34.5), isWM ? 168.0 : 165.5, tpZ, fx, fy - 0.8, fz, sfx);
+          addWorldAngledHinge(bGrp, anc, sgn * (isWM ? 36.5 : 34.0), isWM ? 168.0 : 165.0, isWM ? tpZ : 6.0, fx, fy - 0.8, fz, sfx);
         }
       } else if (state.activeUnitId === 'enemy_zaku') {
-        // Left (+X) spiky dome: horn-free upper-outer crest (clear of head & dorsal over-shoulder artillery/salvo pods!)
+        // Left (+X) spiky dome: horn-free upper-front crest (clear of head & dorsal over-shoulder artillery/salvo pods!)
         if (Number.isFinite(mL.pMinY)) {
           const isWM = mL.isWingOrMantle;
           const rollDeg = isWM ? (lSign * (mL.isHanging ? 46.0 : 42.0)) : (lSign * 14.0);
           const lpX = isWM ? (lSign * mL.hubInnerAbsX) : (lSign * (mL.hubInnerAbsX + 2.5));
           const lpY = isWM ? (mL.pMinY + (mL.isHanging ? 14.5 : 9.0)) : (mL.pMinY + 2.0);
-          const tpX = lSign * (isWM ? 42.0 : 36.5);
-          const tpY = isWM ? (mL.isHanging ? 182.0 : 179.0) : 175.5;
-          const tpZ = isWM ? -10.5 : 3.5;
+          const tpX = lSign * (isWM ? 42.0 : 36.0);
+          const tpY = isWM ? (mL.isHanging ? 182.0 : 179.0) : 174.0;
+          const tpZ = isWM ? -10.5 : 8.5;
           const [fx, fy, fz] = applyMekarTransform(
             leftGrp, ancL, mL, lSign, rollDeg, lpX, lpY, -0.6,
             tpX, tpY, tpZ, [lSign * 32.6, 152.5, 0.0], 21.0,
-            isWM ? 174.0 : 174.2,
+            isWM ? 174.0 : 173.2,
             isWM ? 28.0 : 35.5
           );
-          addWorldAngledHinge(bridgeL, ancL, lSign * (isWM ? 35.5 : 34.5), isWM ? 168.0 : 169.0, isWM ? -10.0 : 3.0, fx, fy - 0.8, fz, 'l');
+          addWorldAngledHinge(bridgeL, ancL, lSign * (isWM ? 35.5 : 34.0), isWM ? 168.0 : 168.0, isWM ? -10.0 : 6.0, fx, fy - 0.8, fz, 'l');
         }
-        // Right (-X) L-bent shield top roof (Y_max=171.2): sits cleanly proud above shield deck clear of dorsal pods!
+        // Right (-X) L-bent shield top roof (Y_max=171.2): sits cleanly forward-proud above shield deck clear of dorsal pods!
         if (Number.isFinite(mR.pMinY)) {
           const isWM = mR.isWingOrMantle;
           const rollDeg = isWM ? (rSign * (mR.isHanging ? 46.0 : 42.0)) : (rSign * 12.0);
           const lpX = isWM ? (rSign * mR.hubInnerAbsX) : (rSign * (mR.hubInnerAbsX + 2.5));
           const lpY = isWM ? (mR.pMinY + (mR.isHanging ? 14.5 : 9.0)) : (mR.pMinY + 2.0);
-          const tpX = rSign * (isWM ? 40.0 : 37.5);
-          const tpY = isWM ? (mR.isHanging ? 182.0 : 179.0) : 175.5;
-          const tpZ = isWM ? -0.5 : 3.5;
+          const tpX = rSign * (isWM ? 40.0 : 37.0);
+          const tpY = isWM ? (mR.isHanging ? 182.0 : 179.0) : 174.5;
+          const tpZ = isWM ? -0.5 : 8.5;
           const [fx, fy, fz] = applyMekarTransform(
             rightGrp, ancR, mR, rSign, rollDeg, lpX, lpY, -0.6,
             tpX, tpY, tpZ, null, 0,
             isWM ? 173.5 : 173.0, 22.0
           );
-          addWorldAngledHinge(bridgeR, ancR, rSign * (isWM ? 35.5 : 35.5), 168.5, tpZ, fx, fy - 0.8, fz, 'r');
+          addWorldAngledHinge(bridgeR, ancR, rSign * 35.5, 168.5, isWM ? tpZ : 6.0, fx, fy - 0.8, fz, 'r');
         }
       } else if (state.activeUnitId === 'enemy_sazabi') {
         // Sovereign tall regal binder: mount shoulder_pods proud above Y=207.2mm roof peak!

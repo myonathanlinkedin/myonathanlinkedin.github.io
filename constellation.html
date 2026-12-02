@@ -39,8 +39,8 @@
       }, true);
     })();
   </script>
-  <title>Mateus Yonathan | 3D Celestial Knowledge Graph — 616 Modules &amp; 278 Research Papers</title>
-  <meta name="description" content="Interactive 3D Celestial Constellation Knowledge Graph mapping 616 verified standard-library algorithms across 14 languages, 409 core paradigms, and 278 peer-audited research papers by Mateus Yonathan." />
+  <title>Mateus Yonathan | 3D Celestial Knowledge Graph — 616 Modules &amp; 277 Research Papers</title>
+  <meta name="description" content="Interactive 3D Celestial Constellation Knowledge Graph mapping 614 verified standard-library algorithms across 14 languages, 407 core paradigms, and 277 peer-audited research papers by Mateus Yonathan." />
   <meta name="keywords" content="Mateus Yonathan, 3D Knowledge Graph, Celestial Constellation, Polyglot Systems Lab, Agentic Research Papers, Systems Programming, Algorithms Visualization" />
   <meta name="author" content="Mateus Yonathan" />
   <meta name="application-name" content="Mateus Yonathan" />
@@ -54,18 +54,18 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Mateus Yonathan" />
   <meta property="og:url" content="https://myonathanlinkedin.github.io/constellation.html" />
-  <meta property="og:title" content="Mateus Yonathan | 3D Celestial Knowledge Graph — 616 Modules &amp; 278 Research Papers" />
-  <meta property="og:description" content="Interactive 3D Celestial Constellation Knowledge Graph mapping 616 verified standard-library algorithms across 14 languages, 409 core paradigms, and 278 peer-audited research papers by Mateus Yonathan." />
+  <meta property="og:title" content="Mateus Yonathan | 3D Celestial Knowledge Graph — 616 Modules &amp; 277 Research Papers" />
+  <meta property="og:description" content="Interactive 3D Celestial Constellation Knowledge Graph mapping 614 verified standard-library algorithms across 14 languages, 407 core paradigms, and 277 peer-audited research papers by Mateus Yonathan." />
   <meta property="og:image" content="https://myonathanlinkedin.github.io/assets/avatar.png" />
   <meta property="og:image:alt" content="Mateus Yonathan — 3D Celestial Knowledge Graph" />
 
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:url" content="https://myonathanlinkedin.github.io/constellation.html" />
-  <meta name="twitter:title" content="Mateus Yonathan | 3D Celestial Knowledge Graph — 616 Modules &amp; 278 Research Papers" />
-  <meta name="twitter:description" content="Interactive 3D Celestial Constellation Knowledge Graph mapping 616 verified standard-library algorithms across 14 languages, 409 core paradigms, and 278 peer-audited research papers by Mateus Yonathan." />
+  <meta name="twitter:title" content="Mateus Yonathan | 3D Celestial Knowledge Graph — 616 Modules &amp; 277 Research Papers" />
+  <meta name="twitter:description" content="Interactive 3D Celestial Constellation Knowledge Graph mapping 614 verified standard-library algorithms across 14 languages, 407 core paradigms, and 277 peer-audited research papers by Mateus Yonathan." />
   <meta name="twitter:image" content="https://myonathanlinkedin.github.io/assets/avatar.png" />
   <meta name="twitter:label1" content="Celestial Nodes" />
-  <meta name="twitter:data1" content="616 Modules • 278 Papers" />
+  <meta name="twitter:data1" content="616 Modules • 277 Papers" />
   <meta name="twitter:label2" content="Languages" />
   <meta name="twitter:data2" content="14 Ecosystems • 409 Paradigms" />
 
@@ -77,8 +77,8 @@
       "@type": "WebApplication",
       "@id": "https://myonathanlinkedin.github.io/constellation.html#webapp",
       "url": "https://myonathanlinkedin.github.io/constellation.html",
-      "name": "Mateus Yonathan | 3D Celestial Knowledge Graph — 616 Modules & 278 Research Papers",
-      "description": "Interactive 3D Celestial Constellation Knowledge Graph mapping 616 verified standard-library algorithms across 14 languages, 409 core paradigms, and 278 peer-audited research papers by Mateus Yonathan.",
+      "name": "Mateus Yonathan | 3D Celestial Knowledge Graph — 616 Modules & 277 Research Papers",
+      "description": "Interactive 3D Celestial Constellation Knowledge Graph mapping 614 verified standard-library algorithms across 14 languages, 407 core paradigms, and 277 peer-audited research papers by Mateus Yonathan.",
       "applicationCategory": "Scientific Visualization",
       "operatingSystem": "All",
       "browserRequirements": "Requires a modern web browser",
@@ -1294,6 +1294,8 @@
 
       #btn-constellation-music,
       #btn-constellation-track,
+      #btn-constellation-rec,
+      #btn-constellation-rec-3d,
       #btn-toggle-right,
       #btn-virtual-office,
       #btn-back-catalog,
@@ -1308,6 +1310,98 @@
       #hud-left {
         top: 114px;
         max-height: calc(100dvh - 180px);
+      }
+    }
+
+    /* Universal Cinema Video + WebAudio MP4 Recorder & Toast */
+    .hud-btn.rec-nav-pill.recording {
+      background: rgba(220, 38, 38, 0.28) !important;
+      border-color: rgba(248, 113, 113, 0.85) !important;
+      color: #fecaca !important;
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.45);
+    }
+    .rec-status-pill {
+      position: fixed;
+      top: 116px;
+      right: 14px;
+      z-index: 950;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(15, 10, 18, 0.90);
+      border: 1px solid rgba(248, 113, 113, 0.65);
+      box-shadow: 0 6px 24px rgba(220, 38, 38, 0.32);
+      backdrop-filter: blur(8px);
+    }
+    .rec-status-pill.visible { display: inline-flex; }
+    .rec-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 10px #ef4444;
+      animation: recPulse 1.0s ease-in-out infinite;
+    }
+    @keyframes recPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.8); }
+    }
+    .rec-timer {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #fecaca;
+    }
+    .rec-stop-btn {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(254, 202, 202, 0.55);
+      background: rgba(220, 38, 38, 0.85);
+      color: #ffffff;
+      cursor: pointer;
+    }
+    .rec-stop-btn:hover { background: #ef4444; }
+    .cosmic-toast {
+      position: fixed;
+      top: 116px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 940;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.50);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      white-space: nowrap;
+    }
+    .cosmic-toast.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .cosmic-toast strong { color: #38bdf8; }
+
+    @media (max-width: 900px) {
+      .rec-status-pill {
+        top: 166px;
+        right: 8px;
+        padding: 4px 8px;
+        gap: 6px;
+      }
+      .cosmic-toast {
+        top: 204px;
+        font-size: 0.7rem;
+        padding: 5px 12px;
+        max-width: calc(100vw - 24px);
       }
     }
 
@@ -1363,12 +1457,12 @@
   </main>
   <noscript>
     <section style="padding:24px;color:#f8fafc;background:#02040a;font-family:sans-serif;">
-      <h1>3D Celestial Knowledge Graph (616 Modules &amp; 278 Research Papers)</h1>
+      <h1>3D Celestial Knowledge Graph (616 Modules &amp; 277 Research Papers)</h1>
       <p>Interactive WebGL visualization requires JavaScript. Browse the full static catalog and XML index:</p>
       <ul>
         <li><a href="index.html">Main Polyglot Systems &amp; Research Papers Catalog</a></li>
         <li><a href="https://github.com/myonathanlinkedin">Official GitHub Architecture Profile (github.com/myonathanlinkedin)</a></li>
-        <li><a href="sitemap.xml" rel="nofollow">Complete XML Sitemap (278 Google Scholar Paper Pages)</a></li>
+        <li><a href="sitemap.xml" rel="nofollow">Complete XML Sitemap (277 Google Scholar Paper Pages)</a></li>
       </ul>
     </section>
   </noscript>
@@ -1410,15 +1504,23 @@
         <span class="btn-text-full">🎵 Music: OFF</span>
         <span class="btn-text-short">🎵 OFF</span>
       </button>
-      <button type="button" id="btn-constellation-track" class="hud-btn" title="Switch Cosmic Soundtrack">
-        <span class="btn-text-full">⏭ Observatory</span>
+      <button type="button" id="btn-constellation-track" class="hud-btn" title="Switch Cosmic Soundtrack (Default: Equatorial Complex)">
+        <span class="btn-text-full">⏭ Equatorial</span>
         <span class="btn-text-short">⏭</span>
+      </button>
+      <button type="button" id="btn-constellation-rec" class="hud-btn rec-nav-pill" title="Record Full Galaxy Presentation to MPEG-4 (.mp4) with Audio (Hotkey: R)">
+        <span class="btn-text-full">⏺ Record MP4</span>
+        <span class="btn-text-short">⏺ MP4</span>
+      </button>
+      <button type="button" id="btn-constellation-rec-3d" class="hud-btn rec-nav-pill" title="Record Pure 3D Galaxy Canvas Only to MPEG-4 (.mp4) + Soundtrack">
+        <span class="btn-text-full">🎬 3D MP4</span>
+        <span class="btn-text-short">🎬 3D</span>
       </button>
       <a href="office.html" id="btn-virtual-office" class="hud-btn active" title="Open 3D Autonomous Virtual Office (24/7)">
         <span class="btn-text-full">🏢 3D Office ↗</span>
         <span class="btn-text-short">🏢 Office</span>
       </a>
-      <a href="mecha.html" id="btn-mecha-hangar" class="hud-btn" title="Open 3D Gundam-Like Mecha Hangar">
+      <a href="mecha.html" id="btn-mecha-hangar" class="hud-btn" title="Open 3D Tactical Mecha Hangar">
         <span class="btn-text-full">🤖 3D Mecha ↗</span>
         <span class="btn-text-short">🤖 Mecha</span>
       </a>
@@ -1512,7 +1614,7 @@
         <button type="button" class="drawer-close" id="btn-close-help" title="Close Guide">✕</button>
       </div>
       <div style="font-size:0.82rem;line-height:1.65;color:#cbd5e1;display:grid;gap:9px;margin-top:8px;">
-        <p><strong>What Is This?</strong> Welcome to the <strong>3D Cosmic Knowledge Universe</strong>. This interactive galaxy maps our entire public portfolio—<strong>616 open-source software modules</strong> across 14 programming languages and <strong>278 published Research Papers</strong>—as interconnected stars in space.</p>
+        <p><strong>What Is This?</strong> Welcome to the <strong>3D Cosmic Knowledge Universe</strong>. This interactive galaxy maps our entire public portfolio—<strong>614 open-source software modules</strong> across 14 programming languages and <strong>277 published Research Papers</strong>—as interconnected stars in space.</p>
         <p><strong>What Do the Stars &amp; Galaxies Mean?</strong><br/>
         • <strong>🌟 Radiant 4-Ray Supernovas:</strong> Published Research Papers &amp; Mini-Papers with executive summaries and full PDFs.<br/>
         • <strong>🔵 Glowing Star Spheres:</strong> Open-source code modules across 14 language ecosystems (Python, Rust, C++, Go, Zig, TypeScript, etc.).<br/>
@@ -1534,6 +1636,14 @@
     <div class="loader-ring"></div>
     <div class="loader-label" id="cosmic-loader-text">Synthesizing Celestial Topology…</div>
   </div>
+
+  <!-- Universal Floating Live Recording Status Pill (visible even when HUD panels are hidden) -->
+  <div id="rec-status-pill" class="rec-status-pill" role="status" aria-live="polite">
+    <span class="rec-dot"></span>
+    <span id="rec-timer-label" class="rec-timer">MP4 00:00</span>
+    <button type="button" id="btn-rec-stop-pill" class="rec-stop-btn" title="Stop Recording &amp; Save Video File (Hotkey: R)">⏹ STOP</button>
+  </div>
+  <div id="constellation-toast" class="cosmic-toast" role="status" aria-live="polite"></div>
 
   <script type="module">
 import * as THREE from 'three';
@@ -3927,83 +4037,61 @@ class CelestialMusicEngine {
     this.stepTimer = null;
     this.stepIndex = 0;
     this.trackIndex = 0;
+    this.currentSource = null;
+    this.cachedBuffers = [];
+    this.renderPromises = {};
+    this._playEpoch = 0;
 
     this.tracks = [
       {
-        name: 'Starlight Observatory (Piano, Harp & Celesta)',
-        shortName: 'Observatory',
-        bpm: 96,
-        // Uplifting Lydian & Major 9th progression: Cmaj9 -> Gmaj7/B -> Fmaj7#11 -> G6add9 -> Am9 -> Em7 -> Fmaj9 -> G13
+        name: 'Equatorial Complex — Serene Spatial Sanctuary (Kevin MacLeod, CC-BY 4.0)',
+        shortName: 'Equatorial',
+        audioUrl: './assets/audio/galaxy_equatorial_complex.mp3',
+        bpm: 76,
         chords: [
           [60, 64, 67, 71, 74],
           [59, 62, 67, 71, 74],
           [53, 60, 64, 69, 71],
           [55, 59, 62, 64, 69],
-          [57, 60, 64, 67, 71],
-          [52, 55, 59, 62, 67],
-          [53, 57, 60, 64, 67],
-          [55, 59, 62, 65, 69],
         ],
-        bass: [48, 47, 41, 43, 45, 40, 41, 43],
-        melody: [
-          76, 79, 83, 84, 86, 84, 83, 79,
-          74, 79, 83, 86, 88, 86, 83, 79,
-          76, 81, 84, 88, 86, 84, 81, 76,
-          79, 83, 86, 84, 81, 79, 76, 74,
-        ],
+        bass: [48, 47, 41, 43],
+        melody: [76, 79, 83, 84, 86, 84, 83, 79, 74, 79, 83, 86, 88, 86, 83, 79],
         style: 'observatory',
       },
       {
-        name: 'Stargazer Lounge (Warm Rhodes & Vibes)',
-        shortName: 'Stargazer',
-        bpm: 110,
-        // Dmaj9 -> Bm9 -> Gmaj9 -> A13 -> F#m7 -> Bm7 -> Em9 -> A9sus4
+        name: 'Odyssey — Bright Cosmic Voyager Synth (Kevin MacLeod, CC-BY 4.0)',
+        shortName: 'Odyssey',
+        audioUrl: './assets/audio/galaxy_odyssey.mp3',
+        bpm: 80,
         chords: [
           [62, 66, 69, 73, 76],
           [59, 62, 66, 69, 73],
           [55, 59, 62, 66, 69],
           [57, 61, 64, 66, 71],
-          [54, 57, 61, 64, 69],
-          [59, 62, 66, 69, 74],
-          [52, 55, 59, 62, 66],
-          [57, 62, 64, 69, 71],
         ],
-        bass: [50, 47, 43, 45, 42, 47, 40, 45],
-        melody: [
-          74, 78, 81, 85, 86, 85, 81, 78,
-          74, 76, 78, 81, 83, 81, 78, 74,
-          79, 81, 83, 86, 85, 81, 78, 76,
-          74, 78, 81, 83, 81, 78, 76, 74,
-        ],
+        bass: [50, 47, 43, 45],
+        melody: [74, 78, 81, 85, 86, 85, 81, 78, 74, 76, 78, 81, 83, 81, 78, 74],
         style: 'stargazer_lounge',
       },
       {
-        name: 'Aurora Horizon (Crystal Bells & Warm Pad)',
-        shortName: 'Aurora Bells',
-        bpm: 88,
-        // Ebmaj9 -> Cm9 -> Abmaj9 -> Bb13 -> Gm7 -> Cm7 -> Fm9 -> Bb9sus4
+        name: 'Dreams Become Real — Expansive Ambient Piano (Kevin MacLeod, CC-BY 4.0)',
+        shortName: 'Cosmic Dreams',
+        audioUrl: './assets/audio/galaxy_dreams_real.mp3',
+        bpm: 60,
         chords: [
           [63, 67, 70, 74, 77],
           [60, 63, 67, 70, 74],
           [56, 60, 63, 67, 70],
           [58, 62, 65, 67, 72],
-          [55, 58, 62, 65, 70],
-          [60, 63, 67, 70, 75],
-          [53, 56, 60, 63, 67],
-          [58, 63, 65, 70, 72],
         ],
-        bass: [39, 36, 44, 46, 43, 36, 41, 46],
-        melody: [
-          75, 79, 82, 86, 87, 86, 82, 79,
-          75, 77, 79, 82, 84, 82, 79, 75,
-          80, 82, 84, 87, 86, 82, 79, 77,
-          75, 79, 82, 84, 82, 79, 77, 75,
-        ],
+        bass: [39, 36, 44, 46],
+        melody: [75, 79, 82, 86, 87, 86, 82, 79, 75, 77, 79, 82, 84, 82, 79, 75],
         style: 'aurora_bells',
       },
     ];
 
     this._bindUi();
+    setTimeout(() => { this._loadTrackBuffer(this.trackIndex).catch(() => {}); }, 250);
   }
 
   _midiToFreq(midi) {
@@ -4164,16 +4252,81 @@ class CelestialMusicEngine {
     this.stepIndex += 1;
   }
 
-  start() {
+  async _loadTrackBuffer(trackIdx) {
+    if (this.cachedBuffers[trackIdx]) return this.cachedBuffers[trackIdx];
+    if (this.renderPromises[trackIdx]) return this.renderPromises[trackIdx];
+    const track = this.tracks[trackIdx];
+    if (!track || !track.audioUrl || typeof fetch !== 'function') return null;
+
+    this.renderPromises[trackIdx] = (async () => {
+      try {
+        const res = await fetch(track.audioUrl);
+        if (!res.ok) return null;
+        const ab = await res.arrayBuffer();
+        const targetCtx = this.ctx || new (window.AudioContext || window.webkitAudioContext)();
+        if (!targetCtx || typeof targetCtx.decodeAudioData !== 'function') return null;
+        const decoded = await targetCtx.decodeAudioData(ab);
+        if (decoded) this.cachedBuffers[trackIdx] = decoded;
+        return decoded || null;
+      } catch (err) {
+        console.warn('Galaxy MP3 load fallback:', err);
+        return null;
+      } finally {
+        delete this.renderPromises[trackIdx];
+      }
+    })();
+    return this.renderPromises[trackIdx];
+  }
+
+  _stopSource() {
+    if (this.stepTimer) {
+      clearInterval(this.stepTimer);
+      this.stepTimer = null;
+    }
+    if (this.currentSource) {
+      try { this.currentSource.stop(); this.currentSource.disconnect(); } catch (_) {}
+      this.currentSource = null;
+    }
+  }
+
+  async _playActiveTrack(epoch) {
+    if (!this.isPlaying || !this.ctx) return;
+    const buf = await this._loadTrackBuffer(this.trackIndex);
+    if (!this.isPlaying || epoch !== this._playEpoch) return;
+    this._stopSource();
+    if (buf) {
+      try {
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+        src.connect(this.masterGain);
+        src.start(0);
+        this.currentSource = src;
+        if (this.masterGain) {
+          const now = this.ctx.currentTime || 0;
+          this.masterGain.gain.cancelScheduledValues(now);
+          this.masterGain.gain.setValueAtTime(0.001, now);
+          this.masterGain.gain.setTargetAtTime(0.28, now, 0.06);
+        }
+        return;
+      } catch (err) {
+        console.warn('Galaxy buffer play fallback:', err);
+      }
+    }
+    this._scheduleLoop();
+  }
+
+  async start() {
+    const epoch = (this._playEpoch = (this._playEpoch || 0) + 1);
     this._initContext();
     if (!this.ctx) return;
     if (this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(() => {});
+      await this.ctx.resume().catch(() => {});
     }
-    if (this.isPlaying) return;
     this.isPlaying = true;
-    this._scheduleLoop();
+    this.userMuted = false;
     this._updateButtons();
+    await this._playActiveTrack(epoch);
   }
 
   _scheduleLoop() {
@@ -4185,11 +4338,9 @@ class CelestialMusicEngine {
   }
 
   stop() {
+    this._playEpoch = (this._playEpoch || 0) + 1;
     this.isPlaying = false;
-    if (this.stepTimer) {
-      clearInterval(this.stepTimer);
-      this.stepTimer = null;
-    }
+    this._stopSource();
     this._updateButtons();
   }
 
@@ -4203,15 +4354,16 @@ class CelestialMusicEngine {
     }
   }
 
-  nextTrack() {
+  async nextTrack() {
+    const epoch = (this._playEpoch = (this._playEpoch || 0) + 1);
     this.trackIndex = (this.trackIndex + 1) % this.tracks.length;
     this.stepIndex = 0;
+    this._updateButtons();
     if (!this.isPlaying) {
       this.userMuted = false;
-      this.start();
+      await this.start();
     } else {
-      this._scheduleLoop();
-      this._updateButtons();
+      await this._playActiveTrack(epoch);
     }
   }
 
@@ -4257,6 +4409,553 @@ class CelestialMusicEngine {
 }
 
 
+// =========================================================================
+// UNIVERSAL COMPRESSED MPEG-4 (H.264 AVC + AAC) CINEMA RECORDER FOR GALAXY
+// Records Full Galaxy Presentation (3D + HUD + Audio) or Pure 3D Canvas + Audio.
+// =========================================================================
+const cinemaRecorder = (function createGalaxyCinemaRecorder() {
+  let mediaRecorder = null;
+  let chunks = [];
+  let isRecording = false;
+  let isStopping = false;
+  let recMode = 'screen'; // 'screen' | 'canvas'
+  let activeEngine = 'mp4'; // 'webcodecs' | 'mediarecorder'
+  let startMs = 0;
+  let timerId = null;
+  let activeStreams = [];
+  let keepAliveOsc = null;
+  let keepAliveGain = null;
+  let mp4MuxerMod = null;
+  let wcSession = null;
+  let lastBlob = null;
+  let toastTimer = null;
+
+  const TARGET_FPS = 30;
+  const MAX_ENC_W = 1280;
+  const MAX_ENC_H = 720;
+  const VIDEO_BITRATE_BPS = 1_850_000;
+  const AUDIO_BITRATE_BPS = 96_000;
+
+  function _getAudioEngine() {
+    return window.__CONSTELLATION_TELEMETRY__?.celestialMusic || null;
+  }
+
+  function _getCanvas() {
+    return window.__CONSTELLATION_TELEMETRY__?.canvas || document.getElementById('constellation-canvas');
+  }
+
+  function _notify(msg) {
+    let toast = document.getElementById('constellation-toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'constellation-toast';
+      toast.className = 'cosmic-toast';
+      document.body.appendChild(toast);
+    }
+    toast.innerHTML = msg;
+    toast.classList.add('visible');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('visible'), 3000);
+  }
+
+  async function _loadMp4Muxer() {
+    if (mp4MuxerMod) return mp4MuxerMod;
+    const urls = [
+      'https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.mjs',
+      'https://cdn.jsdelivr.net/npm/mp4-muxer@5/+esm'
+    ];
+    for (const u of urls) {
+      try {
+        const mod = await import(u);
+        if (mod && mod.Muxer && mod.ArrayBufferTarget) {
+          mp4MuxerMod = mod;
+          return mod;
+        }
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  function _ensureRecordableAudioStream() {
+    const audio = _getAudioEngine();
+    if (!audio) return null;
+    try {
+      audio._initContext?.();
+      const ctx = audio.ctx;
+      if (!ctx) return null;
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      if (!audio._recDest && typeof ctx.createMediaStreamDestination === 'function') {
+        const dest = ctx.createMediaStreamDestination();
+        audio._recDest = dest;
+        try { audio.masterGain?.connect(dest); } catch (_) {}
+      }
+      if (audio._recDest && !keepAliveOsc) {
+        keepAliveOsc = ctx.createOscillator();
+        keepAliveGain = ctx.createGain();
+        keepAliveOsc.frequency.value = 30;
+        keepAliveGain.gain.value = 0.00001;
+        keepAliveOsc.connect(keepAliveGain);
+        keepAliveGain.connect(audio._recDest);
+        keepAliveOsc.start();
+      }
+      return audio._recDest?.stream || null;
+    } catch (err) {
+      console.warn('[GalaxyRecorder] Audio tap warning:', err);
+      return null;
+    }
+  }
+
+  function _stopKeepAlive() {
+    if (keepAliveOsc) {
+      try { keepAliveOsc.stop(); keepAliveOsc.disconnect(); } catch (_) {}
+      keepAliveOsc = null;
+    }
+    if (keepAliveGain) {
+      try { keepAliveGain.disconnect(); } catch (_) {}
+      keepAliveGain = null;
+    }
+  }
+
+  function _releaseStreams() {
+    activeStreams.forEach((s) => s.getTracks().forEach((t) => { try { t.stop(); } catch (_) {} }));
+    activeStreams = [];
+    _stopKeepAlive();
+  }
+
+  function _pickBestMimeType(hasAudio = true, mp4Only = false) {
+    if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') return '';
+    const mp4WithAudio = [
+      'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+      'video/mp4;codecs=avc1.4d002a,mp4a.40.2',
+      'video/mp4;codecs=avc1,mp4a.40.2',
+      'video/mp4;codecs=h264,aac',
+      'video/mp4'
+    ];
+    const mp4VideoOnly = [
+      'video/mp4;codecs=avc1.42E01E',
+      'video/mp4;codecs=avc1.4d002a',
+      'video/mp4;codecs=avc1',
+      'video/mp4'
+    ];
+    const webmCandidates = hasAudio
+      ? ['video/webm;codecs=h264,opus', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']
+      : ['video/webm;codecs=h264', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+    const list = hasAudio
+      ? (mp4Only ? mp4WithAudio : [...mp4WithAudio, ...webmCandidates])
+      : (mp4Only ? mp4VideoOnly : [...mp4VideoOnly, ...webmCandidates]);
+    return list.find((t) => {
+      try { return MediaRecorder.isTypeSupported(t); } catch (_) { return false; }
+    }) || '';
+  }
+
+  function _computeEvenTargetDims(srcW, srcH) {
+    const w = Math.max(320, Math.round(srcW || 1280));
+    const h = Math.max(240, Math.round(srcH || 720));
+    const scale = Math.min(1, MAX_ENC_W / w, MAX_ENC_H / h);
+    return {
+      encW: Math.max(320, Math.floor(w * scale) & ~1),
+      encH: Math.max(240, Math.floor(h * scale) & ~1)
+    };
+  }
+
+  function _fmtTime(ms) {
+    const sec = Math.max(0, Math.floor(ms / 1000));
+    return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+  }
+
+  function _syncUi() {
+    const scrBtn = document.getElementById('btn-constellation-rec');
+    const cnvBtn = document.getElementById('btn-constellation-rec-3d');
+    const pill = document.getElementById('rec-status-pill');
+    const timerEl = document.getElementById('rec-timer-label');
+    const elapsedStr = isRecording ? _fmtTime(performance.now() - startMs) : '00:00';
+
+    if (scrBtn) {
+      scrBtn.classList.toggle('recording', isRecording && recMode === 'screen');
+      scrBtn.innerHTML = (isRecording && recMode === 'screen')
+        ? `<span class="btn-text-full">⏹ Stop (${elapsedStr})</span><span class="btn-text-short">⏹ ${elapsedStr}</span>`
+        : `<span class="btn-text-full">⏺ Record MP4</span><span class="btn-text-short">⏺ MP4</span>`;
+    }
+    if (cnvBtn) {
+      cnvBtn.classList.toggle('recording', isRecording && recMode === 'canvas');
+      cnvBtn.innerHTML = (isRecording && recMode === 'canvas')
+        ? `<span class="btn-text-full">⏹ Stop 3D (${elapsedStr})</span><span class="btn-text-short">⏹ 3D</span>`
+        : `<span class="btn-text-full">🎬 3D MP4</span><span class="btn-text-short">🎬 3D</span>`;
+    }
+    if (pill) pill.classList.toggle('visible', isRecording);
+    if (timerEl) timerEl.textContent = `MP4 ${recMode === 'screen' ? 'FULL' : '3D'} ${elapsedStr}`;
+  }
+
+  function _saveRecordingBlob(blob) {
+    lastBlob = blob;
+    const isMp4 = (blob.type || '').toLowerCase().includes('mp4');
+    const ext = isMp4 ? 'mp4' : 'webm';
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+    const fname = `galaxy_cinema_${stamp}.${ext}`;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fname;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 1200);
+    const mb = (blob.size / (1024 * 1024)).toFixed(2);
+    const label = isMp4 ? 'MPEG-4 (.mp4)' : 'Video (.webm)';
+    _notify(`💾 Saved <strong>${label}</strong>: ${fname} (${mb} MB)`);
+  }
+
+  async function _tryStartWebCodecsMp4(videoTrack, audioTrack) {
+    if (typeof VideoEncoder === 'undefined' || typeof MediaStreamTrackProcessor === 'undefined') return false;
+    const mod = await _loadMp4Muxer();
+    if (!mod) return false;
+
+    const vSettings = videoTrack.getSettings ? videoTrack.getSettings() : {};
+    const { encW, encH } = _computeEvenTargetDims(vSettings.width || window.innerWidth, vSettings.height || window.innerHeight);
+
+    let chosenVideoCodec = null;
+    for (const codec of ['avc1.4d002a', 'avc1.42001f', 'avc1.640028']) {
+      try {
+        const sup = await VideoEncoder.isConfigSupported({
+          codec, width: encW, height: encH, bitrate: VIDEO_BITRATE_BPS, framerate: TARGET_FPS, bitrateMode: 'variable'
+        });
+        if (sup && sup.supported) { chosenVideoCodec = codec; break; }
+      } catch (_) {}
+    }
+    if (!chosenVideoCodec) return false;
+
+    let useAudio = false;
+    let audioSampleRate = 48000;
+    let audioChannels = 2;
+    if (audioTrack && typeof AudioEncoder !== 'undefined') {
+      const aSet = audioTrack.getSettings ? audioTrack.getSettings() : {};
+      const ctxRate = _getAudioEngine()?.ctx?.sampleRate || 48000;
+      audioSampleRate = aSet.sampleRate || ctxRate || 48000;
+      audioChannels = Math.min(2, Math.max(1, aSet.channelCount || 2));
+      try {
+        const aSup = await AudioEncoder.isConfigSupported({
+          codec: 'mp4a.40.2', sampleRate: audioSampleRate, numberOfChannels: audioChannels, bitrate: AUDIO_BITRATE_BPS
+        });
+        if (aSup && aSup.supported) useAudio = true;
+      } catch (_) {}
+      if (!useAudio) return false;
+    }
+
+    const muxer = new mod.Muxer({
+      target: new mod.ArrayBufferTarget(),
+      video: { codec: 'avc', width: encW, height: encH },
+      audio: useAudio ? { codec: 'aac', sampleRate: audioSampleRate, numberOfChannels: audioChannels } : undefined,
+      fastStart: 'in-memory',
+      firstTimestampBehavior: 'offset'
+    });
+
+    const videoEncoder = new VideoEncoder({
+      output: (chunk, meta) => { try { muxer.addVideoChunk(chunk, meta); } catch (_) {} },
+      error: (e) => console.warn('[GalaxyRecorder] VideoEncoder error:', e)
+    });
+    videoEncoder.configure({
+      codec: chosenVideoCodec, width: encW, height: encH, bitrate: VIDEO_BITRATE_BPS,
+      framerate: TARGET_FPS, bitrateMode: 'variable', latencyMode: 'realtime'
+    });
+
+    let audioEncoder = null;
+    if (useAudio) {
+      audioEncoder = new AudioEncoder({
+        output: (chunk, meta) => { try { muxer.addAudioChunk(chunk, meta); } catch (_) {} },
+        error: (e) => console.warn('[GalaxyRecorder] AudioEncoder error:', e)
+      });
+      audioEncoder.configure({
+        codec: 'mp4a.40.2', sampleRate: audioSampleRate, numberOfChannels: audioChannels, bitrate: AUDIO_BITRATE_BPS
+      });
+    }
+
+    const scaleCanvas = document.createElement('canvas');
+    scaleCanvas.width = encW;
+    scaleCanvas.height = encH;
+    const scaleCtx = scaleCanvas.getContext('2d', { alpha: false, desynchronized: true });
+
+    const videoReader = new MediaStreamTrackProcessor({ track: videoTrack }).readable.getReader();
+    const audioReader = (useAudio && audioTrack) ? new MediaStreamTrackProcessor({ track: audioTrack }).readable.getReader() : null;
+
+    const session = { stopped: false, muxer, videoEncoder, audioEncoder, videoReader, audioReader, videoPump: null, audioPump: null };
+
+    session.videoPump = (async () => {
+      let frameIdx = 0;
+      let lastWallMs = -1;
+      const t0Ms = performance.now();
+      const minStepMs = 1000 / (TARGET_FPS + 4);
+      try {
+        while (!session.stopped) {
+          const { value: inFrame, done } = await videoReader.read();
+          if (done || !inFrame) break;
+          try {
+            if (session.stopped || videoEncoder.state !== 'configured') continue;
+            const nowMs = performance.now();
+            if (lastWallMs >= 0 && (nowMs - lastWallMs) < minStepMs) continue;
+            if (videoEncoder.encodeQueueSize > 4) continue;
+            lastWallMs = nowMs;
+            const tsUs = Math.max(frameIdx * 1000, Math.round((nowMs - t0Ms) * 1000));
+            scaleCtx.drawImage(inFrame, 0, 0, encW, encH);
+            const scaled = new VideoFrame(scaleCanvas, { timestamp: tsUs, duration: Math.round(1_000_000 / TARGET_FPS) });
+            try {
+              videoEncoder.encode(scaled, { keyFrame: (frameIdx % (TARGET_FPS * 2) === 0) });
+              frameIdx++;
+            } finally {
+              scaled.close();
+            }
+          } finally {
+            inFrame.close();
+          }
+        }
+      } catch (_) {}
+    })();
+
+    if (audioReader && audioEncoder) {
+      session.audioPump = (async () => {
+        try {
+          while (!session.stopped) {
+            const { value: aData, done } = await audioReader.read();
+            if (done || !aData) break;
+            try {
+              if (!session.stopped && audioEncoder.state === 'configured') {
+                if (aData.sampleRate !== audioSampleRate || aData.numberOfChannels !== audioChannels) {
+                  audioSampleRate = aData.sampleRate;
+                  audioChannels = aData.numberOfChannels;
+                  try { audioEncoder.configure({ codec: 'mp4a.40.2', sampleRate: audioSampleRate, numberOfChannels: audioChannels, bitrate: AUDIO_BITRATE_BPS }); } catch (_) {}
+                }
+                audioEncoder.encode(aData);
+              }
+            } finally {
+              aData.close();
+            }
+          }
+        } catch (_) {}
+      })();
+    }
+
+    wcSession = session;
+    activeEngine = 'webcodecs';
+    return true;
+  }
+
+  async function _stopWebCodecsMp4() {
+    const s = wcSession;
+    wcSession = null;
+    if (!s) return;
+    s.stopped = true;
+    try { await s.videoReader?.cancel(); } catch (_) {}
+    try { await s.audioReader?.cancel(); } catch (_) {}
+    await Promise.allSettled([s.videoPump, s.audioPump]);
+    _releaseStreams();
+    try { if (s.videoEncoder?.state === 'configured') await s.videoEncoder.flush(); } catch (_) {}
+    try { if (s.audioEncoder?.state === 'configured') await s.audioEncoder.flush(); } catch (_) {}
+    try { s.videoEncoder?.close(); } catch (_) {}
+    try { s.audioEncoder?.close(); } catch (_) {}
+    let blob = null;
+    try {
+      s.muxer.finalize();
+      const buf = s.muxer.target.buffer;
+      if (buf && buf.byteLength > 1024) blob = new Blob([buf], { type: 'video/mp4' });
+    } catch (err) {
+      console.warn('[GalaxyRecorder] MP4 finalize error:', err);
+    }
+    isRecording = false;
+    isStopping = false;
+    if (timerId) { clearInterval(timerId); timerId = null; }
+    _syncUi();
+    if (blob) _saveRecordingBlob(blob);
+  }
+
+  async function start(mode = 'screen') {
+    if (isRecording) { stop(); return; }
+    if (typeof MediaRecorder === 'undefined' && typeof VideoEncoder === 'undefined') {
+      _notify('⚠️ Video recording is not supported in this browser');
+      return;
+    }
+
+    const useScreen = (mode === 'screen' && Boolean(navigator.mediaDevices?.getDisplayMedia));
+    recMode = useScreen ? 'screen' : 'canvas';
+    activeStreams = [];
+    chunks = [];
+
+    try {
+      const audioStream = _ensureRecordableAudioStream();
+      let videoStream = null;
+      let videoTrack = null;
+      let audioTrack = null;
+
+      if (useScreen) {
+        videoStream = await navigator.mediaDevices.getDisplayMedia({
+          video: {
+            frameRate: { ideal: TARGET_FPS, max: TARGET_FPS },
+            width: { ideal: MAX_ENC_W, max: 1920 },
+            height: { ideal: MAX_ENC_H, max: 1080 },
+            displaySurface: 'browser'
+          },
+          audio: true,
+          preferCurrentTab: true,
+          selfBrowserSurface: 'include',
+          surfaceSwitching: 'exclude'
+        });
+        activeStreams.push(videoStream);
+        videoTrack = videoStream.getVideoTracks()[0] || null;
+        const sysAudio = videoStream.getAudioTracks();
+        audioTrack = sysAudio[0] || audioStream?.getAudioTracks()?.[0] || null;
+        videoTrack?.addEventListener('ended', () => { if (isRecording) stop(); });
+      } else {
+        const cEl = _getCanvas();
+        if (!cEl || typeof cEl.captureStream !== 'function') {
+          _notify('⚠️ Video capture unavailable in this browser');
+          return;
+        }
+        videoStream = cEl.captureStream(TARGET_FPS);
+        activeStreams.push(videoStream);
+        videoTrack = videoStream.getVideoTracks()[0] || null;
+        audioTrack = audioStream?.getAudioTracks()?.[0] || null;
+      }
+
+      if (!videoTrack) {
+        _releaseStreams();
+        _notify('⚠️ No video track available to record');
+        return;
+      }
+
+      let usableAudioTrack = null;
+      if (audioTrack && audioTrack.readyState === 'live') {
+        const isWebAudio = audioStream?.getAudioTracks?.().includes(audioTrack);
+        const audio = _getAudioEngine();
+        if (!isWebAudio || audio?.ctx?.state === 'running') {
+          usableAudioTrack = audioTrack;
+        }
+      }
+
+      const nativeMp4Mime = _pickBestMimeType(Boolean(usableAudioTrack), true);
+      let startedWebCodecs = false;
+      if (!nativeMp4Mime) {
+        try {
+          startedWebCodecs = await _tryStartWebCodecsMp4(videoTrack, usableAudioTrack);
+        } catch (_) {
+          startedWebCodecs = false;
+        }
+      }
+
+      if (!startedWebCodecs) {
+        activeEngine = 'mediarecorder';
+        const combinedTracks = [videoTrack];
+        if (usableAudioTrack) combinedTracks.push(usableAudioTrack);
+        const combinedStream = new MediaStream(combinedTracks);
+        const mimeType = nativeMp4Mime || _pickBestMimeType(Boolean(usableAudioTrack), false);
+        try {
+          mediaRecorder = new MediaRecorder(
+            combinedStream,
+            mimeType
+              ? { mimeType, videoBitsPerSecond: VIDEO_BITRATE_BPS, audioBitsPerSecond: AUDIO_BITRATE_BPS }
+              : { videoBitsPerSecond: VIDEO_BITRATE_BPS, audioBitsPerSecond: AUDIO_BITRATE_BPS }
+          );
+        } catch (_) {
+          mediaRecorder = new MediaRecorder(combinedStream);
+        }
+        mediaRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+        };
+        mediaRecorder.onstop = () => {
+          const finalType = mediaRecorder?.mimeType || mimeType || 'video/mp4';
+          const blob = new Blob(chunks, { type: finalType });
+          chunks = [];
+          _releaseStreams();
+          isRecording = false;
+          isStopping = false;
+          if (timerId) { clearInterval(timerId); timerId = null; }
+          _syncUi();
+          if (blob.size > 2048) _saveRecordingBlob(blob);
+          else _notify('⚠️ Recording was too short — record at least 1 second');
+        };
+        mediaRecorder.start(250);
+      }
+
+      isRecording = true;
+      isStopping = false;
+      startMs = performance.now();
+      timerId = setInterval(_syncUi, 500);
+      _syncUi();
+      const codecTag = activeEngine === 'webcodecs' ? 'H.264 MPEG-4' : 'MP4';
+      _notify(recMode === 'screen'
+        ? `🔴 REC <strong>${codecTag}</strong> (Full Galaxy + HUD + Audio)`
+        : `🔴 REC <strong>${codecTag}</strong> (3D Galaxy Canvas + Audio)`);
+    } catch (err) {
+      _releaseStreams();
+      isRecording = false;
+      isStopping = false;
+      _syncUi();
+      if (err?.name !== 'NotAllowedError') {
+        console.warn('[GalaxyRecorder] Start error:', err);
+        _notify('⚠️ Could not start recording');
+      }
+    }
+  }
+
+  function stop() {
+    if (!isRecording || isStopping) return;
+    isStopping = true;
+    if (activeEngine === 'webcodecs') {
+      _notify('⚙️ Finalizing Galaxy MPEG-4 (.mp4)...');
+      _stopWebCodecsMp4();
+      return;
+    }
+    if (!mediaRecorder) {
+      isRecording = false;
+      isStopping = false;
+      _releaseStreams();
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      _syncUi();
+      return;
+    }
+    try {
+      if (mediaRecorder.state === 'recording') {
+        try { mediaRecorder.requestData(); } catch (_) {}
+        mediaRecorder.stop();
+      } else if (mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+      }
+    } catch (_) {
+      isRecording = false;
+      isStopping = false;
+      _releaseStreams();
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      _syncUi();
+    }
+  }
+
+  function toggle(mode = 'screen') {
+    if (isRecording) stop();
+    else start(mode);
+  }
+
+  document.getElementById('btn-constellation-rec')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggle('screen');
+  });
+  document.getElementById('btn-constellation-rec-3d')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggle('canvas');
+  });
+  document.getElementById('btn-rec-stop-pill')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    stop();
+  });
+  window.addEventListener('keydown', (e) => {
+    if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+    if ((e.key === 'r' || e.key === 'R') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      toggle('screen');
+    }
+  });
+
+  return { start, stop, toggle, get isRecording() { return isRecording; }, get lastBlob() { return lastBlob; } };
+})();
 async function bootstrapConstellation() {
   const canvas = document.getElementById('constellation-canvas');
   const loader = document.getElementById('cosmic-loader');
@@ -4446,6 +5145,7 @@ async function bootstrapConstellation() {
   function disposeConstellation() {
     if (isDisposed) return;
     isDisposed = true;
+    if (cinemaRecorder?.isRecording) cinemaRecorder.stop();
     celestialMusic.stop();
     if (rafId) {
       cancelAnimationFrame(rafId);
@@ -4502,6 +5202,8 @@ async function bootstrapConstellation() {
     triggerGenesisSalvo: () => genesisEngine.triggerReplaySalvo((performance.now() - startStamp) * 0.001),
     dispose: disposeConstellation,
     celestialMusic,
+    cinemaRecorder,
+    canvas,
   };
 
   function animate(now) {
