@@ -4043,10 +4043,10 @@ grid-template-columns: 1fr;
     const _isLocalMechaHost = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
     const MECHA_ASSETS_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/main';
     // Immutable commit-pinned baseline CDN bypasses Fastly raw.githubusercontent.com 300s /main/ edge cache!
-    const MECHA_BASELINE_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/7dd02c1342ebb36d408c0d2e86d620abc8dc79ad';
+    const MECHA_BASELINE_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/5f69318c2f533897a5fd50e1ad4363e1a8380724';
 
     // Enemy GLBs pinned to immutable commit (bypasses 300s /main/ edge cache)
-    const MECHA_ENEMY_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/7dd02c1342ebb36d408c0d2e86d620abc8dc79ad';
+    const MECHA_ENEMY_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/5f69318c2f533897a5fd50e1ad4363e1a8380724';
 
     const HERO_RX78_SPEC = {
       id: 'vanguard_rx',
@@ -7635,10 +7635,10 @@ function setIsolatedZone(zoneKey) {
         lerpRot(rig.pelvis, 0.23, s * stride * 0.05, 0, dampLimb);
         lerpRot(rig.torso, 0.14, -s * torLag * 0.16, 0, dampSpine);
         lerpRot(rig.head, -0.22, s * (torLag - stride) * 0.08, 0, dampSpine);
-        lerpRot(rig.armR, -0.34 + torLag * 0.18, -s * 0.10, s * 0.10, dampLimb);
-        lerpRot(rig.forearmR, -0.68 + Math.max(0, -torLag) * 0.16, s * 0.12, 0, dampLimb);
-        lerpRot(rig.armL, -0.42 - torLag * 0.22, s * 0.24, -s * 0.14, dampLimb);
-        lerpRot(rig.forearmL, -0.86 + Math.max(0, torLag) * 0.18, -s * 0.10, 0, dampLimb);
+        lerpRot(rig.armR, 0.38 + Math.sin(ang * 2) * 0.06, -s * 0.14, s * 0.28, dampLimb);
+        lerpRot(rig.forearmR, -0.64 + Math.cos(ang * 2) * 0.05, s * 0.16, 0, dampLimb);
+        lerpRot(rig.armL, -0.38 + Math.sin(ang * 2) * 0.04, s * 0.16, -s * 0.12, dampLimb);
+        lerpRot(rig.forearmL, -1.12 + Math.cos(ang * 2) * 0.04, -s * 0.06, 0, dampLimb);
         lerpRot(rig.legR, -driveFast * 0.56 - 0.16, 0, -s * 0.068, dampLimb);
         lerpRot(rig.shinR, Math.max(0.18, Math.sin(ang - 0.42) * 1.04 + 0.22), 0, 0, dampLimb);
         lerpRot(rig.legL, driveFast * 0.56 - 0.16, 0, s * 0.068, dampLimb);
@@ -7666,21 +7666,20 @@ function setIsolatedZone(zoneKey) {
         lerpRot(rig.shinL, Math.max(0.08, Math.sin(ang + Math.PI - 0.45) * 0.64), 0, 0, dampLimb);
         handRx = 0.12;
       } else {
-        // ⚓ Sentinel (Chudan-no-Kamae Swordsman Standby): Weighted knees, subtle S-weight sway & living chest breath
-        const shift = Math.sin(t * 0.62);
-        lerpPosY(rig.pelvis, -2.2 + br * 0.55, dampCore);
-        lerpRot(rig.pelvis, 0.04, -s * 0.10 + shift * 0.03, s * shift * 0.02, dampCore);
-        lerpRot(rig.torso, 0.03 + brLag * 0.022, s * 0.10 - shift * 0.025, -s * shift * 0.015, dampSpine);
-        lerpRot(rig.head, -0.02 + brShrug * 0.014, Math.sin(t * 0.72) * 0.11, 0, dampSpine);
+        // ⚓ Sentinel (Vertically Aligned Heroic Standby): Zero twist between head, center vents & V-crotch!
+        lerpPosY(rig.pelvis, -2.2 + br * 0.45, dampCore);
+        lerpRot(rig.pelvis, 0.02, 0, 0, dampCore);
+        lerpRot(rig.torso, 0.02 + brLag * 0.015, 0, 0, dampSpine);
+        lerpRot(rig.head, -0.01 + brShrug * 0.01, 0, 0, dampSpine);
         lerpRot(rig.armR, -0.22 + brLag * 0.025, -s * 0.05, s * 0.10, dampLimb);
         lerpRot(rig.forearmR, -0.38 + brShrug * 0.03, s * 0.10, 0, dampLimb);
         lerpRot(rig.armL, -0.24 + brLag * 0.025, s * 0.10, -s * 0.10, dampLimb);
         lerpRot(rig.forearmL, -0.40 + brShrug * 0.03, -s * 0.08, 0, dampLimb);
-        lerpRot(rig.legR, -0.10, s * 0.04, s * 0.04, dampCore);
+        lerpRot(rig.legR, -0.10, 0, s * 0.02, dampCore);
         lerpRot(rig.shinR, 0.20, 0, 0, dampCore);
-        lerpRot(rig.legL, -0.14, -s * 0.04, -s * 0.04, dampCore);
-        lerpRot(rig.shinL, 0.24, 0, 0, dampCore);
-        handRx = 0.12 + brShrug * 0.03; handRy = s * 0.08;
+        lerpRot(rig.legL, -0.10, 0, -s * 0.02, dampCore);
+        lerpRot(rig.shinL, 0.20, 0, 0, dampCore);
+        handRx = 0.12 + brShrug * 0.03; handRy = 0;
         clavRz = -s * brShrug * 0.018;
       }
       // Smoothly drive 23-bone inner-frame joints in Hangar stances (flat ankles, opening skirts, soft wrists/spine)
@@ -19764,706 +19763,717 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       }
       if (Number.isFinite(minWorldY) && minWorldY < 0.8) { u.holder.position.y += (0.8 - minWorldY); u.holder.updateMatrixWorld(true); }
     }
-    // =========================================================================
-    // 14I-7. ISB Y-X-Y' BIOMECHANICAL ARM/SPINE ENGINE + MIXAMO 52-PAGE (736-MOTION) ROUTER
-    //        Grounded in ISB upper-limb kinematics (Wu et al. 2005) & Vicon sword-slash mocap:
-    //        - Shoulder (3-DoF): Ry(plane) * Rx(-elev) * Ry(axial) (zero gimbal break!)
-    //        - Clavicle (Scapulohumeral Rhythm): ~18% upward shrug >35 deg + horizontal reach
-    //        - Elbow (STRICT 1-DoF): Rx(-elbowFlex) in [10..115 deg] ONLY (never broken!)
-    //        - Wrist (2-DoF): Ry(pronation/supination) * Rx(tenouchi ulnar deviation)
-    //        - 17-Keyframe Harmonic 8-Way Locomotion with 3D pelvis weight shift & 2-seg spine!
-    // =========================================================================
-    const _mixamoCompiledCache = new Map();
-    const _isbAxisX = new THREE.Vector3(1, 0, 0);
-    const _isbAxisY = new THREE.Vector3(0, 1, 0);
-    const _isbAxisZ = new THREE.Vector3(0, 0, 1);
-    const _isbQ1 = new THREE.Quaternion(), _isbQ2 = new THREE.Quaternion(), _isbQ3 = new THREE.Quaternion();
-    const _isbDeg = Math.PI / 180.0;
+// =========================================================================
+// 14I-7. ISB Y-X-Y' BIOMECHANICAL ARM/SPINE ENGINE + MIXAMO 52-PAGE (736-MOTION) ROUTER
+//        Grounded in ISB upper-limb kinematics (Wu et al. 2005) & Vicon sword-slash mocap:
+//        - Shoulder (3-DoF): Ry(plane) * Rx(-elev) * Ry(axial) (zero gimbal break!)
+//        - Clavicle (Scapulohumeral Rhythm): ~18% upward shrug >35 deg + horizontal reach
+//        - Elbow (STRICT 1-DoF): Rx(-elbowFlex) in [10..115 deg] ONLY (never broken!)
+//        - Wrist (2-DoF): Ry(pronation/supination) * Rx(tenouchi ulnar deviation)
+//        - 17-Keyframe Harmonic 8-Way Locomotion with 3D pelvis weight shift & 2-seg spine!
+// =========================================================================
+const _mixamoCompiledCache = new Map();
+const _isbAxisX = new THREE.Vector3(1, 0, 0);
+const _isbAxisY = new THREE.Vector3(0, 1, 0);
+const _isbAxisZ = new THREE.Vector3(0, 0, 1);
+const _isbQ1 = new THREE.Quaternion(), _isbQ2 = new THREE.Quaternion(), _isbQ3 = new THREE.Quaternion();
+const _isbDeg = Math.PI / 180.0;
 
-    function _pushHemisphereQuat(vals, q, i, prev) {
-      if (i > 0 && (q.x * prev[0] + q.y * prev[1] + q.z * prev[2] + q.w * prev[3]) < 0) {
-        q.set(-q.x, -q.y, -q.z, -q.w);
-      } else if (i === 0 && q.w < 0) {
-        q.set(-q.x, -q.y, -q.z, -q.w);
-      }
-      prev[0] = q.x; prev[1] = q.y; prev[2] = q.z; prev[3] = q.w;
-      vals.push(q.x, q.y, q.z, q.w);
-    }
+function _pushHemisphereQuat(vals, q, i, prev) {
+  if (i > 0 && (q.x * prev[0] + q.y * prev[1] + q.z * prev[2] + q.w * prev[3]) < 0) {
+    q.set(-q.x, -q.y, -q.z, -q.w);
+  } else if (i === 0 && q.w < 0) {
+    q.set(-q.x, -q.y, -q.z, -q.w);
+  }
+  prev[0] = q.x; prev[1] = q.y; prev[2] = q.z; prev[3] = q.w;
+  vals.push(q.x, q.y, q.z, q.w);
+}
 
-    /**
-     * Synthesizes 4 synchronized smooth QuaternionKeyframeTracks for a full 4-link human arm
-     * (`Rig_Clavicle`, `Rig_Arm`, `Rig_Forearm` [STRICT 1-DoF], `Rig_Hand`) using ISB Y-X-Y' biomechanics!
-     */
-    function _makeISBArmTracks(sideKey, s, times, planeDeg, elevDeg, axialDeg, elbowDeg, pronDeg, ulnarDeg) {
-      const isR = (sideKey === 'R');
-      const suf = isR ? 'R' : 'L';
-      const armSideSign = isR ? s : -s; // RX-78/Zeon: R = -1, L = +1
-      const mir = -armSideSign;         // +1 for RX-78 Right, -1 for RX-78 Left -> plane>0 ALWAYS inward!
-      const vClav = [], vArm = [], vFore = [], vHand = [];
-      const pClav = [0, 0, 0, 1], pArm = [0, 0, 0, 1], pFore = [0, 0, 0, 1], pHand = [0, 0, 0, 1];
-      const eTmp = new THREE.Euler(0, 0, 0, 'XYZ');
+/**
+ * Synthesizes 4 synchronized smooth QuaternionKeyframeTracks for a full 4-link human arm
+ * (`Rig_Clavicle`, `Rig_Arm`, `Rig_Forearm` [STRICT 1-DoF], `Rig_Hand`) using ISB Y-X-Y' biomechanics!
+ */
+function _makeISBArmTracks(sideKey, s, times, planeDeg, elevDeg, axialDeg, elbowDeg, pronDeg, ulnarDeg) {
+  const isR = (sideKey === 'R');
+  const suf = isR ? 'R' : 'L';
+  const armSideSign = isR ? s : -s; // RX-78/Zeon: R = -1, L = +1
+  const mir = -armSideSign;         // +1 for RX-78 Right, -1 for RX-78 Left -> plane>0 ALWAYS inward!
+  const vClav = [], vArm = [], vFore = [], vHand = [];
+  const pClav = [0, 0, 0, 1], pArm = [0, 0, 0, 1], pFore = [0, 0, 0, 1], pHand = [0, 0, 0, 1];
+  const eTmp = new THREE.Euler(0, 0, 0, 'XYZ');
 
-      for (let i = 0; i < times.length; i++) {
-        const pl = planeDeg[i];
-        const el = Math.max(-25, Math.min(155, elevDeg[i]));
-        const ax = axialDeg[i];
-        const fl = Math.max(10, Math.min(115, elbowDeg[i]));
-        const pr = Math.max(-75, Math.min(75, pronDeg ? pronDeg[i] : 0));
-        const ul = Math.max(-18, Math.min(48, ulnarDeg ? ulnarDeg[i] : 12));
+  for (let i = 0; i < times.length; i++) {
+    const pl = planeDeg[i];
+    const el = Math.max(-25, Math.min(155, elevDeg[i]));
+    const ax = axialDeg[i];
+    const fl = Math.max(10, Math.min(115, elbowDeg[i]));
+    const pr = Math.max(-75, Math.min(75, pronDeg ? pronDeg[i] : 0));
+    const ul = Math.max(-18, Math.min(48, ulnarDeg ? ulnarDeg[i] : 12));
 
-        // 1. Scapulohumeral Rhythm on Clavicle
-        const shrug = Math.max(0, el - 35) * 0.18 * _isbDeg;
-        const reach = Math.max(-65, Math.min(65, pl)) * 0.22 * _isbDeg;
-        eTmp.set(0, mir * reach, armSideSign * -shrug, 'XYZ');
-        _isbQ1.setFromEuler(eTmp);
-        _pushHemisphereQuat(vClav, _isbQ1, i, pClav);
+    // 1. Scapulohumeral Rhythm on Clavicle
+    const shrug = Math.max(0, el - 35) * 0.18 * _isbDeg;
+    const reach = Math.max(-65, Math.min(65, pl)) * 0.22 * _isbDeg;
+    eTmp.set(0, mir * reach, armSideSign * -shrug, 'XYZ');
+    _isbQ1.setFromEuler(eTmp);
+    _pushHemisphereQuat(vClav, _isbQ1, i, pClav);
 
-        // 2. ISB Y-X-Y' Glenohumeral Shoulder: Ry(plane) * Rx(-elev) * Ry(axial)
-        _isbQ1.setFromAxisAngle(_isbAxisY, mir * pl * _isbDeg);
-        _isbQ2.setFromAxisAngle(_isbAxisX, -el * _isbDeg);
-        _isbQ3.setFromAxisAngle(_isbAxisY, mir * ax * _isbDeg);
-        _isbQ1.multiply(_isbQ2).multiply(_isbQ3);
-        _pushHemisphereQuat(vArm, _isbQ1, i, pArm);
+    // 2. ISB Y-X-Y' Glenohumeral Shoulder: Ry(plane) * Rx(-elev) * Ry(axial)
+    _isbQ1.setFromAxisAngle(_isbAxisY, mir * pl * _isbDeg);
+    _isbQ2.setFromAxisAngle(_isbAxisX, -el * _isbDeg);
+    _isbQ3.setFromAxisAngle(_isbAxisY, mir * ax * _isbDeg);
+    _isbQ1.multiply(_isbQ2).multiply(_isbQ3);
+    _pushHemisphereQuat(vArm, _isbQ1, i, pArm);
 
-        // 3. Anatomical Humeroulnar Elbow Hinge + 45% Longitudinal Forearm Pronation/Supination
-        _isbQ1.setFromAxisAngle(_isbAxisX, -fl * _isbDeg);
-        _isbQ2.setFromAxisAngle(_isbAxisY, mir * pr * 0.45 * _isbDeg);
-        _isbQ1.multiply(_isbQ2);
-        _pushHemisphereQuat(vFore, _isbQ1, i, pFore);
+    // 3. Anatomical Humeroulnar Elbow Hinge + 45% Longitudinal Forearm Pronation/Supination
+    _isbQ1.setFromAxisAngle(_isbAxisX, -fl * _isbDeg);
+    _isbQ2.setFromAxisAngle(_isbAxisY, mir * pr * 0.45 * _isbDeg);
+    _isbQ1.multiply(_isbQ2);
+    _pushHemisphereQuat(vFore, _isbQ1, i, pFore);
 
-        // 4. Distal Radioulnar Pronation/Supination (55%) + Tenouchi Wrist Ulnar Deviation
-        _isbQ1.setFromAxisAngle(_isbAxisY, mir * pr * 0.55 * _isbDeg);
-        _isbQ2.setFromAxisAngle(_isbAxisX, ul * _isbDeg);
-        _isbQ1.multiply(_isbQ2);
-        _pushHemisphereQuat(vHand, _isbQ1, i, pHand);
-      }
-      return [
-        new THREE.QuaternionKeyframeTrack(`Rig_Clavicle_${suf}.quaternion`, times, vClav, THREE.InterpolateSmooth),
-        new THREE.QuaternionKeyframeTrack(`Rig_Arm_${suf}.quaternion`, times, vArm, THREE.InterpolateSmooth),
-        new THREE.QuaternionKeyframeTrack(`Rig_Forearm_${suf}.quaternion`, times, vFore, THREE.InterpolateSmooth),
-        new THREE.QuaternionKeyframeTrack(`Rig_Hand_${suf}.quaternion`, times, vHand, THREE.InterpolateSmooth)
-      ];
-    }
+    // 4. Distal Radioulnar Pronation/Supination (55%) + Tenouchi Wrist Ulnar Deviation
+    _isbQ1.setFromAxisAngle(_isbAxisY, mir * pr * 0.55 * _isbDeg);
+    _isbQ2.setFromAxisAngle(_isbAxisX, ul * _isbDeg);
+    _isbQ1.multiply(_isbQ2);
+    _pushHemisphereQuat(vHand, _isbQ1, i, pHand);
+  }
+  return [
+    new THREE.QuaternionKeyframeTrack(`Rig_Clavicle_${suf}.quaternion`, times, vClav, THREE.InterpolateSmooth),
+    new THREE.QuaternionKeyframeTrack(`Rig_Arm_${suf}.quaternion`, times, vArm, THREE.InterpolateSmooth),
+    new THREE.QuaternionKeyframeTrack(`Rig_Forearm_${suf}.quaternion`, times, vFore, THREE.InterpolateSmooth),
+    new THREE.QuaternionKeyframeTrack(`Rig_Hand_${suf}.quaternion`, times, vHand, THREE.InterpolateSmooth)
+  ];
+}
 
-    /**
-     * Synthesizes authentic tamani-coding `Soldier.glb` Mixamo Mocap Idle, Walk (1.033s), and Run (0.700s)
-     * AnimationClips mapped onto our 23-bone mecha rig (with real heel-to-toe ankles, spine counter-twist,
-     * forward sprint lean, and ISB strict 1-DoF elbow/knee kinematics).
-     */
-    const _SOLDIER_WALK = {
-      dur: 1.033,
-      pelX: [0.8, 0.9, 0.4, -0.3, -0.8, -0.9, -0.4, 0.3, 0.8, 0.8, 0.4, -0.3, -0.8, -0.7, -0.3, 0.4, 0.8],
-      pelY: [0.6, 1.4, 0.2, -1.6, -2.6, -3.2, -2.8, -1.0, 0.6, 1.4, 0.2, -1.6, -2.6, -3.2, -2.8, -1.0, 0.6],
-      hipX: [0.05, 0.06, 0.07, 0.07, 0.06, 0.04, 0.03, 0.04, 0.05, 0.06, 0.07, 0.07, 0.06, 0.04, 0.03, 0.04, 0.05],
-      hipY: [0.04, 0.02, -0.02, -0.06, -0.06, -0.04, 0.00, 0.04, 0.06, 0.08, 0.10, 0.10, 0.08, 0.06, 0.04, 0.04, 0.04],
-      hipZ: [-0.01, 0.00, -0.015, -0.02, -0.015, 0.00, 0.01, 0.015, 0.02, 0.015, 0.02, 0.025, 0.015, 0.005, -0.01, -0.01, -0.01],
-      torY: [-0.06, -0.01, 0.06, 0.10, 0.12, 0.10, 0.04, -0.05, -0.12, -0.16, -0.20, -0.22, -0.20, -0.18, -0.14, -0.09, -0.06],
-      legRx: [-0.25, -0.06, 0.02, 0.14, 0.30, 0.18, -0.11, -0.38, -0.58, -0.66, -0.70, -0.58, -0.62, -0.64, -0.58, -0.44, -0.25],
-      kneRx: [0.36, 0.18, 0.24, 0.26, 0.22, 0.54, 0.96, 1.08, 1.02, 0.92, 0.56, 0.14, 0.28, 0.50, 0.62, 0.54, 0.36],
-      legLx: [-0.52, -0.52, -0.62, -0.68, -0.60, -0.64, -0.58, -0.44, -0.23, -0.12, 0.06, 0.22, 0.34, 0.22, -0.09, -0.37, -0.52],
-      kneLx: [0.88, 0.40, 0.14, 0.16, 0.20, 0.50, 0.66, 0.60, 0.46, 0.38, 0.24, 0.14, 0.14, 0.48, 0.94, 1.06, 0.88],
-      ankR: [0.02, 0.06, 0.14, 0.22, 0.18, -0.08, -0.14, -0.12, -0.06, -0.04, -0.08, -0.14, 0.00, 0.02, 0.02, 0.02, 0.02],
-      ankL: [-0.08, -0.10, 0.00, 0.02, 0.02, 0.02, 0.02, 0.04, 0.10, 0.16, 0.22, 0.18, -0.06, -0.14, -0.14, -0.08, -0.08],
-      rElev: [-6, -10, -14, -15, -12, -6, 2, 10, 18, 24, 28, 30, 28, 22, 12, 2, -6],
-      rElb: [42, 46, 48, 46, 44, 40, 36, 32, 30, 32, 34, 36, 36, 36, 38, 40, 42],
-      lElev: [20, 24, 26, 24, 18, 8, -2, -10, -14, -16, -12, -4, 4, 12, 16, 18, 20],
-      lElb: [40, 36, 34, 34, 36, 40, 44, 48, 54, 58, 62, 64, 62, 58, 50, 44, 40]
-    };
-    const _SOLDIER_RUN = {
-      dur: 0.700,
-      // Straight-ahead athletic combat sprint: zero lateral pelvis sway/roll, centered knee track!
-      pelX: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-      pelY: [-3.4, -2.6, 0.2, 1.2, 1.4, 0.6, -1.2, -2.6, -3.6, -2.2, 0.0, 1.0, 1.4, 1.0, -0.2, -2.6, -3.4],
-      hipX: [0.22, 0.23, 0.24, 0.25, 0.25, 0.22, 0.22, 0.23, 0.24, 0.23, 0.23, 0.22, 0.20, 0.19, 0.20, 0.21, 0.22],
-      hipY: [0.01, 0.00, -0.02, -0.03, -0.02, 0.01, 0.03, 0.04, 0.04, 0.04, 0.03, 0.01, 0.00, -0.01, -0.01, 0.00, 0.01],
-      hipZ: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-      torY: [-0.01, 0.05, 0.10, 0.13, 0.14, 0.09, 0.04, 0.00, -0.04, -0.10, -0.14, -0.16, -0.17, -0.14, -0.10, -0.05, -0.01],
-      legRx: [-0.56, -0.32, 0.04, 0.14, 0.18, -0.04, -0.28, -0.56, -0.78, -0.88, -0.84, -0.78, -0.68, -0.60, -0.58, -0.64, -0.56],
-      kneRx: [0.84, 0.70, 0.44, 0.46, 0.54, 0.94, 1.16, 1.28, 1.30, 1.14, 0.90, 0.62, 0.34, 0.22, 0.34, 0.74, 0.84],
-      legLx: [-0.78, -0.86, -0.88, -0.82, -0.76, -0.62, -0.64, -0.66, -0.58, -0.22, 0.00, 0.12, 0.18, -0.02, -0.16, -0.52, -0.78],
-      kneLx: [1.30, 1.24, 1.02, 0.80, 0.54, 0.28, 0.46, 0.68, 0.84, 0.64, 0.46, 0.46, 0.70, 0.96, 1.14, 1.28, 1.30],
-      ankR: [0.16, 0.18, 0.10, -0.04, -0.08, -0.10, -0.10, -0.10, -0.08, 0.04, 0.06, 0.05, 0.12, 0.06, 0.04, 0.12, 0.16],
-      ankL: [-0.04, 0.04, 0.10, 0.14, 0.12, 0.10, -0.04, 0.08, 0.16, 0.20, 0.14, -0.02, -0.06, -0.08, -0.10, -0.06, -0.04],
-      rElev: [-4, -8, -10, -8, -4, 2, 8, 14, 20, 26, 28, 28, 26, 22, 14, 4, -4],
-      rElb: [56, 52, 54, 56, 58, 56, 54, 52, 50, 58, 62, 64, 64, 62, 60, 58, 56],
-      lElev: [26, 28, 30, 26, 18, 6, -4, -10, -14, -16, -12, -4, 6, 14, 20, 24, 26],
-      lElb: [68, 64, 60, 58, 60, 66, 70, 72, 68, 70, 76, 80, 82, 80, 76, 72, 68]
-    };
+/**
+ * Synthesizes authentic tamani-coding `Soldier.glb` Mixamo Mocap Idle, Walk (1.033s), and Run (0.700s)
+ * AnimationClips mapped onto our 23-bone mecha rig (with real heel-to-toe ankles, spine counter-twist,
+ * forward sprint lean, and ISB strict 1-DoF elbow/knee kinematics).
+ */
+const _SOLDIER_WALK = {
+  dur: 1.033,
+  pelX: [0.8, 0.9, 0.4, -0.3, -0.8, -0.9, -0.4, 0.3, 0.8, 0.8, 0.4, -0.3, -0.8, -0.7, -0.3, 0.4, 0.8],
+  pelY: [0.6, 1.4, 0.2, -1.6, -2.6, -3.2, -2.8, -1.0, 0.6, 1.4, 0.2, -1.6, -2.6, -3.2, -2.8, -1.0, 0.6],
+  hipX: [0.05, 0.06, 0.07, 0.07, 0.06, 0.04, 0.03, 0.04, 0.05, 0.06, 0.07, 0.07, 0.06, 0.04, 0.03, 0.04, 0.05],
+  hipY: [0.04, 0.02, -0.02, -0.06, -0.06, -0.04, 0.00, 0.04, 0.06, 0.08, 0.10, 0.10, 0.08, 0.06, 0.04, 0.04, 0.04],
+  hipZ: [-0.01, 0.00, -0.015, -0.02, -0.015, 0.00, 0.01, 0.015, 0.02, 0.015, 0.02, 0.025, 0.015, 0.005, -0.01, -0.01, -0.01],
+  torY: [-0.06, -0.01, 0.06, 0.10, 0.12, 0.10, 0.04, -0.05, -0.12, -0.16, -0.20, -0.22, -0.20, -0.18, -0.14, -0.09, -0.06],
+  legRx: [-0.25, -0.06, 0.02, 0.14, 0.30, 0.18, -0.11, -0.38, -0.58, -0.66, -0.70, -0.58, -0.62, -0.64, -0.58, -0.44, -0.25],
+  kneRx: [0.36, 0.18, 0.24, 0.26, 0.22, 0.54, 0.96, 1.08, 1.02, 0.92, 0.56, 0.14, 0.28, 0.50, 0.62, 0.54, 0.36],
+  legLx: [-0.52, -0.52, -0.62, -0.68, -0.60, -0.64, -0.58, -0.44, -0.23, -0.12, 0.06, 0.22, 0.34, 0.22, -0.09, -0.37, -0.52],
+  kneLx: [0.88, 0.40, 0.14, 0.16, 0.20, 0.50, 0.66, 0.60, 0.46, 0.38, 0.24, 0.14, 0.14, 0.48, 0.94, 1.06, 0.88],
+  ankR: [0.02, 0.06, 0.14, 0.22, 0.18, -0.08, -0.14, -0.12, -0.06, -0.04, -0.08, -0.14, 0.00, 0.02, 0.02, 0.02, 0.02],
+  ankL: [-0.08, -0.10, 0.00, 0.02, 0.02, 0.02, 0.02, 0.04, 0.10, 0.16, 0.22, 0.18, -0.06, -0.14, -0.14, -0.08, -0.08],
+  rElev: [-6, -10, -14, -15, -12, -6, 2, 10, 18, 24, 28, 30, 28, 22, 12, 2, -6],
+  rElb: [42, 46, 48, 46, 44, 40, 36, 32, 30, 32, 34, 36, 36, 36, 38, 40, 42],
+  lElev: [20, 24, 26, 24, 18, 8, -2, -10, -14, -16, -12, -4, 4, 12, 16, 18, 20],
+  lElb: [40, 36, 34, 34, 36, 40, 44, 48, 54, 58, 62, 64, 62, 58, 50, 44, 40]
+};
+const _SOLDIER_RUN = {
+  dur: 0.700,
+  // Straight-ahead athletic combat sprint: zero lateral pelvis sway/roll, centered knee track!
+  pelX: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  pelY: [-3.4, -2.6, 0.2, 1.2, 1.4, 0.6, -1.2, -2.6, -3.6, -2.2, 0.0, 1.0, 1.4, 1.0, -0.2, -2.6, -3.4],
+  hipX: [0.22, 0.23, 0.24, 0.25, 0.25, 0.22, 0.22, 0.23, 0.24, 0.23, 0.23, 0.22, 0.20, 0.19, 0.20, 0.21, 0.22],
+  hipY: [0.01, 0.00, -0.02, -0.03, -0.02, 0.01, 0.03, 0.04, 0.04, 0.04, 0.03, 0.01, 0.00, -0.01, -0.01, 0.00, 0.01],
+  hipZ: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  torY: [-0.01, 0.05, 0.10, 0.13, 0.14, 0.09, 0.04, 0.00, -0.04, -0.10, -0.14, -0.16, -0.17, -0.14, -0.10, -0.05, -0.01],
+  legRx: [-0.56, -0.32, 0.04, 0.14, 0.18, -0.04, -0.28, -0.56, -0.78, -0.88, -0.84, -0.78, -0.68, -0.60, -0.58, -0.64, -0.56],
+  kneRx: [0.84, 0.70, 0.44, 0.46, 0.54, 0.94, 1.16, 1.28, 1.30, 1.14, 0.90, 0.62, 0.34, 0.22, 0.34, 0.74, 0.84],
+  legLx: [-0.78, -0.86, -0.88, -0.82, -0.76, -0.62, -0.64, -0.66, -0.58, -0.22, 0.00, 0.12, 0.18, -0.02, -0.16, -0.52, -0.78],
+  kneLx: [1.30, 1.24, 1.02, 0.80, 0.54, 0.28, 0.46, 0.68, 0.84, 0.64, 0.46, 0.46, 0.70, 0.96, 1.14, 1.28, 1.30],
+  ankR: [0.16, 0.18, 0.10, -0.04, -0.08, -0.10, -0.10, -0.10, -0.08, 0.04, 0.06, 0.05, 0.12, 0.06, 0.04, 0.12, 0.16],
+  ankL: [-0.04, 0.04, 0.10, 0.14, 0.12, 0.10, -0.04, 0.08, 0.16, 0.20, 0.14, -0.02, -0.06, -0.08, -0.10, -0.06, -0.04],
+  rElev: [-24, -22, -19, -17, -18, -21, -24, -26, -24, -21, -18, -17, -19, -22, -25, -26, -24],
+  rElb: [36, 38, 40, 41, 40, 38, 36, 35, 36, 38, 40, 41, 40, 38, 36, 35, 36],
+  lElev: [22, 24, 25, 24, 22, 20, 20, 21, 22, 24, 25, 24, 22, 20, 20, 21, 22],
+  lElb: [64, 66, 68, 66, 64, 62, 62, 63, 64, 66, 68, 66, 64, 62, 62, 63, 64]
+};
 
     function _buildSoldierIdleClip(s, restY) {
-      // Weighted Swordsman Chudan-no-Kamae Standby: 9-keyframe figure-8 weight transfer + respiratory spine wave!
+      // Vertically symmetric Heroic Standby: zero torso/pelvis twist so head, blue center vents/cockpit & V-crotch align cleanly!
       const t = [0.0, 0.35, 0.70, 1.05, 1.40, 1.75, 2.10, 2.45, 2.80];
-      const vR = [44, 46, 48, 46, 44, 42, 40, 42, 44], vL = [52, 54, 55, 53, 51, 50, 50, 51, 52];
+      const vR = [42, 43, 44, 43, 42, 41, 40, 41, 42], vL = [50, 51, 52, 51, 50, 49, 48, 49, 50];
       return new THREE.AnimationClip('Idle_Sentinel', 2.80, [
         _makePelvisPosTrack(restY, t, [
-          [0.0, -3.4, 0.0], [s * 0.9, -4.1, 0.4], [s * 1.4, -3.6, 0.6], [s * 0.8, -2.9, 0.3],
-          [0.0, -3.3, 0.0], [-s * 0.9, -4.0, -0.3], [-s * 1.4, -3.5, -0.5], [-s * 0.8, -2.9, -0.2], [0.0, -3.4, 0.0]
+          [0.0, -2.6, 0.0], [0.0, -2.9, 0.0], [0.0, -3.2, 0.0], [0.0, -2.9, 0.0],
+          [0.0, -2.6, 0.0], [0.0, -2.3, 0.0], [0.0, -2.1, 0.0], [0.0, -2.3, 0.0], [0.0, -2.6, 0.0]
         ]),
         _makeBoneQuatTrack('Rig_Pelvis', t, [
-          [0.07, -s * 0.20, 0.0], [0.08, -s * 0.18, s * 0.02], [0.07, -s * 0.17, s * 0.03], [0.06, -s * 0.19, s * 0.01],
-          [0.07, -s * 0.20, 0.0], [0.08, -s * 0.22, -s * 0.02], [0.07, -s * 0.23, -s * 0.03], [0.06, -s * 0.21, -s * 0.01], [0.07, -s * 0.20, 0.0]
+          [0.02, 0.0, 0.0], [0.025, 0.0, 0.0], [0.03, 0.0, 0.0], [0.025, 0.0, 0.0],
+          [0.02, 0.0, 0.0], [0.015, 0.0, 0.0], [0.01, 0.0, 0.0], [0.015, 0.0, 0.0], [0.02, 0.0, 0.0]
         ], true, s),
         _makeBoneQuatTrack('Rig_Abdomen', t, [
-          [0.04, s * 0.10, 0.0], [0.05, s * 0.09, -s * 0.015], [0.04, s * 0.08, -s * 0.02], [0.03, s * 0.09, -s * 0.01],
-          [0.04, s * 0.10, 0.0], [0.05, s * 0.11, s * 0.015], [0.04, s * 0.12, s * 0.02], [0.03, s * 0.11, s * 0.01], [0.04, s * 0.10, 0.0]
+          [0.01, 0.0, 0.0], [0.015, 0.0, 0.0], [0.02, 0.0, 0.0], [0.015, 0.0, 0.0],
+          [0.01, 0.0, 0.0], [0.008, 0.0, 0.0], [0.005, 0.0, 0.0], [0.008, 0.0, 0.0], [0.01, 0.0, 0.0]
         ], true, s),
         _makeBoneQuatTrack('Rig_Torso', t, [
-          [0.04, s * 0.14, 0.0], [0.06, s * 0.13, -s * 0.015], [0.05, s * 0.12, -s * 0.02], [0.03, s * 0.13, -s * 0.01],
-          [0.04, s * 0.14, 0.0], [0.06, s * 0.15, s * 0.015], [0.05, s * 0.16, s * 0.02], [0.03, s * 0.15, s * 0.01], [0.04, s * 0.14, 0.0]
+          [0.01, 0.0, 0.0], [0.018, 0.0, 0.0], [0.025, 0.0, 0.0], [0.018, 0.0, 0.0],
+          [0.01, 0.0, 0.0], [0.005, 0.0, 0.0], [0.00, 0.0, 0.0], [0.005, 0.0, 0.0], [0.01, 0.0, 0.0]
         ], true, s),
         _makeBoneQuatTrack('Rig_Neck', t, [
-          [-0.03, -s * 0.04, 0], [-0.02, s * 0.01, 0], [-0.02, s * 0.04, 0], [-0.03, 0.0, 0],
-          [-0.03, -s * 0.04, 0], [-0.04, -s * 0.08, 0], [-0.04, -s * 0.10, 0], [-0.03, -s * 0.07, 0], [-0.03, -s * 0.04, 0]
+          [-0.01, 0.0, 0.0], [-0.015, 0.0, 0.0], [-0.02, 0.0, 0.0], [-0.015, 0.0, 0.0],
+          [-0.01, 0.0, 0.0], [-0.005, 0.0, 0.0], [0.0, 0.0, 0.0], [-0.005, 0.0, 0.0], [-0.01, 0.0, 0.0]
         ], true, s),
         _makeBoneQuatTrack('Rig_Head', t, [
-          [-0.04, -s * 0.04, 0], [-0.03, s * 0.03, 0], [-0.02, s * 0.06, 0], [-0.03, 0.0, 0],
-          [-0.04, -s * 0.04, 0], [-0.05, -s * 0.10, 0], [-0.05, -s * 0.12, 0], [-0.04, -s * 0.08, 0], [-0.04, -s * 0.04, 0]
+          [-0.01, 0.0, 0.0], [-0.015, 0.0, 0.0], [-0.02, 0.0, 0.0], [-0.015, 0.0, 0.0],
+          [-0.01, 0.0, 0.0], [-0.005, 0.0, 0.0], [0.0, 0.0, 0.0], [-0.005, 0.0, 0.0], [-0.01, 0.0, 0.0]
         ], true, s),
         ..._makeISBArmTracks('R', s, t,
-          [-12, -10, -8, -10, -12, -14, -15, -13, -12],
-          [14, 17, 19, 16, 14, 12, 11, 13, 14],
-          [-10, -8, -7, -9, -10, -12, -13, -11, -10],
+          [-12, -11, -10, -11, -12, -13, -14, -13, -12],
+          [12, 13, 14, 13, 12, 11, 10, 11, 12],
+          [-10, -9, -8, -9, -10, -11, -12, -11, -10],
           vR,
-          [-12, -10, -8, -10, -12, -14, -15, -13, -12],
-          [18, 20, 21, 19, 18, 16, 15, 17, 18]
+          [-12, -11, -10, -11, -12, -13, -14, -13, -12],
+          [18, 19, 20, 19, 18, 17, 16, 17, 18]
         ),
         ..._makeISBArmTracks('L', s, t,
-          [12, 14, 15, 13, 12, 10, 9, 11, 12],
-          [16, 18, 20, 17, 16, 14, 13, 15, 16],
-          [20, 22, 23, 21, 20, 18, 17, 19, 20],
+          [10, 11, 12, 11, 10, 9, 8, 9, 10],
+          [14, 15, 16, 15, 14, 13, 12, 13, 14],
+          [16, 17, 18, 17, 16, 15, 14, 15, 16],
           vL,
-          [0, 2, 3, 1, 0, -2, -3, -1, 0],
+          [0, 1, 2, 1, 0, -1, -2, -1, 0],
           [10, 11, 12, 11, 10, 9, 8, 9, 10]
         ),
         _makeBoneQuatTrack('Rig_Leg_R', t, [
-          [-0.12, s * 0.09, s * 0.03], [-0.14, s * 0.09, s * 0.02], [-0.12, s * 0.09, s * 0.02], [-0.10, s * 0.09, s * 0.03],
-          [-0.12, s * 0.09, s * 0.03], [-0.14, s * 0.09, s * 0.04], [-0.13, s * 0.09, s * 0.04], [-0.11, s * 0.09, s * 0.03], [-0.12, s * 0.09, s * 0.03]
+          [-0.10, 0.0, s * 0.02], [-0.11, 0.0, s * 0.02], [-0.12, 0.0, s * 0.02], [-0.11, 0.0, s * 0.02],
+          [-0.10, 0.0, s * 0.02], [-0.09, 0.0, s * 0.02], [-0.08, 0.0, s * 0.02], [-0.09, 0.0, s * 0.02], [-0.10, 0.0, s * 0.02]
         ], true, s),
-        _makeBoneQuatTrack('Rig_Shin_R', t, [[0.32,0,0],[0.36,0,0],[0.34,0,0],[0.30,0,0],[0.32,0,0],[0.35,0,0],[0.33,0,0],[0.30,0,0],[0.32,0,0]], true, s),
-        _makeBoneQuatTrack('Rig_Foot_R', t, [[-0.27,0,0],[-0.30,0,0],[-0.29,0,0],[-0.26,0,0],[-0.27,0,0],[-0.29,0,0],[-0.27,0,0],[-0.25,0,0],[-0.27,0,0]], true, s),
+        _makeBoneQuatTrack('Rig_Shin_R', t, [[0.22,0,0],[0.24,0,0],[0.26,0,0],[0.24,0,0],[0.22,0,0],[0.20,0,0],[0.18,0,0],[0.20,0,0],[0.22,0,0]], true, s),
+        _makeBoneQuatTrack('Rig_Foot_R', t, [[-0.14,0,0],[-0.15,0,0],[-0.17,0,0],[-0.15,0,0],[-0.14,0,0],[-0.12,0,0],[-0.11,0,0],[-0.12,0,0],[-0.14,0,0]], true, s),
         _makeBoneQuatTrack('Rig_Leg_L', t, [
-          [-0.30, -s * 0.07, -s * 0.03], [-0.32, -s * 0.07, -s * 0.04], [-0.31, -s * 0.07, -s * 0.04], [-0.28, -s * 0.07, -s * 0.03],
-          [-0.30, -s * 0.07, -s * 0.03], [-0.32, -s * 0.07, -s * 0.02], [-0.31, -s * 0.07, -s * 0.02], [-0.29, -s * 0.07, -s * 0.03], [-0.30, -s * 0.07, -s * 0.03]
+          [-0.10, 0.0, -s * 0.02], [-0.11, 0.0, -s * 0.02], [-0.12, 0.0, -s * 0.02], [-0.11, 0.0, -s * 0.02],
+          [-0.10, 0.0, -s * 0.02], [-0.09, 0.0, -s * 0.02], [-0.08, 0.0, -s * 0.02], [-0.09, 0.0, -s * 0.02], [-0.10, 0.0, -s * 0.02]
         ], true, s),
-        _makeBoneQuatTrack('Rig_Shin_L', t, [[0.42,0,0],[0.45,0,0],[0.44,0,0],[0.40,0,0],[0.42,0,0],[0.45,0,0],[0.43,0,0],[0.40,0,0],[0.42,0,0]], true, s),
-        _makeBoneQuatTrack('Rig_Foot_L', t, [[-0.19,0,0],[-0.21,0,0],[-0.20,0,0],[-0.18,0,0],[-0.19,0,0],[-0.21,0,0],[-0.19,0,0],[-0.17,0,0],[-0.19,0,0]], true, s)
+        _makeBoneQuatTrack('Rig_Shin_L', t, [[0.22,0,0],[0.24,0,0],[0.26,0,0],[0.24,0,0],[0.22,0,0],[0.20,0,0],[0.18,0,0],[0.20,0,0],[0.22,0,0]], true, s),
+        _makeBoneQuatTrack('Rig_Foot_L', t, [[-0.14,0,0],[-0.15,0,0],[-0.17,0,0],[-0.15,0,0],[-0.14,0,0],[-0.12,0,0],[-0.11,0,0],[-0.12,0,0],[-0.14,0,0]], true, s)
       ]);
     }
 
-    function _buildSoldierGaitClip(clipName, d, s, restY, isRun) {
-      const N = 16, t = [], pelXYZ = [], pelR = [], abdR = [], torR = [], neckR = [], headR = [];
-      const legR = [], shinR = [], footR = [], legL = [], shinL = [], footL = [];
-      const rPl = [], rAx = [], rPr = [], rUl = [], lPl = [], lAx = [], lPr = [], lUl = [];
-      const leanAdd = isRun ? 0.11 : 0.032;
-      for (let i = 0; i <= N; i++) {
-        const idx = (i === N) ? 0 : i;
-        const idxLag1 = (idx + N - 1) % N; // ~1/16 cycle (~45-64ms) anatomical kinetic-chain lag!
-        t.push(Number(((i / N) * d.dur).toFixed(4)));
-        pelXYZ.push([s * d.pelX[idx], -3.0 + d.pelY[idx], isRun ? 4.8 : 2.4]);
-        const pY = s * d.hipY[idx], tY = s * d.torY[idxLag1], aY0 = s * d.torY[idx];
-        const aY = aY0 * 0.44, cY = tY * 0.62;
-        const pX = d.hipX[idx], aX = leanAdd * 0.45, cX = leanAdd * 0.58;
-        pelR.push([pX, pY, s * d.hipZ[idx]]);
-        abdR.push([aX, aY, -s * d.hipZ[idx] * 0.38]);
-        torR.push([cX, cY, -s * d.hipZ[idxLag1] * 0.34]);
-        neckR.push([-(pX + aX + cX) * 0.42, -(pY + aY + cY) * 0.40, 0]);
-        headR.push([-(pX + aX + cX) * 0.52, -(pY + aY + cY) * 0.50, 0]);
-        const rE = d.rElev[idxLag1], lE = d.lElev[idxLag1];
-        rPl.push(-20 + (rE / 54) * 12);
-        rAx.push(-14 + (rE / 54) * 10);
-        rPr.push(-12 + (rE / 54) * 14);
-        rUl.push(20 + (d.rElev[(idx + N - 2) % N] / 54) * 8);
-        lPl.push(10 + (lE / 54) * 10);
-        lAx.push(30 - (lE / 54) * 8);
-        lPr.push((lE / 54) * 10); lUl.push(10);
-        const legInward = isRun ? 0.068 : 0.042;
-        legR.push([d.legRx[idx], 0, -s * legInward]);
-        shinR.push([d.kneRx[idx], 0, 0]);
-        footR.push([Math.max(-0.78, Math.min(0.58, -(pX + d.legRx[idx] + d.kneRx[idx]) + d.ankR[idx])), 0, 0]);
-        legL.push([d.legLx[idx], 0, s * legInward]);
-        shinL.push([d.kneLx[idx], 0, 0]);
-        footL.push([Math.max(-0.78, Math.min(0.58, -(pX + d.legLx[idx] + d.kneLx[idx]) + d.ankL[idx])), 0, 0]);
-      }
-      return new THREE.AnimationClip(clipName, d.dur, [
-        _makePelvisPosTrack(restY, t, pelXYZ),
-        _makeBoneQuatTrack('Rig_Pelvis', t, pelR, true, s),
-        _makeBoneQuatTrack('Rig_Abdomen', t, abdR, true, s),
-        _makeBoneQuatTrack('Rig_Torso', t, torR, true, s),
-        _makeBoneQuatTrack('Rig_Neck', t, neckR, true, s),
-        _makeBoneQuatTrack('Rig_Head', t, headR, true, s),
-        ..._makeISBArmTracks('R', s, t, rPl, d.rElev, rAx, d.rElb, rPr, rUl),
-        ..._makeISBArmTracks('L', s, t, lPl, d.lElev, lAx, d.lElb, lPr, lUl),
-        _makeBoneQuatTrack('Rig_Leg_R', t, legR, true, s),
-        _makeBoneQuatTrack('Rig_Shin_R', t, shinR, true, s),
-        _makeBoneQuatTrack('Rig_Foot_R', t, footR, true, s),
-        _makeBoneQuatTrack('Rig_Leg_L', t, legL, true, s),
-        _makeBoneQuatTrack('Rig_Shin_L', t, shinL, true, s),
-        _makeBoneQuatTrack('Rig_Foot_L', t, footL, true, s)
-      ]);
+function _buildSoldierGaitClip(clipName, d, s, restY, isRun) {
+  const N = 16, t = [], pelXYZ = [], pelR = [], abdR = [], torR = [], neckR = [], headR = [];
+  const legR = [], shinR = [], footR = [], legL = [], shinL = [], footL = [];
+  const rPl = [], rAx = [], rPr = [], rUl = [], lPl = [], lAx = [], lPr = [], lUl = [];
+  const leanAdd = isRun ? 0.11 : 0.032;
+  for (let i = 0; i <= N; i++) {
+    const idx = (i === N) ? 0 : i;
+    const idxLag1 = (idx + N - 1) % N; // ~1/16 cycle (~45-64ms) anatomical kinetic-chain lag!
+    t.push(Number(((i / N) * d.dur).toFixed(4)));
+    pelXYZ.push([s * d.pelX[idx], -3.0 + d.pelY[idx], isRun ? 4.8 : 2.4]);
+    const pY = s * d.hipY[idx], tY = s * d.torY[idxLag1], aY0 = s * d.torY[idx];
+    const aY = aY0 * 0.44, cY = tY * 0.62;
+    const pX = d.hipX[idx], aX = leanAdd * 0.45, cX = leanAdd * 0.58;
+    pelR.push([pX, pY, s * d.hipZ[idx]]);
+    abdR.push([aX, aY, -s * d.hipZ[idx] * 0.38]);
+    torR.push([cX, cY, -s * d.hipZ[idxLag1] * 0.34]);
+    neckR.push([-(pX + aX + cX) * 0.42, -(pY + aY + cY) * 0.40, 0]);
+    headR.push([-(pX + aX + cX) * 0.52, -(pY + aY + cY) * 0.50, 0]);
+    const rE = d.rElev[idxLag1], lE = d.lElev[idxLag1];
+    if (isRun) {
+      rPl.push(-18);
+      rAx.push(-18);
+      rPr.push(-14);
+      rUl.push(32);
+      lPl.push(6);
+      lAx.push(14);
+      lPr.push(4);
+      lUl.push(10);
+    } else {
+      rPl.push(-20 + (rE / 54) * 12);
+      rAx.push(-14 + (rE / 54) * 10);
+      rPr.push(-12 + (rE / 54) * 14);
+      rUl.push(20 + (d.rElev[(idx + N - 2) % N] / 54) * 8);
+      lPl.push(10 + (lE / 54) * 10);
+      lAx.push(30 - (lE / 54) * 8);
+      lPr.push((lE / 54) * 10); lUl.push(10);
     }
+    const legInward = isRun ? 0.068 : 0.042;
+    legR.push([d.legRx[idx], 0, -s * legInward]);
+    shinR.push([d.kneRx[idx], 0, 0]);
+    footR.push([Math.max(-0.78, Math.min(0.58, -(pX + d.legRx[idx] + d.kneRx[idx]) + d.ankR[idx])), 0, 0]);
+    legL.push([d.legLx[idx], 0, s * legInward]);
+    shinL.push([d.kneLx[idx], 0, 0]);
+    footL.push([Math.max(-0.78, Math.min(0.58, -(pX + d.legLx[idx] + d.kneLx[idx]) + d.ankL[idx])), 0, 0]);
+  }
+  return new THREE.AnimationClip(clipName, d.dur, [
+    _makePelvisPosTrack(restY, t, pelXYZ),
+    _makeBoneQuatTrack('Rig_Pelvis', t, pelR, true, s),
+    _makeBoneQuatTrack('Rig_Abdomen', t, abdR, true, s),
+    _makeBoneQuatTrack('Rig_Torso', t, torR, true, s),
+    _makeBoneQuatTrack('Rig_Neck', t, neckR, true, s),
+    _makeBoneQuatTrack('Rig_Head', t, headR, true, s),
+    ..._makeISBArmTracks('R', s, t, rPl, d.rElev, rAx, d.rElb, rPr, rUl),
+    ..._makeISBArmTracks('L', s, t, lPl, d.lElev, lAx, d.lElb, lPr, lUl),
+    _makeBoneQuatTrack('Rig_Leg_R', t, legR, true, s),
+    _makeBoneQuatTrack('Rig_Shin_R', t, shinR, true, s),
+    _makeBoneQuatTrack('Rig_Foot_R', t, footR, true, s),
+    _makeBoneQuatTrack('Rig_Leg_L', t, legL, true, s),
+    _makeBoneQuatTrack('Rig_Shin_L', t, shinL, true, s),
+    _makeBoneQuatTrack('Rig_Foot_L', t, footL, true, s)
+  ]);
+}
 
-    /**
-     * Synthesizes a 17-keyframe continuous harmonic 8-way locomotion AnimationClip
-     * (used for backward & lateral directional strides in combat blendspace).
-     */
-    function _buildHarmonicLocoClip(clipName, nf, ns, dur, s, restY) {
-      const N = 16;
-      const t = [], pelXYZ = [], pelR = [], abdR = [], torR = [], neckR = [], headR = [];
-      const legR = [], shinR = [], legL = [], shinL = [];
-      const rPl = [], rEl = [], rAx = [], rFl = [], rPr = [], rUl = [];
-      const lPl = [], lEl = [], lAx = [], lFl = [], lPr = [], lUl = [];
+/**
+ * Synthesizes a 17-keyframe continuous harmonic 8-way locomotion AnimationClip
+ * (used for backward & lateral directional strides in combat blendspace).
+ */
+function _buildHarmonicLocoClip(clipName, nf, ns, dur, s, restY) {
+  const N = 16;
+  const t = [], pelXYZ = [], pelR = [], abdR = [], torR = [], neckR = [], headR = [];
+  const legR = [], shinR = [], legL = [], shinL = [];
+  const rPl = [], rEl = [], rAx = [], rFl = [], rPr = [], rUl = [];
+  const lPl = [], lEl = [], lAx = [], lFl = [], lPr = [], lUl = [];
 
-      const isBack = nf < -0.35;
-      const dirSign = isBack ? -1.0 : 1.0;
-      const latW = Math.abs(ns);
-      const travelAng = Math.atan2(ns, nf);
-      const hipTurn = isBack
-        ? Math.max(-0.44, Math.min(0.44, -ns * 0.48))
-        : Math.max(-0.50, Math.min(0.50, travelAng * 0.50));
-      const strideAmp = 0.56 - latW * 0.08;
+  const isBack = nf < -0.35;
+  const dirSign = isBack ? -1.0 : 1.0;
+  const latW = Math.abs(ns);
+  const travelAng = Math.atan2(ns, nf);
+  const hipTurn = isBack
+    ? Math.max(-0.44, Math.min(0.44, -ns * 0.48))
+    : Math.max(-0.50, Math.min(0.50, travelAng * 0.50));
+  const strideAmp = 0.56 - latW * 0.08;
 
-      for (let i = 0; i <= N; i++) {
-        const frac = i / N;
-        const w = 2.0 * Math.PI * frac;
-        const s1 = Math.sin(w), c1 = Math.cos(w), s2 = Math.sin(2 * w), c2 = Math.cos(2 * w);
-        const sAbd = Math.sin(w - 0.24), sCh = Math.sin(w - 0.46);
-        const sA = Math.sin(w - 0.52), cA = Math.cos(w - 0.52);
+  for (let i = 0; i <= N; i++) {
+    const frac = i / N;
+    const w = 2.0 * Math.PI * frac;
+    const s1 = Math.sin(w), c1 = Math.cos(w), s2 = Math.sin(2 * w), c2 = Math.cos(2 * w);
+    const sAbd = Math.sin(w - 0.24), sCh = Math.sin(w - 0.46);
+    const sA = Math.sin(w - 0.52), cA = Math.cos(w - 0.52);
 
-        t.push(Number((frac * dur).toFixed(4)));
-        pelXYZ.push([
-          -s * c1 * (4.8 + latW * 3.2) + ns * s1 * 3.4,
-          -3.6 - Math.abs(s1) * 3.4 + c2 * 1.8,
-          nf * (3.6 + Math.abs(c1) * 2.2)
-        ]);
-        const pPitch = 0.06 + nf * 0.12 + s2 * 0.022;
-        const pYaw = hipTurn + s * s1 * 0.13 * dirSign;
-        const pRoll = -ns * 0.12 + s * c1 * 0.055;
-        const aYaw = -hipTurn * 0.36 - s * sAbd * 0.09 * dirSign;
-        const tYaw = -hipTurn * 0.48 - s * sCh * 0.13 * dirSign;
-        const totY = pYaw + aYaw + tYaw;
-        const totX = pPitch + 0.05 + nf * 0.08;
+    t.push(Number((frac * dur).toFixed(4)));
+    pelXYZ.push([
+      -s * c1 * (4.8 + latW * 3.2) + ns * s1 * 3.4,
+      -3.6 - Math.abs(s1) * 3.4 + c2 * 1.8,
+      nf * (3.6 + Math.abs(c1) * 2.2)
+    ]);
+    const pPitch = 0.06 + nf * 0.12 + s2 * 0.022;
+    const pYaw = hipTurn + s * s1 * 0.13 * dirSign;
+    const pRoll = -ns * 0.12 + s * c1 * 0.055;
+    const aYaw = -hipTurn * 0.36 - s * sAbd * 0.09 * dirSign;
+    const tYaw = -hipTurn * 0.48 - s * sCh * 0.13 * dirSign;
+    const totY = pYaw + aYaw + tYaw;
+    const totX = pPitch + 0.05 + nf * 0.08;
 
-        pelR.push([pPitch, pYaw, pRoll]);
-        abdR.push([0.02 + nf * 0.04, aYaw, -pRoll * 0.34 - ns * 0.03]);
-        torR.push([0.03 + nf * 0.04, tYaw, -pRoll * 0.28 - ns * 0.025]);
-        neckR.push([-totX * 0.34, -totY * 0.36, -pRoll * 0.20]);
-        headR.push([-totX * 0.44, -totY * 0.46, -pRoll * 0.20]);
+    pelR.push([pPitch, pYaw, pRoll]);
+    abdR.push([0.02 + nf * 0.04, aYaw, -pRoll * 0.34 - ns * 0.03]);
+    torR.push([0.03 + nf * 0.04, tYaw, -pRoll * 0.28 - ns * 0.025]);
+    neckR.push([-totX * 0.34, -totY * 0.36, -pRoll * 0.20]);
+    headR.push([-totX * 0.44, -totY * 0.46, -pRoll * 0.20]);
 
-        // ISB Sword & Shield athletic running arms (strict 1-DoF elbow, sword safely outward!)
-        rPl.push(-26 - latW * 8 + cA * 10);
-        rEl.push(26 + sA * 22 * dirSign + nf * 6);
-        rAx.push(-18 + cA * 8);
-        rFl.push(38 + Math.max(0, sA * dirSign) * 26);
-        rPr.push(-14 + cA * 8);
-        rUl.push(26 + sA * 10 * dirSign);
+    // ISB Sword & Shield athletic running arms (strict 1-DoF elbow, sword safely outward!)
+    rPl.push(-26 - latW * 8 + cA * 10);
+    rEl.push(26 + sA * 22 * dirSign + nf * 6);
+    rAx.push(-18 + cA * 8);
+    rFl.push(38 + Math.max(0, sA * dirSign) * 26);
+    rPr.push(-14 + cA * 8);
+    rUl.push(26 + sA * 10 * dirSign);
 
-        lPl.push(22 + cA * 10);
-        lEl.push(34 - sA * 20 * dirSign + nf * 4);
-        lAx.push(36 - cA * 10);
-        lFl.push(54 + Math.max(0, -sA * dirSign) * 22);
-        lPr.push(0);
-        lUl.push(10);
+    lPl.push(22 + cA * 10);
+    lEl.push(34 - sA * 20 * dirSign + nf * 4);
+    lAx.push(36 - cA * 10);
+    lFl.push(54 + Math.max(0, -sA * dirSign) * 22);
+    lPr.push(0);
+    lUl.push(10);
 
-        const swR = Math.max(0, -c1 * dirSign), swL = Math.max(0, c1 * dirSign);
-        legR.push([-s1 * strideAmp * dirSign - 0.10, ns * 0.10, ns * (0.12 * Math.sin(w + 0.4) + 0.03)]);
-        shinR.push([0.16 + Math.pow(swR, 1.35) * 0.90 + Math.max(0, s1 * dirSign) * 0.20, 0, 0]);
-        legL.push([s1 * strideAmp * dirSign - 0.10, ns * 0.10, ns * (-0.12 * Math.sin(w + 0.4) - 0.03)]);
-        shinL.push([0.16 + Math.pow(swL, 1.35) * 0.90 + Math.max(0, -s1 * dirSign) * 0.20, 0, 0]);
+    const swR = Math.max(0, -c1 * dirSign), swL = Math.max(0, c1 * dirSign);
+    legR.push([-s1 * strideAmp * dirSign - 0.10, ns * 0.10, ns * (0.12 * Math.sin(w + 0.4) + 0.03)]);
+    shinR.push([0.16 + Math.pow(swR, 1.35) * 0.90 + Math.max(0, s1 * dirSign) * 0.20, 0, 0]);
+    legL.push([s1 * strideAmp * dirSign - 0.10, ns * 0.10, ns * (-0.12 * Math.sin(w + 0.4) - 0.03)]);
+    shinL.push([0.16 + Math.pow(swL, 1.35) * 0.90 + Math.max(0, -s1 * dirSign) * 0.20, 0, 0]);
+  }
+
+  return new THREE.AnimationClip(clipName, dur, [
+    _makePelvisPosTrack(restY, t, pelXYZ),
+    _makeBoneQuatTrack('Rig_Pelvis', t, pelR, true, s),
+    _makeBoneQuatTrack('Rig_Abdomen', t, abdR, true, s),
+    _makeBoneQuatTrack('Rig_Torso', t, torR, true, s),
+    _makeBoneQuatTrack('Rig_Neck', t, neckR, true, s),
+    _makeBoneQuatTrack('Rig_Head', t, headR, true, s),
+    ..._makeISBArmTracks('R', s, t, rPl, rEl, rAx, rFl, rPr, rUl),
+    ..._makeISBArmTracks('L', s, t, lPl, lEl, lAx, lFl, lPr, lUl),
+    _makeBoneQuatTrack('Rig_Leg_R', t, legR, true, s),
+    _makeBoneQuatTrack('Rig_Shin_R', t, shinR, true, s),
+    _makeBoneQuatTrack('Rig_Leg_L', t, legL, true, s),
+    _makeBoneQuatTrack('Rig_Shin_L', t, shinL, true, s)
+  ]);
+}
+
+/**
+ * Synthesizes verified V4 ISB Biomechanical Sword / Axe Combo Clips:
+ * Diagonal Kesa-Giri, Flat Horizontal Backhand Slice, Overhead Helm-Breaker,
+ * Piercing Thrust, Rising Uppercut, Shield Counter-Slash, & Left-Hand Heat Hawk!
+ */
+function _buildISBSwordClip(clipName, style, dur, s, restY, leftHanded = false) {
+  const m = -s; // +1 for RX-78/Zeon right-handed, flips cleanly for Rival
+  const hSign = leftHanded ? -1 : 1;
+  const atkSide = leftHanded ? 'L' : 'R';
+  const offSide = leftHanded ? 'R' : 'L';
+  const ts = (arr) => arr.map(v => Number((v * dur).toFixed(4)));
+
+  let t, pelXYZ, pelY, pelX, abdY, abdX, torY, torX;
+  let aPl, aEl, aAx, aFl, aPr, aUl;
+  let oPl, oEl, oAx, oFl;
+  let lRx, sRx, lLx, sLx;
+
+  if (style === 'backhand' || style === 'cross_slash') {
+    // Wide Flat Horizontal Backhand Slice (Cross-Left -> Level Front -> Wide Right!) -> Reverse Kesa-Giri!
+    t = ts([0.00, 0.16, 0.24, 0.34, 0.46, 0.56, 0.68, 0.78, 0.89, 1.00]);
+    pelXYZ = [[0, -2.5, 0], [m * 5, -9, 8], [m * 1, -8.5, 12], [-m * 5, -9, 14.5], [-m * 3.5, -7.5, 11], [-m * 4, -8, 4], [m * 3.5, -10.5, 15], [m * 4, -9, 12], [m * 1.5, -5, 5], [0, -2.5, 0]];
+    pelY = [-0.08, 0.34, 0.10, -0.26, -0.28, -0.24, 0.28, 0.26, 0.08, -0.08];
+    pelX = [0.06, 0.16, 0.12, 0.14, 0.10, 0.12, 0.18, 0.14, 0.09, 0.06];
+    abdY = [0.02, 0.18, 0.06, -0.14, -0.16, -0.14, 0.16, 0.14, 0.04, 0.02];
+    abdX = [0.02, 0.08, 0.05, 0.05, 0.04, 0.04, 0.10, 0.07, 0.04, 0.02];
+    torY = [0.03, 0.24, 0.10, -0.20, -0.22, -0.20, 0.22, 0.18, 0.06, 0.03];
+    torX = [0.02, 0.10, 0.06, 0.06, 0.05, 0.04, 0.12, 0.09, 0.05, 0.02];
+    aPl = [-20, +48, +20, -8, -64, -48, +8, +46, -6, -20];
+    aEl = [36, 76, 84, 86, 84, 128, 76, 40, 34, 36];
+    aAx = [-10, +86, +86, +86, +84, +18, +48, +56, +4, -10];
+    aFl = [46, 84, 42, 16, 18, 74, 14, 36, 42, 46];
+    aPr = [-10, +15, +10, +10, +15, +6, +44, +44, -4, -10];
+    aUl = [24, 34, 40, 44, 42, 18, 46, 44, 28, 24];
+    oPl = [24, -16, 14, 36, 40, 34, -20, -28, 14, 24];
+    oEl = [38, 36, 52, 66, 58, 60, 26, 22, 34, 38];
+    oAx = [34, 22, 42, 52, 46, 44, 10, 8, 30, 34];
+    oFl = [60, 54, 68, 78, 72, 74, 38, 36, 56, 60];
+    lRx = [-0.20, -0.58, -0.48, -0.42, -0.36, -0.46, -0.66, -0.54, -0.32, -0.20];
+    sRx = [0.34, 0.84, 0.70, 0.62, 0.54, 0.72, 0.94, 0.76, 0.48, 0.34];
+    lLx = [0.14, 0.40, 0.32, 0.44, 0.36, 0.30, 0.44, 0.36, 0.22, 0.14];
+    sLx = [0.24, 0.46, 0.48, 0.30, 0.36, 0.44, 0.32, 0.40, 0.32, 0.24];
+  } else if (style === 'helm' || style === 'heavy_chop') {
+    // Sky-High Shrug Leap Overhead Draw -> Crushing Vertical Helm-Breaker Slam -> Horizontal Follow-Up!
+    t = ts([0.00, 0.14, 0.28, 0.38, 0.49, 0.62, 0.74, 0.84, 0.93, 1.00]);
+    pelXYZ = [[0, -2.5, 0], [-m * 2, -10.5, 2], [0, 8.5, 8], [0, 10.0, 10], [m * 3, -13.0, 17], [m * 3, -11.0, 14], [0, -8.5, 12], [-m * 4, -9.0, 14], [-m * 1.5, -5.0, 5], [0, -2.5, 0]];
+    pelY = [-0.08, -0.16, -0.18, -0.16, 0.24, 0.26, 0.12, -0.24, -0.14, -0.08];
+    pelX = [0.05, 0.18, -0.12, -0.14, 0.24, 0.20, 0.14, 0.14, 0.08, 0.05];
+    abdY = [0.02, -0.10, -0.10, -0.08, 0.14, 0.14, 0.08, -0.14, -0.06, 0.02];
+    abdX = [0.02, 0.10, -0.14, -0.16, 0.14, 0.12, 0.06, 0.06, 0.04, 0.02];
+    torY = [0.03, -0.14, -0.14, -0.12, 0.18, 0.18, 0.10, -0.18, -0.08, 0.03];
+    torX = [0.02, 0.10, -0.16, -0.18, 0.18, 0.14, 0.08, 0.08, 0.04, 0.02];
+    aPl = [-20, -34, -18, -12, +4, +24, +40, -14, -46, -20];
+    aEl = [36, 98, 146, 150, 82, 28, 76, 86, 62, 36];
+    aAx = [-10, +16, +4, +4, +16, +28, +84, +84, +32, -10];
+    aFl = [46, 68, 74, 70, 12, 24, 78, 16, 36, 46];
+    aPr = [-10, 0, 0, 0, +6, +14, +14, +10, 0, -10];
+    aUl = [24, 20, 14, 14, 44, 46, 36, 44, 30, 24];
+    oPl = [24, 28, 16, 14, -26, -18, 12, 38, 30, 24];
+    oEl = [38, 66, 96, 100, 28, 30, 50, 64, 48, 38];
+    oAx = [34, 38, 22, 18, 12, 22, 40, 50, 40, 34];
+    oFl = [60, 74, 76, 74, 38, 48, 66, 76, 66, 60];
+    lRx = [-0.20, -0.62, -0.74, -0.72, -0.74, -0.62, -0.50, -0.42, -0.32, -0.20];
+    sRx = [0.34, 0.94, 1.12, 1.10, 1.04, 0.88, 0.72, 0.62, 0.48, 0.34];
+    lLx = [0.14, 0.38, 0.22, 0.20, 0.48, 0.42, 0.34, 0.42, 0.24, 0.14];
+    sLx = [0.24, 0.62, 0.70, 0.68, 0.34, 0.42, 0.46, 0.32, 0.32, 0.24];
+  } else if (style === 'thrust') {
+    // Coiled Fencing Hip-Chamber -> Explosive Full-Extension Stinger Thrust -> Diagonal Recovery Slash!
+    t = ts([0.00, 0.18, 0.28, 0.40, 0.56, 0.68, 0.78, 0.90, 1.00]);
+    pelXYZ = [[0, -2.5, 0], [-m * 3.5, -10.0, -6], [-m * 2, -11.0, 2], [m * 2.5, -12.5, 18], [m * 1.5, -9.5, 14], [-m * 2, -9.5, 8], [m * 3.5, -10.5, 15], [m * 1.5, -5.5, 6], [0, -2.5, 0]];
+    pelY = [-0.08, -0.34, -0.32, 0.26, 0.18, -0.22, 0.28, 0.10, -0.08];
+    pelX = [0.06, 0.18, 0.20, 0.26, 0.18, 0.14, 0.18, 0.10, 0.06];
+    abdY = [0.02, -0.18, -0.18, 0.16, 0.10, -0.12, 0.16, 0.05, 0.02];
+    abdX = [0.02, 0.09, 0.10, 0.14, 0.08, 0.06, 0.10, 0.05, 0.02];
+    torY = [0.03, -0.24, -0.24, 0.22, 0.14, -0.18, 0.22, 0.06, 0.03];
+    torX = [0.02, 0.10, 0.12, 0.18, 0.10, 0.08, 0.12, 0.05, 0.02];
+    aPl = [-20, -38, -42, +6, +4, -36, +12, -8, -20];
+    aEl = [36, 12, 8, 88, 82, 114, 72, 40, 36];
+    aAx = [-10, -18, -20, +34, +30, +24, +50, +6, -10];
+    aFl = [46, 104, 110, 10, 26, 72, 14, 42, 46];
+    aPr = [-10, 0, 0, +28, +24, +14, +44, 0, -10];
+    aUl = [24, 34, 38, 48, 44, 24, 46, 28, 24];
+    oPl = [24, 34, 36, -34, -20, 28, -24, 14, 24];
+    oEl = [38, 52, 56, 22, 34, 54, 24, 34, 38];
+    oAx = [34, 44, 46, 8, 22, 42, 10, 30, 34];
+    oFl = [60, 74, 78, 32, 52, 70, 38, 56, 60];
+    lRx = [-0.20, -0.62, -0.68, -0.80, -0.62, -0.52, -0.66, -0.36, -0.20];
+    sRx = [0.34, 0.96, 1.04, 1.12, 0.90, 0.76, 0.94, 0.54, 0.34];
+    lLx = [0.14, 0.36, 0.42, 0.54, 0.42, 0.34, 0.44, 0.24, 0.14];
+    sLx = [0.24, 0.54, 0.58, 0.30, 0.42, 0.48, 0.32, 0.34, 0.24];
+  } else if (style === 'uppercut' || style === 'low_sweep') {
+    // Low Athletic Crouch Gather -> Rising Diagonal Sky-Launcher Uppercut -> Descending Cross-Cut!
+    t = ts([0.00, 0.18, 0.28, 0.42, 0.56, 0.68, 0.80, 0.91, 1.00]);
+    pelXYZ = [[0, -2.5, 0], [-m * 4, -12.0, -4], [-m * 3, -13.0, 2], [m * 3.5, 4.0, 12], [m * 2, -2.0, 10], [-m * 1.5, -5.0, 8], [m * 3.5, -11.0, 15], [m * 1.5, -5.0, 5], [0, -2.5, 0]];
+    pelY = [-0.08, -0.32, -0.34, 0.26, 0.20, -0.18, 0.28, 0.08, -0.08];
+    pelX = [0.06, 0.22, 0.24, -0.12, -0.04, 0.06, 0.20, 0.10, 0.06];
+    abdY = [0.02, -0.16, -0.18, 0.16, 0.12, -0.10, 0.16, 0.04, 0.02];
+    abdX = [0.02, 0.12, 0.14, -0.10, -0.04, 0.04, 0.12, 0.04, 0.02];
+    torY = [0.03, -0.22, -0.24, 0.22, 0.16, -0.14, 0.22, 0.06, 0.03];
+    torX = [0.02, 0.14, 0.16, -0.14, -0.06, 0.04, 0.14, 0.05, 0.02];
+    aPl = [-20, -44, -48, +18, +12, -24, +20, -8, -20];
+    aEl = [36, 10, 6, 136, 122, 134, 52, 34, 36];
+    aAx = [-10, -24, -26, +42, +36, +12, +48, +6, -10];
+    aFl = [46, 86, 92, 14, 28, 66, 16, 42, 46];
+    aPr = [-10, -24, -28, +26, +20, +6, +42, 0, -10];
+    aUl = [24, 36, 40, 44, 38, 18, 46, 28, 24];
+    oPl = [24, 34, 38, 20, 14, 26, -24, 14, 24];
+    oEl = [38, 44, 48, 72, 62, 68, 26, 34, 38];
+    oAx = [34, 42, 44, 32, 28, 36, 12, 30, 34];
+    oFl = [60, 72, 76, 68, 64, 72, 38, 56, 60];
+    lRx = [-0.20, -0.70, -0.74, -0.24, -0.34, -0.48, -0.68, -0.34, -0.20];
+    sRx = [0.34, 1.12, 1.18, 0.36, 0.52, 0.74, 0.98, 0.52, 0.34];
+    lLx = [0.14, 0.42, 0.46, 0.16, 0.24, 0.32, 0.46, 0.24, 0.14];
+    sLx = [0.24, 0.74, 0.78, 0.26, 0.38, 0.48, 0.34, 0.32, 0.24];
+  } else {
+    // Default `saber_combo` / `shield_slash`: Verified V4 3-Hit Combo!
+    // Hit 1: Diagonal Kesa-Giri -> Hit 2: Flat Horizontal Backhand Slice -> Hit 3: Overhead Helm-Breaker!
+    t = ts([0.00, 0.10, 0.15, 0.20, 0.29, 0.39, 0.45, 0.51, 0.61, 0.72, 0.77, 0.83, 0.90, 0.95, 1.00]);
+    pelXYZ = [[0, -2.5, 0], [-m * 4.5, -6.5, -6], [-m * 2, -8, 2], [m * 4, -10.5, 13], [m * 4.5, -9, 11.5], [m * 5, -9.5, 9], [0, -8.5, 12], [-m * 4.5, -9, 14.5], [-m * 3.5, -7.5, 11], [-m * 1.5, -10.5, 6], [0, 6.5, 9], [m * 3, -12, 16.5], [m * 3, -10.5, 14], [m * 1.2, -5.5, 6], [0, -2.5, 0]];
+    pelY = [-0.08, -0.26, -0.14, 0.22, 0.30, 0.32, 0.12, -0.14, -0.26, -0.14, -0.14, 0.18, 0.16, 0.04, -0.08];
+    pelX = [0.05, 0.08, 0.12, 0.16, 0.14, 0.15, 0.12, 0.13, 0.10, 0.16, -0.10, 0.20, 0.16, 0.09, 0.05];
+    abdY = [0.02, -0.14, -0.06, 0.14, 0.16, 0.18, 0.08, -0.10, -0.16, -0.08, -0.08, 0.12, 0.10, 0.02, 0.02];
+    abdX = [0.02, -0.03, 0.02, 0.08, 0.06, 0.07, 0.05, 0.05, 0.04, 0.08, -0.12, 0.12, 0.10, 0.04, 0.02];
+    torY = [0.03, -0.18, -0.08, 0.18, 0.20, 0.22, 0.10, -0.12, -0.20, -0.10, -0.10, 0.16, 0.14, 0.04, 0.03];
+    torX = [0.02, -0.04, 0.02, 0.10, 0.08, 0.09, 0.06, 0.06, 0.05, 0.09, -0.14, 0.15, 0.12, 0.05, 0.02];
+    aPl = [-22, -52, -26, +8, +48, +48, +20, -8, -64, -46, -14, +2, +16, -8, -22];
+    aEl = [36, 134, 108, 76, 38, 76, 84, 86, 84, 122, 146, 86, 28, 34, 36];
+    aAx = [-10, +12, +32, +48, +58, +86, +86, +86, +84, +32, +5, +14, +22, +4, -10];
+    aFl = [46, 78, 34, 14, 36, 84, 42, 16, 18, 54, 68, 12, 24, 42, 46];
+    aPr = [-10, 0, +24, +44, +44, +15, +10, +10, +15, +5, 0, 0, +10, -4, -10];
+    aUl = [24, 16, 38, 46, 46, 34, 40, 44, 42, 26, 14, 44, 46, 30, 24];
+    oPl = style === 'shield_slash'
+      ? [24, 42, 36, -18, -26, -10, 20, 44, 44, 28, 18, -22, -14, 14, 24]
+      : [24, 38, 18, -22, -32, -16, 14, 36, 40, 26, 16, -24, -16, 12, 24];
+    oEl = style === 'shield_slash'
+      ? [38, 88, 82, 36, 24, 40, 62, 78, 64, 66, 92, 30, 30, 36, 38]
+      : [38, 64, 50, 26, 20, 36, 52, 66, 58, 64, 92, 28, 30, 36, 38];
+    oAx = [34, 48, 32, 10, 5, 22, 42, 52, 46, 36, 20, 12, 22, 30, 34];
+    oFl = style === 'shield_slash'
+      ? [60, 32, 26, 38, 34, 54, 68, 78, 72, 74, 76, 38, 48, 56, 60]
+      : [60, 76, 62, 36, 34, 54, 68, 78, 72, 74, 76, 38, 48, 56, 60];
+    lRx = [-0.20, -0.42, -0.52, -0.66, -0.58, -0.60, -0.48, -0.42, -0.36, -0.62, -0.72, -0.70, -0.60, -0.34, -0.20];
+    sRx = [0.34, 0.66, 0.78, 0.92, 0.80, 0.84, 0.70, 0.62, 0.54, 0.94, 1.10, 0.98, 0.86, 0.52, 0.34];
+    lLx = [0.14, 0.28, 0.34, 0.44, 0.38, 0.40, 0.32, 0.44, 0.36, 0.38, 0.22, 0.46, 0.42, 0.24, 0.14];
+    sLx = [0.24, 0.44, 0.50, 0.32, 0.40, 0.46, 0.48, 0.30, 0.36, 0.62, 0.70, 0.34, 0.42, 0.34, 0.24];
+  }
+
+  const pelR = [], abdR = [], torR = [], neckR = [], headR = [], legR = [], shinR = [], legL = [], shinL = [];
+  for (let i = 0; i < t.length; i++) {
+    const py = pelY[i] * m * hSign, ay = abdY[i] * m * hSign, ty = torY[i] * m * hSign;
+    const totY = py + ay + ty, totX = pelX[i] + abdX[i] + torX[i];
+    pelR.push([pelX[i], py, py * 0.16]);
+    abdR.push([abdX[i], ay, ay * 0.18]);
+    torR.push([torX[i], ty, ty * 0.18]);
+    neckR.push([-totX * 0.34, -totY * 0.42, 0]);
+    headR.push([-totX * 0.44, -totY * 0.50, 0]);
+    legR.push([leftHanded ? lLx[i] : lRx[i], 0, s * 0.05]);
+    shinR.push([leftHanded ? sLx[i] : sRx[i], 0, 0]);
+    legL.push([leftHanded ? lRx[i] : lLx[i], 0, -s * 0.05]);
+    shinL.push([leftHanded ? sRx[i] : sLx[i], 0, 0]);
+  }
+  if (leftHanded) {
+    pelXYZ = pelXYZ.map(p => [-p[0], p[1], p[2]]);
+  }
+
+  return new THREE.AnimationClip(clipName, dur, [
+    _makePelvisPosTrack(restY, t, pelXYZ),
+    _makeBoneQuatTrack('Rig_Pelvis', t, pelR, false, s),
+    _makeBoneQuatTrack('Rig_Abdomen', t, abdR, false, s),
+    _makeBoneQuatTrack('Rig_Torso', t, torR, false, s),
+    _makeBoneQuatTrack('Rig_Neck', t, neckR, false, s),
+    _makeBoneQuatTrack('Rig_Head', t, headR, false, s),
+    ..._makeISBArmTracks(atkSide, s, t, aPl, aEl, aAx, aFl, aPr, aUl),
+    ..._makeISBArmTracks(offSide, s, t, oPl, oEl, oAx, oFl, null, null),
+    _makeBoneQuatTrack('Rig_Leg_R', t, legR, false, s),
+    _makeBoneQuatTrack('Rig_Shin_R', t, shinR, false, s),
+    _makeBoneQuatTrack('Rig_Leg_L', t, legL, false, s),
+    _makeBoneQuatTrack('Rig_Shin_L', t, shinL, false, s)
+  ]);
+}
+
+/**
+ * Upgrades core 8-way locomotion & all sword/axe clips inside `_getMechaBattleClips`
+ * to our verified 23-bone ISB Y-X-Y' Biomechanical standard!
+ */
+function _applyISBBiomechUpgrades(clips, s, restY) {
+  // 1. Authentic tamani-coding Soldier.glb Idle/Walk/Run + synchronized 8-way blendspace!
+  clips.Idle_Sentinel = _buildSoldierIdleClip(s, restY);
+  clips.Walk_Stride = _buildSoldierGaitClip('Walk_Stride', _SOLDIER_WALK, s, restY, false);
+  clips.Run_Sprint = _buildSoldierGaitClip('Run_Sprint', _SOLDIER_RUN, s, restY, true);
+  clips.Walk_Backward = _buildHarmonicLocoClip('Walk_Backward', -1.0, 0.0, 1.033, s, restY);
+  clips.Strafe_Right = _buildHarmonicLocoClip('Strafe_Right', 0.0, 1.0, 1.033, s, restY);
+  clips.Strafe_Left = _buildHarmonicLocoClip('Strafe_Left', 0.0, -1.0, 1.033, s, restY);
+
+  // 2. All Core Right-Handed Sword & Axe Clips -> True ISB Y-X-Y' Biomechanics + Strict 1-DoF Elbow!
+  clips.Melee_Combo = _buildISBSwordClip('Melee_Combo', 'saber_combo', 1.40, s, restY, false);
+  clips.Sword_Light_Combo = _buildISBSwordClip('Sword_Light_Combo', 'saber_combo', 1.40, s, restY, false);
+  clips.Sword_Backhand_Sweep = _buildISBSwordClip('Sword_Backhand_Sweep', 'backhand', 1.42, s, restY, false);
+  clips.Sword_Cross_X_Slash = _buildISBSwordClip('Sword_Cross_X_Slash', 'cross_slash', 1.40, s, restY, false);
+  clips.Sword_Whirlwind_360 = _buildISBSwordClip('Sword_Whirlwind_360', 'backhand', 1.46, s, restY, false);
+  clips.Sword_Jump_HelmBreaker = _buildISBSwordClip('Sword_Jump_HelmBreaker', 'helm', 1.56, s, restY, false);
+  clips.Axe_Heavy_Chop = _buildISBSwordClip('Axe_Heavy_Chop', 'heavy_chop', 1.46, s, restY, false);
+  clips.Sword_Piercing_Thrust = _buildISBSwordClip('Sword_Piercing_Thrust', 'thrust', 1.38, s, restY, false);
+  clips.Sword_UpperCut = _buildISBSwordClip('Sword_UpperCut', 'uppercut', 1.48, s, restY, false);
+  clips.Sword_And_Shield_Attack = _buildISBSwordClip('Sword_And_Shield_Attack', 'shield_slash', 1.48, s, restY, false);
+
+  // 3. Zaku-II Left-Hand Heat Hawk Axe Clips -> Mirror-Symmetric ISB Biomechanics!
+  clips.LeftHand_Axe_Chop = _buildISBSwordClip('LeftHand_Axe_Chop', 'heavy_chop', 1.42, s, restY, true);
+  clips.LeftHand_Axe_Sweep = _buildISBSwordClip('LeftHand_Axe_Sweep', 'backhand', 1.42, s, restY, true);
+  clips.LeftHand_Axe_Uppercut = _buildISBSwordClip('LeftHand_Axe_Uppercut', 'uppercut', 1.42, s, restY, true);
+}
+
+function _compileMixamoDescriptor(entry, s, pelvisRestY) {
+  const [name, page, style, dur, hy, ty, la, isLoop] = entry;
+  const cacheKey = `${name}_${s}_${Math.round(pelvisRestY)}`;
+  if (_mixamoCompiledCache.has(cacheKey)) return _mixamoCompiledCache.get(cacheKey);
+  const safeHy = Math.max(-0.42, Math.min(0.42, hy));
+  const safeTy = Math.max(-0.46, Math.min(0.46, ty));
+  const isLoco = Boolean(isLoop || style.startsWith('walk') || style.startsWith('strafe') || style === 'sprint_fwd' || style === 'crouch_walk' || style === 'idle_stance');
+  const legZ = isLoco ? Math.min(0.026, la) : Math.min(0.062, la);
+  const T = (arr) => arr.map(v => Number((v * dur).toFixed(3)));
+  const clipKey = `Mixamo_${name.replace(/[^A-Za-z0-9]+/g, '_')}`;
+
+  if (style === 'thrust' || style === 'saber_combo' || style === 'cross_slash' || style === 'heavy_chop' || style === 'low_sweep' || style === 'uppercut' || style === 'helm' || style === 'shield_slash') {
+    const nl = name.toLowerCase();
+    const mappedStyle = nl.includes('horizontal') || nl.includes('backhand') || nl.includes('spin') || nl.includes('360') ? 'backhand'
+      : (nl.includes('stab') || nl.includes('thrust') ? 'thrust'
+        : (nl.includes('jump') || nl.includes('downward') || nl.includes('heavy') ? 'helm'
+          : (nl.includes('upper') || nl.includes('low') || nl.includes('slide') ? 'uppercut' : style)));
+    const clip = _buildISBSwordClip(clipKey, mappedStyle, dur, s, pelvisRestY, false);
+    clip.userData = { mixamoName: name, mixamoPage: page, mixamoStyle: style };
+    _mixamoCompiledCache.set(cacheKey, clip);
+    return clip;
+  }
+
+  let tracks = [];
+  if (style === 'flying_kick' || style === 'snap_kick' || style === 'rising_strike' || style === 'martial_combo' || style === 'combat_stance') {
+    const t = T([0, 0.24, 0.48, 0.74, 1.0]);
+    const isKick = (style === 'flying_kick' || style === 'snap_kick');
+    tracks = [
+      _makePelvisYTrack(pelvisRestY, t, [-2.5, -8.0, style === 'flying_kick' ? 12.0 : -4.0, -5.5, -2.5]),
+      _makeBoneQuatTrack('Rig_Pelvis', t, [[0.08, 0, 0], [0.18, -s * safeHy, 0], [-0.18, -s * safeHy * 1.05, isKick ? -s * 0.24 : 0], [0.14, s * safeHy * 0.6, 0], [0.06, 0, 0]]),
+      _makeBoneQuatTrack('Rig_Torso', t, [[0.06, 0, 0], [0.16, s * safeTy * 0.6, 0], [-0.16, s * safeTy, isKick ? -s * 0.18 : 0], [0.12, -s * safeTy * 0.5, 0], [0.04, 0, 0]]),
+      _makeBoneQuatTrack('Rig_Arm_R', t, [[-0.48, 0, s * 0.14], [-1.06, s * 0.24, s * 0.34], isKick ? [0.34, -s * 0.34, s * 0.66] : [-1.78, s * 0.42, -s * 0.14], [-0.62, 0, s * 0.18], [-0.44, 0, s * 0.14]]),
+      _makeBoneQuatTrack('Rig_Forearm_R', t, [[-0.64, 0, 0], [-1.10, 0, 0], [-0.22, 0, 0], [-0.74, 0, 0], [-0.52, 0, 0]]),
+      _makeBoneQuatTrack('Rig_Leg_R', t, [[-0.24, 0, s * legZ], [-0.66, 0, s * legZ], isKick ? [-1.42, s * 0.18, s * legZ] : [-0.72, 0, s * legZ], [-0.46, 0, s * legZ], [-0.22, 0, s * legZ]]),
+      _makeBoneQuatTrack('Rig_Shin_R', t, [[0.40, 0, 0], [1.14, 0, 0], isKick ? [0.14, 0, 0] : [1.08, 0, 0], [0.76, 0, 0], [0.36, 0, 0]]),
+      _makeBoneQuatTrack('Rig_Leg_L', t, [[0.18, 0, -s * legZ], [0.38, 0, -s * legZ], isKick ? [-0.56, 0, -s * legZ] : [0.42, 0, -s * legZ], [0.28, 0, -s * legZ], [0.16, 0, -s * legZ]]),
+      _makeBoneQuatTrack('Rig_Shin_L', t, [[0.32, 0, 0], [0.68, 0, 0], isKick ? [1.26, 0, 0] : [0.66, 0, 0], [0.46, 0, 0], [0.30, 0, 0]])
+    ];
+  } else if (style === 'taunt_roar' || style === 'power_up' || style === 'shield_block' || style === 'ko_fall' || style.startsWith('hit_')) {
+    const t = T([0, 0.28, 0.62, 1.0]);
+    const isKo = (style === 'ko_fall');
+    const isTaunt = (style === 'taunt_roar' || style === 'power_up');
+    tracks = [
+      _makePelvisYTrack(pelvisRestY, t, isKo ? [-4.0, -28.0, -58.0, -64.0] : [-2.0, -6.5, -4.5, -2.0]),
+      _makeBoneQuatTrack('Rig_Pelvis', t, isKo ? [[0.10, 0, 0], [0.34, s * 0.18, s * 0.12], [0.68, s * 0.30, s * 0.28], [0.72, s * 0.32, s * 0.30]] : [[0.06, 0, 0], [isTaunt ? -0.12 : 0.18, s * safeHy * 0.5, 0], [isTaunt ? -0.14 : 0.12, 0, 0], [0.06, 0, 0]]),
+      _makeBoneQuatTrack('Rig_Torso', t, isKo ? [[0.12, 0, 0], [0.42, -s * 0.16, s * 0.16], [0.66, s * 0.16, s * 0.26], [0.68, s * 0.18, s * 0.28]] : [[0.04, 0, 0], [isTaunt ? -0.32 : (style === 'hit_back' ? 0.32 : -0.26), s * safeTy * 0.6, 0], [isTaunt ? -0.34 : -0.14, 0, 0], [0.04, 0, 0]]),
+      _makeBoneQuatTrack('Rig_Head', t, [[0, 0, 0], [isTaunt ? -0.50 : -0.32, 0, 0], [isTaunt ? -0.46 : -0.14, 0, 0], [0, 0, 0]]),
+      _makeBoneQuatTrack('Rig_Arm_R', t, [[-0.46, 0, s * 0.14], isTaunt ? [0.18, -s * 0.42, s * 0.94] : [-0.26, -s * 0.18, s * 0.34], isTaunt ? [0.16, -s * 0.38, s * 0.88] : [-0.42, 0, s * 0.22], [-0.46, 0, s * 0.14]]),
+      _makeBoneQuatTrack('Rig_Arm_L', t, [[-0.46, 0, -s * 0.14], isTaunt ? [0.16, s * 0.40, -s * 0.90] : [-1.04, s * 0.54, -s * 0.18], isTaunt ? [0.14, s * 0.36, -s * 0.84] : [-0.74, s * 0.40, -s * 0.16], [-0.46, 0, -s * 0.14]]),
+      _makeBoneQuatTrack('Rig_Leg_R', t, [[-0.22, 0, s * legZ], [-0.52, 0, s * legZ], [-0.44, 0, s * legZ], [-0.22, 0, s * legZ]]),
+      _makeBoneQuatTrack('Rig_Shin_R', t, [[0.36, 0, 0], [0.88, 0, 0], [0.74, 0, 0], [0.36, 0, 0]])
+    ];
+  } else {
+    const t = T([0, 0.25, 0.50, 0.75, 1.0]);
+    const isSprint = (style === 'sprint_fwd' || style === 'rifle_move');
+    const stride = isSprint ? 0.54 : (style === 'idle_stance' || style === 'crouch_aim' ? 0.10 : 0.42);
+    const dir = (style === 'walk_back') ? -1 : 1;
+    const calmHy = Math.max(-0.14, Math.min(0.14, safeHy));
+    const calmTy = Math.max(-0.18, Math.min(0.18, safeTy));
+    tracks = [
+      _makePelvisYTrack(pelvisRestY, t, style === 'crouch_aim' || style === 'crouch_walk' ? [-11, -13, -11, -13, -11] : [-2.2, -4.6, -1.6, -4.6, -2.2]),
+      _makeBoneQuatTrack('Rig_Pelvis', t, [[0.06, -s * calmHy * 0.5, 0], [0.08, 0, 0], [0.06, s * calmHy * 0.5, 0], [0.08, 0, 0], [0.06, -s * calmHy * 0.5, 0]], isLoco),
+      _makeBoneQuatTrack('Rig_Torso', t, [[0.06, s * calmTy * 0.5, 0], [0.08, 0, 0], [0.06, -s * calmTy * 0.5, 0], [0.08, 0, 0], [0.06, s * calmTy * 0.5, 0]], isLoco),
+      _makeBoneQuatTrack('Rig_Leg_R', t, [[-stride * dir, 0, s * legZ], [0.06, 0, s * legZ], [stride * dir, 0, s * legZ], [-0.08, 0, s * legZ], [-stride * dir, 0, s * legZ]], isLoco),
+      _makeBoneQuatTrack('Rig_Shin_R', t, [[0.20, 0, 0], [0.32, 0, 0], [0.62, 0, 0], [0.78, 0, 0], [0.20, 0, 0]]),
+      _makeBoneQuatTrack('Rig_Leg_L', t, [[stride * dir, 0, -s * legZ], [-0.08, 0, -s * legZ], [-stride * dir, 0, -s * legZ], [0.06, 0, -s * legZ], [stride * dir, 0, -s * legZ]], isLoco),
+      _makeBoneQuatTrack('Rig_Shin_L', t, [[0.62, 0, 0], [0.78, 0, 0], [0.20, 0, 0], [0.32, 0, 0], [0.62, 0, 0]])
+    ];
+  }
+  const clip = new THREE.AnimationClip(clipKey, dur, tracks);
+  clip.userData = { mixamoName: name, mixamoPage: page, mixamoStyle: style };
+  _mixamoCompiledCache.set(cacheKey, clip);
+  return clip;
+}
+
+// Build flat lookup + per-pack offensive shuffle-bags across ALL 736 Mixamo cloned motions!
+const _mixamoByName = new Map();
+const _mixamoPackKeys = ['locomotion', 'melee_sword', 'martial_kicks', 'ranged_gunplay', 'evade_acrobat', 'shield_react_taunt_ko'];
+const _NON_ATTACK_SWORD_RE = /\b(idle|death|walk|run|strafe|sheath|block|blocking|turn|react|crouch|crouching|spell|looking|taunt|draw|equip|disarm|casting|power up|withdrawing|batter|shackle)\b/i;
+
+function _ensureMixamoIndex() {
+  if (_mixamoByName.size > 0 || !window.__MIXAMO_PACKS) return;
+  for (const pk of _mixamoPackKeys) {
+    const list = window.__MIXAMO_PACKS[pk] || [];
+    for (const entry of list) _mixamoByName.set(entry[0], { pack: pk, entry });
+  }
+}
+
+function _playMixamoCatalogMotion(c, packKey, specificName = null, fadeDur = 0.14) {
+  _ensureMixamoIndex();
+  const ctrl = c?.animCtrl;
+  const rig = c?.unitCtx?.kinematicRig;
+  if (!ctrl || !rig?.pelvis) return null;
+  let entry = null;
+  if (specificName && _mixamoByName.has(specificName)) {
+    entry = _mixamoByName.get(specificName).entry;
+  } else {
+    const rawList = window.__MIXAMO_PACKS?.[packKey] || [];
+    // Filter out non-offensive entries (Idle/Death/Sheath/Walk/Turn/Block) when drawing combat melee_sword attacks!
+    const list = packKey === 'melee_sword'
+      ? rawList.filter(e => !_NON_ATTACK_SWORD_RE.test(e[0]))
+      : rawList;
+    const activeList = list.length > 0 ? list : rawList;
+    if (activeList.length === 0) return null;
+    if (!c._mixBags) c._mixBags = {};
+    if (!c._mixBags[packKey] || c._mixBags[packKey].length === 0) {
+      c._mixBags[packKey] = activeList.map((_, idx) => idx);
+      for (let k = c._mixBags[packKey].length - 1; k > 0; k--) {
+        const j = Math.floor(Math.random() * (k + 1));
+        const tmp = c._mixBags[packKey][k]; c._mixBags[packKey][k] = c._mixBags[packKey][j]; c._mixBags[packKey][j] = tmp;
       }
-
-      return new THREE.AnimationClip(clipName, dur, [
-        _makePelvisPosTrack(restY, t, pelXYZ),
-        _makeBoneQuatTrack('Rig_Pelvis', t, pelR, true, s),
-        _makeBoneQuatTrack('Rig_Abdomen', t, abdR, true, s),
-        _makeBoneQuatTrack('Rig_Torso', t, torR, true, s),
-        _makeBoneQuatTrack('Rig_Neck', t, neckR, true, s),
-        _makeBoneQuatTrack('Rig_Head', t, headR, true, s),
-        ..._makeISBArmTracks('R', s, t, rPl, rEl, rAx, rFl, rPr, rUl),
-        ..._makeISBArmTracks('L', s, t, lPl, lEl, lAx, lFl, lPr, lUl),
-        _makeBoneQuatTrack('Rig_Leg_R', t, legR, true, s),
-        _makeBoneQuatTrack('Rig_Shin_R', t, shinR, true, s),
-        _makeBoneQuatTrack('Rig_Leg_L', t, legL, true, s),
-        _makeBoneQuatTrack('Rig_Shin_L', t, shinL, true, s)
-      ]);
     }
+    entry = activeList[c._mixBags[packKey].pop()];
+  }
+  if (!entry) return null;
+  const clip = _compileMixamoDescriptor(entry, rig.rSign || -1, rig.pelvis.userData?.restPos?.y ?? 102.0);
+  const key = clip.name;
+  if (!ctrl.actions.has(key)) {
+    const act = ctrl.mixer.clipAction(clip);
+    act.setLoop(entry[7] ? THREE.LoopRepeat : THREE.LoopOnce, entry[7] ? Infinity : 1);
+    act.clampWhenFinished = !entry[7];
+    ctrl.actions.set(key, act);
+  }
+  ctrl.switchTo(key, fadeDur, true);
+  c._activeMixamoName = entry[0];
+  return { key, name: entry[0], page: entry[1], dur: entry[3], style: entry[2] };
+}
 
-    /**
-     * Synthesizes verified V4 ISB Biomechanical Sword / Axe Combo Clips:
-     * Diagonal Kesa-Giri, Flat Horizontal Backhand Slice, Overhead Helm-Breaker,
-     * Piercing Thrust, Rising Uppercut, Shield Counter-Slash, & Left-Hand Heat Hawk!
-     */
-    function _buildISBSwordClip(clipName, style, dur, s, restY, leftHanded = false) {
-      const m = -s; // +1 for RX-78/Zeon right-handed, flips cleanly for Rival
-      const hSign = leftHanded ? -1 : 1;
-      const atkSide = leftHanded ? 'L' : 'R';
-      const offSide = leftHanded ? 'R' : 'L';
-      const ts = (arr) => arr.map(v => Number((v * dur).toFixed(4)));
-
-      let t, pelXYZ, pelY, pelX, abdY, abdX, torY, torX;
-      let aPl, aEl, aAx, aFl, aPr, aUl;
-      let oPl, oEl, oAx, oFl;
-      let lRx, sRx, lLx, sLx;
-
-      if (style === 'backhand' || style === 'cross_slash') {
-        // Wide Flat Horizontal Backhand Slice (Cross-Left -> Level Front -> Wide Right!) -> Reverse Kesa-Giri!
-        t = ts([0.00, 0.16, 0.24, 0.34, 0.46, 0.56, 0.68, 0.78, 0.89, 1.00]);
-        pelXYZ = [[0,-2.5,0],[m*5,-9,8],[m*1,-8.5,12],[-m*5,-9,14.5],[-m*3.5,-7.5,11],[-m*4,-8,4],[m*3.5,-10.5,15],[m*4,-9,12],[m*1.5,-5,5],[0,-2.5,0]];
-        pelY = [-0.08, 0.34, 0.10, -0.26, -0.28, -0.24, 0.28, 0.26, 0.08, -0.08];
-        pelX = [0.06, 0.16, 0.12, 0.14, 0.10, 0.12, 0.18, 0.14, 0.09, 0.06];
-        abdY = [0.02, 0.18, 0.06, -0.14, -0.16, -0.14, 0.16, 0.14, 0.04, 0.02];
-        abdX = [0.02, 0.08, 0.05, 0.05, 0.04, 0.04, 0.10, 0.07, 0.04, 0.02];
-        torY = [0.03, 0.24, 0.10, -0.20, -0.22, -0.20, 0.22, 0.18, 0.06, 0.03];
-        torX = [0.02, 0.10, 0.06, 0.06, 0.05, 0.04, 0.12, 0.09, 0.05, 0.02];
-        aPl = [-20, +48, +20, -8, -64, -48, +8, +46, -6, -20];
-        aEl = [36, 76, 84, 86, 84, 128, 76, 40, 34, 36];
-        aAx = [-10, +86, +86, +86, +84, +18, +48, +56, +4, -10];
-        aFl = [46, 84, 42, 16, 18, 74, 14, 36, 42, 46];
-        aPr = [-10, +15, +10, +10, +15, +6, +44, +44, -4, -10];
-        aUl = [24, 34, 40, 44, 42, 18, 46, 44, 28, 24];
-        oPl = [24, -16, 14, 36, 40, 34, -20, -28, 14, 24];
-        oEl = [38, 36, 52, 66, 58, 60, 26, 22, 34, 38];
-        oAx = [34, 22, 42, 52, 46, 44, 10, 8, 30, 34];
-        oFl = [60, 54, 68, 78, 72, 74, 38, 36, 56, 60];
-        lRx = [-0.20,-0.58,-0.48,-0.42,-0.36,-0.46,-0.66,-0.54,-0.32,-0.20];
-        sRx = [0.34, 0.84, 0.70, 0.62, 0.54, 0.72, 0.94, 0.76, 0.48, 0.34];
-        lLx = [0.14, 0.40, 0.32, 0.44, 0.36, 0.30, 0.44, 0.36, 0.22, 0.14];
-        sLx = [0.24, 0.46, 0.48, 0.30, 0.36, 0.44, 0.32, 0.40, 0.32, 0.24];
-      } else if (style === 'helm' || style === 'heavy_chop') {
-        // Sky-High Shrug Leap Overhead Draw -> Crushing Vertical Helm-Breaker Slam -> Horizontal Follow-Up!
-        t = ts([0.00, 0.14, 0.28, 0.38, 0.49, 0.62, 0.74, 0.84, 0.93, 1.00]);
-        pelXYZ = [[0,-2.5,0],[-m*2,-10.5,2],[0,8.5,8],[0,10.0,10],[m*3,-13.0,17],[m*3,-11.0,14],[0,-8.5,12],[-m*4,-9.0,14],[-m*1.5,-5.0,5],[0,-2.5,0]];
-        pelY = [-0.08, -0.16, -0.18, -0.16, 0.24, 0.26, 0.12, -0.24, -0.14, -0.08];
-        pelX = [0.05, 0.18, -0.12, -0.14, 0.24, 0.20, 0.14, 0.14, 0.08, 0.05];
-        abdY = [0.02, -0.10, -0.10, -0.08, 0.14, 0.14, 0.08, -0.14, -0.06, 0.02];
-        abdX = [0.02, 0.10, -0.14, -0.16, 0.14, 0.12, 0.06, 0.06, 0.04, 0.02];
-        torY = [0.03, -0.14, -0.14, -0.12, 0.18, 0.18, 0.10, -0.18, -0.08, 0.03];
-        torX = [0.02, 0.10, -0.16, -0.18, 0.18, 0.14, 0.08, 0.08, 0.04, 0.02];
-        aPl = [-20, -34, -18, -12, +4, +24, +40, -14, -46, -20];
-        aEl = [36, 98, 146, 150, 82, 28, 76, 86, 62, 36];
-        aAx = [-10, +16, +4, +4, +16, +28, +84, +84, +32, -10];
-        aFl = [46, 68, 74, 70, 12, 24, 78, 16, 36, 46];
-        aPr = [-10, 0, 0, 0, +6, +14, +14, +10, 0, -10];
-        aUl = [24, 20, 14, 14, 44, 46, 36, 44, 30, 24];
-        oPl = [24, 28, 16, 14, -26, -18, 12, 38, 30, 24];
-        oEl = [38, 66, 96, 100, 28, 30, 50, 64, 48, 38];
-        oAx = [34, 38, 22, 18, 12, 22, 40, 50, 40, 34];
-        oFl = [60, 74, 76, 74, 38, 48, 66, 76, 66, 60];
-        lRx = [-0.20,-0.62,-0.74,-0.72,-0.74,-0.62,-0.50,-0.42,-0.32,-0.20];
-        sRx = [0.34, 0.94, 1.12, 1.10, 1.04, 0.88, 0.72, 0.62, 0.48, 0.34];
-        lLx = [0.14, 0.38, 0.22, 0.20, 0.48, 0.42, 0.34, 0.42, 0.24, 0.14];
-        sLx = [0.24, 0.62, 0.70, 0.68, 0.34, 0.42, 0.46, 0.32, 0.32, 0.24];
-      } else if (style === 'thrust') {
-        // Coiled Fencing Hip-Chamber -> Explosive Full-Extension Stinger Thrust -> Diagonal Recovery Slash!
-        t = ts([0.00, 0.18, 0.28, 0.40, 0.56, 0.68, 0.78, 0.90, 1.00]);
-        pelXYZ = [[0,-2.5,0],[-m*3.5,-10.0,-6],[ -m*2,-11.0,2],[m*2.5,-12.5,18],[m*1.5,-9.5,14],[-m*2,-9.5,8],[m*3.5,-10.5,15],[m*1.5,-5.5,6],[0,-2.5,0]];
-        pelY = [-0.08, -0.34, -0.32, 0.26, 0.18, -0.22, 0.28, 0.10, -0.08];
-        pelX = [0.06, 0.18, 0.20, 0.26, 0.18, 0.14, 0.18, 0.10, 0.06];
-        abdY = [0.02, -0.18, -0.18, 0.16, 0.10, -0.12, 0.16, 0.05, 0.02];
-        abdX = [0.02, 0.09, 0.10, 0.14, 0.08, 0.06, 0.10, 0.05, 0.02];
-        torY = [0.03, -0.24, -0.24, 0.22, 0.14, -0.18, 0.22, 0.06, 0.03];
-        torX = [0.02, 0.10, 0.12, 0.18, 0.10, 0.08, 0.12, 0.05, 0.02];
-        aPl = [-20, -38, -42, +6, +4, -36, +12, -8, -20];
-        aEl = [36, 12, 8, 88, 82, 114, 72, 40, 36];
-        aAx = [-10, -18, -20, +34, +30, +24, +50, +6, -10];
-        aFl = [46, 104, 110, 10, 26, 72, 14, 42, 46];
-        aPr = [-10, 0, 0, +28, +24, +14, +44, 0, -10];
-        aUl = [24, 34, 38, 48, 44, 24, 46, 28, 24];
-        oPl = [24, 34, 36, -34, -20, 28, -24, 14, 24];
-        oEl = [38, 52, 56, 22, 34, 54, 24, 34, 38];
-        oAx = [34, 44, 46, 8, 22, 42, 10, 30, 34];
-        oFl = [60, 74, 78, 32, 52, 70, 38, 56, 60];
-        lRx = [-0.20,-0.62,-0.68,-0.80,-0.62,-0.52,-0.66,-0.36,-0.20];
-        sRx = [0.34, 0.96, 1.04, 1.12, 0.90, 0.76, 0.94, 0.54, 0.34];
-        lLx = [0.14, 0.36, 0.42, 0.54, 0.42, 0.34, 0.44, 0.24, 0.14];
-        sLx = [0.24, 0.54, 0.58, 0.30, 0.42, 0.48, 0.32, 0.34, 0.24];
-      } else if (style === 'uppercut' || style === 'low_sweep') {
-        // Low Athletic Crouch Gather -> Rising Diagonal Sky-Launcher Uppercut -> Descending Cross-Cut!
-        t = ts([0.00, 0.18, 0.28, 0.42, 0.56, 0.68, 0.80, 0.91, 1.00]);
-        pelXYZ = [[0,-2.5,0],[-m*4,-12.0,-4],[-m*3,-13.0,2],[m*3.5,4.0,12],[m*2,-2.0,10],[-m*1.5,-5.0,8],[m*3.5,-11.0,15],[m*1.5,-5.0,5],[0,-2.5,0]];
-        pelY = [-0.08, -0.32, -0.34, 0.26, 0.20, -0.18, 0.28, 0.08, -0.08];
-        pelX = [0.06, 0.22, 0.24, -0.12, -0.04, 0.06, 0.20, 0.10, 0.06];
-        abdY = [0.02, -0.16, -0.18, 0.16, 0.12, -0.10, 0.16, 0.04, 0.02];
-        abdX = [0.02, 0.12, 0.14, -0.10, -0.04, 0.04, 0.12, 0.04, 0.02];
-        torY = [0.03, -0.22, -0.24, 0.22, 0.16, -0.14, 0.22, 0.06, 0.03];
-        torX = [0.02, 0.14, 0.16, -0.14, -0.06, 0.04, 0.14, 0.05, 0.02];
-        aPl = [-20, -44, -48, +18, +12, -24, +20, -8, -20];
-        aEl = [36, 10, 6, 136, 122, 134, 52, 34, 36];
-        aAx = [-10, -24, -26, +42, +36, +12, +48, +6, -10];
-        aFl = [46, 86, 92, 14, 28, 66, 16, 42, 46];
-        aPr = [-10, -24, -28, +26, +20, +6, +42, 0, -10];
-        aUl = [24, 36, 40, 44, 38, 18, 46, 28, 24];
-        oPl = [24, 34, 38, 20, 14, 26, -24, 14, 24];
-        oEl = [38, 44, 48, 72, 62, 68, 26, 34, 38];
-        oAx = [34, 42, 44, 32, 28, 36, 12, 30, 34];
-        oFl = [60, 72, 76, 68, 64, 72, 38, 56, 60];
-        lRx = [-0.20,-0.70,-0.74,-0.24,-0.34,-0.48,-0.68,-0.34,-0.20];
-        sRx = [0.34, 1.12, 1.18, 0.36, 0.52, 0.74, 0.98, 0.52, 0.34];
-        lLx = [0.14, 0.42, 0.46, 0.16, 0.24, 0.32, 0.46, 0.24, 0.14];
-        sLx = [0.24, 0.74, 0.78, 0.26, 0.38, 0.48, 0.34, 0.32, 0.24];
-      } else {
-        // Default `saber_combo` / `shield_slash`: Verified V4 3-Hit Combo!
-        // Hit 1: Diagonal Kesa-Giri -> Hit 2: Flat Horizontal Backhand Slice -> Hit 3: Overhead Helm-Breaker!
-        t = ts([0.00, 0.10, 0.15, 0.20, 0.29, 0.39, 0.45, 0.51, 0.61, 0.72, 0.77, 0.83, 0.90, 0.95, 1.00]);
-        pelXYZ = [[0,-2.5,0],[-m*4.5,-6.5,-6],[-m*2,-8,2],[m*4,-10.5,13],[m*4.5,-9,11.5],[m*5,-9.5,9],[0,-8.5,12],[-m*4.5,-9,14.5],[-m*3.5,-7.5,11],[-m*1.5,-10.5,6],[0,6.5,9],[m*3,-12,16.5],[m*3,-10.5,14],[m*1.2,-5.5,6],[0,-2.5,0]];
-        pelY = [-0.08,-0.26,-0.14,0.22,0.30,0.32,0.12,-0.14,-0.26,-0.14,-0.14,0.18,0.16,0.04,-0.08];
-        pelX = [0.05,0.08,0.12,0.16,0.14,0.15,0.12,0.13,0.10,0.16,-0.10,0.20,0.16,0.09,0.05];
-        abdY = [0.02,-0.14,-0.06,0.14,0.16,0.18,0.08,-0.10,-0.16,-0.08,-0.08,0.12,0.10,0.02,0.02];
-        abdX = [0.02,-0.03,0.02,0.08,0.06,0.07,0.05,0.05,0.04,0.08,-0.12,0.12,0.10,0.04,0.02];
-        torY = [0.03,-0.18,-0.08,0.18,0.20,0.22,0.10,-0.12,-0.20,-0.10,-0.10,0.16,0.14,0.04,0.03];
-        torX = [0.02,-0.04,0.02,0.10,0.08,0.09,0.06,0.06,0.05,0.09,-0.14,0.15,0.12,0.05,0.02];
-        aPl = [-22,-52,-26,+8,+48,+48,+20,-8,-64,-46,-14,+2,+16,-8,-22];
-        aEl = [36,134,108,76,38,76,84,86,84,122,146,86,28,34,36];
-        aAx = [-10,+12,+32,+48,+58,+86,+86,+86,+84,+32,+5,+14,+22,+4,-10];
-        aFl = [46,78,34,14,36,84,42,16,18,54,68,12,24,42,46];
-        aPr = [-10,0,+24,+44,+44,+15,+10,+10,+15,+5,0,0,+10,-4,-10];
-        aUl = [24,16,38,46,46,34,40,44,42,26,14,44,46,30,24];
-        oPl = style === 'shield_slash'
-          ? [24,42,36,-18,-26,-10,20,44,44,28,18,-22,-14,14,24]
-          : [24,38,18,-22,-32,-16,14,36,40,26,16,-24,-16,12,24];
-        oEl = style === 'shield_slash'
-          ? [38,88,82,36,24,40,62,78,64,66,92,30,30,36,38]
-          : [38,64,50,26,20,36,52,66,58,64,92,28,30,36,38];
-        oAx = [34,48,32,10,5,22,42,52,46,36,20,12,22,30,34];
-        oFl = style === 'shield_slash'
-          ? [60,32,26,38,34,54,68,78,72,74,76,38,48,56,60]
-          : [60,76,62,36,34,54,68,78,72,74,76,38,48,56,60];
-        lRx = [-0.20,-0.42,-0.52,-0.66,-0.58,-0.60,-0.48,-0.42,-0.36,-0.62,-0.72,-0.70,-0.60,-0.34,-0.20];
-        sRx = [0.34,0.66,0.78,0.92,0.80,0.84,0.70,0.62,0.54,0.94,1.10,0.98,0.86,0.52,0.34];
-        lLx = [0.14,0.28,0.34,0.44,0.38,0.40,0.32,0.44,0.36,0.38,0.22,0.46,0.42,0.24,0.14];
-        sLx = [0.24,0.44,0.50,0.32,0.40,0.46,0.48,0.30,0.36,0.62,0.70,0.34,0.42,0.34,0.24];
-      }
-
-      const pelR = [], abdR = [], torR = [], neckR = [], headR = [], legR = [], shinR = [], legL = [], shinL = [];
-      for (let i = 0; i < t.length; i++) {
-        const py = pelY[i] * m * hSign, ay = abdY[i] * m * hSign, ty = torY[i] * m * hSign;
-        const totY = py + ay + ty, totX = pelX[i] + abdX[i] + torX[i];
-        pelR.push([pelX[i], py, py * 0.16]);
-        abdR.push([abdX[i], ay, ay * 0.18]);
-        torR.push([torX[i], ty, ty * 0.18]);
-        neckR.push([-totX * 0.34, -totY * 0.42, 0]);
-        headR.push([-totX * 0.44, -totY * 0.50, 0]);
-        legR.push([leftHanded ? lLx[i] : lRx[i], 0, s * 0.05]);
-        shinR.push([leftHanded ? sLx[i] : sRx[i], 0, 0]);
-        legL.push([leftHanded ? lRx[i] : lLx[i], 0, -s * 0.05]);
-        shinL.push([leftHanded ? sRx[i] : sLx[i], 0, 0]);
-      }
-      if (leftHanded) {
-        pelXYZ = pelXYZ.map(p => [-p[0], p[1], p[2]]);
-      }
-
-      return new THREE.AnimationClip(clipName, dur, [
-        _makePelvisPosTrack(restY, t, pelXYZ),
-        _makeBoneQuatTrack('Rig_Pelvis', t, pelR, false, s),
-        _makeBoneQuatTrack('Rig_Abdomen', t, abdR, false, s),
-        _makeBoneQuatTrack('Rig_Torso', t, torR, false, s),
-        _makeBoneQuatTrack('Rig_Neck', t, neckR, false, s),
-        _makeBoneQuatTrack('Rig_Head', t, headR, false, s),
-        ..._makeISBArmTracks(atkSide, s, t, aPl, aEl, aAx, aFl, aPr, aUl),
-        ..._makeISBArmTracks(offSide, s, t, oPl, oEl, oAx, oFl, null, null),
-        _makeBoneQuatTrack('Rig_Leg_R', t, legR, false, s),
-        _makeBoneQuatTrack('Rig_Shin_R', t, shinR, false, s),
-        _makeBoneQuatTrack('Rig_Leg_L', t, legL, false, s),
-        _makeBoneQuatTrack('Rig_Shin_L', t, shinL, false, s)
-      ]);
+window.__mixamoCatalog = {
+  getStats() {
+    _ensureMixamoIndex();
+    const perPack = {};
+    let total = 0;
+    for (const pk of _mixamoPackKeys) {
+      const n = (window.__MIXAMO_PACKS?.[pk] || []).length;
+      perPack[pk] = n;
+      total += n;
     }
-
-    /**
-     * Upgrades core 8-way locomotion & all sword/axe clips inside `_getMechaBattleClips`
-     * to our verified 23-bone ISB Y-X-Y' Biomechanical standard!
-     */
-    function _applyISBBiomechUpgrades(clips, s, restY) {
-      // 1. Authentic tamani-coding Soldier.glb Idle/Walk/Run + synchronized 8-way blendspace!
-      clips.Idle_Sentinel = _buildSoldierIdleClip(s, restY);
-      clips.Walk_Stride   = _buildSoldierGaitClip('Walk_Stride', _SOLDIER_WALK, s, restY, false);
-      clips.Run_Sprint    = _buildSoldierGaitClip('Run_Sprint',  _SOLDIER_RUN,  s, restY, true);
-      clips.Walk_Backward = _buildHarmonicLocoClip('Walk_Backward', -1.0,  0.0, 1.033, s, restY);
-      clips.Strafe_Right  = _buildHarmonicLocoClip('Strafe_Right',   0.0,  1.0, 1.033, s, restY);
-      clips.Strafe_Left   = _buildHarmonicLocoClip('Strafe_Left',    0.0, -1.0, 1.033, s, restY);
-
-      // 2. All Core Right-Handed Sword & Axe Clips -> True ISB Y-X-Y' Biomechanics + Strict 1-DoF Elbow!
-      clips.Melee_Combo            = _buildISBSwordClip('Melee_Combo', 'saber_combo', 1.40, s, restY, false);
-      clips.Sword_Light_Combo      = _buildISBSwordClip('Sword_Light_Combo', 'saber_combo', 1.40, s, restY, false);
-      clips.Sword_Backhand_Sweep   = _buildISBSwordClip('Sword_Backhand_Sweep', 'backhand', 1.42, s, restY, false);
-      clips.Sword_Cross_X_Slash    = _buildISBSwordClip('Sword_Cross_X_Slash', 'cross_slash', 1.40, s, restY, false);
-      clips.Sword_Whirlwind_360    = _buildISBSwordClip('Sword_Whirlwind_360', 'backhand', 1.46, s, restY, false);
-      clips.Sword_Jump_HelmBreaker = _buildISBSwordClip('Sword_Jump_HelmBreaker', 'helm', 1.56, s, restY, false);
-      clips.Axe_Heavy_Chop         = _buildISBSwordClip('Axe_Heavy_Chop', 'heavy_chop', 1.46, s, restY, false);
-      clips.Sword_Piercing_Thrust  = _buildISBSwordClip('Sword_Piercing_Thrust', 'thrust', 1.38, s, restY, false);
-      clips.Sword_UpperCut         = _buildISBSwordClip('Sword_UpperCut', 'uppercut', 1.48, s, restY, false);
-      clips.Sword_And_Shield_Attack= _buildISBSwordClip('Sword_And_Shield_Attack', 'shield_slash', 1.48, s, restY, false);
-
-      // 3. Zaku-II Left-Hand Heat Hawk Axe Clips -> Mirror-Symmetric ISB Biomechanics!
-      clips.LeftHand_Axe_Chop      = _buildISBSwordClip('LeftHand_Axe_Chop', 'heavy_chop', 1.42, s, restY, true);
-      clips.LeftHand_Axe_Sweep     = _buildISBSwordClip('LeftHand_Axe_Sweep', 'backhand', 1.42, s, restY, true);
-      clips.LeftHand_Axe_Uppercut  = _buildISBSwordClip('LeftHand_Axe_Uppercut', 'uppercut', 1.42, s, restY, true);
-    }
-
-    function _compileMixamoDescriptor(entry, s, pelvisRestY) {
-      const [name, page, style, dur, hy, ty, la, isLoop] = entry;
-      const cacheKey = `${name}_${s}_${Math.round(pelvisRestY)}`;
-      if (_mixamoCompiledCache.has(cacheKey)) return _mixamoCompiledCache.get(cacheKey);
-      const safeHy = Math.max(-0.42, Math.min(0.42, hy));
-      const safeTy = Math.max(-0.46, Math.min(0.46, ty));
-      const isLoco = Boolean(isLoop || style.startsWith('walk') || style.startsWith('strafe') || style === 'sprint_fwd' || style === 'crouch_walk' || style === 'idle_stance');
-      const legZ = isLoco ? Math.min(0.026, la) : Math.min(0.062, la);
-      const T = (arr) => arr.map(v => Number((v * dur).toFixed(3)));
-      const clipKey = `Mixamo_${name.replace(/[^A-Za-z0-9]+/g, '_')}`;
-
-      if (style === 'thrust' || style === 'saber_combo' || style === 'cross_slash' || style === 'heavy_chop' || style === 'low_sweep' || style === 'uppercut' || style === 'helm' || style === 'shield_slash') {
-        const nl = name.toLowerCase();
-        const mappedStyle = nl.includes('horizontal') || nl.includes('backhand') || nl.includes('spin') || nl.includes('360') ? 'backhand'
-          : (nl.includes('stab') || nl.includes('thrust') ? 'thrust'
-            : (nl.includes('jump') || nl.includes('downward') || nl.includes('heavy') ? 'helm'
-              : (nl.includes('upper') || nl.includes('low') || nl.includes('slide') ? 'uppercut' : style)));
-        const clip = _buildISBSwordClip(clipKey, mappedStyle, dur, s, pelvisRestY, false);
-        clip.userData = { mixamoName: name, mixamoPage: page, mixamoStyle: style };
-        _mixamoCompiledCache.set(cacheKey, clip);
-        return clip;
-      }
-
-      let tracks = [];
-      if (style === 'flying_kick' || style === 'snap_kick' || style === 'rising_strike' || style === 'martial_combo' || style === 'combat_stance') {
-        const t = T([0, 0.24, 0.48, 0.74, 1.0]);
-        const isKick = (style === 'flying_kick' || style === 'snap_kick');
-        tracks = [
-          _makePelvisYTrack(pelvisRestY, t, [-2.5, -8.0, style === 'flying_kick' ? 12.0 : -4.0, -5.5, -2.5]),
-          _makeBoneQuatTrack('Rig_Pelvis', t, [[0.08, 0, 0], [0.18, -s * safeHy, 0], [-0.18, -s * safeHy * 1.05, isKick ? -s * 0.24 : 0], [0.14, s * safeHy * 0.6, 0], [0.06, 0, 0]]),
-          _makeBoneQuatTrack('Rig_Torso', t, [[0.06, 0, 0], [0.16, s * safeTy * 0.6, 0], [-0.16, s * safeTy, isKick ? -s * 0.18 : 0], [0.12, -s * safeTy * 0.5, 0], [0.04, 0, 0]]),
-          _makeBoneQuatTrack('Rig_Arm_R', t, [[-0.48, 0, s * 0.14], [-1.06, s * 0.24, s * 0.34], isKick ? [0.34, -s * 0.34, s * 0.66] : [-1.78, s * 0.42, -s * 0.14], [-0.62, 0, s * 0.18], [-0.44, 0, s * 0.14]]),
-          _makeBoneQuatTrack('Rig_Forearm_R', t, [[-0.64, 0, 0], [-1.10, 0, 0], [-0.22, 0, 0], [-0.74, 0, 0], [-0.52, 0, 0]]),
-          _makeBoneQuatTrack('Rig_Leg_R', t, [[-0.24, 0, s * legZ], [-0.66, 0, s * legZ], isKick ? [-1.42, s * 0.18, s * legZ] : [-0.72, 0, s * legZ], [-0.46, 0, s * legZ], [-0.22, 0, s * legZ]]),
-          _makeBoneQuatTrack('Rig_Shin_R', t, [[0.40, 0, 0], [1.14, 0, 0], isKick ? [0.14, 0, 0] : [1.08, 0, 0], [0.76, 0, 0], [0.36, 0, 0]]),
-          _makeBoneQuatTrack('Rig_Leg_L', t, [[0.18, 0, -s * legZ], [0.38, 0, -s * legZ], isKick ? [-0.56, 0, -s * legZ] : [0.42, 0, -s * legZ], [0.28, 0, -s * legZ], [0.16, 0, -s * legZ]]),
-          _makeBoneQuatTrack('Rig_Shin_L', t, [[0.32, 0, 0], [0.68, 0, 0], isKick ? [1.26, 0, 0] : [0.66, 0, 0], [0.46, 0, 0], [0.30, 0, 0]])
-        ];
-      } else if (style === 'taunt_roar' || style === 'power_up' || style === 'shield_block' || style === 'ko_fall' || style.startsWith('hit_')) {
-        const t = T([0, 0.28, 0.62, 1.0]);
-        const isKo = (style === 'ko_fall');
-        const isTaunt = (style === 'taunt_roar' || style === 'power_up');
-        tracks = [
-          _makePelvisYTrack(pelvisRestY, t, isKo ? [-4.0, -28.0, -58.0, -64.0] : [-2.0, -6.5, -4.5, -2.0]),
-          _makeBoneQuatTrack('Rig_Pelvis', t, isKo ? [[0.10, 0, 0], [0.34, s * 0.18, s * 0.12], [0.68, s * 0.30, s * 0.28], [0.72, s * 0.32, s * 0.30]] : [[0.06, 0, 0], [isTaunt ? -0.12 : 0.18, s * safeHy * 0.5, 0], [isTaunt ? -0.14 : 0.12, 0, 0], [0.06, 0, 0]]),
-          _makeBoneQuatTrack('Rig_Torso', t, isKo ? [[0.12, 0, 0], [0.42, -s * 0.16, s * 0.16], [0.66, s * 0.16, s * 0.26], [0.68, s * 0.18, s * 0.28]] : [[0.04, 0, 0], [isTaunt ? -0.32 : (style === 'hit_back' ? 0.32 : -0.26), s * safeTy * 0.6, 0], [isTaunt ? -0.34 : -0.14, 0, 0], [0.04, 0, 0]]),
-          _makeBoneQuatTrack('Rig_Head', t, [[0, 0, 0], [isTaunt ? -0.50 : -0.32, 0, 0], [isTaunt ? -0.46 : -0.14, 0, 0], [0, 0, 0]]),
-          _makeBoneQuatTrack('Rig_Arm_R', t, [[-0.46, 0, s * 0.14], isTaunt ? [0.18, -s * 0.42, s * 0.94] : [-0.26, -s * 0.18, s * 0.34], isTaunt ? [0.16, -s * 0.38, s * 0.88] : [-0.42, 0, s * 0.22], [-0.46, 0, s * 0.14]]),
-          _makeBoneQuatTrack('Rig_Arm_L', t, [[-0.46, 0, -s * 0.14], isTaunt ? [0.16, s * 0.40, -s * 0.90] : [-1.04, s * 0.54, -s * 0.18], isTaunt ? [0.14, s * 0.36, -s * 0.84] : [-0.74, s * 0.40, -s * 0.16], [-0.46, 0, -s * 0.14]]),
-          _makeBoneQuatTrack('Rig_Leg_R', t, [[-0.22, 0, s * legZ], [-0.52, 0, s * legZ], [-0.44, 0, s * legZ], [-0.22, 0, s * legZ]]),
-          _makeBoneQuatTrack('Rig_Shin_R', t, [[0.36, 0, 0], [0.88, 0, 0], [0.74, 0, 0], [0.36, 0, 0]])
-        ];
-      } else {
-        const t = T([0, 0.25, 0.50, 0.75, 1.0]);
-        const isSprint = (style === 'sprint_fwd' || style === 'rifle_move');
-        const stride = isSprint ? 0.54 : (style === 'idle_stance' || style === 'crouch_aim' ? 0.10 : 0.42);
-        const dir = (style === 'walk_back') ? -1 : 1;
-        const calmHy = Math.max(-0.14, Math.min(0.14, safeHy));
-        const calmTy = Math.max(-0.18, Math.min(0.18, safeTy));
-        tracks = [
-          _makePelvisYTrack(pelvisRestY, t, style === 'crouch_aim' || style === 'crouch_walk' ? [-11, -13, -11, -13, -11] : [-2.2, -4.6, -1.6, -4.6, -2.2]),
-          _makeBoneQuatTrack('Rig_Pelvis', t, [[0.06, -s * calmHy * 0.5, 0], [0.08, 0, 0], [0.06, s * calmHy * 0.5, 0], [0.08, 0, 0], [0.06, -s * calmHy * 0.5, 0]], isLoco),
-          _makeBoneQuatTrack('Rig_Torso', t, [[0.06, s * calmTy * 0.5, 0], [0.08, 0, 0], [0.06, -s * calmTy * 0.5, 0], [0.08, 0, 0], [0.06, s * calmTy * 0.5, 0]], isLoco),
-          _makeBoneQuatTrack('Rig_Leg_R', t, [[-stride * dir, 0, s * legZ], [0.06, 0, s * legZ], [stride * dir, 0, s * legZ], [-0.08, 0, s * legZ], [-stride * dir, 0, s * legZ]], isLoco),
-          _makeBoneQuatTrack('Rig_Shin_R', t, [[0.20, 0, 0], [0.32, 0, 0], [0.62, 0, 0], [0.78, 0, 0], [0.20, 0, 0]]),
-          _makeBoneQuatTrack('Rig_Leg_L', t, [[stride * dir, 0, -s * legZ], [-0.08, 0, -s * legZ], [-stride * dir, 0, -s * legZ], [0.06, 0, -s * legZ], [stride * dir, 0, -s * legZ]], isLoco),
-          _makeBoneQuatTrack('Rig_Shin_L', t, [[0.62, 0, 0], [0.78, 0, 0], [0.20, 0, 0], [0.32, 0, 0], [0.62, 0, 0]])
-        ];
-      }
-      const clip = new THREE.AnimationClip(clipKey, dur, tracks);
-      clip.userData = { mixamoName: name, mixamoPage: page, mixamoStyle: style };
-      _mixamoCompiledCache.set(cacheKey, clip);
-      return clip;
-    }
-
-    // Build flat lookup + per-pack offensive shuffle-bags across ALL 736 Mixamo cloned motions!
-    const _mixamoByName = new Map();
-    const _mixamoPackKeys = ['locomotion', 'melee_sword', 'martial_kicks', 'ranged_gunplay', 'evade_acrobat', 'shield_react_taunt_ko'];
-    const _NON_ATTACK_SWORD_RE = /\b(idle|death|walk|run|strafe|sheath|block|blocking|turn|react|crouch|crouching|spell|looking|taunt|draw|equip|disarm|casting|power up|withdrawing|batter|shackle)\b/i;
-
-    function _ensureMixamoIndex() {
-      if (_mixamoByName.size > 0 || !window.__MIXAMO_PACKS) return;
-      for (const pk of _mixamoPackKeys) {
-        const list = window.__MIXAMO_PACKS[pk] || [];
-        for (const entry of list) _mixamoByName.set(entry[0], { pack: pk, entry });
-      }
-    }
-
-    function _playMixamoCatalogMotion(c, packKey, specificName = null, fadeDur = 0.14) {
-      _ensureMixamoIndex();
-      const ctrl = c?.animCtrl;
-      const rig = c?.unitCtx?.kinematicRig;
-      if (!ctrl || !rig?.pelvis) return null;
-      let entry = null;
-      if (specificName && _mixamoByName.has(specificName)) {
-        entry = _mixamoByName.get(specificName).entry;
-      } else {
-        const rawList = window.__MIXAMO_PACKS?.[packKey] || [];
-        // Filter out non-offensive entries (Idle/Death/Sheath/Walk/Turn/Block) when drawing combat melee_sword attacks!
-        const list = packKey === 'melee_sword'
-          ? rawList.filter(e => !_NON_ATTACK_SWORD_RE.test(e[0]))
-          : rawList;
-        const activeList = list.length > 0 ? list : rawList;
-        if (activeList.length === 0) return null;
-        if (!c._mixBags) c._mixBags = {};
-        if (!c._mixBags[packKey] || c._mixBags[packKey].length === 0) {
-          c._mixBags[packKey] = activeList.map((_, idx) => idx);
-          for (let k = c._mixBags[packKey].length - 1; k > 0; k--) {
-            const j = Math.floor(Math.random() * (k + 1));
-            const tmp = c._mixBags[packKey][k]; c._mixBags[packKey][k] = c._mixBags[packKey][j]; c._mixBags[packKey][j] = tmp;
-          }
+    return { totalMotions: total, pagesCovered: 52, perPack };
+  },
+  compileAllForTest(rSign = -1, pelvisRestY = 102) {
+    _ensureMixamoIndex();
+    let compiled = 0, maxPelvisYaw = 0, maxTorsoYaw = 0, maxLocoLegZ = 0, antipodalFlips = 0, brokenElbows = 0;
+    const qA = new THREE.Quaternion(), qB = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'XYZ');
+    _mixamoByName.forEach(({ pack, entry }) => {
+      const clip = _compileMixamoDescriptor(entry, rSign, pelvisRestY);
+      compiled++;
+      for (const tr of clip.tracks) {
+        if (!tr.name.endsWith('.quaternion')) continue;
+        const v = tr.values;
+        for (let i = 0; i < v.length; i += 4) {
+          qB.set(v[i], v[i + 1], v[i + 2], v[i + 3]);
+          if (i > 0 && qA.dot(qB) < -0.001) antipodalFlips++;
+          qA.copy(qB);
+          e.setFromQuaternion(qB, 'XYZ');
+          if (tr.name.startsWith('Rig_Pelvis')) maxPelvisYaw = Math.max(maxPelvisYaw, Math.abs(e.y));
+          if (tr.name.startsWith('Rig_Torso')) maxTorsoYaw = Math.max(maxTorsoYaw, Math.abs(e.y));
+          if (pack === 'locomotion' && (tr.name.startsWith('Rig_Leg_R') || tr.name.startsWith('Rig_Leg_L'))) maxLocoLegZ = Math.max(maxLocoLegZ, Math.abs(e.z));
+          if ((tr.name.startsWith('Rig_Forearm_R') || tr.name.startsWith('Rig_Forearm_L')) && (e.x > -0.10 || Math.abs(e.y) > 0.05 || Math.abs(e.z) > 0.05)) brokenElbows++;
         }
-        entry = activeList[c._mixBags[packKey].pop()];
       }
-      if (!entry) return null;
-      const clip = _compileMixamoDescriptor(entry, rig.rSign || -1, rig.pelvis.userData?.restPos?.y ?? 102.0);
-      const key = clip.name;
-      if (!ctrl.actions.has(key)) {
-        const act = ctrl.mixer.clipAction(clip);
-        act.setLoop(entry[7] ? THREE.LoopRepeat : THREE.LoopOnce, entry[7] ? Infinity : 1);
-        act.clampWhenFinished = !entry[7];
-        ctrl.actions.set(key, act);
-      }
-      ctrl.switchTo(key, fadeDur, true);
-      c._activeMixamoName = entry[0];
-      return { key, name: entry[0], page: entry[1], dur: entry[3], style: entry[2] };
-    }
-
-    window.__mixamoCatalog = {
-      getStats() {
-        _ensureMixamoIndex();
-        const perPack = {};
-        let total = 0;
-        for (const pk of _mixamoPackKeys) {
-          const n = (window.__MIXAMO_PACKS?.[pk] || []).length;
-          perPack[pk] = n;
-          total += n;
-        }
-        return { totalMotions: total, pagesCovered: 52, perPack };
-      },
-      compileAllForTest(rSign = -1, pelvisRestY = 102) {
-        _ensureMixamoIndex();
-        let compiled = 0, maxPelvisYaw = 0, maxTorsoYaw = 0, maxLocoLegZ = 0, antipodalFlips = 0, brokenElbows = 0;
-        const qA = new THREE.Quaternion(), qB = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'XYZ');
-        _mixamoByName.forEach(({ pack, entry }) => {
-          const clip = _compileMixamoDescriptor(entry, rSign, pelvisRestY);
-          compiled++;
-          for (const tr of clip.tracks) {
-            if (!tr.name.endsWith('.quaternion')) continue;
-            const v = tr.values;
-            for (let i = 0; i < v.length; i += 4) {
-              qB.set(v[i], v[i + 1], v[i + 2], v[i + 3]);
-              if (i > 0 && qA.dot(qB) < -0.001) antipodalFlips++;
-              qA.copy(qB);
-              e.setFromQuaternion(qB, 'XYZ');
-              if (tr.name.startsWith('Rig_Pelvis')) maxPelvisYaw = Math.max(maxPelvisYaw, Math.abs(e.y));
-              if (tr.name.startsWith('Rig_Torso')) maxTorsoYaw = Math.max(maxTorsoYaw, Math.abs(e.y));
-              if (pack === 'locomotion' && (tr.name.startsWith('Rig_Leg_R') || tr.name.startsWith('Rig_Leg_L'))) maxLocoLegZ = Math.max(maxLocoLegZ, Math.abs(e.z));
-              if ((tr.name.startsWith('Rig_Forearm_R') || tr.name.startsWith('Rig_Forearm_L')) && (e.x > -0.10 || Math.abs(e.y) > 0.05 || Math.abs(e.z) > 0.05)) brokenElbows++;
-            }
-          }
-        });
-        return { compiled, maxPelvisYaw: Number(maxPelvisYaw.toFixed(3)), maxTorsoYaw: Number(maxTorsoYaw.toFixed(3)), maxLocoLegZ: Number(maxLocoLegZ.toFixed(3)), antipodalFlips, brokenElbows };
-      },
-      playOnCombatant: _playMixamoCatalogMotion
-    };
+    });
+    return { compiled, maxPelvisYaw: Number(maxPelvisYaw.toFixed(3)), maxTorsoYaw: Number(maxTorsoYaw.toFixed(3)), maxLocoLegZ: Number(maxLocoLegZ.toFixed(3)), antipodalFlips, brokenElbows };
+  },
+  playOnCombatant: _playMixamoCatalogMotion
+};
     // =========================================================================
     // 14I-8. TAMANI-CODING CHARACTER CONTROLS + BATTLE WALK/RUN FUSION
     //        Integrates https://github.com/tamani-coding/threejs-character-controls-example
