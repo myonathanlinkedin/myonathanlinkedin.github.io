@@ -4043,10 +4043,10 @@ grid-template-columns: 1fr;
     const _isLocalMechaHost = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
     const MECHA_ASSETS_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/main';
     // Immutable commit-pinned baseline CDN bypasses Fastly raw.githubusercontent.com 300s /main/ edge cache!
-    const MECHA_BASELINE_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/8ddc8fbb61f21a50a387b1216469fbdbe88ffd0d';
+    const MECHA_BASELINE_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/fd31b4830b5add315dd6b5042f6d6cef9c146b3c';
 
     // Enemy GLBs pinned to immutable commit (bypasses 300s /main/ edge cache)
-    const MECHA_ENEMY_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/8ddc8fbb61f21a50a387b1216469fbdbe88ffd0d';
+    const MECHA_ENEMY_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/fd31b4830b5add315dd6b5042f6d6cef9c146b3c';
 
     const HERO_RX78_SPEC = {
       id: 'vanguard_rx',
@@ -7645,26 +7645,26 @@ function setIsolatedZone(zoneKey) {
         lerpRot(rig.shinL, Math.max(0.18, Math.sin(ang + Math.PI - 0.42) * 1.08 + 0.22), 0, 0, dampLimb);
         handRx = 0.14;
       } else if (stance === 'PatrolMarch') {
-        // 🦿 Weighted Bipedal Pendekar Stride: Heel-strike weight settle + counter-rotational ribcage
-        const ph = (t * 0.86) % 1.0;
+        // 🦿 Upright Heavy Armored March: Level hips, relaxed outward-cleared arms, decisive straight-track stride
+        const ph = (t * 0.92) % 1.0;
         const ang = ph * Math.PI * 2;
         const stride = Math.sin(ang);
-        const swingFast = Math.sin(ang + 0.18 * Math.sin(ang));
-        const doubleDrop = -Math.sin(ang * 2 + 0.55) * 2.1 - 1.6;
-        const torLag = Math.sin(ang - 0.35);
+        const swingFast = Math.sin(ang + 0.16 * Math.sin(ang));
+        const doubleDrop = -Math.abs(Math.sin(ang)) * 1.4 - 1.2;
+        const torLag = Math.sin(ang - 0.25);
         lerpPosY(rig.pelvis, doubleDrop, dampLimb);
-        lerpRot(rig.pelvis, 0.06, s * stride * 0.09, -s * Math.cos(ang) * 0.035, dampLimb);
-        lerpRot(rig.torso, 0.07, -s * torLag * 0.14, s * Math.cos(ang - 0.25) * 0.03, dampSpine);
-        lerpRot(rig.head, -0.04, s * (torLag - stride) * 0.08, 0, dampSpine);
-        lerpRot(rig.armR, -0.22 + torLag * 0.26, -s * 0.06, s * 0.10, dampLimb);
-        lerpRot(rig.forearmR, -0.40 + Math.max(0, -torLag) * 0.22, s * 0.08, 0, dampLimb);
-        lerpRot(rig.armL, -0.24 - torLag * 0.26, s * 0.14, -s * 0.12, dampLimb);
-        lerpRot(rig.forearmL, -0.44 + Math.max(0, torLag) * 0.22, -s * 0.08, 0, dampLimb);
-        lerpRot(rig.legR, -swingFast * 0.40 - 0.04, 0, s * 0.03, dampLimb);
-        lerpRot(rig.shinR, Math.max(0.08, Math.sin(ang - 0.45) * 0.64), 0, 0, dampLimb);
-        lerpRot(rig.legL, swingFast * 0.40 - 0.04, 0, -s * 0.03, dampLimb);
-        lerpRot(rig.shinL, Math.max(0.08, Math.sin(ang + Math.PI - 0.45) * 0.64), 0, 0, dampLimb);
-        handRx = 0.12;
+        lerpRot(rig.pelvis, 0.01, -s * stride * 0.035, 0, dampLimb);
+        lerpRot(rig.torso, 0.01, s * torLag * 0.055, 0, dampSpine);
+        lerpRot(rig.head, -0.01, -s * (torLag - stride) * 0.035, 0, dampSpine);
+        lerpRot(rig.armR, -0.04 + torLag * 0.22, s * 0.14, s * 0.20, dampLimb);
+        lerpRot(rig.forearmR, -0.52 + Math.max(0, -torLag) * 0.14, s * 0.10, 0, dampLimb);
+        lerpRot(rig.armL, -0.04 - torLag * 0.20, -s * 0.22, -s * 0.24, dampLimb);
+        lerpRot(rig.forearmL, -0.54 + Math.max(0, torLag) * 0.14, -s * 0.12, 0, dampLimb);
+        lerpRot(rig.legR, -swingFast * 0.42 - 0.04, 0, -s * 0.048, dampLimb);
+        lerpRot(rig.shinR, Math.max(0.10, Math.sin(ang - 0.35) * 0.68 + 0.14), 0, 0, dampLimb);
+        lerpRot(rig.legL, swingFast * 0.42 - 0.04, 0, s * 0.048, dampLimb);
+        lerpRot(rig.shinL, Math.max(0.10, Math.sin(ang + Math.PI - 0.35) * 0.68 + 0.14), 0, 0, dampLimb);
+        handRx = 0.10;
       } else {
         // ⚓ Sentinel (Vertically Aligned Heroic Standby): Zero twist between head, center vents & V-crotch!
         lerpPosY(rig.pelvis, -2.2 + br * 0.45, dampCore);
@@ -19244,22 +19244,23 @@ function _makeISBArmTracks(sideKey, s, times, planeDeg, elevDeg, axialDeg, elbow
  */
 const _SOLDIER_WALK = {
   dur: 1.033,
-  pelX: [0.8, 0.9, 0.4, -0.3, -0.8, -0.9, -0.4, 0.3, 0.8, 0.8, 0.4, -0.3, -0.8, -0.7, -0.3, 0.4, 0.8],
-  pelY: [0.6, 1.4, 0.2, -1.6, -2.6, -3.2, -2.8, -1.0, 0.6, 1.4, 0.2, -1.6, -2.6, -3.2, -2.8, -1.0, 0.6],
-  hipX: [0.05, 0.06, 0.07, 0.07, 0.06, 0.04, 0.03, 0.04, 0.05, 0.06, 0.07, 0.07, 0.06, 0.04, 0.03, 0.04, 0.05],
-  hipY: [0.04, 0.02, -0.02, -0.06, -0.06, -0.04, 0.00, 0.04, 0.06, 0.08, 0.10, 0.10, 0.08, 0.06, 0.04, 0.04, 0.04],
-  hipZ: [-0.01, 0.00, -0.015, -0.02, -0.015, 0.00, 0.01, 0.015, 0.02, 0.015, 0.02, 0.025, 0.015, 0.005, -0.01, -0.01, -0.01],
-  torY: [-0.06, -0.01, 0.06, 0.10, 0.12, 0.10, 0.04, -0.05, -0.12, -0.16, -0.20, -0.22, -0.20, -0.18, -0.14, -0.09, -0.06],
+  // Upright, level armored march: zero sideways hip sway/roll ("sakit pinggang"), symmetric spine twist & relaxed pendulum arms
+  pelX: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  pelY: [-0.2, 0.4, 0.1, -0.8, -1.6, -2.0, -1.5, -0.6, 0.2, 0.5, 0.1, -0.8, -1.6, -2.0, -1.5, -0.6, -0.2],
+  hipX: [0.02, 0.025, 0.03, 0.03, 0.025, 0.02, 0.018, 0.02, 0.02, 0.025, 0.03, 0.03, 0.025, 0.02, 0.018, 0.02, 0.02],
+  hipY: [0.03, 0.01, -0.02, -0.04, -0.04, -0.02, 0.00, 0.02, 0.04, 0.04, 0.03, 0.01, -0.01, -0.02, -0.01, 0.01, 0.03],
+  hipZ: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  torY: [-0.04, 0.00, 0.05, 0.09, 0.11, 0.09, 0.04, -0.02, -0.07, -0.10, -0.11, -0.09, -0.06, -0.04, -0.03, -0.03, -0.04],
   legRx: [-0.25, -0.06, 0.02, 0.14, 0.30, 0.18, -0.11, -0.38, -0.58, -0.66, -0.70, -0.58, -0.62, -0.64, -0.58, -0.44, -0.25],
   kneRx: [0.36, 0.18, 0.24, 0.26, 0.22, 0.54, 0.96, 1.08, 1.02, 0.92, 0.56, 0.14, 0.28, 0.50, 0.62, 0.54, 0.36],
   legLx: [-0.52, -0.52, -0.62, -0.68, -0.60, -0.64, -0.58, -0.44, -0.23, -0.12, 0.06, 0.22, 0.34, 0.22, -0.09, -0.37, -0.52],
   kneLx: [0.88, 0.40, 0.14, 0.16, 0.20, 0.50, 0.66, 0.60, 0.46, 0.38, 0.24, 0.14, 0.14, 0.48, 0.94, 1.06, 0.88],
   ankR: [0.02, 0.06, 0.14, 0.22, 0.18, -0.08, -0.14, -0.12, -0.06, -0.04, -0.08, -0.14, 0.00, 0.02, 0.02, 0.02, 0.02],
   ankL: [-0.08, -0.10, 0.00, 0.02, 0.02, 0.02, 0.02, 0.04, 0.10, 0.16, 0.22, 0.18, -0.06, -0.14, -0.14, -0.08, -0.08],
-  rElev: [-6, -10, -14, -15, -12, -6, 2, 10, 18, 24, 28, 30, 28, 22, 12, 2, -6],
-  rElb: [42, 46, 48, 46, 44, 40, 36, 32, 30, 32, 34, 36, 36, 36, 38, 40, 42],
-  lElev: [20, 24, 26, 24, 18, 8, -2, -10, -14, -16, -12, -4, 4, 12, 16, 18, 20],
-  lElb: [40, 36, 34, 34, 36, 40, 44, 48, 54, 58, 62, 64, 62, 58, 50, 44, 40]
+  rElev: [-4, -8, -10, -8, -4, 2, 8, 13, 16, 18, 16, 12, 8, 4, 0, -2, -4],
+  rElb: [40, 42, 44, 42, 40, 38, 36, 34, 34, 34, 36, 38, 38, 38, 38, 39, 40],
+  lElev: [14, 16, 16, 13, 8, 2, -4, -8, -10, -8, -4, 2, 6, 10, 12, 13, 14],
+  lElb: [44, 42, 42, 43, 44, 46, 48, 50, 52, 52, 50, 48, 46, 46, 45, 44, 44]
 };
 const _SOLDIER_RUN = {
   dur: 0.700,
@@ -19371,13 +19372,13 @@ function _buildSoldierGaitClip(clipName, d, s, restY, isRun) {
       lPr.push(4);
       lUl.push(10);
     } else {
-      rPl.push(-20 + (rE / 54) * 12);
-      rAx.push(-14 + (rE / 54) * 10);
-      rPr.push(-12 + (rE / 54) * 14);
-      rUl.push(20 + (d.rElev[(idx + N - 2) % N] / 54) * 8);
-      lPl.push(10 + (lE / 54) * 10);
-      lAx.push(30 - (lE / 54) * 8);
-      lPr.push((lE / 54) * 10); lUl.push(10);
+      rPl.push(-18 + (rE / 54) * 6);
+      rAx.push(-10 + (rE / 54) * 4);
+      rPr.push(-10 + (rE / 54) * 8);
+      rUl.push(16 + (d.rElev[(idx + N - 2) % N] / 54) * 6);
+      lPl.push(-16 + (lE / 54) * 6);
+      lAx.push(-8 + (lE / 54) * 4);
+      lPr.push(-6); lUl.push(10);
     }
     const legInward = isRun ? 0.068 : 0.042;
     legR.push([d.legRx[idx], 0, -s * legInward]);
