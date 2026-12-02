@@ -12215,40 +12215,39 @@ function setIsolatedZone(zoneKey) {
     );
 
     // =========================================================================
-    // 14A. AAA DARK CINEMA MECHANICAL WEBAUDIO ENGINE (ZERO QUACK / ZERO GLASS!)
-    //      Master Bus: Sub-Bass Warmth (+3.5dB @ 85Hz) -> Treble De-Harsh
-    //      (-6.5dB @ 3.2kHz) -> Soft Tanh Saturation -> Broadcast Limiter ->
-    //      Dry + Short Dark Hall Reverb (<800Hz damped) + 3D Stereo Panner!
-    //      14 Grounded, Heavy Mechanical Cinema Combat Synths (AC6 / Pacific Rim).
+    // 14A. AAA MULTI-LAYER WEAPONIZER WEBAUDIO ENGINE (ARMORED CORE / GUNDAM FX)
+    //      5-Layer DSP: Supersonic White-Noise Transient + Dual-Carrier FM Tear
+    //      + Metallic Mechanical Bolt/Shell Resonance + Chest-Punch Sub-Bass
+    //      + Stereo Hangar Convolution & Early Reflections!
     // =========================================================================
     (function upgradeBattleAudioToAAACinema() {
       if (typeof battleAudio === 'undefined' || !battleAudio) return;
 
-      function _makeWarmSatCurve(amount = 1.8) {
+      function _makeWarmSatCurve(amount = 2.2) {
         const n = 2048;
         const curve = new Float32Array(n);
         for (let i = 0; i < n; i++) {
           const x = (i * 2) / n - 1;
-          curve[i] = Math.tanh(x * amount) / Math.tanh(amount);
+          // Slight even-harmonic asymmetry adds tube-console mechanical bite
+          curve[i] = Math.tanh((x + 0.04 * x * x) * amount) / Math.tanh(amount * 1.04);
         }
         return curve;
       }
 
-      // Heavily low-pass damped short dark hall impulse (<800Hz -> ZERO tin/glass rattle!)
-      function _makeDarkArenaImpulse(ctx, seconds = 0.44, decay = 3.6) {
+      // Arena Hangar Stereo Convolution Impulse (tight early metallic scatter + warm decay, zero tinny ringing)
+      function _makeArenaImpulse(ctx, seconds = 0.56, decay = 3.2) {
         const len = Math.floor(ctx.sampleRate * seconds);
         const buf = ctx.createBuffer(2, len, ctx.sampleRate);
         for (let ch = 0; ch < 2; ch++) {
           const d = buf.getChannelData(ch);
-          let lp1 = 0, lp2 = 0;
+          let lp = 0;
           for (let i = 0; i < len; i++) {
             const t = i / len;
             const env = Math.pow(1.0 - t, decay);
             const raw = (Math.random() * 2 - 1) * env;
-            // Cascaded 2-pole heavy air absorption so ONLY warm low-mid space rings out
-            lp1 = lp1 * 0.90 + raw * 0.10;
-            lp2 = lp2 * 0.88 + lp1 * 0.12;
-            d[i] = lp2 * (ch === 0 ? 1.0 : 0.94);
+            const cut = 0.24 - 0.16 * t; // Brighter early scatter, darkened tail
+            lp = lp * (1.0 - cut) + raw * cut;
+            d[i] = lp * (ch === 0 ? 1.0 : 0.93);
           }
         }
         return buf;
@@ -12260,7 +12259,12 @@ function setIsolatedZone(zoneKey) {
         if (!ctx || eng._aaaBusReady) return ctx;
 
         const nLen = Math.floor(ctx.sampleRate * 2.0);
-        // 1. Pre-allocated Pink Noise buffer (smooth plasma, exhaust, jet turbines)
+        // 1. Broadband White Noise (supersonic muzzle cracks, electric arcs, brass/steel transients)
+        eng._whiteBuf = ctx.createBuffer(1, nLen, ctx.sampleRate);
+        const wd = eng._whiteBuf.getChannelData(0);
+        for (let i = 0; i < nLen; i++) wd[i] = Math.random() * 2 - 1;
+
+        // 2. Pink Noise (textured plasma streams, jet thrusters, air-cutting whooshes)
         eng._pinkBuf = ctx.createBuffer(1, nLen, ctx.sampleRate);
         const pd = eng._pinkBuf.getChannelData(0);
         let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
@@ -12276,7 +12280,7 @@ function setIsolatedZone(zoneKey) {
           b6 = w * 0.115926;
         }
 
-        // 2. Pre-allocated Brown Noise buffer (deep sub-seismic cannon punch & explosions!)
+        // 3. Brown Noise (heavy sub-seismic detonations & 120mm cannon concussions)
         eng._brownBuf = ctx.createBuffer(1, nLen, ctx.sampleRate);
         const bd = eng._brownBuf.getChannelData(0);
         let lastOut = 0.0;
@@ -12286,41 +12290,41 @@ function setIsolatedZone(zoneKey) {
           bd[i] = Math.max(-1, Math.min(1, lastOut * 3.2));
         }
 
-        // 3. Dark Cinema Studio Master Bus:
-        //    sfxIn -> Warm LowShelf (+3.5dB @ 85Hz) -> De-Harsh HighShelf (-6.5dB @ 3.0kHz)
-        //    -> Soft Tanh Saturation -> Broadcast Limiter -> Dry (0.90) + Short Dark Hall (0.14)
+        // Master Weaponizer Console Chain:
+        // sfxIn -> Sub-Punch (+4.0dB @ 78Hz) -> Crisp Air Presence (+1.5dB @ 4.5kHz)
+        // -> Tube Saturation (2.2x) -> Broadcast Limiter -> Dry (0.94) + Hangar Tail (0.20)
         const sfxIn = ctx.createGain();
-        sfxIn.gain.value = eng.sfxMuted ? 0.0001 : (typeof eng.sfxVolume === 'number' ? eng.sfxVolume : 0.46);
+        sfxIn.gain.value = eng.sfxMuted ? 0.0001 : (typeof eng.sfxVolume === 'number' ? eng.sfxVolume : 0.72);
 
         const lowShelf = ctx.createBiquadFilter();
         lowShelf.type = 'lowshelf';
-        lowShelf.frequency.value = 85;
-        lowShelf.gain.value = 3.5;
+        lowShelf.frequency.value = 78;
+        lowShelf.gain.value = 4.0;
 
         const highShelf = ctx.createBiquadFilter();
         highShelf.type = 'highshelf';
-        highShelf.frequency.value = 3000;
-        highShelf.gain.value = -6.5;
+        highShelf.frequency.value = 4500;
+        highShelf.gain.value = 1.5;
 
         const shaper = ctx.createWaveShaper();
-        shaper.curve = _makeWarmSatCurve(1.8);
+        shaper.curve = _makeWarmSatCurve(2.2);
         shaper.oversample = '2x';
 
         const comp = ctx.createDynamicsCompressor();
-        comp.threshold.value = -12;
-        comp.knee.value = 14;
-        comp.ratio.value = 8;
-        comp.attack.value = 0.003;
-        comp.release.value = 0.14;
+        comp.threshold.value = -9;
+        comp.knee.value = 10;
+        comp.ratio.value = 6;
+        comp.attack.value = 0.0015;
+        comp.release.value = 0.11;
 
         const dryGain = ctx.createGain();
-        dryGain.gain.value = 0.90;
+        dryGain.gain.value = 0.94;
 
         const wetGain = ctx.createGain();
-        wetGain.gain.value = 0.14;
+        wetGain.gain.value = 0.20;
 
         const convolver = ctx.createConvolver();
-        convolver.buffer = _makeDarkArenaImpulse(ctx, 0.44, 3.6);
+        convolver.buffer = _makeArenaImpulse(ctx, 0.56, 3.2);
 
         sfxIn.connect(lowShelf);
         lowShelf.connect(highShelf);
@@ -12346,8 +12350,8 @@ function setIsolatedZone(zoneKey) {
         const ctx = _ensureAAAMasterBus(eng);
         if (!ctx) return null;
         const p = (typeof panHint === 'number' && Number.isFinite(panHint))
-          ? Math.max(-0.68, Math.min(0.68, panHint))
-          : (Math.random() * 2 - 1) * 0.34;
+          ? Math.max(-0.72, Math.min(0.72, panHint))
+          : (Math.random() * 2 - 1) * 0.30;
         if (typeof ctx.createStereoPanner === 'function') {
           const pan = ctx.createStereoPanner();
           pan.pan.value = p;
@@ -12357,13 +12361,13 @@ function setIsolatedZone(zoneKey) {
         return eng._aaaIn;
       }
 
-      function _spawnNoiseLayer(ctx, buf, dest, now, dur, filterType, fStart, fEnd, qVal, gStart, gPeak, attack = 0.005) {
+      function _spawnNoiseLayer(ctx, buf, dest, now, dur, filterType, fStart, fEnd, qVal, gStart, gPeak, attack = 0.002) {
         if (!buf) return;
         const src = ctx.createBufferSource();
         src.buffer = buf;
         const flt = ctx.createBiquadFilter();
         flt.type = filterType;
-        flt.Q.value = Math.min(1.8, qVal || 0.8); // Keep Q gentle — NEVER nasal/quacky!
+        flt.Q.value = Math.min(2.6, qVal || 0.85);
         flt.frequency.setValueAtTime(Math.max(30, fStart), now);
         if (fEnd && fEnd !== fStart) {
           flt.frequency.exponentialRampToValueAtTime(Math.max(30, fEnd), now + dur);
@@ -12378,153 +12382,195 @@ function setIsolatedZone(zoneKey) {
         src.start(now, offset, dur + 0.02);
       }
 
-      // 1. HEAVY MILITARY PLASMA BEAM RIFLE (Crisp Air-Crack + Clean Warm Discharge + Sub-Kick, ZERO Duck Quack!)
+      function _spawnFmLayer(ctx, dest, now, dur, carType, cStart, cEnd, modType, mStart, mEnd, depthStart, depthEnd, fltType, fStart, fEnd, qVal, gPeak) {
+        const car = ctx.createOscillator();
+        const mod = ctx.createOscillator();
+        const modG = ctx.createGain();
+        const flt = ctx.createBiquadFilter();
+        const g = ctx.createGain();
+
+        car.type = carType;
+        car.frequency.setValueAtTime(Math.max(25, cStart), now);
+        car.frequency.exponentialRampToValueAtTime(Math.max(20, cEnd), now + dur);
+
+        mod.type = modType;
+        mod.frequency.setValueAtTime(Math.max(15, mStart), now);
+        mod.frequency.exponentialRampToValueAtTime(Math.max(12, mEnd), now + dur);
+
+        modG.gain.setValueAtTime(depthStart, now);
+        modG.gain.exponentialRampToValueAtTime(Math.max(1, depthEnd), now + dur * 0.85);
+
+        flt.type = fltType;
+        flt.Q.value = qVal;
+        flt.frequency.setValueAtTime(Math.max(40, fStart), now);
+        flt.frequency.exponentialRampToValueAtTime(Math.max(40, fEnd), now + dur);
+
+        g.gain.setValueAtTime(gPeak, now);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+
+        mod.connect(modG);
+        modG.connect(car.frequency);
+        car.connect(flt);
+        flt.connect(g);
+        g.connect(dest);
+
+        car.start(now); mod.start(now);
+        car.stop(now + dur + 0.02); mod.stop(now + dur + 0.02);
+      }
+
+      function _spawnMetallicModes(ctx, dest, now, freqs, dur, gPeak) {
+        const gainEach = gPeak / Math.max(1, freqs.length);
+        for (const f of freqs) {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now);
+          osc.frequency.exponentialRampToValueAtTime(Math.max(40, f * 0.82), now + dur);
+          g.gain.setValueAtTime(gainEach, now);
+          g.gain.exponentialRampToValueAtTime(0.0005, now + dur);
+          osc.connect(g); g.connect(dest);
+          osc.start(now); osc.stop(now + dur + 0.015);
+        }
+      }
+
+      // 1. GUNDAM HEAVY BEAM RIFLE (Cryo-Arc Crack + Dual-Carrier FM Plasma Tear + Breech Clack + Sub-Punch)
       battleAudio.playBeamFire = function (pitch = 1.0, pan = null) {
         try {
-          if (!this._canPlaySfx('beam', 95)) return;
+          if (!this._canPlaySfx('beam', 85)) return;
           const ctx = _ensureAAAMasterBus(this);
           const out = _makePanNode(this, pan);
           const now = ctx.currentTime;
-          const p = Math.max(0.75, Math.min(1.25, (pitch || 1.0) * (0.96 + Math.random() * 0.08)));
+          const p = Math.max(0.76, Math.min(1.24, (pitch || 1.0) * (0.95 + Math.random() * 0.10)));
 
-          // Layer A: Tight dry plasma muzzle crack (short 32ms broadband snap)
-          _spawnNoiseLayer(ctx, this._pinkBuf, out, now, 0.048, 'bandpass', 1750 * p, 620, 0.85, 0.02, 0.36, 0.002);
-          _spawnNoiseLayer(ctx, this._brownBuf, out, now, 0.14, 'lowpass', 540, 140, 0.7, 0.02, 0.30, 0.003);
+          // Layer A: Supersonic plasma-arc whip crack (0-28ms)
+          _spawnNoiseLayer(ctx, this._whiteBuf, out, now, 0.028, 'highpass', 2400 * p, 950, 1.0, 0.05, 0.44, 0.001);
+          _spawnNoiseLayer(ctx, this._pinkBuf, out, now, 0.095, 'bandpass', 2800 * p, 480, 1.2, 0.04, 0.36, 0.002);
 
-          // Layer B: Clean warm triangle plasma core (NO sawtooth FM, NO high-Q filter sweep!)
-          const core = ctx.createOscillator();
-          const lp = ctx.createBiquadFilter();
-          const g = ctx.createGain();
-          core.type = 'triangle';
-          core.frequency.setValueAtTime(620 * p, now);
-          core.frequency.exponentialRampToValueAtTime(145 * p, now + 0.16);
-          lp.type = 'lowpass'; lp.Q.value = 0.7;
-          lp.frequency.setValueAtTime(1400 * p, now);
-          lp.frequency.exponentialRampToValueAtTime(280, now + 0.17);
-          g.gain.setValueAtTime(0.24, now);
-          g.gain.exponentialRampToValueAtTime(0.0008, now + 0.18);
-          core.connect(lp); lp.connect(g); g.connect(out);
-          core.start(now); core.stop(now + 0.19);
+          // Layer B: Heavy FM-modulated mega-particle tear (eliminates cheap retro triangle zap!)
+          _spawnFmLayer(
+            ctx, out, now, 0.21,
+            'sawtooth', 480 * p, 92 * p,
+            'square', 240 * p, 58,
+            520, 18,
+            'bandpass', 2600 * p, 320, 1.4, 0.34
+          );
 
-          // Layer C: Deep chest-thump air recoil (115 -> 42 Hz)
+          // Layer C: Heavy mechanical receiver latch clack + delayed arena slapback
+          _spawnMetallicModes(ctx, out, now, [880 * p, 1940 * p, 3120 * p], 0.032, 0.18);
+          _spawnNoiseLayer(ctx, this._brownBuf, out, now + 0.02, 0.19, 'lowpass', 720, 110, 0.8, 0.02, 0.34, 0.004);
+
+          // Layer D: Tight chest-pressure sub kick (108 -> 30 Hz)
           const sub = ctx.createOscillator();
           const subG = ctx.createGain();
           sub.type = 'sine';
-          sub.frequency.setValueAtTime(118 * p, now);
-          sub.frequency.exponentialRampToValueAtTime(42, now + 0.13);
-          subG.gain.setValueAtTime(0.32, now);
-          subG.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          sub.frequency.setValueAtTime(108 * p, now);
+          sub.frequency.exponentialRampToValueAtTime(30, now + 0.14);
+          subG.gain.setValueAtTime(0.42, now);
+          subG.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
           sub.connect(subG); subG.connect(out);
-          sub.start(now); sub.stop(now + 0.15);
+          sub.start(now); sub.stop(now + 0.16);
         } catch (_) { }
       };
 
-      // 2. HEAVY NUCLEAR REACTOR MEGA CHARGE (Deep 52->140Hz Turbine Spool + Dark Air Intake, ZERO Honk!)
+      // 2. REACTOR OVERCHARGE TELEGRAPH (Turbine Harmonics + Ion Capacitor Rise)
       battleAudio.playMegaBeamCharge = function (pan = null) {
         try {
-          if (!this._canPlaySfx('megaCharge', 450)) return;
+          if (!this._canPlaySfx('megaCharge', 420)) return;
           const ctx = _ensureAAAMasterBus(this);
           const out = _makePanNode(this, pan);
           const now = ctx.currentTime;
           const dur = 0.48;
 
-          // Deep warm sub-reactor hum rising steadily
-          const sub = ctx.createOscillator();
-          const sub2 = ctx.createOscillator();
-          const lp = ctx.createBiquadFilter();
-          const g = ctx.createGain();
-          sub.type = 'sine';
-          sub.frequency.setValueAtTime(52, now);
-          sub.frequency.exponentialRampToValueAtTime(138, now + dur);
-          sub2.type = 'triangle';
-          sub2.frequency.setValueAtTime(104, now);
-          sub2.frequency.exponentialRampToValueAtTime(276, now + dur);
-          lp.type = 'lowpass'; lp.Q.value = 0.7;
-          lp.frequency.setValueAtTime(240, now);
-          lp.frequency.exponentialRampToValueAtTime(860, now + dur);
-          g.gain.setValueAtTime(0.03, now);
-          g.gain.linearRampToValueAtTime(0.34, now + dur * 0.88);
-          g.gain.exponentialRampToValueAtTime(0.001, now + dur + 0.03);
-          sub.connect(lp); sub2.connect(lp); lp.connect(g); g.connect(out);
-          sub.start(now); sub2.start(now);
-          sub.stop(now + dur + 0.04); sub2.stop(now + dur + 0.04);
-
-          // Dark turbine air-intake whoosh
-          _spawnNoiseLayer(ctx, this._pinkBuf, out, now, dur, 'lowpass', 220, 980, 0.75, 0.01, 0.24, dur * 0.80);
-        } catch (_) { }
-      };
-
-      // 3. IMAX COLOSSAL MEGA LASER BEAM FIRE (Seismic 56->22Hz LFE Sub + Deep Thunderous Plasma Jet Roar)
-      battleAudio.playMegaBeamFire = function (pan = null) {
-        try {
-          if (!this._canPlaySfx('megaFire', 380)) return;
-          const ctx = _ensureAAAMasterBus(this);
-          const out = _makePanNode(this, pan);
-          const now = ctx.currentTime;
-          const dur = 1.18;
-
-          // Layer A: IMAX LFE seismic sub-drop (58Hz -> 22Hz)
+          _spawnFmLayer(
+            ctx, out, now, dur,
+            'sawtooth', 62, 240,
+            'sine', 31, 120,
+            24, 140,
+            'lowpass', 320, 1650, 1.6, 0.30
+          );
           const sub = ctx.createOscillator();
           const subG = ctx.createGain();
           sub.type = 'sine';
-          sub.frequency.setValueAtTime(58, now);
-          sub.frequency.exponentialRampToValueAtTime(22, now + dur);
-          subG.gain.setValueAtTime(0.56, now);
-          subG.gain.exponentialRampToValueAtTime(0.001, now + dur + 0.06);
+          sub.frequency.setValueAtTime(48, now);
+          sub.frequency.exponentialRampToValueAtTime(145, now + dur);
+          subG.gain.setValueAtTime(0.04, now);
+          subG.gain.linearRampToValueAtTime(0.36, now + dur * 0.88);
+          subG.gain.exponentialRampToValueAtTime(0.001, now + dur + 0.03);
           sub.connect(subG); subG.connect(out);
-          sub.start(now); sub.stop(now + dur + 0.08);
+          sub.start(now); sub.stop(now + dur + 0.04);
 
-          // Layer B: Heavy low-passed plasma core growl (78Hz -> 42Hz)
-          const growl = ctx.createOscillator();
-          const lp = ctx.createBiquadFilter();
-          const g = ctx.createGain();
-          growl.type = 'sawtooth';
-          growl.frequency.setValueAtTime(84, now);
-          growl.frequency.exponentialRampToValueAtTime(42, now + dur);
-          lp.type = 'lowpass'; lp.Q.value = 0.8;
-          lp.frequency.setValueAtTime(460, now);
-          lp.frequency.exponentialRampToValueAtTime(140, now + dur);
-          g.gain.setValueAtTime(0.26, now);
-          g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-          growl.connect(lp); lp.connect(g); g.connect(out);
-          growl.start(now); growl.stop(now + dur + 0.04);
-
-          // Layer C: Massive brown+pink noise plasma jet roar
-          _spawnNoiseLayer(ctx, this._pinkBuf, out, now, 0.12, 'bandpass', 1300, 420, 0.8, 0.02, 0.42, 0.002);
-          _spawnNoiseLayer(ctx, this._brownBuf, out, now, dur, 'lowpass', 920, 150, 0.7, 0.04, 0.56, 0.02);
+          _spawnNoiseLayer(ctx, this._pinkBuf, out, now, dur, 'bandpass', 260, 1900, 1.3, 0.01, 0.28, dur * 0.78);
         } catch (_) { }
       };
 
-      // 4. HEAVY 120MM AUTOCANNON / GATLING (Dry Military Gunpowder Bark + Heavy Breech Thump — ZERO Glass Clink!)
-      battleAudio.playAutocannonShot = function (pan = null) {
+      // 3. IMAX COLOSSAL MEGA LASER CANNON (Shock Crack + Seismic Sub Drop + Dual FM Plasma Roar)
+      battleAudio.playMegaBeamFire = function (pan = null) {
         try {
-          if (!this._canPlaySfx('mg', 72)) return;
+          if (!this._canPlaySfx('megaFire', 340)) return;
           const ctx = _ensureAAAMasterBus(this);
           const out = _makePanNode(this, pan);
           const now = ctx.currentTime;
-          const v = 0.93 + Math.random() * 0.14;
+          const dur = 1.16;
 
-          // Layer A: Heavy 115->34Hz mechanical breech punch
-          const th = ctx.createOscillator();
-          const thG = ctx.createGain();
-          th.type = 'sine';
-          th.frequency.setValueAtTime(118 * v, now);
-          th.frequency.exponentialRampToValueAtTime(34, now + 0.075);
-          thG.gain.setValueAtTime(0.38, now);
-          thG.gain.exponentialRampToValueAtTime(0.001, now + 0.082);
-          th.connect(thG); thG.connect(out);
-          th.start(now); th.stop(now + 0.09);
+          // Instantaneous blast front
+          _spawnNoiseLayer(ctx, this._whiteBuf, out, now, 0.055, 'highpass', 1800, 520, 1.0, 0.06, 0.56, 0.001);
+          _spawnFmLayer(
+            ctx, out, now, dur * 0.85,
+            'sawtooth', 140, 38,
+            'square', 70, 19,
+            260, 12,
+            'lowpass', 1400, 180, 1.1, 0.34
+          );
 
-          // Layer B: Dry 120mm gunpowder snap + dark brown-noise punch
-          _spawnNoiseLayer(ctx, this._pinkBuf, out, now, 0.062, 'bandpass', 960 * v, 320, 0.85, 0.02, 0.34, 0.002);
-          _spawnNoiseLayer(ctx, this._brownBuf, out, now, 0.09, 'lowpass', 520, 130, 0.7, 0.02, 0.32, 0.002);
+          const sub = ctx.createOscillator();
+          const subG = ctx.createGain();
+          sub.type = 'sine';
+          sub.frequency.setValueAtTime(64, now);
+          sub.frequency.exponentialRampToValueAtTime(21, now + dur);
+          subG.gain.setValueAtTime(0.60, now);
+          subG.gain.exponentialRampToValueAtTime(0.001, now + dur + 0.05);
+          sub.connect(subG); subG.connect(out);
+          sub.start(now); sub.stop(now + dur + 0.07);
+
+          _spawnNoiseLayer(ctx, this._pinkBuf, out, now, 0.34, 'bandpass', 1900, 360, 1.0, 0.03, 0.46, 0.002);
+          _spawnNoiseLayer(ctx, this._brownBuf, out, now, dur, 'lowpass', 980, 130, 0.8, 0.04, 0.62, 0.015);
         } catch (_) { }
       };
 
-      // 5. MULTI-STAGE MISSILE / ROCKET LAUNCH (Pneumatic Tube Pop + Smooth Dark Rocket Exhaust Whoosh)
+      // 4. HEAVY 120MM AUTOCANNON / GATLING (Supersonic Gunpowder Snap + Heavy Breech Slam + Casing Ring)
+      battleAudio.playAutocannonShot = function (pan = null) {
+        try {
+          if (!this._canPlaySfx('mg', 68)) return;
+          const ctx = _ensureAAAMasterBus(this);
+          const out = _makePanNode(this, pan);
+          const now = ctx.currentTime;
+          const v = 0.92 + Math.random() * 0.16;
+
+          // Supersonic crack + heavy mid gunpowder bark
+          _spawnNoiseLayer(ctx, this._whiteBuf, out, now, 0.022, 'highpass', 2600 * v, 1100, 0.9, 0.05, 0.44, 0.001);
+          _spawnNoiseLayer(ctx, this._pinkBuf, out, now, 0.085, 'bandpass', 1450 * v, 320, 1.0, 0.03, 0.40, 0.002);
+          _spawnNoiseLayer(ctx, this._brownBuf, out, now, 0.13, 'lowpass', 640, 120, 0.75, 0.03, 0.36, 0.002);
+
+          // Heavy steel chamber punch + shell ejection ping
+          _spawnFmLayer(ctx, out, now, 0.075, 'triangle', 220 * v, 46, 'square', 110 * v, 28, 120, 8, 'lowpass', 900, 180, 0.9, 0.28);
+          _spawnMetallicModes(ctx, out, now + 0.012, [1950 * v, 3420 * v], 0.028, 0.14);
+
+          const th = ctx.createOscillator();
+          const thG = ctx.createGain();
+          th.type = 'sine';
+          th.frequency.setValueAtTime(132 * v, now);
+          th.frequency.exponentialRampToValueAtTime(32, now + 0.085);
+          thG.gain.setValueAtTime(0.44, now);
+          thG.gain.exponentialRampToValueAtTime(0.001, now + 0.092);
+          th.connect(thG); thG.connect(out);
+          th.start(now); th.stop(now + 0.10);
+        } catch (_) { }
+      };
+
+      // 5. HEAVY ROCKET / BAZOOKA / MISSILE POD LAUNCH (Breech Tube Thump + Flame Igniter Tear)
       battleAudio.playRocketLaunch = function (pan = null) {
         try {
-          if (!this._canPlaySfx('rocket', 88)) return;
+          if (!this._canPlaySfx('rocket', 82)) return;
           const ctx = _ensureAAAMasterBus(this);
           const out = _makePanNode(this, pan);
           const now = ctx.currentTime;
@@ -12533,215 +12579,170 @@ function setIsolatedZone(zoneKey) {
           const pop = ctx.createOscillator();
           const popG = ctx.createGain();
           pop.type = 'sine';
-          pop.frequency.setValueAtTime(102 * v, now);
-          pop.frequency.exponentialRampToValueAtTime(38, now + 0.09);
-          popG.gain.setValueAtTime(0.28, now);
-          popG.gain.exponentialRampToValueAtTime(0.001, now + 0.10);
+          pop.frequency.setValueAtTime(118 * v, now);
+          pop.frequency.exponentialRampToValueAtTime(36, now + 0.10);
+          popG.gain.setValueAtTime(0.36, now);
+          popG.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
           pop.connect(popG); popG.connect(out);
-          pop.start(now); pop.stop(now + 0.11);
+          pop.start(now); pop.stop(now + 0.12);
 
-          _spawnNoiseLayer(ctx, this._pinkBuf, out, now, 0.34, 'lowpass', 1050 * v, 260, 0.75, 0.02, 0.32, 0.03);
-          _spawnNoiseLayer(ctx, this._brownBuf, out, now, 0.30, 'lowpass', 420, 140, 0.7, 0.02, 0.24, 0.02);
+          _spawnMetallicModes(ctx, out, now, [440 * v, 1120 * v], 0.036, 0.14);
+          _spawnNoiseLayer(ctx, this._whiteBuf, out, now, 0.06, 'bandpass', 2400 * v, 850, 0.9, 0.03, 0.30, 0.004);
+          _spawnNoiseLayer(ctx, this._pinkBuf, out, now, 0.36, 'lowpass', 1550 * v, 280, 0.8, 0.03, 0.38, 0.02);
+          _spawnNoiseLayer(ctx, this._brownBuf, out, now, 0.32, 'lowpass', 520, 140, 0.75, 0.02, 0.30, 0.02);
         } catch (_) { }
       };
 
-      // 6. HEAVY BEAM SABER / HEAT AXE SLASH (Deep Bass Plasma Hum + Dark Air-Cutting Whoosh — ZERO Duck Quack!)
+      // 6. HIGH-ENERGY BEAM SABER / HEAT AXE SLASH (Doppler Plasma Hum + Ionized Air Tear)
       battleAudio.playMeleeSlash = function (pan = null) {
         try {
-          if (!this._canPlaySfx('slash', 135)) return;
+          if (!this._canPlaySfx('slash', 120)) return;
           const ctx = _ensureAAAMasterBus(this);
           const out = _makePanNode(this, pan);
           const now = ctx.currentTime;
-          const v = 0.94 + Math.random() * 0.12;
+          const v = 0.93 + Math.random() * 0.14;
 
-          // Deep warm sub-blade hum (76Hz + 114Hz triangle through gentle 380Hz lowpass)
-          [76, 114].forEach((f, idx) => {
-            const osc = ctx.createOscillator();
-            const lp = ctx.createBiquadFilter();
-            const g = ctx.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(f * v * 0.92, now);
-            osc.frequency.linearRampToValueAtTime(f * v * 1.14, now + 0.10);
-            osc.frequency.exponentialRampToValueAtTime(f * v * 0.78, now + 0.28);
-            lp.type = 'lowpass'; lp.Q.value = 0.7; lp.frequency.value = 380;
-            g.gain.setValueAtTime(0.02, now);
-            g.gain.linearRampToValueAtTime(idx === 0 ? 0.26 : 0.16, now + 0.07);
-            g.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
-            osc.connect(lp); lp.connect(g); g.connect(out);
-            osc.start(now); osc.stop(now + 0.31);
-          });
-
-          // Smooth dark air-cutting wind swoosh (NO resonant bandpass!)
-          _spawnNoiseLayer(ctx, this._pinkBuf, out, now, 0.26, 'lowpass', 880 * v, 190, 0.7, 0.02, 0.30, 0.045);
+          _spawnFmLayer(
+            ctx, out, now, 0.28,
+            'sawtooth', 148 * v, 96 * v,
+            'sine', 74 * v, 112 * v,
+            95, 25,
+            'bandpass', 580, 220, 1.3, 0.26
+          );
+          _spawnNoiseLayer(ctx, this._whiteBuf, out, now + 0.02, 0.16, 'bandpass', 3200 * v, 680, 1.4, 0.02, 0.26, 0.025);
+          _spawnNoiseLayer(ctx, this._pinkBuf, out, now, 0.27, 'bandpass', 1400 * v, 240, 1.1, 0.02, 0.34, 0.035);
         } catch (_) { }
       };
 
-      // 7. 60-TON STEEL MELEE IMPACT CLASH (Heavy Anvil Kinetic Slam + Brief Spark Hiss — ZERO Glass Plate Bell!)
+      // 7. 60-TON ARMOR & BEAM CLASH (Anvil Slam + Multi-Mode Steel Ring + Sizzling Arc Sparks)
       battleAudio.playMeleeClash = function (pan = null) {
         try {
-          if (!this._canPlaySfx('clash', 150)) return;
+          if (!this._canPlaySfx('clash', 135)) return;
           const ctx = _ensureAAAMasterBus(this);
           const out = _makePanNode(this, pan);
           const now = ctx.currentTime;
           const v = 0.94 + Math.random() * 0.12;
 
-          // Layer A: Massive 148->36Hz heavy steel kinetic slam
           const slam = ctx.createOscillator();
           const slamG = ctx.createGain();
           slam.type = 'sine';
-          slam.frequency.setValueAtTime(148 * v, now);
-          slam.frequency.exponentialRampToValueAtTime(36, now + 0.16);
-          slamG.gain.setValueAtTime(0.46, now);
-          slamG.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          slam.frequency.setValueAtTime(160 * v, now);
+          slam.frequency.exponentialRampToValueAtTime(34, now + 0.18);
+          slamG.gain.setValueAtTime(0.52, now);
+          slamG.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
           slam.connect(slamG); slamG.connect(out);
-          slam.start(now); slam.stop(now + 0.19);
+          slam.start(now); slam.stop(now + 0.20);
 
-          // Layer B: Low-mid heavy steel body crunch (265->88Hz damped triangle, LP 520Hz)
-          const body = ctx.createOscillator();
-          const lp = ctx.createBiquadFilter();
-          const bodyG = ctx.createGain();
-          body.type = 'triangle';
-          body.frequency.setValueAtTime(265 * v, now);
-          body.frequency.exponentialRampToValueAtTime(88, now + 0.11);
-          lp.type = 'lowpass'; lp.Q.value = 0.7; lp.frequency.value = 520;
-          bodyG.gain.setValueAtTime(0.28, now);
-          bodyG.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
-          body.connect(lp); lp.connect(bodyG); bodyG.connect(out);
-          body.start(now); body.stop(now + 0.14);
-
-          // Layer C: Short crisp kinetic impact crack + brief spark shower (65ms)
-          _spawnNoiseLayer(ctx, this._pinkBuf, out, now, 0.085, 'bandpass', 1400, 480, 0.85, 0.02, 0.30, 0.002);
+          _spawnMetallicModes(ctx, out, now, [420 * v, 890 * v, 1680 * v, 2940 * v], 0.19, 0.28);
+          _spawnNoiseLayer(ctx, this._whiteBuf, out, now, 0.11, 'highpass', 2600, 900, 1.0, 0.05, 0.36, 0.001);
+          _spawnNoiseLayer(ctx, this._brownBuf, out, now, 0.16, 'lowpass', 620, 130, 0.8, 0.03, 0.34, 0.002);
         } catch (_) { }
       };
 
-      // 8. HEAVY COMPOSITE ARMOR / I-FIELD SHIELD BLOCK (Deep Kinetic Absorb Thump + Damped Fizz — ZERO Wine-Glass Chimes!)
+      // 8. COMPOSITE SHIELD & I-FIELD DEFLECT (Dense Kinetic Ricochet + Barrier Arc Snap)
       battleAudio.playShieldDeflect = function (pan = null) {
         try {
-          if (!this._canPlaySfx('shield', 120)) return;
+          if (!this._canPlaySfx('shield', 110)) return;
           const ctx = _ensureAAAMasterBus(this);
           const out = _makePanNode(this, pan);
           const now = ctx.currentTime;
-          const v = 0.94 + Math.random() * 0.12;
+          const v = 0.93 + Math.random() * 0.14;
 
-          // Deep magnetic/kinetic shield absorb thump
-          const th = ctx.createOscillator();
-          const lp = ctx.createBiquadFilter();
-          const g = ctx.createGain();
-          th.type = 'triangle';
-          th.frequency.setValueAtTime(165 * v, now);
-          th.frequency.exponentialRampToValueAtTime(52, now + 0.14);
-          lp.type = 'lowpass'; lp.frequency.value = 420;
-          g.gain.setValueAtTime(0.34, now);
-          g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-          th.connect(lp); lp.connect(g); g.connect(out);
-          th.start(now); th.stop(now + 0.17);
-
-          // Brief muffled energy barrier absorption hiss
-          _spawnNoiseLayer(ctx, this._pinkBuf, out, now, 0.12, 'bandpass', 580 * v, 210, 0.8, 0.02, 0.22, 0.004);
+          _spawnMetallicModes(ctx, out, now, [540 * v, 1280 * v, 2450 * v], 0.11, 0.20);
+          _spawnFmLayer(ctx, out, now, 0.15, 'triangle', 190 * v, 52, 'sine', 95 * v, 36, 110, 10, 'lowpass', 680, 160, 1.0, 0.32);
+          _spawnNoiseLayer(ctx, this._whiteBuf, out, now, 0.09, 'bandpass', 2800 * v, 640, 1.2, 0.03, 0.26, 0.002);
         } catch (_) { }
       };
 
-      // 9. GOUF HIGH-VOLTAGE HEAT ROD WHIP (Crisp Whip-Snap + Deep 60Hz Transformer Arc Hum)
+      // 9. GOUF HIGH-VOLTAGE HEAT ROD WHIP (Razor Whip Crack + 60Hz High-Voltage Corona Arc)
       battleAudio.playElectricWhip = function (pan = null) {
         try {
-          if (!this._canPlaySfx('whip', 200)) return;
+          if (!this._canPlaySfx('whip', 180)) return;
           const ctx = _ensureAAAMasterBus(this);
           const out = _makePanNode(this, pan);
           const now = ctx.currentTime;
 
-          // Crisp short bullwhip air-crack
-          _spawnNoiseLayer(ctx, this._pinkBuf, out, now, 0.048, 'bandpass', 2100, 650, 1.0, 0.02, 0.36, 0.002);
-
-          // Deep 60Hz -> 92Hz heavy transformer hum (strictly low-passed < 650Hz)
-          const arc = ctx.createOscillator();
-          const lp = ctx.createBiquadFilter();
-          const g = ctx.createGain();
-          arc.type = 'sawtooth';
-          arc.frequency.setValueAtTime(62, now);
-          arc.frequency.linearRampToValueAtTime(92, now + 0.36);
-          lp.type = 'lowpass'; lp.Q.value = 0.9; lp.frequency.value = 540;
-          g.gain.setValueAtTime(0.24, now);
-          g.gain.exponentialRampToValueAtTime(0.001, now + 0.40);
-          arc.connect(lp); lp.connect(g); g.connect(out);
-          arc.start(now); arc.stop(now + 0.42);
-
-          _spawnNoiseLayer(ctx, this._brownBuf, out, now + 0.03, 0.32, 'lowpass', 720, 220, 0.8, 0.01, 0.24, 0.015);
+          _spawnNoiseLayer(ctx, this._whiteBuf, out, now, 0.045, 'highpass', 2200, 900, 1.2, 0.05, 0.44, 0.001);
+          _spawnFmLayer(
+            ctx, out, now, 0.40,
+            'sawtooth', 120, 68,
+            'square', 60, 118,
+            240, 60,
+            'bandpass', 1400, 420, 1.6, 0.28
+          );
+          _spawnNoiseLayer(ctx, this._brownBuf, out, now + 0.02, 0.34, 'lowpass', 820, 180, 0.8, 0.02, 0.26, 0.01);
         } catch (_) { }
       };
 
-      // 10. HOLLYWOOD 3-STAGE SEISMIC EXPLOSION (Punch + 58->20Hz LFE Sub-Drop + Heavy Brown-Noise Fireball)
+      // 10. HOLLYWOOD 4-STAGE SEISMIC EXPLOSION (Blast Front + LFE Sub-Drop + Shrapnel Crackles + Fireball Roar)
       battleAudio.playExplosion = function (scale = 1.0, pan = null) {
         try {
-          if (!this._canPlaySfx('boom', 125)) return;
+          if (!this._canPlaySfx('boom', 110)) return;
           const ctx = _ensureAAAMasterBus(this);
           const out = _makePanNode(this, pan);
           const now = ctx.currentTime;
           const sc = Math.max(0.65, Math.min(2.1, scale || 1.0));
-          const dur = Math.min(1.55, 0.62 * sc);
+          const dur = Math.min(1.65, 0.68 * sc);
 
-          // Stage 1: Dry blast punch transient
-          _spawnNoiseLayer(ctx, this._pinkBuf, out, now, 0.085, 'lowpass', 1200, 260, 0.8, 0.02, Math.min(0.50, 0.34 * sc), 0.002);
+          // Stage 1: Supersonic blast pressure front
+          _spawnNoiseLayer(ctx, this._whiteBuf, out, now, 0.055, 'highpass', 1800, 420, 0.9, 0.06, Math.min(0.54, 0.38 * sc), 0.001);
+          _spawnNoiseLayer(ctx, this._pinkBuf, out, now, 0.16, 'bandpass', 1450, 220, 0.8, 0.04, Math.min(0.52, 0.38 * sc), 0.002);
 
-          // Stage 2: Deep LFE seismic sub-bass detonation (58Hz -> 20Hz)
+          // Stage 2: Deep LFE seismic sub drop (62Hz -> 18Hz)
           const sub = ctx.createOscillator();
           const subG = ctx.createGain();
           sub.type = 'sine';
-          sub.frequency.setValueAtTime(58, now);
-          sub.frequency.exponentialRampToValueAtTime(20, now + dur * 0.85);
-          subG.gain.setValueAtTime(Math.min(0.66, 0.44 * sc), now);
+          sub.frequency.setValueAtTime(62, now);
+          sub.frequency.exponentialRampToValueAtTime(18, now + dur * 0.88);
+          subG.gain.setValueAtTime(Math.min(0.68, 0.48 * sc), now);
           subG.gain.exponentialRampToValueAtTime(0.001, now + dur);
           sub.connect(subG); subG.connect(out);
-          sub.start(now); sub.stop(now + dur + 0.04);
+          sub.start(now); sub.stop(now + dur + 0.05);
 
-          // Stage 3: Deep roaring brown-noise fireball & shockwave rumble
-          _spawnNoiseLayer(ctx, this._brownBuf, out, now, dur, 'lowpass', 680, 78, 0.75, 0.04, Math.min(0.64, 0.48 * sc), 0.016);
-          if (sc >= 1.25) {
-            _spawnNoiseLayer(ctx, this._pinkBuf, out, now + 0.16, dur * 0.55, 'lowpass', 520, 120, 0.8, 0.01, 0.24, 0.03);
+          // Stage 3: Heavy rolling brown-noise shockwave & fireball rumble
+          _spawnNoiseLayer(ctx, this._brownBuf, out, now, dur, 'lowpass', 780, 74, 0.75, 0.05, Math.min(0.66, 0.52 * sc), 0.012);
+
+          // Stage 4: Staggered metallic debris & secondary blast pops
+          if (sc >= 1.15) {
+            _spawnMetallicModes(ctx, out, now + 0.04, [380, 740, 1290], 0.16, 0.16);
+            _spawnNoiseLayer(ctx, this._pinkBuf, out, now + 0.14, dur * 0.55, 'bandpass', 920, 180, 0.9, 0.02, 0.28, 0.02);
           }
         } catch (_) { }
       };
 
-      // 11. HEAVY JET THRUSTER OVERBOOST IGNITION
+      // 11. HEAVY JET OVERBOOST IGNITION
       battleAudio.playThrusterBoost = function (pan = null) {
         try {
-          if (!this._canPlaySfx('boost', 280)) return;
+          if (!this._canPlaySfx('boost', 250)) return;
           const ctx = _ensureAAAMasterBus(this);
           const out = _makePanNode(this, pan);
           const now = ctx.currentTime;
           const th = ctx.createOscillator();
           const thG = ctx.createGain();
-          th.type = 'sine'; th.frequency.setValueAtTime(78, now);
-          th.frequency.exponentialRampToValueAtTime(34, now + 0.22);
-          thG.gain.setValueAtTime(0.24, now); thG.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          th.type = 'sine'; th.frequency.setValueAtTime(84, now);
+          th.frequency.exponentialRampToValueAtTime(32, now + 0.24);
+          thG.gain.setValueAtTime(0.30, now); thG.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
           th.connect(thG); thG.connect(out);
-          th.start(now); th.stop(now + 0.25);
-          _spawnNoiseLayer(ctx, this._pinkBuf, out, now, 0.34, 'lowpass', 680, 220, 0.75, 0.02, 0.26, 0.045);
+          th.start(now); th.stop(now + 0.26);
+          _spawnNoiseLayer(ctx, this._pinkBuf, out, now, 0.36, 'bandpass', 1200, 260, 0.85, 0.02, 0.32, 0.03);
+          _spawnNoiseLayer(ctx, this._brownBuf, out, now, 0.34, 'lowpass', 480, 140, 0.75, 0.02, 0.26, 0.04);
         } catch (_) { }
       };
 
-      // 12. ACS OVERLOAD STAGGER HYDRAULIC DROP (Deep Power-Down Groan — ZERO Harsh Sawtooth Beep!)
+      // 12. ACS OVERLOAD STAGGER HYDRAULIC POWER DROP
       battleAudio.playStaggerAlert = function (pan = null) {
         try {
-          if (!this._canPlaySfx('stagger', 420)) return;
+          if (!this._canPlaySfx('stagger', 400)) return;
           const ctx = _ensureAAAMasterBus(this);
           const out = _makePanNode(this, pan);
           const now = ctx.currentTime;
-          const osc = ctx.createOscillator();
-          const lp = ctx.createBiquadFilter();
-          const g = ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(175, now);
-          osc.frequency.exponentialRampToValueAtTime(58, now + 0.24);
-          lp.type = 'lowpass'; lp.frequency.value = 380;
-          g.gain.setValueAtTime(0.22, now);
-          g.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
-          osc.connect(lp); lp.connect(g); g.connect(out);
-          osc.start(now); osc.stop(now + 0.28);
-          _spawnNoiseLayer(ctx, this._brownBuf, out, now, 0.26, 'lowpass', 420, 120, 0.7, 0.01, 0.22, 0.02);
+          _spawnFmLayer(ctx, out, now, 0.28, 'sawtooth', 180, 52, 'sine', 90, 26, 85, 10, 'lowpass', 620, 140, 1.1, 0.26);
+          _spawnMetallicModes(ctx, out, now, [320, 640], 0.14, 0.14);
+          _spawnNoiseLayer(ctx, this._brownBuf, out, now, 0.28, 'lowpass', 480, 120, 0.75, 0.01, 0.24, 0.02);
         } catch (_) { }
       };
 
-      // 13. HEAD SENSOR TACTICAL LOCK TICK (Subtle Low-Volume Muted Click — ZERO Shrill Glass Ping!)
+      // 13. HEAD SENSOR TACTICAL LOCK TICK
       battleAudio.playLockOnPing = function (pan = null) {
         try {
           if (!this._canPlaySfx('lockPing', 650)) return;
@@ -12751,9 +12752,9 @@ function setIsolatedZone(zoneKey) {
           const osc = ctx.createOscillator();
           const g = ctx.createGain();
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(640, now);
-          osc.frequency.exponentialRampToValueAtTime(480, now + 0.032);
-          g.gain.setValueAtTime(0.04, now);
+          osc.frequency.setValueAtTime(760, now);
+          osc.frequency.exponentialRampToValueAtTime(520, now + 0.032);
+          g.gain.setValueAtTime(0.05, now);
           g.gain.exponentialRampToValueAtTime(0.0005, now + 0.036);
           osc.connect(g); g.connect(out);
           osc.start(now); osc.stop(now + 0.04);
@@ -12773,10 +12774,10 @@ function setIsolatedZone(zoneKey) {
             const g = ctx.createGain();
             osc.type = 'sawtooth'; osc.frequency.value = f;
             lp.type = 'lowpass'; lp.Q.value = 0.7;
-            lp.frequency.setValueAtTime(380, now);
-            lp.frequency.linearRampToValueAtTime(760, now + 0.45);
+            lp.frequency.setValueAtTime(440, now);
+            lp.frequency.linearRampToValueAtTime(920, now + 0.45);
             g.gain.setValueAtTime(0.005, now + idx * 0.08);
-            g.gain.linearRampToValueAtTime(0.11, now + idx * 0.08 + 0.16);
+            g.gain.linearRampToValueAtTime(0.12, now + idx * 0.08 + 0.16);
             g.gain.exponentialRampToValueAtTime(0.0008, now + 1.45);
             osc.connect(lp); lp.connect(g); g.connect(out);
             osc.start(now + idx * 0.08); osc.stop(now + 1.5);
@@ -13107,9 +13108,9 @@ function setIsolatedZone(zoneKey) {
         return origRender(idx);
       };
 
-      // Independent Studio Audio Mixer State (BGM leads cleanly at 78%, SFX balanced at 46%!)
-      battleAudio.bgmVolume = 0.78;
-      battleAudio.sfxVolume = 0.46;
+      // Independent Studio Audio Mixer State (BGM balanced at 64%, AAA SFX punching cleanly at 72%!)
+      battleAudio.bgmVolume = 0.64;
+      battleAudio.sfxVolume = 0.72;
       battleAudio.sfxMuted = false;
 
       // Override _canPlaySfx so SFX mute is 100% INDEPENDENT of BGM mute!
@@ -19889,65 +19890,65 @@ const _SOLDIER_RUN = {
   lElb: [64, 66, 68, 66, 64, 62, 62, 63, 64, 66, 68, 66, 64, 62, 62, 63, 64]
 };
 
-    function _buildSoldierIdleClip(s, restY) {
-      // Vertically symmetric Heroic Standby: zero torso/pelvis twist so head, blue center vents/cockpit & V-crotch align cleanly!
-      const t = [0.0, 0.35, 0.70, 1.05, 1.40, 1.75, 2.10, 2.45, 2.80];
-      const vR = [42, 43, 44, 43, 42, 41, 40, 41, 42], vL = [50, 51, 52, 51, 50, 49, 48, 49, 50];
-      return new THREE.AnimationClip('Idle_Sentinel', 2.80, [
-        _makePelvisPosTrack(restY, t, [
-          [0.0, -2.6, 0.0], [0.0, -2.9, 0.0], [0.0, -3.2, 0.0], [0.0, -2.9, 0.0],
-          [0.0, -2.6, 0.0], [0.0, -2.3, 0.0], [0.0, -2.1, 0.0], [0.0, -2.3, 0.0], [0.0, -2.6, 0.0]
-        ]),
-        _makeBoneQuatTrack('Rig_Pelvis', t, [
-          [0.02, 0.0, 0.0], [0.025, 0.0, 0.0], [0.03, 0.0, 0.0], [0.025, 0.0, 0.0],
-          [0.02, 0.0, 0.0], [0.015, 0.0, 0.0], [0.01, 0.0, 0.0], [0.015, 0.0, 0.0], [0.02, 0.0, 0.0]
-        ], true, s),
-        _makeBoneQuatTrack('Rig_Abdomen', t, [
-          [0.01, 0.0, 0.0], [0.015, 0.0, 0.0], [0.02, 0.0, 0.0], [0.015, 0.0, 0.0],
-          [0.01, 0.0, 0.0], [0.008, 0.0, 0.0], [0.005, 0.0, 0.0], [0.008, 0.0, 0.0], [0.01, 0.0, 0.0]
-        ], true, s),
-        _makeBoneQuatTrack('Rig_Torso', t, [
-          [0.01, 0.0, 0.0], [0.018, 0.0, 0.0], [0.025, 0.0, 0.0], [0.018, 0.0, 0.0],
-          [0.01, 0.0, 0.0], [0.005, 0.0, 0.0], [0.00, 0.0, 0.0], [0.005, 0.0, 0.0], [0.01, 0.0, 0.0]
-        ], true, s),
-        _makeBoneQuatTrack('Rig_Neck', t, [
-          [-0.01, 0.0, 0.0], [-0.015, 0.0, 0.0], [-0.02, 0.0, 0.0], [-0.015, 0.0, 0.0],
-          [-0.01, 0.0, 0.0], [-0.005, 0.0, 0.0], [0.0, 0.0, 0.0], [-0.005, 0.0, 0.0], [-0.01, 0.0, 0.0]
-        ], true, s),
-        _makeBoneQuatTrack('Rig_Head', t, [
-          [-0.01, 0.0, 0.0], [-0.015, 0.0, 0.0], [-0.02, 0.0, 0.0], [-0.015, 0.0, 0.0],
-          [-0.01, 0.0, 0.0], [-0.005, 0.0, 0.0], [0.0, 0.0, 0.0], [-0.005, 0.0, 0.0], [-0.01, 0.0, 0.0]
-        ], true, s),
-        ..._makeISBArmTracks('R', s, t,
-          [-12, -11, -10, -11, -12, -13, -14, -13, -12],
-          [12, 13, 14, 13, 12, 11, 10, 11, 12],
-          [-10, -9, -8, -9, -10, -11, -12, -11, -10],
-          vR,
-          [-12, -11, -10, -11, -12, -13, -14, -13, -12],
-          [18, 19, 20, 19, 18, 17, 16, 17, 18]
-        ),
-        ..._makeISBArmTracks('L', s, t,
-          [10, 11, 12, 11, 10, 9, 8, 9, 10],
-          [14, 15, 16, 15, 14, 13, 12, 13, 14],
-          [16, 17, 18, 17, 16, 15, 14, 15, 16],
-          vL,
-          [0, 1, 2, 1, 0, -1, -2, -1, 0],
-          [10, 11, 12, 11, 10, 9, 8, 9, 10]
-        ),
-        _makeBoneQuatTrack('Rig_Leg_R', t, [
-          [-0.10, 0.0, s * 0.02], [-0.11, 0.0, s * 0.02], [-0.12, 0.0, s * 0.02], [-0.11, 0.0, s * 0.02],
-          [-0.10, 0.0, s * 0.02], [-0.09, 0.0, s * 0.02], [-0.08, 0.0, s * 0.02], [-0.09, 0.0, s * 0.02], [-0.10, 0.0, s * 0.02]
-        ], true, s),
-        _makeBoneQuatTrack('Rig_Shin_R', t, [[0.22,0,0],[0.24,0,0],[0.26,0,0],[0.24,0,0],[0.22,0,0],[0.20,0,0],[0.18,0,0],[0.20,0,0],[0.22,0,0]], true, s),
-        _makeBoneQuatTrack('Rig_Foot_R', t, [[-0.14,0,0],[-0.15,0,0],[-0.17,0,0],[-0.15,0,0],[-0.14,0,0],[-0.12,0,0],[-0.11,0,0],[-0.12,0,0],[-0.14,0,0]], true, s),
-        _makeBoneQuatTrack('Rig_Leg_L', t, [
-          [-0.10, 0.0, -s * 0.02], [-0.11, 0.0, -s * 0.02], [-0.12, 0.0, -s * 0.02], [-0.11, 0.0, -s * 0.02],
-          [-0.10, 0.0, -s * 0.02], [-0.09, 0.0, -s * 0.02], [-0.08, 0.0, -s * 0.02], [-0.09, 0.0, -s * 0.02], [-0.10, 0.0, -s * 0.02]
-        ], true, s),
-        _makeBoneQuatTrack('Rig_Shin_L', t, [[0.22,0,0],[0.24,0,0],[0.26,0,0],[0.24,0,0],[0.22,0,0],[0.20,0,0],[0.18,0,0],[0.20,0,0],[0.22,0,0]], true, s),
-        _makeBoneQuatTrack('Rig_Foot_L', t, [[-0.14,0,0],[-0.15,0,0],[-0.17,0,0],[-0.15,0,0],[-0.14,0,0],[-0.12,0,0],[-0.11,0,0],[-0.12,0,0],[-0.14,0,0]], true, s)
-      ]);
-    }
+function _buildSoldierIdleClip(s, restY) {
+  // Vertically symmetric Heroic Standby: zero torso/pelvis twist so head, blue center vents/cockpit & V-crotch align cleanly!
+  const t = [0.0, 0.35, 0.70, 1.05, 1.40, 1.75, 2.10, 2.45, 2.80];
+  const vR = [42, 43, 44, 43, 42, 41, 40, 41, 42], vL = [50, 51, 52, 51, 50, 49, 48, 49, 50];
+  return new THREE.AnimationClip('Idle_Sentinel', 2.80, [
+    _makePelvisPosTrack(restY, t, [
+      [0.0, -2.6, 0.0], [0.0, -2.9, 0.0], [0.0, -3.2, 0.0], [0.0, -2.9, 0.0],
+      [0.0, -2.6, 0.0], [0.0, -2.3, 0.0], [0.0, -2.1, 0.0], [0.0, -2.3, 0.0], [0.0, -2.6, 0.0]
+    ]),
+    _makeBoneQuatTrack('Rig_Pelvis', t, [
+      [0.02, 0.0, 0.0], [0.025, 0.0, 0.0], [0.03, 0.0, 0.0], [0.025, 0.0, 0.0],
+      [0.02, 0.0, 0.0], [0.015, 0.0, 0.0], [0.01, 0.0, 0.0], [0.015, 0.0, 0.0], [0.02, 0.0, 0.0]
+    ], true, s),
+    _makeBoneQuatTrack('Rig_Abdomen', t, [
+      [0.01, 0.0, 0.0], [0.015, 0.0, 0.0], [0.02, 0.0, 0.0], [0.015, 0.0, 0.0],
+      [0.01, 0.0, 0.0], [0.008, 0.0, 0.0], [0.005, 0.0, 0.0], [0.008, 0.0, 0.0], [0.01, 0.0, 0.0]
+    ], true, s),
+    _makeBoneQuatTrack('Rig_Torso', t, [
+      [0.01, 0.0, 0.0], [0.018, 0.0, 0.0], [0.025, 0.0, 0.0], [0.018, 0.0, 0.0],
+      [0.01, 0.0, 0.0], [0.005, 0.0, 0.0], [0.00, 0.0, 0.0], [0.005, 0.0, 0.0], [0.01, 0.0, 0.0]
+    ], true, s),
+    _makeBoneQuatTrack('Rig_Neck', t, [
+      [-0.01, 0.0, 0.0], [-0.015, 0.0, 0.0], [-0.02, 0.0, 0.0], [-0.015, 0.0, 0.0],
+      [-0.01, 0.0, 0.0], [-0.005, 0.0, 0.0], [0.0, 0.0, 0.0], [-0.005, 0.0, 0.0], [-0.01, 0.0, 0.0]
+    ], true, s),
+    _makeBoneQuatTrack('Rig_Head', t, [
+      [-0.01, 0.0, 0.0], [-0.015, 0.0, 0.0], [-0.02, 0.0, 0.0], [-0.015, 0.0, 0.0],
+      [-0.01, 0.0, 0.0], [-0.005, 0.0, 0.0], [0.0, 0.0, 0.0], [-0.005, 0.0, 0.0], [-0.01, 0.0, 0.0]
+    ], true, s),
+    ..._makeISBArmTracks('R', s, t,
+      [-12, -11, -10, -11, -12, -13, -14, -13, -12],
+      [12, 13, 14, 13, 12, 11, 10, 11, 12],
+      [-10, -9, -8, -9, -10, -11, -12, -11, -10],
+      vR,
+      [-12, -11, -10, -11, -12, -13, -14, -13, -12],
+      [18, 19, 20, 19, 18, 17, 16, 17, 18]
+    ),
+    ..._makeISBArmTracks('L', s, t,
+      [10, 11, 12, 11, 10, 9, 8, 9, 10],
+      [14, 15, 16, 15, 14, 13, 12, 13, 14],
+      [16, 17, 18, 17, 16, 15, 14, 15, 16],
+      vL,
+      [0, 1, 2, 1, 0, -1, -2, -1, 0],
+      [10, 11, 12, 11, 10, 9, 8, 9, 10]
+    ),
+    _makeBoneQuatTrack('Rig_Leg_R', t, [
+      [-0.10, 0.0, s * 0.02], [-0.11, 0.0, s * 0.02], [-0.12, 0.0, s * 0.02], [-0.11, 0.0, s * 0.02],
+      [-0.10, 0.0, s * 0.02], [-0.09, 0.0, s * 0.02], [-0.08, 0.0, s * 0.02], [-0.09, 0.0, s * 0.02], [-0.10, 0.0, s * 0.02]
+    ], true, s),
+    _makeBoneQuatTrack('Rig_Shin_R', t, [[0.22, 0, 0], [0.24, 0, 0], [0.26, 0, 0], [0.24, 0, 0], [0.22, 0, 0], [0.20, 0, 0], [0.18, 0, 0], [0.20, 0, 0], [0.22, 0, 0]], true, s),
+    _makeBoneQuatTrack('Rig_Foot_R', t, [[-0.14, 0, 0], [-0.15, 0, 0], [-0.17, 0, 0], [-0.15, 0, 0], [-0.14, 0, 0], [-0.12, 0, 0], [-0.11, 0, 0], [-0.12, 0, 0], [-0.14, 0, 0]], true, s),
+    _makeBoneQuatTrack('Rig_Leg_L', t, [
+      [-0.10, 0.0, -s * 0.02], [-0.11, 0.0, -s * 0.02], [-0.12, 0.0, -s * 0.02], [-0.11, 0.0, -s * 0.02],
+      [-0.10, 0.0, -s * 0.02], [-0.09, 0.0, -s * 0.02], [-0.08, 0.0, -s * 0.02], [-0.09, 0.0, -s * 0.02], [-0.10, 0.0, -s * 0.02]
+    ], true, s),
+    _makeBoneQuatTrack('Rig_Shin_L', t, [[0.22, 0, 0], [0.24, 0, 0], [0.26, 0, 0], [0.24, 0, 0], [0.22, 0, 0], [0.20, 0, 0], [0.18, 0, 0], [0.20, 0, 0], [0.22, 0, 0]], true, s),
+    _makeBoneQuatTrack('Rig_Foot_L', t, [[-0.14, 0, 0], [-0.15, 0, 0], [-0.17, 0, 0], [-0.15, 0, 0], [-0.14, 0, 0], [-0.12, 0, 0], [-0.11, 0, 0], [-0.12, 0, 0], [-0.14, 0, 0]], true, s)
+  ]);
+}
 
 function _buildSoldierGaitClip(clipName, d, s, restY, isRun) {
   const N = 16, t = [], pelXYZ = [], pelR = [], abdR = [], torR = [], neckR = [], headR = [];
@@ -20790,20 +20791,20 @@ window.__mixamoCatalog = {
     const _ikEuler = new THREE.Euler(0, 0, 0, 'XYZ');
     const _ikInvM = new THREE.Matrix4(), _ikRelM = new THREE.Matrix4();
 
-    // Measures the ACTUAL 3D barrel pointing vector of ANY mounted or stock firearm in Rig_Forearm_R local space (O(1) cached!)
+    // Measures the ACTUAL 3D barrel pointing vector of ANY mounted or stock firearm in Rig_Hand_R local space (O(1) cached!)
     function _getWeaponLocalBarrelAxis(c, rig) {
       const u = c.unitCtx;
-      const foreR = rig.forearmR;
+      const handR = rig.handR || rig.forearmR;
       const auxCont = u.socketRig?.aux_weapon?.payloadContainer;
       const hasAux = Boolean(auxCont && auxCont.visible && auxCont.children.length > 0);
       const cacheKey = hasAux
-        ? ('aux:' + auxCont.children.map(ch => ch.uuid).join('|'))
-        : ('stock:' + (u.id || c.id));
+        ? ('aux_h:' + auxCont.children.map(ch => ch.uuid).join('|'))
+        : ('stock_h:' + (u.id || c.id));
       if (c._barrelAxisCache && c._barrelAxisCache.key === cacheKey) return c._barrelAxisCache.axis;
 
-      // Measure weapon geometry cleanly in forearmR local coordinates
+      // Measure weapon geometry cleanly in handR local coordinates (ignoring any pistol-grip/mag outliers below bore)
       if (u?.holder) u.holder.updateMatrixWorld(true);
-      _ikInvM.copy(foreR.matrixWorld).invert();
+      _ikInvM.copy(handR.matrixWorld).invert();
       const meshes = [];
       if (hasAux) {
         auxCont.traverse(n => { if (n.isMesh && n.visible && n.geometry?.attributes?.position) meshes.push(n); });
@@ -20811,10 +20812,9 @@ window.__mixamoCatalog = {
         (rig.nativeRightWeaponMeshes || []).forEach(m => { if (m && m.visible && m.geometry?.attributes?.position) meshes.push(m); });
       }
 
-      // Compute forward reference in forearmR local space (from unit's current facing vector)
       const unitFwdW = _ikV3.set(Math.sin(c.yaw), 0, Math.cos(c.yaw)).normalize();
       const locFwd = unitFwdW.clone().transformDirection(_ikInvM).normalize();
-      let minP = Infinity, maxP = -Infinity;
+      let minP = Infinity, maxP = -Infinity, minY = Infinity, maxY = -Infinity;
       const pts = [];
       for (const m of meshes) {
         _ikRelM.multiplyMatrices(_ikInvM, m.matrixWorld);
@@ -20825,6 +20825,8 @@ window.__mixamoCatalog = {
           const p = _ikV1.dot(locFwd);
           if (p < minP) minP = p;
           if (p > maxP) maxP = p;
+          if (_ikV1.y < minY) minY = _ikV1.y;
+          if (_ikV1.y > maxY) maxY = _ikV1.y;
           pts.push(_ikV1.x, _ikV1.y, _ikV1.z, p);
         }
       }
@@ -20832,14 +20834,28 @@ window.__mixamoCatalog = {
       if (pts.length >= 8 && Number.isFinite(maxP) && (maxP - minP) > 6.0) {
         const span = maxP - minP;
         const tipCut = maxP - span * 0.08;
-        const rearCut = minP + span * 0.16;
-        let tx = 0, ty = 0, tz = 0, tc = 0, rx = 0, ry = 0, rz = 0, rc = 0;
+        const rearCut = minP + span * 0.18;
+        let tx = 0, ty = 0, tz = 0, tc = 0;
         for (let j = 0; j < pts.length; j += 4) {
           if (pts[j + 3] >= tipCut) { tx += pts[j]; ty += pts[j + 1]; tz += pts[j + 2]; tc++; }
-          if (pts[j + 3] <= rearCut) { rx += pts[j]; ry += pts[j + 1]; rz += pts[j + 2]; rc++; }
         }
-        if (tc > 0 && rc > 0) {
-          axis.set(tx / tc - rx / rc, ty / tc - ry / rc, tz / tc - rz / rc);
+        if (tc > 0) {
+          const tipY = ty / tc;
+          const yTol = Math.max(4.5, (maxY - minY) * 0.36);
+          let rx = 0, ry = 0, rz = 0, rc = 0, fx = 0, fy = 0, fz = 0, fc = 0;
+          for (let j = 0; j < pts.length; j += 4) {
+            if (pts[j + 3] <= rearCut) {
+              fx += pts[j]; fy += pts[j + 1]; fz += pts[j + 2]; fc++;
+              if (Math.abs(pts[j + 1] - tipY) <= yTol) {
+                rx += pts[j]; ry += pts[j + 1]; rz += pts[j + 2]; rc++;
+              }
+            }
+          }
+          if (rc >= 4) {
+            axis.set(tx / tc - rx / rc, ty / tc - ry / rc, tz / tc - rz / rc);
+          } else if (fc > 0) {
+            axis.set(tx / tc - fx / fc, ty / tc - fy / fc, tz / tc - fz / fc);
+          }
           if (axis.lengthSq() > 1e-4) axis.normalize();
           else axis.set(0, -0.68, 0.73).normalize();
         }
@@ -20848,32 +20864,33 @@ window.__mixamoCatalog = {
       return axis;
     }
 
-    // FinalIK-Style 2-Pass World-Space Barrel Aim-IK (Rig_Arm_R 78% + Rig_Forearm_R 95% Lock + Pole-Up Roll Guard!)
-    // Guarantees ANY pistol, shotgun, beam rifle, railgun, gatling, or bazooka barrel points DEAD-ON target in full 3D!
+    // 3-Pass World-Space Barrel Aim-IK (ArmR + ForearmR + HandR full pitch/yaw convergence -> dead-on target alignment!)
     function _solveWeaponAimIK(c, rig, target, rec, wt, aimBlend = 1.0) {
       if (!rig?.armR || !rig?.forearmR || !target || !target.alive || aimBlend <= 0.02) return;
       const u = c.unitCtx;
       const s = rig.rSign || -1.0;
+      const handBone = rig.handR || rig.forearmR;
       const localAxis = _getWeaponLocalBarrelAxis(c, rig);
-      const tgtWorld = _ikV2.set(target.x, target.y + 96 * (target.unitCtx?.heightScale || 1.0), target.z);
+      const tgtWorld = _ikV2.set(target.x, target.y + 104 * (target.unitCtx?.heightScale || 1.0), target.z);
 
-      // Controlled linear shoulder kickback (no limp upward wrist flip)
-      const kickElev = rec * (wt === 'beam_shotgun' ? 0.11 : (wt === 'bazooka' ? 0.14 : 0.08));
+      // Subtle crisp recoil kick without lifting barrel nose skyward
+      const kickElev = rec * (wt === 'bazooka' ? 0.04 : 0.022);
 
-      // Pass 1: Shoulder (Rig_Arm_R) carries weighted smooth alignment scaled by aimBlend
       u.holder.updateMatrixWorld(true);
-      rig.forearmR.getWorldPosition(_ikV1);
+      handBone.getWorldPosition(_ikV1);
       const desiredDir = _ikV3.subVectors(tgtWorld, _ikV1);
       if (desiredDir.lengthSq() < 1e-3) return;
       desiredDir.normalize();
-      if (kickElev > 0.005) {
+      if (kickElev > 0.004) {
         desiredDir.y = Math.min(0.95, desiredDir.y + kickElev);
         desiredDir.normalize();
       }
-      rig.forearmR.getWorldQuaternion(_ikQ1);
+
+      // Pass 1: Shoulder (Rig_Arm_R) carries primary weighted alignment
+      handBone.getWorldQuaternion(_ikQ1);
       const curDir1 = _ikV1.copy(localAxis).applyQuaternion(_ikQ1).normalize();
       _ikQ2.setFromUnitVectors(curDir1, desiredDir);
-      _ikQ3.copy(_ikIdent).slerp(_ikQ2, 0.78 * aimBlend);
+      _ikQ3.copy(_ikIdent).slerp(_ikQ2, 0.84 * aimBlend);
       if (rig.armR.parent) {
         rig.armR.parent.getWorldQuaternion(_ikQ1).invert();
         rig.armR.getWorldQuaternion(_ikQ2);
@@ -20883,24 +20900,35 @@ window.__mixamoCatalog = {
         rig.armR.quaternion.setFromEuler(_ikEuler);
       }
 
-      // Pass 2: Locked Military Shoulder-Pocket Elbow Hinge + Straight Wrist Grip (zero sideways wrist cant)
+      // Pass 2: Elbow Hinge (Rig_Forearm_R) closes elevation cleanly without excessive bent clamp
       rig.armR.updateMatrixWorld(true);
-      rig.forearmR.getWorldQuaternion(_ikQ1);
+      handBone.getWorldQuaternion(_ikQ1);
       const curDir2 = _ikV1.copy(localAxis).applyQuaternion(_ikQ1).normalize();
       _ikQ2.setFromUnitVectors(curDir2, desiredDir);
-      _ikQ3.copy(_ikIdent).slerp(_ikQ2, 0.85 * aimBlend);
+      _ikQ3.copy(_ikIdent).slerp(_ikQ2, 0.96 * aimBlend);
       rig.armR.getWorldQuaternion(_ikQ1).invert();
       rig.forearmR.getWorldQuaternion(_ikQ2);
       rig.forearmR.quaternion.copy(_ikQ1).multiply(_ikQ3).multiply(_ikQ2);
       _ikEuler.setFromQuaternion(rig.forearmR.quaternion, 'XYZ');
-      const elbowX = Math.max(-1.82, Math.min(-0.16, _ikEuler.x));
-      const forearmPron = (wt === 'beam_shotgun' ? 0.03 : 0.0) * aimBlend;
+      const elbowX = Math.max(-1.82, Math.min(-0.02, _ikEuler.x));
+      const forearmPron = (wt === 'beam_shotgun' ? 0.02 : 0.0) * aimBlend;
       rig.forearmR.rotation.set(elbowX, s * forearmPron, 0, 'XYZ');
+
+      // Pass 3: Wrist Lock (Rig_Hand_R) absorbs 100% of remaining pitch/yaw residual so muzzle is dead-on level!
       if (rig.handR) {
+        rig.forearmR.updateMatrixWorld(true);
+        rig.handR.getWorldQuaternion(_ikQ1);
+        const curDir3 = _ikV1.copy(localAxis).applyQuaternion(_ikQ1).normalize();
+        _ikQ2.setFromUnitVectors(curDir3, desiredDir);
+        _ikQ3.copy(_ikIdent).slerp(_ikQ2, aimBlend);
+        rig.forearmR.getWorldQuaternion(_ikQ1).invert();
+        rig.handR.getWorldQuaternion(_ikQ2);
+        rig.handR.quaternion.copy(_ikQ1).multiply(_ikQ3).multiply(_ikQ2);
+        _ikEuler.setFromQuaternion(rig.handR.quaternion, 'XYZ');
         rig.handR.rotation.set(
-          Math.max(-0.22, Math.min(0.18, (_ikEuler.x - elbowX) * 0.45 - rec * 0.10)),
-          Math.max(-0.12, Math.min(0.12, _ikEuler.y * 0.25)),
-          0,
+          Math.max(-0.55, Math.min(0.55, _ikEuler.x - rec * 0.06)),
+          Math.max(-0.42, Math.min(0.42, _ikEuler.y)),
+          Math.max(-0.18, Math.min(0.18, _ikEuler.z)),
           'XYZ'
         );
       }
@@ -20990,7 +21018,7 @@ window.__mixamoCatalog = {
         // Tactical Soldier / Swordsman Gunplay Stance: squared combat box, level gaze, braced elbows
         const activelyFiring = (rec > 0.015 || (c.fireCooldown ?? 9) < 0.68);
         const targetAimWeight = isFirearm
-          ? (c.aiState === 'SHIELD_GUARD' ? 0.45 : (activelyFiring ? 1.0 : (moveFactor > 0.75 ? 0.78 : 0.94)))
+          ? (c.aiState === 'SHIELD_GUARD' ? (activelyFiring ? 1.0 : 0.85) : (activelyFiring ? 1.0 : (moveFactor > 0.75 ? 0.90 : 0.96)))
           : 0.0;
         const aimW = sp.aimWeight ? sp.aimWeight.step(dt, targetAimWeight) : targetAimWeight;
 
@@ -21083,10 +21111,8 @@ window.__mixamoCatalog = {
             sp.armR.z.step(dt, tgtArmRz)
           );
           const foreY = rig.forearmR.rotation.y || 0;
-          rig.forearmR.rotation.set(Math.max(-2.0, Math.min(-0.14, sp.foreR.x.step(dt, tgtForeRx))), foreY, 0, 'XYZ');
-          if (c.aiState !== 'SHIELD_GUARD' || wt === 'autocannon' || (wt === 'bazooka' && !c.mods.hasHandMegaBeam)) {
-            _solveWeaponAimIK(c, rig, target, rec, wt, aimW);
-          }
+          rig.forearmR.rotation.set(Math.max(-2.0, Math.min(-0.02, sp.foreR.x.step(dt, tgtForeRx))), foreY, 0, 'XYZ');
+          _solveWeaponAimIK(c, rig, target, rec, wt, aimW);
         } else {
           sp.armR.x.reset(rig.armR.rotation.x); sp.armR.y.reset(rig.armR.rotation.y); sp.armR.z.reset(rig.armR.rotation.z); sp.foreR.x.reset(rig.forearmR.rotation.x);
         }
@@ -21132,7 +21158,7 @@ window.__mixamoCatalog = {
       if (rig.pelvis) rig.pelvis.rotation.y = Math.max(-0.56, Math.min(0.56, rig.pelvis.rotation.y));
       if (rig.torso) rig.torso.rotation.y = Math.max(-0.56, Math.min(0.56, rig.torso.rotation.y));
       if (rig.head) rig.head.rotation.y = Math.max(-0.65, Math.min(0.65, rig.head.rotation.y));
-      if (rig.forearmR) rig.forearmR.rotation.set(Math.max(-2.05, Math.min(-0.14, rig.forearmR.rotation.x)), Math.max(-0.55, Math.min(0.55, rig.forearmR.rotation.y || 0)), 0, 'XYZ');
+      if (rig.forearmR) rig.forearmR.rotation.set(Math.max(-2.05, Math.min(-0.02, rig.forearmR.rotation.x)), Math.max(-0.55, Math.min(0.55, rig.forearmR.rotation.y || 0)), 0, 'XYZ');
       if (rig.forearmL) rig.forearmL.rotation.set(Math.max(-2.05, Math.min(-0.14, rig.forearmL.rotation.x)), Math.max(-0.55, Math.min(0.55, rig.forearmL.rotation.y || 0)), 0, 'XYZ');
       if (rig.handL && c.mods?.hasForearmShield) rig.handL.rotation.set(0, 0, 0, 'XYZ');
       if (rig.shinR) rig.shinR.rotation.set(Math.max(0.06, Math.min(2.25, rig.shinR.rotation.x)), 0, 0, 'XYZ');
