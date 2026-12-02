@@ -7068,25 +7068,25 @@ function buildSocketRigForUnit(model, spec, rig) {
   // Per-unit calibrated raw-mm anatomical socket coordinates & zone scales
   // Compensates for model normalization (RX 0.991, Zaku 0.989, Stormblade 0.929, Sovereign 0.813)
   // AND each unit's actual armor width/limb girth so all 8-zone item parts fit proportionally!
-  const headHeightY = isSazabi ? 200.5 : (isGouf ? 176.5 : (isZaku ? 176.5 : 172.8));
+  const headHeightY = isSazabi ? 192.5 : (isGouf ? 176.5 : (isZaku ? 176.5 : 172.8));
   const headScale = isSazabi ? 1.38 : (isGouf ? 1.28 : (isZaku ? 1.24 : 1.12));
   // Calibrated per-unit torso front face Z + arm/fist coordinates matched to Katoki Mk.II Spec V-taper CAD!
   const isHeroRX78 = !spec.isZeonEnemy && spec.id !== 'rival_frame';
-  const chestFrontZ = isSazabi ? 19.5 : (isGouf ? 16.0 : (isZaku ? 14.4 : (isHeroRX78 ? 15.8 : 12.6)));
-  const chestFrontY = isSazabi ? 162.0 : 149.0;
+  const chestFrontZ = isSazabi ? 21.8 : (isGouf ? 21.2 : (isZaku ? 14.4 : (isHeroRX78 ? 19.6 : 12.6)));
+  const chestFrontY = isSazabi ? 162.0 : (isHeroRX78 ? 148.5 : 149.0);
   const chestPitchX = 0.0;
   const chestScale = isSazabi ? 1.12 : (isGouf ? 1.08 : (isZaku ? 1.06 : 1.09));
   const dorsalBackZ = isSazabi ? -15.0 : (isGouf ? -14.9 : (isZaku ? -15.0 : -10.8));
-  const dorsalHeightY = isSazabi ? 160.5 : (isGouf ? 144.0 : (isZaku ? 143.0 : 141.5));
+  const dorsalHeightY = isSazabi ? 167.5 : (isGouf ? 150.5 : (isZaku ? 149.5 : 148.0));
   const dorsalScale = isSazabi ? 1.82 : (isGouf ? 1.62 : (isZaku ? 1.56 : 1.49));
   const shoulderScale = isSazabi ? 1.52 : (isGouf ? 1.38 : (isZaku ? 1.34 : 1.26));
   const weaponScale = isSazabi ? 1.34 : (isGouf ? 1.19 : (isZaku ? 1.14 : 1.07));
   const shieldScale = isSazabi ? 1.64 : (isGouf ? 1.48 : (isZaku ? 1.44 : 1.36));
   const legScale = isSazabi ? 1.54 : (isGouf ? 1.38 : (isZaku ? 1.32 : 1.24));
   const legHeightY = isSazabi ? 46.0 : (isGouf ? 40.5 : (isZaku ? 39.0 : 38.0));
-  const fistX = rSign * (isSazabi ? 42.8 : (isGouf ? 39.2 : (isZaku ? 38.8 : 31.1)));
-  const fistY = isSazabi ? 101.2 : (isGouf ? 92.5 : (isZaku ? 92.3 : 91.2));
-  const fistZ = isSazabi ? 10.1 : (isGouf ? 10.3 : (isZaku ? 10.0 : 7.2));
+  const fistX = rSign * (isSazabi ? 41.2 : (isGouf ? 37.9 : (isZaku ? 37.5 : 31.1)));
+  const fistY = isSazabi ? 99.8 : (isGouf ? 91.6 : (isZaku ? 91.4 : 91.2));
+  const fistZ = isSazabi ? 11.1 : (isGouf ? 11.1 : (isZaku ? 10.8 : 7.2));
   const forearmOuterX = lSign * (isSazabi ? 49.6 : (isGouf ? 43.6 : (isZaku ? 42.8 : 34.8)));
   const forearmOuterY = isSazabi ? 122.0 : 109.5;
   const forearmOuterZ = isSazabi ? 4.0 : 4.2;
@@ -7212,10 +7212,10 @@ function buildSocketRigForUnit(model, spec, rig) {
   // - Ironclad (ALL 3 left pauldron horns + right shield preserved): left rear-upper flank (-3.0, Y=156.5, Z=-12.2); right top-cowl (-7.0, Y=154.5, Z=-0.8)
   // - Rival Frame (ALL 3 left spikes + right curved tower shield preserved): left rear-upper flank (-1.5, Y=157.0, Z=-13.2); right subarm (-5.5, Y=156.5, Z=-0.8)
   const isRival = spec.id === 'rival_frame';
-  const shOutR = isSazabi ? 8.4 : (isGouf ? -9.0 : (isZaku ? -7.0 : (isRival ? -5.5 : 3.8)));
-  const shOutL = isSazabi ? 8.4 : (isGouf ? -9.0 : (isZaku ? -3.0 : (isRival ? -1.5 : 3.8)));
-  const shYR = isSazabi ? 151.5 : (isGouf ? 164.0 : (isZaku ? 154.5 : (isRival ? 156.5 : 149.2)));
-  const shYL = isSazabi ? 151.5 : (isGouf ? 164.0 : (isZaku ? 156.5 : (isRival ? 157.0 : 149.2)));
+  const shOutR = isSazabi ? 8.4 : (isGouf ? -9.0 : (isZaku ? -7.0 : (isRival ? -5.5 : 0.0)));
+  const shOutL = isSazabi ? 8.4 : (isGouf ? -9.0 : (isZaku ? -3.0 : (isRival ? -1.5 : 0.0)));
+  const shYR = isSazabi ? 151.5 : (isGouf ? 164.0 : (isZaku ? 154.5 : (isRival ? 156.5 : 158.0)));
+  const shYL = isSazabi ? 151.5 : (isGouf ? 164.0 : (isZaku ? 156.5 : (isRival ? 157.0 : 158.0)));
   const shZR = (isZaku || isRival) ? -0.8 : 0.0;
   const shZL = isZaku ? -12.2 : (isRival ? -13.2 : 0.0);
   const shR = new THREE.Group();
@@ -9264,7 +9264,7 @@ function setIsolatedZone(zoneKey) {
         // - Compact angled gunmetal hinge strut + rotary drum + gold axle connects dome/cowl solidly into inner payload root.
         const isAdaptiveShoulder = (
           slotGroup === 'shoulder_pods' &&
-          (state.activeUnitId === 'enemy_gouf' || state.activeUnitId === 'enemy_zaku' || state.activeUnitId === 'enemy_sazabi' || state.activeUnitId === 'rival_frame')
+          (state.activeUnitId === 'enemy_gouf' || state.activeUnitId === 'enemy_zaku' || state.activeUnitId === 'enemy_sazabi' || state.activeUnitId === 'rival_frame' || state.activeUnitId === 'vanguard_rx' || state.activeUnitId === 'gundam_rx78')
         );
         if (isAdaptiveShoulder) {
           const pedMat = getSharedMechaMaterial({ color: 0x2c3442, roughness: 0.36, metalness: 0.72, materialClass: 'metal_gunmetal' });
@@ -9430,17 +9430,17 @@ function setIsolatedZone(zoneKey) {
               const rollDeg = isWM ? (sgn * (m.isHanging ? 46.0 : 42.0)) : (sgn * 14.0);
               const lpX = isWM ? (sgn * m.hubInnerAbsX) : (sgn * (m.hubInnerAbsX + 2.5));
               const lpY = isWM ? (m.pMinY + (m.isHanging ? 14.5 : 9.0)) : (m.pMinY + 2.0);
-              const tpX = isWM ? (sgn * 41.0) : (sgn * 28.0);
-              const tpY = isWM ? (m.isHanging ? 186.0 : 183.5) : 175.0;
-              const tpZ = isWM ? -11.5 : -0.8;
+              const tpX = isWM ? (sgn * 41.0) : (sgn * 30.5);
+              const tpY = isWM ? (m.isHanging ? 186.0 : 183.5) : 177.5;
+              const tpZ = isWM ? -11.5 : -0.5;
               const domeC = [sgn * 32.4, 151.0, 0.0];
               const [fx, fy, fz] = applyMekarTransform(
                 grp, anc, m, sgn, rollDeg, lpX, lpY, -0.6,
                 tpX, tpY, tpZ, domeC, 21.6,
-                isWM ? 174.5 : 174.2,
+                isWM ? 174.5 : 175.8,
                 isWM ? 28.0 : 36.5
               );
-              addWorldAngledHinge(bGrp, anc, sgn * (isWM ? 36.5 : 30.0), isWM ? 168.0 : 169.5, tpZ, fx, fy - 0.8, fz, sfx);
+              addWorldAngledHinge(bGrp, anc, sgn * (isWM ? 36.5 : 31.0), isWM ? 168.0 : 165.5, tpZ, fx, fy - 0.8, fz, sfx);
             }
           } else if (state.activeUnitId === 'enemy_zaku') {
             // Left (+X) spiky dome: horn-free upper-inner dome crest (clear of head X<=10.7, horn_1 X>=39.6 & fore/aft horns |Z|>=8.6!)
@@ -9517,6 +9517,27 @@ function setIsolatedZone(zoneKey) {
               const tpZ = -0.8;
               const [fx, fy, fz] = applyMekarTransform(rightGrp, ancR, mR, rSign, rollDeg, lpX, lpY, -0.6, tpX, tpY, tpZ, null, 0, 0);
               addWorldAngledHinge(bridgeR, ancR, rSign * 35.5, 155.0, tpZ, fx, fy - 0.8, fz, 'r');
+            }
+          } else if (state.activeUnitId === 'vanguard_rx' || state.activeUnitId === 'gundam_rx78') {
+            // VX-01 Vanguard: mount shoulder pods & wing mantles LATERALLY on left/right outer shoulder walls (not on top!)
+            for (const [grp, bGrp, anc, m, sgn, sfx] of [
+              [rightGrp, bridgeR, ancR, mR, rSign, 'r'],
+              [leftGrp, bridgeL, ancL, mL, lSign, 'l'],
+            ]) {
+              if (!Number.isFinite(m.pMinY)) continue;
+              const isWM = m.isWingOrMantle;
+              const rollDeg = isWM ? (sgn * (m.isHanging ? 42.0 : 38.0)) : 0.0;
+              const lpX = sgn * m.hubInnerAbsX;
+              const lpY = isWM ? (m.pMinY + (m.isHanging ? 14.5 : 9.0)) : (0.5 * (m.pMinY + m.pMaxY));
+              const tpX = sgn * (isWM ? 43.5 : 43.2);
+              const tpY = isWM ? 158.0 : 156.5;
+              const tpZ = isWM ? -0.5 : 0.0;
+              const [fx, fy, fz] = applyMekarTransform(
+                grp, anc, m, sgn, rollDeg, lpX, lpY, -0.6,
+                tpX, tpY, tpZ, null, 0,
+                0, 39.5
+              );
+              addWorldAngledHinge(bGrp, anc, sgn * 38.5, 156.5, tpZ, fx, fy + (isWM ? -0.5 : 0.0), fz, sfx);
             }
           }
           socket.bilateralRightContainer.add(bridgeR);
@@ -9670,6 +9691,24 @@ function setIsolatedZone(zoneKey) {
           if (Number.isFinite(targetFrontZ) && targetFrontZ < 0.35 && targetFrontZ > -20.0) {
             packModel.position.z += (0.65 - targetFrontZ);
           }
+          // Ensure enlarged dorsal thruster bells clear the rear waist belt & waist ordnance (`waist_ordnance`)!
+          let lowestBellY = Infinity;
+          packMeshes.forEach(m => {
+            const nm = (m.name || '').toLowerCase();
+            if (nm.includes('dovetail') || !m.geometry?.boundingBox) return;
+            lowestBellY = Math.min(lowestBellY, m.geometry.boundingBox.min.y + (m.position?.y || 0));
+          });
+          if (Number.isFinite(lowestBellY)) {
+            const dScaleY = Math.abs((socket.wrapper?.scale?.y || 1.49) * (packModel.scale?.y || 1.0));
+            const anchorY = socket.worldPos ? socket.worldPos[1] : 148.0;
+            const uid = state.activeUnitId;
+            const minClearWorldY = uid === 'enemy_sazabi' ? 144.5 : (uid === 'enemy_gouf' ? 134.0 : (uid === 'enemy_zaku' ? 134.5 : 126.2));
+            const curWorldBotY = anchorY + lowestBellY * dScaleY;
+            if (curWorldBotY < minClearWorldY) {
+              const liftLocal = Math.min(6.0, (minClearWorldY - curWorldBotY) / Math.max(0.5, dScaleY));
+              packModel.position.y += liftLocal;
+            }
+          }
         }
         // Exact Right-Fist Grip Auto-Centering (aux_weapon):
         // Locks pistol grips, saber hilts, and palm latches dead-center inside the closed manipulator fingers!
@@ -9681,12 +9720,20 @@ function setIsolatedZone(zoneKey) {
             if (nm.includes('dovetail') || !m.geometry?.boundingBox) return;
             if (nm.includes('rifle_grip') || nm.includes('pistol_grip')) {
               primaryGrip = { m, mode: 'pistol' };
-            } else if (!primaryGrip && (nm.includes('saber_hilt') || nm.includes('melee_grip'))) {
+            } else if (!primaryGrip && (nm.includes('saber_hilt') || nm.includes('melee_grip') || nm.includes('naginata_shaft') || nm.includes('scythe_pole') || nm.includes('axe_haft'))) {
               primaryGrip = { m, mode: 'melee' };
             } else if (!palmLatch && nm.includes('palm_latch')) {
               palmLatch = m;
             }
           });
+          if (!primaryGrip) {
+            packMeshes.forEach(m => {
+              const nm = (m.name || '').toLowerCase();
+              if (!nm.includes('dovetail') && m.geometry?.boundingBox && (nm.includes('_shaft') || nm.includes('_pole') || nm.includes('_haft') || nm.includes('_hilt'))) {
+                if (!primaryGrip) primaryGrip = { m, mode: 'melee' };
+              }
+            });
+          }
           const ref = primaryGrip?.m || palmLatch;
           if (ref) {
             const bb = ref.geometry.boundingBox;
@@ -9694,8 +9741,11 @@ function setIsolatedZone(zoneKey) {
             let ry = 0.5 * (bb.min.y + bb.max.y) + (ref.position?.y || 0);
             let rz = 0.5 * (bb.min.z + bb.max.z) + (ref.position?.z || 0);
             if (!primaryGrip && palmLatch) {
-              ry = bb.min.y * 0.42 + bb.max.y * 0.58 + (ref.position?.y || 0);
-              rz *= 0.72;
+              const latchH = bb.max.y - bb.min.y;
+              ry = (latchH > 8.0
+                ? (bb.min.y * 0.56 + bb.max.y * 0.44)
+                : (bb.min.y * 0.42 + bb.max.y * 0.58)) + (ref.position?.y || 0);
+              rz *= latchH > 8.0 ? 0.85 : 0.72;
             } else if (primaryGrip?.mode === 'melee' && palmLatch) {
               palmLatch.scale.multiplyScalar(0.62);
             }
@@ -9765,8 +9815,8 @@ function setIsolatedZone(zoneKey) {
             const halfWWorld = 0.5 * (cMaxX - cMinX) * hs * cs;
             // Strict >= 2.2mm horn clearance on +X side (Sovereign horn |X|<=0.98mm, Stormblade fin |X|<=0.87mm -> >1.2mm clean air gap!)
             const targetCxWorld = Math.max(4.8, 2.2 + halfWWorld);
-            const targetBotYWorld = isSaz ? 4.4 : (isGouf ? 4.8 : 6.0);
-            const targetCzWorld = -2.0;
+            const targetBotYWorld = isSaz ? 6.8 : (isGouf ? 3.6 : 5.0);
+            const targetCzWorld = isSaz ? -1.4 : -2.0;
 
             const sideGrp = new THREE.Group();
             sideGrp.name = `HornSafeSingleCrown_${state.activeUnitId}`;
@@ -9812,9 +9862,9 @@ function setIsolatedZone(zoneKey) {
 
             // Load-centered contour-hugging temple strut linking rail cleanly down into right ear clamp
             const topX = Math.min(railOuterX - 1.4, Math.max(targetCxWorld, 8.8)) / hs;
-            const botX = isSaz ? 7.6 : 9.4;
+            const botX = isSaz ? 8.2 : 9.4;
             const topY = railY - (0.4 / hs);
-            const botY = 1.4;
+            const botY = isSaz ? -0.4 : 0.4;
             const dx = topX - botX;
             const dy = Math.max(1.0, topY - botY);
             const archLen = Math.hypot(dx, dy) + (1.8 / hs);
@@ -9834,6 +9884,28 @@ function setIsolatedZone(zoneKey) {
             const boltGeo = new THREE.CylinderGeometry(1.05 / hs, 1.05 / hs, 5.4 / hs, 16);
             boltGeo.rotateX(Math.PI / 2);
             addMountPart(packModel, boltGeo, goldBoltMat, topX, railY - (0.2 / hs), railZ, 'adapter_single_bolt_gold');
+          }
+        } else if (slotGroup === 'head_sensor' && crownMeshes.length > 0) {
+          // Seat centered crown sensor flush into helmet dome roof for Ironclad & Vanguard regardless of headScale!
+          const isZaku = state.activeUnitId === 'enemy_zaku';
+          const hs = Math.max(0.5, socket.wrapper?.scale?.y || (isZaku ? 1.24 : 1.12));
+          const anchorY = socket.worldPos ? socket.worldPos[1] : (isZaku ? 176.5 : 172.8);
+          let cMinY = Infinity;
+          crownMeshes.forEach(m => {
+            if (m.visible && m.geometry?.boundingBox) {
+              cMinY = Math.min(cMinY, m.geometry.boundingBox.min.y + (m.position?.y || 0));
+            }
+          });
+          if (Number.isFinite(cMinY)) {
+            const targetCrownBotWorldY = isZaku ? 180.4 : 178.9;
+            const curBotWorldY = anchorY + cMinY * hs;
+            if (curBotWorldY > targetCrownBotWorldY - 0.1) {
+              const dy = (targetCrownBotWorldY - curBotWorldY) / hs;
+              crownMeshes.forEach(m => {
+                m.position.y += dy;
+                m.userData.initialPosition = m.position.clone();
+              });
+            }
           }
         }
         // Vanguard-ONLY (VX-01) 2-Facet Full-Armor Chest Contour Adaptation (r61):
@@ -9862,13 +9934,13 @@ function setIsolatedZone(zoneKey) {
 
           const lowerGrp = new THREE.Group();
           lowerGrp.name = 'VanguardLowerChestContour';
-          lowerGrp.position.set(0.0, -2.8, 1.8);
-          lowerGrp.rotation.set(0.34, 0.0, 0.0); // +19.5 deg coplanar with Vanguard's chiseled lower chest!
-          lowerGrp.scale.set(1.0, 0.94, 0.78);
+          lowerGrp.position.set(0.0, -1.6, 1.4);
+          lowerGrp.rotation.set(0.32, 0.0, 0.0); // +18.3 deg coplanar with Vanguard's chiseled lower chest!
+          lowerGrp.scale.set(1.0, 0.95, 0.88);
 
           const weaponGrp = new THREE.Group();
           weaponGrp.name = 'VanguardLevelForwardWeapons';
-          weaponGrp.position.set(0.0, -2.0, 0.8); // DEAD-LEVEL 0.0 deg straight forward (+Z)!
+          weaponGrp.position.set(0.0, -1.2, 2.2); // DEAD-LEVEL 0.0 deg straight forward (+Z)!
 
           allChestMeshes.forEach(m => {
             const nm = (m.name || '').toLowerCase();
@@ -9936,35 +10008,38 @@ function setIsolatedZone(zoneKey) {
 
           const mirrorPtsX = (pts) => pts.map(p => [-p[0], p[1]]).reverse();
 
-          // 1. Recessed dark gunmetal inner clavicle backing harness (spans full upper slope -> ZERO blue gap!)
-          const harnessGeo = makeBeveledPolyGeo([[-16.6, -5.2], [16.6, -5.2], [16.6, 5.2], [-16.6, 5.2]], 1.8, 0.35);
-          addVanguardMesh(harnessGeo, darkBridgeMat, 0.0, 8.2, 2.0, -49.0, 0.0, 0.0, 'vanguard_upper_chest_harness_dark');
+          // 1. Recessed dark gunmetal inner clavicle backing harness (rests flush onto upper torso slope -> visible machined cradle!)
+          const harnessGeo = makeBeveledPolyGeo([[-16.8, -5.4], [16.8, -5.4], [16.8, 5.4], [-16.8, 5.4]], 2.2, 0.36);
+          addVanguardMesh(harnessGeo, darkBridgeMat, 0.0, 7.6, -2.0, -49.0, 0.0, 0.0, 'vanguard_upper_chest_harness_dark');
 
           // 2. Center V-flared beveled upper hood cowl (-51.0 deg coplanar with VX-01 cockpit V-hood!) + stepped gunmetal crest
           const centerPoly = [[-5.2, -5.2], [5.2, -5.2], [7.8, 5.2], [-7.8, 5.2]];
-          addVanguardMesh(makeBeveledPolyGeo(centerPoly, 2.4, 0.48), centerArmorMat, 0.0, 8.1, 5.3, -51.0, 0.0, 0.0, 'vanguard_upper_chest_center');
+          addVanguardMesh(makeBeveledPolyGeo(centerPoly, 2.4, 0.48), centerArmorMat, 0.0, 7.5, 1.0, -51.0, 0.0, 0.0, 'vanguard_upper_chest_center');
 
           const centerRibPoly = [[-3.0, -2.6], [3.0, -2.6], [4.2, 2.6], [-4.2, 2.6]];
-          addVanguardMesh(makeBeveledPolyGeo(centerRibPoly, 1.1, 0.26), darkBridgeMat, 0.0, 8.6, 6.4, -51.0, 0.0, 0.0, 'vanguard_upper_center_rib_dark');
+          addVanguardMesh(makeBeveledPolyGeo(centerRibPoly, 1.1, 0.26), darkBridgeMat, 0.0, 8.0, 2.0, -51.0, 0.0, 0.0, 'vanguard_upper_center_rib_dark');
 
           // 3. Left & Right counter-tapered beveled clavicle armor cowls (-49.0 deg coplanar!) + stepped secondary armor plates
           const sidePolyR = [[5.9, -5.4], [17.6, -5.4], [17.9, 4.0], [16.4, 5.4], [8.5, 5.4]];
           const subPolyR = [[7.8, -2.6], [15.6, -2.6], [15.8, 2.4], [9.5, 2.4]];
-          addVanguardMesh(makeBeveledPolyGeo(sidePolyR, 2.6, 0.50), sideArmorMat, 0.0, 8.2, 3.0, -49.0,  2.2, 0.0, 'vanguard_upper_chest_slope_r');
-          addVanguardMesh(makeBeveledPolyGeo(mirrorPtsX(sidePolyR), 2.6, 0.50), sideArmorMat, 0.0, 8.2, 3.0, -49.0, -2.2, 0.0, 'vanguard_upper_chest_slope_l');
-          addVanguardMesh(makeBeveledPolyGeo(subPolyR, 1.2, 0.28), sideArmorMat, 0.0, 8.8, 4.1, -49.0,  2.2, 0.0, 'vanguard_upper_subplate_r');
-          addVanguardMesh(makeBeveledPolyGeo(mirrorPtsX(subPolyR), 1.2, 0.28), sideArmorMat, 0.0, 8.8, 4.1, -49.0, -2.2, 0.0, 'vanguard_upper_subplate_l');
+          addVanguardMesh(makeBeveledPolyGeo(sidePolyR, 2.6, 0.50), sideArmorMat, 0.0, 7.6, -0.6, -49.0,  2.2, 0.0, 'vanguard_upper_chest_slope_r');
+          addVanguardMesh(makeBeveledPolyGeo(mirrorPtsX(sidePolyR), 2.6, 0.50), sideArmorMat, 0.0, 7.6, -0.6, -49.0, -2.2, 0.0, 'vanguard_upper_chest_slope_l');
+          addVanguardMesh(makeBeveledPolyGeo(subPolyR, 1.2, 0.28), sideArmorMat, 0.0, 8.2, 0.4, -49.0,  2.2, 0.0, 'vanguard_upper_subplate_r');
+          addVanguardMesh(makeBeveledPolyGeo(mirrorPtsX(subPolyR), 1.2, 0.28), sideArmorMat, 0.0, 8.2, 0.4, -49.0, -2.2, 0.0, 'vanguard_upper_subplate_l');
 
-          // 4. Machined gunmetal chest-ridge knuckle hinges + gold pivot lock-pins physically connecting LOWER <-> UPPER cowl + collar lock-clamps!
+          // 4. Machined gunmetal chest-ridge knuckle hinges + gold pivot lock-pins + flank clamps & collar lock-clamps!
           for (const [sgn, sfx] of [[1.0, 'r'], [-1.0, 'l']]) {
-            const hingeGeo = makeBeveledPolyGeo([[-2.9, -1.2], [2.9, -1.2], [2.9, 1.2], [-2.9, 1.2]], 3.4, 0.32);
-            addVanguardMesh(hingeGeo, darkBridgeMat, sgn * 11.4, 4.0, 7.2, -14.0, sgn * 2.2, 0.0, `vanguard_chest_ridge_hinge_dark_${sfx}`);
+            const hingeGeo = makeBeveledPolyGeo([[-3.0, -1.25], [3.0, -1.25], [3.0, 1.25], [-3.0, 1.25]], 3.6, 0.34);
+            addVanguardMesh(hingeGeo, darkBridgeMat, sgn * 11.4, 3.6, 3.6, -14.0, sgn * 2.2, 0.0, `vanguard_chest_ridge_hinge_dark_${sfx}`);
 
-            const pinGeo = new THREE.CylinderGeometry(0.85, 0.85, 6.6, 14);
-            addVanguardMesh(pinGeo, goldPinMat, sgn * 11.4, 4.0, 7.7, 0.0, sgn * 2.2, 90.0, `vanguard_chest_ridge_pin_gold_${sfx}`);
+            const pinGeo = new THREE.CylinderGeometry(0.88, 0.88, 6.8, 14);
+            addVanguardMesh(pinGeo, goldPinMat, sgn * 11.4, 3.6, 4.1, 0.0, sgn * 2.2, 90.0, `vanguard_chest_ridge_pin_gold_${sfx}`);
 
-            const latchGeo = makeBeveledPolyGeo([[-1.7, -1.1], [1.7, -1.1], [1.7, 1.1], [-1.7, 1.1]], 2.6, 0.28);
-            addVanguardMesh(latchGeo, darkBridgeMat, sgn * 12.8, 12.1, -0.4, -49.0, 0.0, 0.0, `vanguard_collar_latch_dark_${sfx}`);
+            const flankGeo = makeBeveledPolyGeo([[-1.4, -3.2], [1.4, -3.2], [1.4, 3.2], [-1.4, 3.2]], 3.4, 0.30);
+            addVanguardMesh(flankGeo, darkBridgeMat, sgn * 18.8, -0.4, 1.2, 18.0, 0.0, 0.0, `vanguard_chest_flank_clamp_dark_${sfx}`);
+
+            const latchGeo = makeBeveledPolyGeo([[-1.8, -1.2], [1.8, -1.2], [1.8, 1.2], [-1.8, 1.2]], 3.4, 0.30);
+            addVanguardMesh(latchGeo, darkBridgeMat, sgn * 12.8, 11.2, -4.4, -49.0, 0.0, 0.0, `vanguard_collar_latch_dark_${sfx}`);
           }
         }
         socket.adapterVis.visible = true;
@@ -14973,12 +15048,32 @@ function _initBattleVFXPool() {
     });
   }
 
-  // 2. Pooled Muzzle Flash Stars (12)
-  const flashGeo = new THREE.OctahedronGeometry(9.5, 0);
-  const flashMat = new THREE.MeshBasicMaterial({
-    color: 0xfff7cc,
+  // 2. Pooled Radial Fresnel Plasma Muzzle Flash Stars (12)
+  const flashGeo = new THREE.OctahedronGeometry(9.5, 1);
+  const flashMat = new THREE.ShaderMaterial({
+    vertexShader: `
+      varying vec3 vNormalW;
+      varying vec3 vViewPos;
+      void main() {
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        vViewPos = -mv.xyz;
+        vNormalW = normalize(normalMatrix * normal);
+        gl_Position = projectionMatrix * mv;
+      }
+    `,
+    fragmentShader: `
+      varying vec3 vNormalW;
+      varying vec3 vViewPos;
+      void main() {
+        float facing = clamp(abs(dot(normalize(vNormalW), normalize(vViewPos))), 0.0, 1.0);
+        float core = pow(facing, 2.2);
+        vec3 col = mix(vec3(1.0, 0.48, 0.08), vec3(1.0, 0.98, 0.88), core) * 2.4;
+        float a = pow(facing, 1.4) * 0.95;
+        if (a < 0.02) discard;
+        gl_FragColor = vec4(col, a);
+      }
+    `,
     transparent: true,
-    opacity: 0.94,
     blending: THREE.AdditiveBlending,
     depthWrite: false
   });
@@ -14990,13 +15085,36 @@ function _initBattleVFXPool() {
     muzzleFlashes.push({ active: false, mesh: m, age: 0, dur: 0.11, baseScale: 1.0 });
   }
 
-  // 3. Ballistic Tracers InstancedMesh (256 instances, 1 draw call — continuous non-laser gunfire!)
+  // 3. Ionized Tapered Ballistic Tracers InstancedMesh (256 instances, 1 draw call)
   const MAX_TRACERS = 256;
-  const tracerGeo = new THREE.BoxGeometry(2.1, 2.1, 28.0);
-  const tracerMat = new THREE.MeshBasicMaterial({
-    color: 0xffd166,
+  const tracerGeo = new THREE.OctahedronGeometry(1.35, 0);
+  tracerGeo.scale(0.65, 0.65, 11.0);
+  const tracerMat = new THREE.ShaderMaterial({
+    vertexShader: `
+      varying vec3 vLocal;
+      varying vec3 vNormalW;
+      varying vec3 vViewPos;
+      void main() {
+        vLocal = position;
+        vec4 mv = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+        vViewPos = -mv.xyz;
+        vNormalW = normalize(normalMatrix * mat3(instanceMatrix) * normal);
+        gl_Position = projectionMatrix * mv;
+      }
+    `,
+    fragmentShader: `
+      varying vec3 vLocal;
+      varying vec3 vNormalW;
+      varying vec3 vViewPos;
+      void main() {
+        float facing = clamp(abs(dot(normalize(vNormalW), normalize(vViewPos))), 0.0, 1.0);
+        float tipBias = smoothstep(-15.0, 14.0, vLocal.z);
+        vec3 col = mix(vec3(1.0, 0.45, 0.06), vec3(1.0, 0.98, 0.86), clamp(tipBias * 0.65 + facing * 0.45, 0.0, 1.0)) * 2.2;
+        float a = (0.35 + tipBias * 0.65) * clamp(0.45 + facing * 0.55, 0.0, 1.0);
+        gl_FragColor = vec4(col, a);
+      }
+    `,
     transparent: true,
-    opacity: 0.96,
     blending: THREE.AdditiveBlending,
     depthWrite: false
   });
@@ -15144,16 +15262,37 @@ function _initBattleVFXPool() {
     mbMat.uniforms.uIntensity.value = 3.5;
     const mbMesh = _createCrossedBeamMesh(mbMat, 1.0, 22.0);
     vfxGroup.add(mbMesh);
-    const orbMesh = new THREE.Mesh(
-      orbGeo,
-      new THREE.MeshBasicMaterial({
-        color: 0xffe066,
-        transparent: true,
-        opacity: 0.94,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false
-      })
-    );
+    const orbMat = new THREE.ShaderMaterial({
+      uniforms: { uColor: { value: new THREE.Color(0xffe066) } },
+      vertexShader: `
+        varying vec3 vNormalW;
+        varying vec3 vViewPos;
+        void main() {
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          vViewPos = -mv.xyz;
+          vNormalW = normalize(normalMatrix * normal);
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uColor;
+        varying vec3 vNormalW;
+        varying vec3 vViewPos;
+        void main() {
+          float facing = clamp(abs(dot(normalize(vNormalW), normalize(vViewPos))), 0.0, 1.0);
+          float core = pow(facing, 1.85);
+          vec3 col = mix(uColor * 1.4, vec3(1.0, 0.99, 0.92), core) * 2.2;
+          float a = pow(facing, 1.1) * 0.96;
+          if (a < 0.02) discard;
+          gl_FragColor = vec4(col, a);
+        }
+      `,
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    orbMat.color = orbMat.uniforms.uColor.value;
+    const orbMesh = new THREE.Mesh(orbGeo, orbMat);
     orbMesh.visible = false;
     vfxGroup.add(orbMesh);
     megaBeams.push({
@@ -15387,15 +15526,41 @@ function _initBattleVFXPool() {
   // Pooled Core Flash PointLight + Core Sphere
   const coreLight = new THREE.PointLight(0xffb703, 0, 260, 1.6);
   vfxGroup.add(coreLight);
+  const coreFlashMat = new THREE.ShaderMaterial({
+    uniforms: { uOpacity: { value: 0.95 } },
+    vertexShader: `
+      varying vec3 vNormalW;
+      varying vec3 vViewPos;
+      void main() {
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        vViewPos = -mv.xyz;
+        vNormalW = normalize(normalMatrix * normal);
+        gl_Position = projectionMatrix * mv;
+      }
+    `,
+    fragmentShader: `
+      uniform float uOpacity;
+      varying vec3 vNormalW;
+      varying vec3 vViewPos;
+      void main() {
+        float facing = clamp(abs(dot(normalize(vNormalW), normalize(vViewPos))), 0.0, 1.0);
+        vec3 col = mix(vec3(1.0, 0.62, 0.14), vec3(1.0, 0.99, 0.94), pow(facing, 1.6)) * 2.5;
+        float a = pow(facing, 1.25) * uOpacity;
+        if (a < 0.015) discard;
+        gl_FragColor = vec4(col, a);
+      }
+    `,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+  Object.defineProperty(coreFlashMat, 'opacity', {
+    get() { return this.uniforms.uOpacity.value; },
+    set(v) { this.uniforms.uOpacity.value = v; }
+  });
   const coreFlashSphere = new THREE.Mesh(
     new THREE.SphereGeometry(1.0, 14, 12),
-    new THREE.MeshBasicMaterial({
-      color: 0xffffff,
-      transparent: true,
-      opacity: 0.95,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false
-    })
+    coreFlashMat
   );
   coreFlashSphere.visible = false;
   vfxGroup.add(coreFlashSphere);
@@ -15493,15 +15658,43 @@ function _initBattleVFXPool() {
   // Gives instant 3D height & ground-position readability whenever units soar into AERIAL_SOAR!
   const anchorColors = [0x38bdf8, 0xa3e635, 0x60a5fa, 0xfb7185];
   const groundAnchors = [];
-  const gRingGeo = new THREE.RingGeometry(24, 28, 36).rotateX(-Math.PI * 0.5);
+  const gRingGeo = new THREE.RingGeometry(21, 29, 40).rotateX(-Math.PI * 0.5);
   for (let i = 0; i < 4; i++) {
-    const gRingMat = new THREE.MeshBasicMaterial({
-      color: anchorColors[i],
+    const gRingMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uColor: { value: new THREE.Color(anchorColors[i]) },
+        uOpacity: { value: 0.52 }
+      },
+      vertexShader: `
+        varying vec2 vPos2;
+        void main() {
+          vPos2 = position.xz;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uColor;
+        uniform float uOpacity;
+        varying vec2 vPos2;
+        void main() {
+          float r = length(vPos2);
+          float band = exp(-pow((r - 25.8) * 0.95, 2.0));
+          float ang = atan(vPos2.y, vPos2.x);
+          float ticks = 0.72 + 0.28 * smoothstep(0.2, 0.9, sin(ang * 8.0));
+          vec3 col = mix(uColor, vec3(1.0), band * 0.45) * 1.45;
+          float a = (0.28 + band * 0.72) * ticks * uOpacity;
+          if (a < 0.015) discard;
+          gl_FragColor = vec4(col, a);
+        }
+      `,
       transparent: true,
-      opacity: 0.52,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       side: THREE.DoubleSide
+    });
+    Object.defineProperty(gRingMat, 'opacity', {
+      get() { return this.uniforms.uOpacity.value; },
+      set(v) { this.uniforms.uOpacity.value = v; }
     });
     const gRing = new THREE.Mesh(gRingGeo, gRingMat);
     gRing.visible = false;
@@ -15522,13 +15715,24 @@ function _initBattleVFXPool() {
     groundAnchors.push({ ring: gRing, ringMat: gRingMat, dropLine });
   }
 
-  // 14. Console Spectator Target Lock-On Ring (highlights target of active Melee Dive or Special Ultimate!)
+  // 14. Console Spectator Target Lock-On Holographic Reticle (highlights target of active Melee Dive or Special Ultimate!)
   const lockReticle = new THREE.Mesh(
-    new THREE.RingGeometry(38, 42.5, 4),
-    new THREE.MeshBasicMaterial({
-      color: 0xf43f5e,
+    new THREE.RingGeometry(36, 44, 4),
+    new THREE.ShaderMaterial({
+      vertexShader: `
+        varying vec2 vUv2;
+        void main() { vUv2 = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+      `,
+      fragmentShader: `
+        varying vec2 vUv2;
+        void main() {
+          float r = length(vUv2);
+          float edge = exp(-pow((r - 40.0) * 0.75, 2.0));
+          vec3 col = mix(vec3(0.96, 0.25, 0.37), vec3(1.0, 0.86, 0.75), edge * 0.55) * 1.7;
+          gl_FragColor = vec4(col, (0.35 + edge * 0.65) * 0.9);
+        }
+      `,
       transparent: true,
-      opacity: 0.85,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       side: THREE.DoubleSide
@@ -15540,17 +15744,80 @@ function _initBattleVFXPool() {
   // 15. Universal 34-Node Verlet Rope Physics Stormblade Heat Rod (runs in Single-Unit, Lineup & Battle!)
   const goufDynamicRod = _ensureGoufUniversalWhip();
 
-  // 16. Detachable Tumbling 3D Armor-Break Debris Shards (48 pooled chunks with gravity, spin & bounce!)
+  // 16. Detachable Tumbling 3D Battle-Scarred Armor-Break Debris Shards (sheared panel plates + scorched metal/slag shader!)
   const MAX_DEBRIS = 48;
-  const debrisGeo = new THREE.DodecahedronGeometry(4.4, 0);
-  debrisGeo.scale(1.45, 0.55, 1.1);
+  const debrisGeo = new THREE.BoxGeometry(7.2, 1.45, 5.4, 3, 1, 2);
+  {
+    const posAttr = debrisGeo.attributes.position;
+    for (let k = 0; k < posAttr.count; k++) {
+      let vx = posAttr.getX(k), vy = posAttr.getY(k), vz = posAttr.getZ(k);
+      // Shear rectangular plate deterministically into jagged sheared armor fragment
+      const taper = 1.0 - Math.max(0, vx / 3.6) * 0.28 + Math.sin(vz * 1.3 + vx * 0.9) * 0.14;
+      const notch = (Math.abs(vx) > 2.0 && Math.abs(vz) > 1.4) ? 0.78 : 1.0;
+      vx *= notch;
+      vz *= taper * (vx < 0 && vz < 0 ? 0.76 : 1.0);
+      vy *= (Math.abs(vx) > 2.4 || Math.abs(vz) > 1.9) ? 0.62 : 1.0;
+      posAttr.setXYZ(k, vx, vy, vz);
+    }
+    debrisGeo.computeVertexNormals();
+  }
+  const debrisLifeArr = new Float32Array(MAX_DEBRIS);
+  const debrisLifeAttr = new THREE.InstancedBufferAttribute(debrisLifeArr, 1);
+  debrisLifeAttr.setUsage(THREE.DynamicDrawUsage);
+  debrisGeo.setAttribute('aDebrisLife', debrisLifeAttr);
+
   const debrisMat = new THREE.MeshStandardMaterial({
     color: 0xffffff,
-    emissive: 0x3a1406,
-    emissiveIntensity: 0.45,
-    metalness: 0.62,
-    roughness: 0.36
+    map: typeof mechaPBR !== 'undefined' ? mechaPBR.albedoDetailMap : null,
+    bumpMap: typeof mechaPBR !== 'undefined' ? mechaPBR.bumpMap : null,
+    bumpScale: 0.08,
+    metalness: 0.56,
+    roughness: 0.42
   });
+  debrisMat.customProgramCacheKey = () => 'mecha_debris_shard_scorch_v1';
+  debrisMat.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+          attribute float aDebrisLife;
+          varying float vDebrisLife;
+          varying vec3 vDebrisLocal;`
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+          vDebrisLife = aDebrisLife;
+          vDebrisLocal = position;`
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+          varying float vDebrisLife;
+          varying vec3 vDebrisLocal;
+          float _dh(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }`
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+          float rimD = length(vDebrisLocal.xz / vec2(3.4, 2.5));
+          float grain = _dh(floor(vDebrisLocal * 3.5));
+          float tearMask = smoothstep(0.58, 0.96, rimD + (grain - 0.5) * 0.28);
+          float scorchMask = smoothstep(0.32, 0.85, rimD + grain * 0.22);
+          // Bare sheared gunmetal & soot charring along jagged fractured armor seams
+          vec3 shearedSteel = vec3(0.16, 0.19, 0.24);
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.36, scorchMask * 0.65);
+          diffuseColor.rgb = mix(diffuseColor.rgb, shearedSteel, tearMask);`
+      )
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+          float rimHeat = smoothstep(0.70, 1.05, length(vDebrisLocal.xz / vec2(3.3, 2.4)) + _dh(floor(vDebrisLocal * 4.0)) * 0.22);
+          float cool = max(0.0, 1.0 - vDebrisLife * 0.92);
+          totalEmissiveRadiance += vec3(1.65, 0.44, 0.06) * rimHeat * cool;`
+      );
+  };
   const debrisInst = new THREE.InstancedMesh(debrisGeo, debrisMat, MAX_DEBRIS);
   debrisInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   debrisInst.frustumCulled = false;
@@ -22750,8 +23017,9 @@ window.__mixamoCatalog = {
         if (smokeHeatAttr) smokeHeatAttr.needsUpdate = true;
       }
 
-      // 10b. Detachable Tumbling 3D Flaming Armor-Break Debris Shards (gravity + spin + floor bounce!)
+      // 10b. Detachable Tumbling 3D Flaming Armor-Break Debris Shards (gravity + spin + floor bounce + cooling heat shader!)
       if (vfx.debris && vfx.debrisInst) {
+        const debrisLifeAttr = vfx.debrisInst.geometry?.getAttribute?.('aDebrisLife');
         let debrisDirty = false;
         for (let i = 0; i < vfx.debris.length; i++) {
           const db = vfx.debris[i];
@@ -22762,6 +23030,7 @@ window.__mixamoCatalog = {
             db.active = false;
             _bMat4.makeScale(0, 0, 0);
             vfx.debrisInst.setMatrixAt(i, _bMat4);
+            if (debrisLifeAttr) debrisLifeAttr.setX(i, 1.0);
             continue;
           }
           db.vel.y -= 310 * dt;
@@ -22776,12 +23045,17 @@ window.__mixamoCatalog = {
           db.rot.x += db.angVel.x * dt;
           db.rot.y += db.angVel.y * dt;
           db.rot.z += db.angVel.z * dt;
+          const lifeFrac = Math.min(1.0, db.age / Math.max(0.01, db.maxAge));
           const fade = db.age > db.maxAge * 0.72 ? Math.max(0.01, 1 - (db.age - db.maxAge * 0.72) / (db.maxAge * 0.28)) : 1.0;
           _bQuat.setFromEuler(db.rot);
           _bMat4.compose(db.pos, _bQuat, _bScale.setScalar(db.scale * fade));
           vfx.debrisInst.setMatrixAt(i, _bMat4);
+          if (debrisLifeAttr) debrisLifeAttr.setX(i, lifeFrac);
         }
-        if (debrisDirty) vfx.debrisInst.instanceMatrix.needsUpdate = true;
+        if (debrisDirty) {
+          vfx.debrisInst.instanceMatrix.needsUpdate = true;
+          if (debrisLifeAttr) debrisLifeAttr.needsUpdate = true;
+        }
       }
 
       // 11. Stormblade 22-Node Verlet Rope Physics Dynamic Heat Rod Whip
