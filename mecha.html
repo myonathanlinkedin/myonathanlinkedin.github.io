@@ -4043,10 +4043,10 @@ grid-template-columns: 1fr;
     const _isLocalMechaHost = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
     const MECHA_ASSETS_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/main';
     // Immutable commit-pinned baseline CDN bypasses Fastly raw.githubusercontent.com 300s /main/ edge cache!
-    const MECHA_BASELINE_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/5f69318c2f533897a5fd50e1ad4363e1a8380724';
+    const MECHA_BASELINE_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/947ebf669e5f3a95371d818b95649d05225fed01';
 
     // Enemy GLBs pinned to immutable commit (bypasses 300s /main/ edge cache)
-    const MECHA_ENEMY_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/5f69318c2f533897a5fd50e1ad4363e1a8380724';
+    const MECHA_ENEMY_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/947ebf669e5f3a95371d818b95649d05225fed01';
 
     const HERO_RX78_SPEC = {
       id: 'vanguard_rx',
@@ -12340,6 +12340,7 @@ function setIsolatedZone(zoneKey) {
         eng._aaaDry = dryGain;
         eng._aaaWet = wetGain;
         eng._aaaBusReady = true;
+        _ensureStudioSampleBank(eng, ctx);
         if (eng._recDest) {
           try { dryGain.connect(eng._recDest); wetGain.connect(eng._recDest); } catch (_) { }
         }
@@ -12433,6 +12434,89 @@ function setIsolatedZone(zoneKey) {
         }
       }
 
+      const STUDIO_SFX_FILES = {
+        beam_rifle: 'beam_rifle.mp3',
+        plasma_rifle: 'plasma_rifle.mp3',
+        mega_beam: 'mega_beam.mp3',
+        autocannon: 'autocannon.mp3',
+        shot_rifle: 'shot_rifle.mp3',
+        rocket_launch: 'rocket_launch.mp3',
+        melee_slash: 'melee_slash.mp3',
+        melee_clash: 'melee_clash.mp3',
+        shield_deflect: 'shield_deflect.mp3',
+        electric_whip: 'electric_whip.mp3',
+        explosion_boom: 'explosion_boom.mp3',
+        explosion_missile: 'explosion_missile.mp3',
+        thruster_boost: 'thruster_boost.mp3',
+      };
+
+      function _resolveSfxBaseUrl() {
+        if (typeof MECHA_ENEMY_CDN !== 'undefined' && MECHA_ENEMY_CDN) return `${MECHA_ENEMY_CDN}/sfx`;
+        if (typeof MECHA_BASELINE_CDN !== 'undefined' && MECHA_BASELINE_CDN) return `${MECHA_BASELINE_CDN}/sfx`;
+        return './assets/mecha/sfx';
+      }
+
+      function _ensureStudioSampleBank(eng, ctx) {
+        if (!eng || !ctx || eng._sfxLoadingStarted) return;
+        eng._sfxLoadingStarted = true;
+        eng._sfxSamples = eng._sfxSamples || {};
+        const base = _resolveSfxBaseUrl();
+        Object.entries(STUDIO_SFX_FILES).forEach(([key, fname]) => {
+          fetch(`${base}/${fname}`)
+            .then((res) => (res.ok ? res.arrayBuffer() : null))
+            .then((buf) => (buf ? ctx.decodeAudioData(buf) : null))
+            .then((decoded) => {
+              if (decoded) eng._sfxSamples[key] = decoded;
+            })
+            .catch(() => { });
+        });
+      }
+
+      function _spawnSubPunch(ctx, dest, now, fStart, fEnd, dur, gPeak) {
+        const sub = ctx.createOscillator();
+        const subG = ctx.createGain();
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(fStart, now);
+        sub.frequency.exponentialRampToValueAtTime(fEnd, now + dur);
+        subG.gain.setValueAtTime(gPeak, now);
+        subG.gain.exponentialRampToValueAtTime(0.001, now + dur + 0.02);
+        sub.connect(subG); subG.connect(dest);
+        sub.start(now); sub.stop(now + dur + 0.03);
+      }
+
+      function _playStudioSample(eng, ctx, out, key, rate = 1.0, gainVal = 0.9, maxDur = 0) {
+        const buf = eng._sfxSamples && eng._sfxSamples[key];
+        if (!buf) {
+          _ensureStudioSampleBank(eng, ctx);
+          return false;
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.playbackRate.value = Math.max(0.55, Math.min(1.65, rate || 1.0));
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(gainVal, ctx.currentTime);
+        src.connect(g);
+        g.connect(out);
+        if (maxDur > 0.05 && maxDur < buf.duration) {
+          src.start(ctx.currentTime, 0, maxDur);
+        } else {
+          src.start(ctx.currentTime);
+        }
+        return true;
+      }
+
+      if (typeof window !== 'undefined' && !window.__mechaSfxWarmupBound) {
+        window.__mechaSfxWarmupBound = true;
+        const _warmSfx = () => {
+          try {
+            const c = _ensureAAAMasterBus(battleAudio);
+            if (c) _ensureStudioSampleBank(battleAudio, c);
+          } catch (_) { }
+        };
+        window.addEventListener('pointerdown', _warmSfx, { once: true, passive: true });
+        window.addEventListener('keydown', _warmSfx, { once: true, passive: true });
+      }
+
       // 1. GUNDAM HEAVY BEAM RIFLE (Cryo-Arc Crack + Dual-Carrier FM Plasma Tear + Breech Clack + Sub-Punch)
       battleAudio.playBeamFire = function (pitch = 1.0, pan = null) {
         try {
@@ -12441,6 +12525,11 @@ function setIsolatedZone(zoneKey) {
           const out = _makePanNode(this, pan);
           const now = ctx.currentTime;
           const p = Math.max(0.76, Math.min(1.24, (pitch || 1.0) * (0.95 + Math.random() * 0.10)));
+          const beamKey = Math.random() < 0.55 ? 'beam_rifle' : 'plasma_rifle';
+          if (_playStudioSample(this, ctx, out, beamKey, p, 0.92, 0.72)) {
+            _spawnSubPunch(ctx, out, now, 102 * p, 28, 0.12, 0.36);
+            return;
+          }
 
           // Layer A: Supersonic plasma-arc whip crack (0-28ms)
           _spawnNoiseLayer(ctx, this._whiteBuf, out, now, 0.028, 'highpass', 2400 * p, 950, 1.0, 0.05, 0.44, 0.001);
@@ -12511,6 +12600,10 @@ function setIsolatedZone(zoneKey) {
           const out = _makePanNode(this, pan);
           const now = ctx.currentTime;
           const dur = 1.16;
+          if (_playStudioSample(this, ctx, out, 'mega_beam', 0.94 + Math.random() * 0.08, 1.02, 1.65)) {
+            _spawnSubPunch(ctx, out, now, 64, 20, 0.95, 0.56);
+            return;
+          }
 
           // Instantaneous blast front
           _spawnNoiseLayer(ctx, this._whiteBuf, out, now, 0.055, 'highpass', 1800, 520, 1.0, 0.06, 0.56, 0.001);
@@ -12545,6 +12638,11 @@ function setIsolatedZone(zoneKey) {
           const out = _makePanNode(this, pan);
           const now = ctx.currentTime;
           const v = 0.92 + Math.random() * 0.16;
+          const autoKey = Math.random() < 0.65 ? 'autocannon' : 'shot_rifle';
+          if (_playStudioSample(this, ctx, out, autoKey, v, 0.88, 0.58)) {
+            _spawnSubPunch(ctx, out, now, 124 * v, 34, 0.08, 0.28);
+            return;
+          }
 
           // Supersonic crack + heavy mid gunpowder bark
           _spawnNoiseLayer(ctx, this._whiteBuf, out, now, 0.022, 'highpass', 2600 * v, 1100, 0.9, 0.05, 0.44, 0.001);
@@ -12575,6 +12673,10 @@ function setIsolatedZone(zoneKey) {
           const out = _makePanNode(this, pan);
           const now = ctx.currentTime;
           const v = 0.92 + Math.random() * 0.16;
+          if (_playStudioSample(this, ctx, out, 'rocket_launch', v, 0.94, 1.25)) {
+            _spawnSubPunch(ctx, out, now, 114 * v, 32, 0.12, 0.30);
+            return;
+          }
 
           const pop = ctx.createOscillator();
           const popG = ctx.createGain();
@@ -12601,6 +12703,7 @@ function setIsolatedZone(zoneKey) {
           const out = _makePanNode(this, pan);
           const now = ctx.currentTime;
           const v = 0.93 + Math.random() * 0.14;
+          if (_playStudioSample(this, ctx, out, 'melee_slash', v, 0.92, 0.78)) return;
 
           _spawnFmLayer(
             ctx, out, now, 0.28,
@@ -12622,6 +12725,10 @@ function setIsolatedZone(zoneKey) {
           const out = _makePanNode(this, pan);
           const now = ctx.currentTime;
           const v = 0.94 + Math.random() * 0.12;
+          if (_playStudioSample(this, ctx, out, 'melee_clash', v, 0.96, 0.40)) {
+            _spawnSubPunch(ctx, out, now, 150 * v, 34, 0.14, 0.42);
+            return;
+          }
 
           const slam = ctx.createOscillator();
           const slamG = ctx.createGain();
@@ -12647,6 +12754,7 @@ function setIsolatedZone(zoneKey) {
           const out = _makePanNode(this, pan);
           const now = ctx.currentTime;
           const v = 0.93 + Math.random() * 0.14;
+          if (_playStudioSample(this, ctx, out, 'shield_deflect', v, 0.88, 0.42)) return;
 
           _spawnMetallicModes(ctx, out, now, [540 * v, 1280 * v, 2450 * v], 0.11, 0.20);
           _spawnFmLayer(ctx, out, now, 0.15, 'triangle', 190 * v, 52, 'sine', 95 * v, 36, 110, 10, 'lowpass', 680, 160, 1.0, 0.32);
@@ -12661,6 +12769,7 @@ function setIsolatedZone(zoneKey) {
           const ctx = _ensureAAAMasterBus(this);
           const out = _makePanNode(this, pan);
           const now = ctx.currentTime;
+          if (_playStudioSample(this, ctx, out, 'electric_whip', 0.95 + Math.random() * 0.10, 0.88, 0.78)) return;
 
           _spawnNoiseLayer(ctx, this._whiteBuf, out, now, 0.045, 'highpass', 2200, 900, 1.2, 0.05, 0.44, 0.001);
           _spawnFmLayer(
@@ -12683,6 +12792,12 @@ function setIsolatedZone(zoneKey) {
           const now = ctx.currentTime;
           const sc = Math.max(0.65, Math.min(2.1, scale || 1.0));
           const dur = Math.min(1.65, 0.68 * sc);
+          const expKey = (sc >= 1.2 || Math.random() < 0.45) ? 'explosion_missile' : 'explosion_boom';
+          const expRate = sc >= 1.25 ? (0.86 + Math.random() * 0.08) : (0.96 + Math.random() * 0.10);
+          if (_playStudioSample(this, ctx, out, expKey, expRate, Math.min(1.08, 0.76 * sc), 1.65)) {
+            _spawnSubPunch(ctx, out, now, 62, 18, Math.min(1.1, 0.62 * sc), Math.min(0.65, 0.46 * sc));
+            return;
+          }
 
           // Stage 1: Supersonic blast pressure front
           _spawnNoiseLayer(ctx, this._whiteBuf, out, now, 0.055, 'highpass', 1800, 420, 0.9, 0.06, Math.min(0.54, 0.38 * sc), 0.001);
@@ -12717,6 +12832,7 @@ function setIsolatedZone(zoneKey) {
           const ctx = _ensureAAAMasterBus(this);
           const out = _makePanNode(this, pan);
           const now = ctx.currentTime;
+          if (_playStudioSample(this, ctx, out, 'thruster_boost', 0.94 + Math.random() * 0.12, 0.76, 0.65)) return;
           const th = ctx.createOscillator();
           const thG = ctx.createGain();
           th.type = 'sine'; th.frequency.setValueAtTime(84, now);
@@ -24414,6 +24530,7 @@ window.__mechaDebug = {
   rematchBattleRoyale: (uniq = false) => typeof rematchBattleRoyale === 'function' && rematchBattleRoyale(uniq),
   triggerBattleSpecialBarrage: () => typeof triggerBattleSpecialBarrage === 'function' && triggerBattleSpecialBarrage(),
   getBattleEngine: () => (typeof battleEngine !== 'undefined' ? battleEngine : null),
+  getBattleAudio: () => (typeof battleAudio !== 'undefined' ? battleAudio : null),
   stepBattle: (dt = 0.05, elapsed = 0) => (typeof updateBattleArena === 'function' ? updateBattleArena(dt, elapsed) : null),
   getCinemaRecorder: () => (typeof cinemaRecorder !== 'undefined' ? cinemaRecorder : null),
   pickNextMeleeSlashStyle: (c) => (typeof _pickNextMeleeSlashStyle === 'function' ? _pickNextMeleeSlashStyle(c) : null),
