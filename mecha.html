@@ -4043,10 +4043,10 @@ grid-template-columns: 1fr;
     const _isLocalMechaHost = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
     const MECHA_ASSETS_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/main';
     // Immutable commit-pinned baseline CDN bypasses Fastly raw.githubusercontent.com 300s /main/ edge cache!
-    const MECHA_BASELINE_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/7dae3c2e0691f843a82fafb91a371cad6c71cfc2';
+    const MECHA_BASELINE_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/82679e7c307292404792d093b02cf21512122c52';
 
     // Enemy GLBs pinned to immutable commit (bypasses 300s /main/ edge cache)
-    const MECHA_ENEMY_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/7dae3c2e0691f843a82fafb91a371cad6c71cfc2';
+    const MECHA_ENEMY_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/82679e7c307292404792d093b02cf21512122c52';
 
     const HERO_RX78_SPEC = {
       id: 'vanguard_rx',
@@ -7700,8 +7700,8 @@ function setIsolatedZone(zoneKey) {
       if (rig.footL) lerpRot(rig.footL, isAir ? 0.26 : Math.max(-0.72, Math.min(0.55, -(rig.pelvis.rotation.x + rig.legL.rotation.x + rig.shinL.rotation.x))), 0, isAir ? 0 : -(rig.pelvis.rotation.z + rig.legL.rotation.z), dampLimb);
       if (rig.skirtFrontR) lerpRot(rig.skirtFrontR, isBellRig ? 0 : -Math.min(0.82, Math.max(0, -rig.legR.rotation.x) * 0.88 + 0.03), 0, 0, dampCore);
       if (rig.skirtFrontL) lerpRot(rig.skirtFrontL, isBellRig ? 0 : -Math.min(0.82, Math.max(0, -rig.legL.rotation.x) * 0.88 + 0.03), 0, 0, dampCore);
-      if (rig.skirtSideR) lerpRot(rig.skirtSideR, 0, 0, isBellRig ? 0 : s * Math.min(0.36, Math.max(0, rig.legR.rotation.z * s) * 0.6 + Math.abs(rig.legR.rotation.x) * 0.14), dampCore);
-      if (rig.skirtSideL) lerpRot(rig.skirtSideL, 0, 0, isBellRig ? 0 : -s * Math.min(0.36, Math.max(0, rig.legL.rotation.z * -s) * 0.6 + Math.abs(rig.legL.rotation.x) * 0.14), dampCore);
+      if (rig.skirtSideR) lerpRot(rig.skirtSideR, 0, 0, isBellRig ? 0 : s * Math.min(0.42, Math.max(0, rig.legR.rotation.z * s) * 0.6 + Math.abs(rig.legR.rotation.x) * 0.24 + 0.04), dampCore);
+      if (rig.skirtSideL) lerpRot(rig.skirtSideL, 0, 0, isBellRig ? 0 : -s * Math.min(0.42, Math.max(0, rig.legL.rotation.z * -s) * 0.6 + Math.abs(rig.legL.rotation.x) * 0.24 + 0.04), dampCore);
       if (rig.skirtRearR && rig.legR) lerpRot(rig.skirtRearR, isBellRig ? 0 : Math.min(0.82, Math.max(0, rig.legR.rotation.x) * 0.92 + 0.03), 0, 0, dampCore);
       if (rig.skirtRearL && rig.legL) lerpRot(rig.skirtRearL, isBellRig ? 0 : Math.min(0.82, Math.max(0, rig.legL.rotation.x) * 0.92 + 0.03), 0, 0, dampCore);
     }
@@ -20110,8 +20110,8 @@ window.__mixamoCatalog = {
         const s = rig.rSign || -1;
         if (rig.skirtFrontR && rig.legR) rig.skirtFrontR.rotation.set(isBellUnit ? 0 : -Math.min(0.88, Math.max(0, -rig.legR.rotation.x) * 0.88 + 0.03), 0, 0, 'XYZ');
         if (rig.skirtFrontL && rig.legL) rig.skirtFrontL.rotation.set(isBellUnit ? 0 : -Math.min(0.88, Math.max(0, -rig.legL.rotation.x) * 0.88 + 0.03), 0, 0, 'XYZ');
-        if (rig.skirtSideR && rig.legR) rig.skirtSideR.rotation.set(0, 0, isBellUnit ? 0 : s * Math.min(0.42, Math.max(0, rig.legR.rotation.z * s) * 0.55 + Math.abs(rig.legR.rotation.x) * 0.14), 'XYZ');
-        if (rig.skirtSideL && rig.legL) rig.skirtSideL.rotation.set(0, 0, isBellUnit ? 0 : -s * Math.min(0.42, Math.max(0, rig.legL.rotation.z * -s) * 0.55 + Math.abs(rig.legL.rotation.x) * 0.14), 'XYZ');
+        if (rig.skirtSideR && rig.legR) rig.skirtSideR.rotation.set(0, 0, isBellUnit ? 0 : s * Math.min(0.44, Math.max(0, rig.legR.rotation.z * s) * 0.55 + Math.abs(rig.legR.rotation.x) * 0.24 + 0.04), 'XYZ');
+        if (rig.skirtSideL && rig.legL) rig.skirtSideL.rotation.set(0, 0, isBellUnit ? 0 : -s * Math.min(0.44, Math.max(0, rig.legL.rotation.z * -s) * 0.55 + Math.abs(rig.legL.rotation.x) * 0.24 + 0.04), 'XYZ');
         if (rig.skirtRearR && rig.legR) rig.skirtRearR.rotation.set(isBellUnit ? 0 : Math.min(0.88, Math.max(0, rig.legR.rotation.x) * 0.92 + 0.03), 0, 0, 'XYZ');
         if (rig.skirtRearL && rig.legL) rig.skirtRearL.rotation.set(isBellUnit ? 0 : Math.min(0.88, Math.max(0, rig.legL.rotation.x) * 0.92 + 0.03), 0, 0, 'XYZ');
         this._applyHangarFloorClamp(rig);
@@ -20578,8 +20578,8 @@ window.__mixamoCatalog = {
       applyTamaniFootRollPostPass(c, rig, gW);
       if (rig.skirtFrontR && rig.legR) rig.skirtFrontR.rotation.set(isBellSkirtSuits ? 0 : -Math.min(0.88, Math.max(0, -rig.legR.rotation.x) * 0.88 + 0.03), 0, 0, 'XYZ');
       if (rig.skirtFrontL && rig.legL) rig.skirtFrontL.rotation.set(isBellSkirtSuits ? 0 : -Math.min(0.88, Math.max(0, -rig.legL.rotation.x) * 0.88 + 0.03), 0, 0, 'XYZ');
-      if (rig.skirtSideR && rig.legR) rig.skirtSideR.rotation.set(0, 0, isBellSkirtSuits ? 0 : s * Math.min(0.42, Math.max(0, rig.legR.rotation.z * s) * 0.55 + Math.abs(rig.legR.rotation.x) * 0.14), 'XYZ');
-      if (rig.skirtSideL && rig.legL) rig.skirtSideL.rotation.set(0, 0, isBellSkirtSuits ? 0 : -s * Math.min(0.42, Math.max(0, rig.legL.rotation.z * -s) * 0.55 + Math.abs(rig.legL.rotation.x) * 0.14), 'XYZ');
+      if (rig.skirtSideR && rig.legR) rig.skirtSideR.rotation.set(0, 0, isBellSkirtSuits ? 0 : s * Math.min(0.44, Math.max(0, rig.legR.rotation.z * s) * 0.55 + Math.abs(rig.legR.rotation.x) * 0.24 + 0.04), 'XYZ');
+      if (rig.skirtSideL && rig.legL) rig.skirtSideL.rotation.set(0, 0, isBellSkirtSuits ? 0 : -s * Math.min(0.44, Math.max(0, rig.legL.rotation.z * -s) * 0.55 + Math.abs(rig.legL.rotation.x) * 0.24 + 0.04), 'XYZ');
       if (rig.skirtRearR && rig.legR) rig.skirtRearR.rotation.set(isBellSkirtSuits ? 0 : Math.min(0.88, Math.max(0, rig.legR.rotation.x) * 0.92 + 0.03), 0, 0, 'XYZ');
       if (rig.skirtRearL && rig.legL) rig.skirtRearL.rotation.set(isBellSkirtSuits ? 0 : Math.min(0.88, Math.max(0, rig.legL.rotation.x) * 0.92 + 0.03), 0, 0, 'XYZ');
     }
