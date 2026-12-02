@@ -4043,10 +4043,10 @@ grid-template-columns: 1fr;
     const _isLocalMechaHost = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
     const MECHA_ASSETS_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/main';
     // Immutable commit-pinned baseline CDN bypasses Fastly raw.githubusercontent.com 300s /main/ edge cache!
-    const MECHA_BASELINE_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/ecc6657fd49236a7ec7cbd7fb1b6fa78dba52ec9';
+    const MECHA_BASELINE_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/e598e7b9e9fb7b2d4c4d668fab5d680f87a6a55a';
 
     // Enemy GLBs pinned to immutable commit (bypasses 300s /main/ edge cache)
-    const MECHA_ENEMY_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/ecc6657fd49236a7ec7cbd7fb1b6fa78dba52ec9';
+    const MECHA_ENEMY_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/e598e7b9e9fb7b2d4c4d668fab5d680f87a6a55a';
 
     const HERO_RX78_SPEC = {
       id: 'vanguard_rx',
@@ -6426,10 +6426,12 @@ function buildProceduralKinematicRig(model, spec, opts = null) {
 
   // True top-edge skirt hinge anchors under the waist belt so opening flaps NEVER swing backward into belt/abdomen!
   const isBellSkirtUnit = Boolean(spec?.isZeonEnemy && !isSazabiRig);
-  const pSkFR = [rSign * (isSazabiRig ? 16.5 : 13.0), isSazabiRig ? 129.8 : 119.5, isSazabiRig ? 13.2 : 11.2];
-  const pSkFL = [lSign * (isSazabiRig ? 16.5 : 13.0), isSazabiRig ? 129.8 : 119.5, isSazabiRig ? 13.2 : 11.2];
-  const pSkSR = [rSign * (isSazabiRig ? 22.8 : 19.6), isSazabiRig ? 133.2 : 118.8, 0.0];
-  const pSkSL = [lSign * (isSazabiRig ? 22.8 : 19.6), isSazabiRig ? 133.2 : 118.8, 0.0];
+  const pSkFR = [rSign * (isSazabiRig ? 16.5 : 14.4), isSazabiRig ? 129.8 : 119.5, isSazabiRig ? 13.2 : 12.6];
+  const pSkFL = [lSign * (isSazabiRig ? 16.5 : 14.4), isSazabiRig ? 129.8 : 119.5, isSazabiRig ? 13.2 : 12.6];
+  const pSkSR = [rSign * (isSazabiRig ? 24.5 : 24.2), isSazabiRig ? 133.2 : 118.8, 0.0];
+  const pSkSL = [lSign * (isSazabiRig ? 24.5 : 24.2), isSazabiRig ? 133.2 : 118.8, 0.0];
+  const pSkRR = [rSign * (isSazabiRig ? 16.5 : 14.4), isSazabiRig ? 129.8 : 119.5, isSazabiRig ? -13.2 : -12.4];
+  const pSkRL = [lSign * (isSazabiRig ? 16.5 : 14.4), isSazabiRig ? 129.8 : 119.5, isSazabiRig ? -13.2 : -12.4];
 
   const hipX = spec?.isZeonEnemy ? (isSazabiRig ? 17.5 : 16.2) : 14.8;
   const hipY = isSazabiRig ? 109.0 : (spec?.isZeonEnemy ? 100.0 : 105.5);
@@ -6464,6 +6466,8 @@ function buildProceduralKinematicRig(model, spec, opts = null) {
   const skirtFrontL = makePivot('Rig_SkirtFront_L', pSkFL[0], pSkFL[1], pSkFL[2], pelvis, pelvis.userData.worldOrigin);
   const skirtSideR = makePivot('Rig_SkirtSide_R', pSkSR[0], pSkSR[1], pSkSR[2], pelvis, pelvis.userData.worldOrigin);
   const skirtSideL = makePivot('Rig_SkirtSide_L', pSkSL[0], pSkSL[1], pSkSL[2], pelvis, pelvis.userData.worldOrigin);
+  const skirtRearR = makePivot('Rig_SkirtRear_R', pSkRR[0], pSkRR[1], pSkRR[2], pelvis, pelvis.userData.worldOrigin);
+  const skirtRearL = makePivot('Rig_SkirtRear_L', pSkRL[0], pSkRL[1], pSkRL[2], pelvis, pelvis.userData.worldOrigin);
 
   const legR = makePivot('Rig_Leg_R', pHipR[0], pHipR[1], pHipR[2], pelvis, pelvis.userData.worldOrigin);
   const shinR = makePivot('Rig_Shin_R', pKneeR[0], pKneeR[1], pKneeR[2], legR, legR.userData.worldOrigin);
@@ -6477,13 +6481,13 @@ function buildProceduralKinematicRig(model, spec, opts = null) {
     pelvis, abdomen, torso, neck, head,
     clavicleR, armR, forearmR, handR,
     clavicleL, armL, forearmL, handL,
-    skirtFrontR, skirtFrontL, skirtSideR, skirtSideL,
+    skirtFrontR, skirtFrontL, skirtSideR, skirtSideL, skirtRearR, skirtRearL,
     legR, shinR, footR, legL, shinL, footL,
     allBones: [
       pelvis, abdomen, torso, neck, head,
       clavicleR, armR, forearmR, handR,
       clavicleL, armL, forearmL, handL,
-      skirtFrontR, skirtFrontL, skirtSideR, skirtSideL,
+      skirtFrontR, skirtFrontL, skirtSideR, skirtSideL, skirtRearR, skirtRearL,
       legR, shinR, footR, legL, shinL, footL
     ],
     rSign, lSign,
@@ -6532,6 +6536,8 @@ function buildProceduralKinematicRig(model, spec, opts = null) {
       targetGroup = isRight ? skirtFrontR : (isLeft ? skirtFrontL : pelvis);
     } else if (!isBellSkirtUnit && gc.y < 125.0 && n.includes('skirt_side') && !n.includes('hinge_frame')) {
       targetGroup = isRight ? skirtSideR : (isLeft ? skirtSideL : pelvis);
+    } else if (!isBellSkirtUnit && gc.y < 125.0 && n.includes('skirt_rear') && !n.includes('lobster') && !n.includes('spine') && !n.includes('bay')) {
+      targetGroup = isRight ? skirtRearR : (isLeft ? skirtRearL : pelvis);
     } else if (n.includes('abdomen') || n.includes('waist_ball') || n.includes('waist_cyl') || n.includes('waist_hydr') || n.includes('spine_column')) {
       targetGroup = abdomen;
     } else if (n.includes('pelvi') || n.includes('skirt') || n.includes('codpiece') || n.includes('crotch') || n.includes('v_emblem') || n.includes('v_plaque') || n.includes('waist') || n.includes('hip_axle')) {
@@ -6550,6 +6556,10 @@ function buildProceduralKinematicRig(model, spec, opts = null) {
       monoEyeTarget.push(mesh);
     }
     if (n.includes('rx78_stock_saber_') || n.includes('rx78_stock_rifle_') || n.includes('zaku_mg_') || n.includes('gouf_saber_') || n.includes('gouf_heat_saber') || n.includes('gouf_forearm_heat_rod') || n.includes('sazabi_rifle_')) {
+      if (n.includes('heat_rod') && !n.includes('emitter')) {
+        mesh.userData.isStaticHeatRodCable = true;
+        mesh.visible = false;
+      }
       rig.nativeRightWeaponMeshes.push(mesh);
     }
     if (n.includes('rx78_stock_shield_') || n.includes('zaku_hawk_') || n.includes('gouf_knight_shield') || n.includes('gouf_shield_') || n.includes('sazabi_shield_')) {
@@ -7005,10 +7015,10 @@ function buildSocketRigForUnit(model, spec, rig) {
   // - Zaku-II (ALL 3 left pauldron horns + right shield preserved): left rear-upper flank (-3.0, Y=156.5, Z=-12.2); right top-cowl (-7.0, Y=154.5, Z=-0.8)
   // - Rival Frame (ALL 3 left spikes + right curved tower shield preserved): left rear-upper flank (-1.5, Y=157.0, Z=-13.2); right subarm (-5.5, Y=156.5, Z=-0.8)
   const isRival = spec.id === 'rival_frame';
-  const shOutR = isSazabi ? 8.4 : (isGouf ? -9.0 : (isZaku ? -7.0 : (isRival ? -5.5 : 0.0)));
-  const shOutL = isSazabi ? 8.4 : (isGouf ? -9.0 : (isZaku ? -3.0 : (isRival ? -1.5 : 0.0)));
-  const shYR = isSazabi ? 151.5 : (isGouf ? 164.0 : (isZaku ? 154.5 : (isRival ? 156.5 : 148.0)));
-  const shYL = isSazabi ? 151.5 : (isGouf ? 164.0 : (isZaku ? 156.5 : (isRival ? 157.0 : 148.0)));
+  const shOutR = isSazabi ? 8.4 : (isGouf ? -9.0 : (isZaku ? -7.0 : (isRival ? -5.5 : 3.8)));
+  const shOutL = isSazabi ? 8.4 : (isGouf ? -9.0 : (isZaku ? -3.0 : (isRival ? -1.5 : 3.8)));
+  const shYR = isSazabi ? 151.5 : (isGouf ? 164.0 : (isZaku ? 154.5 : (isRival ? 156.5 : 149.2)));
+  const shYL = isSazabi ? 151.5 : (isGouf ? 164.0 : (isZaku ? 156.5 : (isRival ? 157.0 : 149.2)));
   const shZR = (isZaku || isRival) ? -0.8 : 0.0;
   const shZL = isZaku ? -12.2 : (isRival ? -13.2 : 0.0);
   const shR = new THREE.Group();
@@ -7689,10 +7699,12 @@ function setIsolatedZone(zoneKey) {
       const isAir = (stance === 'BoostJump');
       if (rig.footR) lerpRot(rig.footR, isAir ? 0.26 : Math.max(-0.72, Math.min(0.55, -(rig.pelvis.rotation.x + rig.legR.rotation.x + rig.shinR.rotation.x))), 0, isAir ? 0 : -(rig.pelvis.rotation.z + rig.legR.rotation.z), dampLimb);
       if (rig.footL) lerpRot(rig.footL, isAir ? 0.26 : Math.max(-0.72, Math.min(0.55, -(rig.pelvis.rotation.x + rig.legL.rotation.x + rig.shinL.rotation.x))), 0, isAir ? 0 : -(rig.pelvis.rotation.z + rig.legL.rotation.z), dampLimb);
-      if (rig.skirtFrontR) lerpRot(rig.skirtFrontR, isBellRig ? 0 : -Math.min(0.85, Math.max(0, -rig.legR.rotation.x) * 0.95 + 0.03), 0, 0, dampCore);
-      if (rig.skirtFrontL) lerpRot(rig.skirtFrontL, isBellRig ? 0 : -Math.min(0.85, Math.max(0, -rig.legL.rotation.x) * 0.95 + 0.03), 0, 0, dampCore);
-      if (rig.skirtSideR) lerpRot(rig.skirtSideR, 0, 0, isBellRig ? 0 : s * Math.min(0.35, Math.max(0, rig.legR.rotation.z * s) * 0.6), dampCore);
-      if (rig.skirtSideL) lerpRot(rig.skirtSideL, 0, 0, isBellRig ? 0 : -s * Math.min(0.35, Math.max(0, rig.legL.rotation.z * -s) * 0.6), dampCore);
+      if (rig.skirtFrontR) lerpRot(rig.skirtFrontR, isBellRig ? 0 : -Math.min(0.82, Math.max(0, -rig.legR.rotation.x) * 0.88 + 0.03), 0, 0, dampCore);
+      if (rig.skirtFrontL) lerpRot(rig.skirtFrontL, isBellRig ? 0 : -Math.min(0.82, Math.max(0, -rig.legL.rotation.x) * 0.88 + 0.03), 0, 0, dampCore);
+      if (rig.skirtSideR) lerpRot(rig.skirtSideR, 0, 0, isBellRig ? 0 : s * Math.min(0.36, Math.max(0, rig.legR.rotation.z * s) * 0.6 + Math.abs(rig.legR.rotation.x) * 0.14), dampCore);
+      if (rig.skirtSideL) lerpRot(rig.skirtSideL, 0, 0, isBellRig ? 0 : -s * Math.min(0.36, Math.max(0, rig.legL.rotation.z * -s) * 0.6 + Math.abs(rig.legL.rotation.x) * 0.14), dampCore);
+      if (rig.skirtRearR && rig.legR) lerpRot(rig.skirtRearR, isBellRig ? 0 : Math.min(0.82, Math.max(0, rig.legR.rotation.x) * 0.92 + 0.03), 0, 0, dampCore);
+      if (rig.skirtRearL && rig.legL) lerpRot(rig.skirtRearL, isBellRig ? 0 : Math.min(0.82, Math.max(0, rig.legL.rotation.x) * 0.92 + 0.03), 0, 0, dampCore);
     }
 
     // =========================================================================
@@ -8705,7 +8717,7 @@ function setIsolatedZone(zoneKey) {
       });
       if (socket && !socket.alwaysVisible) socket.adapterVis.visible = false;
       if (entry.slotGroup === 'aux_weapon' && state.kinematicRig?.nativeRightWeaponMeshes) {
-        state.kinematicRig.nativeRightWeaponMeshes.forEach(m => { m.visible = true; });
+        state.kinematicRig.nativeRightWeaponMeshes.forEach(m => { m.visible = !m.userData?.isStaticHeatRodCable; });
       }
       if (entry.slotGroup === 'aux_weapon') {
         const bpR = state.kinematicRig?.backpackSaberHilts?.r;
@@ -8719,7 +8731,7 @@ function setIsolatedZone(zoneKey) {
         if (!silent) state.weaponDrawAnim = null;
       }
       if (entry.slotGroup === 'aux_shield' && state.kinematicRig?.nativeLeftHoldMeshes) {
-        state.kinematicRig.nativeLeftHoldMeshes.forEach(m => { m.visible = true; });
+        state.kinematicRig.nativeLeftHoldMeshes.forEach(m => { m.visible = !m.userData?.isStaticHeatRodCable; });
       }
       if (entry.slotGroup === 'dorsal_pack' && state.kinematicRig?.nativeBackpackMeshes) {
         state.kinematicRig.nativeBackpackMeshes.forEach(m => { m.visible = true; });
@@ -9742,7 +9754,7 @@ function setIsolatedZone(zoneKey) {
       if (state.kinematicRig?.nativeRightWeaponMeshes) {
         state.kinematicRig.nativeRightWeaponMeshes.forEach(m => {
           m.userData.hiddenBySwap = hasAuxWeapon;
-          m.visible = !hasAuxWeapon;
+          m.visible = !hasAuxWeapon && !m.userData?.isStaticHeatRodCable;
         });
       }
       const hasDorsalPack = !!state.slotOccupancy.dorsal_pack && state.equippedPacks.has(state.slotOccupancy.dorsal_pack);
@@ -16414,11 +16426,14 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
     }
 
     function _hasGoufCustomAuxWeapon(ctxObj) {
+      if (ctxObj?.revertedToDefaultWeapon) return false;
       const sr = ctxObj?.socketRig || state.socketRig;
       const auxC = sr?.aux_weapon?.payloadContainer;
-      const hasAuxMesh = Boolean(auxC && auxC.visible && auxC.children && auxC.children.length > 0);
+      if (auxC && auxC.children && auxC.children.length > 0) {
+        return Boolean(auxC.visible);
+      }
       const occ = ctxObj?.slotOccupancy || state.slotOccupancy;
-      if (occ?.aux_weapon || hasAuxMesh) return true;
+      if (occ?.aux_weapon && (!auxC || auxC.visible !== false)) return true;
       const nativeRight = ctxObj?.kinematicRig?.nativeRightWeaponMeshes || state.kinematicRig?.nativeRightWeaponMeshes;
       if (Array.isArray(nativeRight)) {
         for (let i = 0; i < nativeRight.length; i++) {
@@ -16431,13 +16446,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
     function _restoreGoufStaticHeatRod() {
       if (!goufUniversalWhip) return;
       goufUniversalWhip.hiddenStaticMeshes.forEach(m => {
-        if (!m) return;
-        const ownerCtx = state.battleMode
-          ? battleEngine.combatants?.find(x => x.id === 'enemy_gouf')?.unitCtx
-          : (state.lineupMode ? state.lineupUnits?.find(x => x.id === 'enemy_gouf') : null);
-        if (!m.userData?.hiddenBySwap && !_hasGoufCustomAuxWeapon(ownerCtx)) {
-          m.visible = true;
-        }
+        if (m) m.visible = false; // Never restore rigid CAD snake; Verlet flexible whip handles all lashing
       });
       goufUniversalWhip.hiddenStaticMeshes.length = 0;
       goufUniversalWhip.active = false;
@@ -16553,15 +16562,9 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       const ctx = _resolveActiveGoufContext();
       if (!ctx) {
         if (goufUniversalWhip && (goufUniversalWhip.active || goufUniversalWhip.hiddenStaticMeshes.length > 0)) {
-          const ownerCtx = state.battleMode
-            ? battleEngine.combatants?.find(x => x.id === 'enemy_gouf')?.unitCtx
-            : (state.lineupMode ? state.lineupUnits?.find(x => x.id === 'enemy_gouf') : null);
-          const hasAuxOverride = _hasGoufCustomAuxWeapon(ownerCtx);
-          if (!hasAuxOverride) {
-            goufUniversalWhip.hiddenStaticMeshes.forEach(m => {
-              if (m && !m.userData?.hiddenBySwap) m.visible = true;
-            });
-          }
+          goufUniversalWhip.hiddenStaticMeshes.forEach(m => {
+            if (m) m.visible = false;
+          });
           goufUniversalWhip.hiddenStaticMeshes.length = 0;
           goufUniversalWhip.active = false;
           goufUniversalWhip.initialized = false;
@@ -16578,17 +16581,18 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       const n = whip.pos.length;
       const restSegLen = whip.restSegLen * scale;
 
-      // Ensure static frozen CAD cable/core meshes stay hidden while dynamic Verlet whip is active!
+      // Ensure static frozen CAD cable/core meshes stay permanently hidden while dynamic Verlet whip is active!
       if (whip.ownerKey !== ctx.key) {
-        whip.hiddenStaticMeshes.forEach(m => { m.visible = true; });
+        whip.hiddenStaticMeshes.forEach(m => { if (m) m.visible = false; });
         whip.hiddenStaticMeshes.length = 0;
         whip.ownerKey = ctx.key;
         whip.initialized = false;
       }
       ctx.chassisParts?.forEach(m => {
         const ln = (m.name || '').toLowerCase();
-        if (ln.includes('heat_rod') && !ln.includes('emitter') && m.visible) {
-          m.visible = false;
+        if (ln.includes('heat_rod') && !ln.includes('emitter')) {
+          m.userData.isStaticHeatRodCable = true;
+          if (m.visible) m.visible = false;
           if (!whip.hiddenStaticMeshes.includes(m)) whip.hiddenStaticMeshes.push(m);
         }
       });
@@ -17213,15 +17217,15 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       if (!target.brokenZones) target.brokenZones = new Set();
       if (!Array.isArray(u._battleBrokenMeshes)) u._battleBrokenMeshes = [];
       const hpPct = target.hp / Math.max(1, target.maxHp);
-      const thresholds = [0.76, 0.54, 0.34, 0.18];
+      const thresholds = [0.50, 0.30, 0.14];
       const allowedBreaks = thresholds.filter(th => hpPct <= th).length;
       if (target.brokenZones.size >= allowedBreaks) return;
 
-      // Priority order of breakable armor zones (Shield NEVER breaks here — governed by durable shieldHp pool!)
+      // Priority order of breakable cosmetic armor zones:
+      // NEVER shatter dorsal_pack (tas + dorsal laser bazookas), weapons, shields, or weaponized shoulder_pods mid-fight!
       const zoneOrder = [
         { key: 'waist_ordnance', label: 'WAIST POD SHATTERED!', nativeKey: 'nativeLowerPropellantMeshes', yOff: 96 },
         { key: 'shoulder_pods', label: 'SHOULDER ARMOR BLOWN OFF!', nativeKey: 'nativeShoulderShieldMeshes', yOff: 148 },
-        { key: 'dorsal_pack', label: 'DORSAL PACK DAMAGED!', nativeKey: null, yOff: 138 },
         { key: 'head_sensor', label: 'HEAD SENSOR CRUSHED!', nativeKey: 'nativeHeadHornMeshes', yOff: 170 },
         { key: 'chest_armor', label: 'CHEST ARMOR BREACHED!', nativeKey: 'nativeChestVentMeshes', yOff: 126 },
         { key: 'leg_thrusters', label: 'LEG THRUSTER DAMAGED!', nativeKey: null, yOff: 44 }
@@ -17230,6 +17234,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
 
       for (const z of zoneOrder) {
         if (target.brokenZones.has(z.key)) continue;
+        if (z.key === 'shoulder_pods' && (target.mods?.hasShoulderBazooka || target.mods?.hasShoulderBeams || target.mods?.hasShoulderAutocannon)) continue;
         if (z.key === 'shoulder_pods' && target.id === 'enemy_zaku' && !u.slotOccupancy?.shoulder_pods && (target.shieldHp ?? 1) > 0) continue;
         const hiddenNow = [];
         const sock = u.socketRig?.[z.key];
@@ -17687,12 +17692,24 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       const decay = dt * 2.8;
       Object.keys(za).forEach(k => { za[k] = Math.max(0, za[k] - decay); });
 
-      // Symmetrical 3D target elevation shared across ALL bilateral ordnance pods!
+      // Symmetrical 3D target elevation shared across ordnance pods:
+      // Artillery bazookas stay DEAD LEVEL HORIZONTAL on same-elevation engagements (zero downward droop!).
+      const rig = c.unitCtx?.kinematicRig;
+      const bodyLeanX = (c.bodyPitch || 0) + (rig?.pelvis?.rotation?.x || 0) + (rig?.torso?.rotation?.x || 0);
       let podElev = 0;
+      let artilleryElev = 0;
       if (target && target.alive) {
         const hD = Math.max(50, Math.hypot(target.x - c.x, target.z - c.z));
-        const dY = (target.y + 96 * (target.unitCtx?.heightScale || 1.0)) - (c.y + 132 * (c.unitCtx?.heightScale || 1.0));
+        const dY = (target.y + 96 * (target.unitCtx?.heightScale || 1.0)) - (c.y + 132 * (target.unitCtx?.heightScale || 1.0));
         podElev = Math.max(-0.48, Math.min(0.42, -Math.atan2(dY, hD)));
+        const altDiff = (target.y || 0) - (c.y || 0);
+        if (Math.abs(altDiff) < 38) {
+          artilleryElev = 0.0;
+        } else if (altDiff >= 38) {
+          artilleryElev = Math.max(-0.42, -Math.atan2(altDiff - 20, hD));
+        } else {
+          artilleryElev = Math.min(0.26, Math.atan2((-altDiff) - 24, hD) * 0.65);
+        }
       }
       const isAir = (c.aiState === 'AERIAL_SOAR' || c.aiState === 'BOOST_SKATE' || c.aiState === 'MELEE_RUSH');
       const isGuard = (c.aiState === 'SHIELD_GUARD' || c.shieldBlockAnimTimer > 0);
@@ -17721,24 +17738,32 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         chestCont.position.z = b._bOrigPos.z + za.chest_armor * 2.8;
       }
 
-      // 3. shoulder_pods (bilateral L + R): IDENTICAL symmetrical 3D aim pitch + synchronized hydraulic kickback!
+      // 3. shoulder_pods (bilateral L + R): horizon-stabilized level bazooka/cannon pitch (zero downward droop!) + hydraulic kickback!
+      const hasShGun = Boolean(c.mods.hasShoulderBazooka || c.mods.hasShoulderBeams || c.mods.hasShoulderAutocannon);
       [sr.shoulder_pods?.bilateralLeftContainer, sr.shoulder_pods?.bilateralRightContainer].forEach((cont, i) => {
         if (!cont || cont.children.length === 0) return;
         const b = saveBase(cont);
         const sideS = i === 0 ? 1 : -1;
         const kick = za.shoulder_pods;
-        cont.rotation.x = b._bOrigRot.x + podElev * 0.72 - kick * 0.24;
+        const armBoneX = i === 0 ? (rig?.armL?.rotation?.x || 0) : (rig?.armR?.rotation?.x || 0);
+        const pitchTarget = hasShGun
+          ? Math.max(-0.95, Math.min(0.45, -(bodyLeanX + armBoneX) + artilleryElev - kick * 0.14))
+          : (podElev * 0.55 - kick * 0.20);
+        cont.rotation.x = b._bOrigRot.x + pitchTarget;
         cont.rotation.z = b._bOrigRot.z + sideS * (isGuard && c.mods.hasShoulderShield ? 0.22 : kick * 0.08);
         cont.position.z = b._bOrigPos.z - kick * 4.2;
       });
 
-      // 4. dorsal_pack: symmetrical 3D siege-cannon elevation tracking + aero flare + launch recoil!
+      // 4. dorsal_pack: over-shoulder laser bazooka stays DEAD LEVEL HORIZONTAL vs horizon (compensates spine lean, ZERO nunduk!)
       const dorsalCont = sr.dorsal_pack?.payloadContainer;
       if (dorsalCont && dorsalCont.children.length > 0) {
         const b = saveBase(dorsalCont);
-        const airTilt = isAir ? 0.14 + Math.sin(elapsed * 6.0 + c.idx) * 0.03 : 0.0;
-        const aimTilt = c.mods.hasDorsalArtillery ? podElev * 0.65 : 0.0;
-        dorsalCont.rotation.x = b._bOrigRot.x + airTilt + aimTilt - za.dorsal_pack * 0.16;
+        if (c.mods.hasDorsalArtillery) {
+          dorsalCont.rotation.x = b._bOrigRot.x + Math.max(-0.78, Math.min(0.22, -bodyLeanX + artilleryElev - za.dorsal_pack * 0.08));
+        } else {
+          const airTilt = isAir ? (0.10 + Math.sin(elapsed * 6.0 + c.idx) * 0.025) : 0.0;
+          dorsalCont.rotation.x = b._bOrigRot.x + airTilt - za.dorsal_pack * 0.14;
+        }
         dorsalCont.position.z = b._bOrigPos.z - za.dorsal_pack * 4.8;
       }
 
@@ -20680,8 +20705,13 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
           rig.legR.rotation.x = Math.max(-0.58, rig.legR.rotation.x);
           rig.legL.rotation.x = Math.max(-0.58, rig.legL.rotation.x);
         }
-        if (rig.skirtFrontR && rig.legR) rig.skirtFrontR.rotation.set(isBellUnit ? 0 : -Math.min(0.92, Math.max(0, -rig.legR.rotation.x) * 0.95 + 0.03), 0, 0, 'XYZ');
-        if (rig.skirtFrontL && rig.legL) rig.skirtFrontL.rotation.set(isBellUnit ? 0 : -Math.min(0.92, Math.max(0, -rig.legL.rotation.x) * 0.95 + 0.03), 0, 0, 'XYZ');
+        const s = rig.rSign || -1;
+        if (rig.skirtFrontR && rig.legR) rig.skirtFrontR.rotation.set(isBellUnit ? 0 : -Math.min(0.88, Math.max(0, -rig.legR.rotation.x) * 0.88 + 0.03), 0, 0, 'XYZ');
+        if (rig.skirtFrontL && rig.legL) rig.skirtFrontL.rotation.set(isBellUnit ? 0 : -Math.min(0.88, Math.max(0, -rig.legL.rotation.x) * 0.88 + 0.03), 0, 0, 'XYZ');
+        if (rig.skirtSideR && rig.legR) rig.skirtSideR.rotation.set(0, 0, isBellUnit ? 0 : s * Math.min(0.42, Math.max(0, rig.legR.rotation.z * s) * 0.55 + Math.abs(rig.legR.rotation.x) * 0.14), 'XYZ');
+        if (rig.skirtSideL && rig.legL) rig.skirtSideL.rotation.set(0, 0, isBellUnit ? 0 : -s * Math.min(0.42, Math.max(0, rig.legL.rotation.z * -s) * 0.55 + Math.abs(rig.legL.rotation.x) * 0.14), 'XYZ');
+        if (rig.skirtRearR && rig.legR) rig.skirtRearR.rotation.set(isBellUnit ? 0 : Math.min(0.88, Math.max(0, rig.legR.rotation.x) * 0.92 + 0.03), 0, 0, 'XYZ');
+        if (rig.skirtRearL && rig.legL) rig.skirtRearL.rotation.set(isBellUnit ? 0 : Math.min(0.88, Math.max(0, rig.legL.rotation.x) * 0.92 + 0.03), 0, 0, 'XYZ');
         this._applyHangarFloorClamp(rig);
 
         if (moving) {
@@ -21109,10 +21139,12 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       }
       const gW = c.y <= 14.0 ? 1.0 : Math.max(0.0, 1.0 - (c.y - 14.0) / 28.0);
       applyTamaniFootRollPostPass(c, rig, gW);
-      if (rig.skirtFrontR && rig.legR) rig.skirtFrontR.rotation.set(isBellSkirtSuits ? 0 : -Math.min(0.92, Math.max(0, -rig.legR.rotation.x) * 0.95 + 0.03), 0, 0, 'XYZ');
-      if (rig.skirtFrontL && rig.legL) rig.skirtFrontL.rotation.set(isBellSkirtSuits ? 0 : -Math.min(0.92, Math.max(0, -rig.legL.rotation.x) * 0.95 + 0.03), 0, 0, 'XYZ');
-      if (rig.skirtSideR && rig.legR) rig.skirtSideR.rotation.set(0, 0, isBellSkirtSuits ? 0 : s * Math.min(0.42, Math.max(0, rig.legR.rotation.z * s) * 0.55 + Math.abs(rig.legR.rotation.x) * 0.12), 'XYZ');
-      if (rig.skirtSideL && rig.legL) rig.skirtSideL.rotation.set(0, 0, isBellSkirtSuits ? 0 : -s * Math.min(0.42, Math.max(0, rig.legL.rotation.z * -s) * 0.55 + Math.abs(rig.legL.rotation.x) * 0.12), 'XYZ');
+      if (rig.skirtFrontR && rig.legR) rig.skirtFrontR.rotation.set(isBellSkirtSuits ? 0 : -Math.min(0.88, Math.max(0, -rig.legR.rotation.x) * 0.88 + 0.03), 0, 0, 'XYZ');
+      if (rig.skirtFrontL && rig.legL) rig.skirtFrontL.rotation.set(isBellSkirtSuits ? 0 : -Math.min(0.88, Math.max(0, -rig.legL.rotation.x) * 0.88 + 0.03), 0, 0, 'XYZ');
+      if (rig.skirtSideR && rig.legR) rig.skirtSideR.rotation.set(0, 0, isBellSkirtSuits ? 0 : s * Math.min(0.42, Math.max(0, rig.legR.rotation.z * s) * 0.55 + Math.abs(rig.legR.rotation.x) * 0.14), 'XYZ');
+      if (rig.skirtSideL && rig.legL) rig.skirtSideL.rotation.set(0, 0, isBellSkirtSuits ? 0 : -s * Math.min(0.42, Math.max(0, rig.legL.rotation.z * -s) * 0.55 + Math.abs(rig.legL.rotation.x) * 0.14), 'XYZ');
+      if (rig.skirtRearR && rig.legR) rig.skirtRearR.rotation.set(isBellSkirtSuits ? 0 : Math.min(0.88, Math.max(0, rig.legR.rotation.x) * 0.92 + 0.03), 0, 0, 'XYZ');
+      if (rig.skirtRearL && rig.legL) rig.skirtRearL.rotation.set(isBellSkirtSuits ? 0 : Math.min(0.88, Math.max(0, rig.legL.rotation.x) * 0.92 + 0.03), 0, 0, 'XYZ');
     }
 
     function _updateCombatantAI(c, dt, elapsed) {
@@ -22089,7 +22121,8 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         if (mb.phase === 'charge') {
           if (!tgt || !tgt.alive) { mb.active = false; mb.mesh.visible = false; mb.orb.visible = false; continue; }
           if (!mb.fireDir) mb.fireDir = new THREE.Vector3(0, 0, 1);
-          const tgtPos = _bV2.set(tgt.x, tgt.y + 96 * tgt.unitCtx.heightScale, tgt.z);
+          const aimH = (mb.originZone === 'dorsal_pack' || mb.originZone === 'shoulder_pods') ? 136 : 96;
+          const tgtPos = _bV2.set(tgt.x, tgt.y + aimH * tgt.unitCtx.heightScale, tgt.z);
           mb.fireDir.subVectors(tgtPos, beamOrigin);
           if (mb.fireDir.lengthSq() < 1e-4) mb.fireDir.set(Math.sin(att.yaw), 0, Math.cos(att.yaw));
           else mb.fireDir.normalize();
@@ -22649,10 +22682,20 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
     function _revertCombatantToDefaultWeapon(c) {
       if (!c || !c.unitCtx) return;
       const u = c.unitCtx, rig = u.kinematicRig;
+      u.revertedToDefaultWeapon = true;
       const auxCont = u.socketRig?.aux_weapon?.payloadContainer;
       if (auxCont) auxCont.visible = false;
       const isStockSaber = !!rig?.nativeRightWeaponMeshes?.some(m => (m.name || '').toLowerCase().includes('rx78_stock_saber_'));
-      rig?.nativeRightWeaponMeshes?.forEach(m => { if (m) m.visible = true; });
+      rig?.nativeRightWeaponMeshes?.forEach(m => {
+        if (!m) return;
+        m.userData.hiddenBySwap = false;
+        const ln = (m.name || '').toLowerCase();
+        const isStaticRod = Boolean(m.userData?.isStaticHeatRodCable || (ln.includes('heat_rod') && !ln.includes('emitter')));
+        m.visible = !isStaticRod;
+      });
+      if (c.id === 'enemy_gouf' && typeof _setupGoufDynamicHeatRod === 'function') {
+        _setupGoufDynamicHeatRod(c);
+      }
       if (rig?.backpackSaberHilts?.r) {
         const hasDorsal = Boolean(u.socketRig?.dorsal_pack?.payloadContainer?.visible && u.socketRig.dorsal_pack.payloadContainer.children.length > 0);
         rig.backpackSaberHilts.r.visible = !isStockSaber && !hasDorsal;
@@ -22850,11 +22893,18 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         u._battleBrokenMeshes.forEach(m => { if (m) m.visible = true; });
         u._battleBrokenMeshes.length = 0;
       }
+      u.revertedToDefaultWeapon = false;
       const auxCont = u.socketRig?.aux_weapon?.payloadContainer;
       if (auxCont) auxCont.visible = true;
       const hasAuxWep = Boolean(auxCont && auxCont.children.length > 0);
       if (Array.isArray(u.kinematicRig?.nativeRightWeaponMeshes)) {
-        u.kinematicRig.nativeRightWeaponMeshes.forEach(m => { if (m) m.visible = !hasAuxWep; });
+        u.kinematicRig.nativeRightWeaponMeshes.forEach(m => {
+          if (!m) return;
+          m.userData.hiddenBySwap = hasAuxWep;
+          const ln = (m.name || '').toLowerCase();
+          const isStaticRod = Boolean(m.userData?.isStaticHeatRodCable || (ln.includes('heat_rod') && !ln.includes('emitter')));
+          m.visible = !hasAuxWep && !isStaticRod;
+        });
       }
       if (typeof _clearThrownHandRockets === 'function') _clearThrownHandRockets();
       // Guarantee core stock backpack is ALWAYS visible whenever no modular dorsal_pack is mounted!
