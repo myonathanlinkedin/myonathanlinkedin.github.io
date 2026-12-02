@@ -19890,65 +19890,65 @@ const _SOLDIER_RUN = {
   lElb: [64, 66, 68, 66, 64, 62, 62, 63, 64, 66, 68, 66, 64, 62, 62, 63, 64]
 };
 
-function _buildSoldierIdleClip(s, restY) {
-  // Vertically symmetric Heroic Standby: zero torso/pelvis twist so head, blue center vents/cockpit & V-crotch align cleanly!
-  const t = [0.0, 0.35, 0.70, 1.05, 1.40, 1.75, 2.10, 2.45, 2.80];
-  const vR = [42, 43, 44, 43, 42, 41, 40, 41, 42], vL = [50, 51, 52, 51, 50, 49, 48, 49, 50];
-  return new THREE.AnimationClip('Idle_Sentinel', 2.80, [
-    _makePelvisPosTrack(restY, t, [
-      [0.0, -2.6, 0.0], [0.0, -2.9, 0.0], [0.0, -3.2, 0.0], [0.0, -2.9, 0.0],
-      [0.0, -2.6, 0.0], [0.0, -2.3, 0.0], [0.0, -2.1, 0.0], [0.0, -2.3, 0.0], [0.0, -2.6, 0.0]
-    ]),
-    _makeBoneQuatTrack('Rig_Pelvis', t, [
-      [0.02, 0.0, 0.0], [0.025, 0.0, 0.0], [0.03, 0.0, 0.0], [0.025, 0.0, 0.0],
-      [0.02, 0.0, 0.0], [0.015, 0.0, 0.0], [0.01, 0.0, 0.0], [0.015, 0.0, 0.0], [0.02, 0.0, 0.0]
-    ], true, s),
-    _makeBoneQuatTrack('Rig_Abdomen', t, [
-      [0.01, 0.0, 0.0], [0.015, 0.0, 0.0], [0.02, 0.0, 0.0], [0.015, 0.0, 0.0],
-      [0.01, 0.0, 0.0], [0.008, 0.0, 0.0], [0.005, 0.0, 0.0], [0.008, 0.0, 0.0], [0.01, 0.0, 0.0]
-    ], true, s),
-    _makeBoneQuatTrack('Rig_Torso', t, [
-      [0.01, 0.0, 0.0], [0.018, 0.0, 0.0], [0.025, 0.0, 0.0], [0.018, 0.0, 0.0],
-      [0.01, 0.0, 0.0], [0.005, 0.0, 0.0], [0.00, 0.0, 0.0], [0.005, 0.0, 0.0], [0.01, 0.0, 0.0]
-    ], true, s),
-    _makeBoneQuatTrack('Rig_Neck', t, [
-      [-0.01, 0.0, 0.0], [-0.015, 0.0, 0.0], [-0.02, 0.0, 0.0], [-0.015, 0.0, 0.0],
-      [-0.01, 0.0, 0.0], [-0.005, 0.0, 0.0], [0.0, 0.0, 0.0], [-0.005, 0.0, 0.0], [-0.01, 0.0, 0.0]
-    ], true, s),
-    _makeBoneQuatTrack('Rig_Head', t, [
-      [-0.01, 0.0, 0.0], [-0.015, 0.0, 0.0], [-0.02, 0.0, 0.0], [-0.015, 0.0, 0.0],
-      [-0.01, 0.0, 0.0], [-0.005, 0.0, 0.0], [0.0, 0.0, 0.0], [-0.005, 0.0, 0.0], [-0.01, 0.0, 0.0]
-    ], true, s),
-    ..._makeISBArmTracks('R', s, t,
-      [-12, -11, -10, -11, -12, -13, -14, -13, -12],
-      [12, 13, 14, 13, 12, 11, 10, 11, 12],
-      [-10, -9, -8, -9, -10, -11, -12, -11, -10],
-      vR,
-      [-12, -11, -10, -11, -12, -13, -14, -13, -12],
-      [18, 19, 20, 19, 18, 17, 16, 17, 18]
-    ),
-    ..._makeISBArmTracks('L', s, t,
-      [10, 11, 12, 11, 10, 9, 8, 9, 10],
-      [14, 15, 16, 15, 14, 13, 12, 13, 14],
-      [16, 17, 18, 17, 16, 15, 14, 15, 16],
-      vL,
-      [0, 1, 2, 1, 0, -1, -2, -1, 0],
-      [10, 11, 12, 11, 10, 9, 8, 9, 10]
-    ),
-    _makeBoneQuatTrack('Rig_Leg_R', t, [
-      [-0.10, 0.0, s * 0.02], [-0.11, 0.0, s * 0.02], [-0.12, 0.0, s * 0.02], [-0.11, 0.0, s * 0.02],
-      [-0.10, 0.0, s * 0.02], [-0.09, 0.0, s * 0.02], [-0.08, 0.0, s * 0.02], [-0.09, 0.0, s * 0.02], [-0.10, 0.0, s * 0.02]
-    ], true, s),
-    _makeBoneQuatTrack('Rig_Shin_R', t, [[0.22, 0, 0], [0.24, 0, 0], [0.26, 0, 0], [0.24, 0, 0], [0.22, 0, 0], [0.20, 0, 0], [0.18, 0, 0], [0.20, 0, 0], [0.22, 0, 0]], true, s),
-    _makeBoneQuatTrack('Rig_Foot_R', t, [[-0.14, 0, 0], [-0.15, 0, 0], [-0.17, 0, 0], [-0.15, 0, 0], [-0.14, 0, 0], [-0.12, 0, 0], [-0.11, 0, 0], [-0.12, 0, 0], [-0.14, 0, 0]], true, s),
-    _makeBoneQuatTrack('Rig_Leg_L', t, [
-      [-0.10, 0.0, -s * 0.02], [-0.11, 0.0, -s * 0.02], [-0.12, 0.0, -s * 0.02], [-0.11, 0.0, -s * 0.02],
-      [-0.10, 0.0, -s * 0.02], [-0.09, 0.0, -s * 0.02], [-0.08, 0.0, -s * 0.02], [-0.09, 0.0, -s * 0.02], [-0.10, 0.0, -s * 0.02]
-    ], true, s),
-    _makeBoneQuatTrack('Rig_Shin_L', t, [[0.22, 0, 0], [0.24, 0, 0], [0.26, 0, 0], [0.24, 0, 0], [0.22, 0, 0], [0.20, 0, 0], [0.18, 0, 0], [0.20, 0, 0], [0.22, 0, 0]], true, s),
-    _makeBoneQuatTrack('Rig_Foot_L', t, [[-0.14, 0, 0], [-0.15, 0, 0], [-0.17, 0, 0], [-0.15, 0, 0], [-0.14, 0, 0], [-0.12, 0, 0], [-0.11, 0, 0], [-0.12, 0, 0], [-0.14, 0, 0]], true, s)
-  ]);
-}
+    function _buildSoldierIdleClip(s, restY) {
+      // Vertically symmetric Heroic Standby: zero torso/pelvis twist so head, blue center vents/cockpit & V-crotch align cleanly!
+      const t = [0.0, 0.35, 0.70, 1.05, 1.40, 1.75, 2.10, 2.45, 2.80];
+      const vR = [42, 43, 44, 43, 42, 41, 40, 41, 42], vL = [50, 51, 52, 51, 50, 49, 48, 49, 50];
+      return new THREE.AnimationClip('Idle_Sentinel', 2.80, [
+        _makePelvisPosTrack(restY, t, [
+          [0.0, -2.6, 0.0], [0.0, -2.9, 0.0], [0.0, -3.2, 0.0], [0.0, -2.9, 0.0],
+          [0.0, -2.6, 0.0], [0.0, -2.3, 0.0], [0.0, -2.1, 0.0], [0.0, -2.3, 0.0], [0.0, -2.6, 0.0]
+        ]),
+        _makeBoneQuatTrack('Rig_Pelvis', t, [
+          [0.02, 0.0, 0.0], [0.025, 0.0, 0.0], [0.03, 0.0, 0.0], [0.025, 0.0, 0.0],
+          [0.02, 0.0, 0.0], [0.015, 0.0, 0.0], [0.01, 0.0, 0.0], [0.015, 0.0, 0.0], [0.02, 0.0, 0.0]
+        ], true, s),
+        _makeBoneQuatTrack('Rig_Abdomen', t, [
+          [0.01, 0.0, 0.0], [0.015, 0.0, 0.0], [0.02, 0.0, 0.0], [0.015, 0.0, 0.0],
+          [0.01, 0.0, 0.0], [0.008, 0.0, 0.0], [0.005, 0.0, 0.0], [0.008, 0.0, 0.0], [0.01, 0.0, 0.0]
+        ], true, s),
+        _makeBoneQuatTrack('Rig_Torso', t, [
+          [0.01, 0.0, 0.0], [0.018, 0.0, 0.0], [0.025, 0.0, 0.0], [0.018, 0.0, 0.0],
+          [0.01, 0.0, 0.0], [0.005, 0.0, 0.0], [0.00, 0.0, 0.0], [0.005, 0.0, 0.0], [0.01, 0.0, 0.0]
+        ], true, s),
+        _makeBoneQuatTrack('Rig_Neck', t, [
+          [-0.01, 0.0, 0.0], [-0.015, 0.0, 0.0], [-0.02, 0.0, 0.0], [-0.015, 0.0, 0.0],
+          [-0.01, 0.0, 0.0], [-0.005, 0.0, 0.0], [0.0, 0.0, 0.0], [-0.005, 0.0, 0.0], [-0.01, 0.0, 0.0]
+        ], true, s),
+        _makeBoneQuatTrack('Rig_Head', t, [
+          [-0.01, 0.0, 0.0], [-0.015, 0.0, 0.0], [-0.02, 0.0, 0.0], [-0.015, 0.0, 0.0],
+          [-0.01, 0.0, 0.0], [-0.005, 0.0, 0.0], [0.0, 0.0, 0.0], [-0.005, 0.0, 0.0], [-0.01, 0.0, 0.0]
+        ], true, s),
+        ..._makeISBArmTracks('R', s, t,
+          [-12, -11, -10, -11, -12, -13, -14, -13, -12],
+          [12, 13, 14, 13, 12, 11, 10, 11, 12],
+          [-10, -9, -8, -9, -10, -11, -12, -11, -10],
+          vR,
+          [-12, -11, -10, -11, -12, -13, -14, -13, -12],
+          [18, 19, 20, 19, 18, 17, 16, 17, 18]
+        ),
+        ..._makeISBArmTracks('L', s, t,
+          [10, 11, 12, 11, 10, 9, 8, 9, 10],
+          [14, 15, 16, 15, 14, 13, 12, 13, 14],
+          [16, 17, 18, 17, 16, 15, 14, 15, 16],
+          vL,
+          [0, 1, 2, 1, 0, -1, -2, -1, 0],
+          [10, 11, 12, 11, 10, 9, 8, 9, 10]
+        ),
+        _makeBoneQuatTrack('Rig_Leg_R', t, [
+          [-0.10, 0.0, s * 0.02], [-0.11, 0.0, s * 0.02], [-0.12, 0.0, s * 0.02], [-0.11, 0.0, s * 0.02],
+          [-0.10, 0.0, s * 0.02], [-0.09, 0.0, s * 0.02], [-0.08, 0.0, s * 0.02], [-0.09, 0.0, s * 0.02], [-0.10, 0.0, s * 0.02]
+        ], true, s),
+        _makeBoneQuatTrack('Rig_Shin_R', t, [[0.22,0,0],[0.24,0,0],[0.26,0,0],[0.24,0,0],[0.22,0,0],[0.20,0,0],[0.18,0,0],[0.20,0,0],[0.22,0,0]], true, s),
+        _makeBoneQuatTrack('Rig_Foot_R', t, [[-0.14,0,0],[-0.15,0,0],[-0.17,0,0],[-0.15,0,0],[-0.14,0,0],[-0.12,0,0],[-0.11,0,0],[-0.12,0,0],[-0.14,0,0]], true, s),
+        _makeBoneQuatTrack('Rig_Leg_L', t, [
+          [-0.10, 0.0, -s * 0.02], [-0.11, 0.0, -s * 0.02], [-0.12, 0.0, -s * 0.02], [-0.11, 0.0, -s * 0.02],
+          [-0.10, 0.0, -s * 0.02], [-0.09, 0.0, -s * 0.02], [-0.08, 0.0, -s * 0.02], [-0.09, 0.0, -s * 0.02], [-0.10, 0.0, -s * 0.02]
+        ], true, s),
+        _makeBoneQuatTrack('Rig_Shin_L', t, [[0.22,0,0],[0.24,0,0],[0.26,0,0],[0.24,0,0],[0.22,0,0],[0.20,0,0],[0.18,0,0],[0.20,0,0],[0.22,0,0]], true, s),
+        _makeBoneQuatTrack('Rig_Foot_L', t, [[-0.14,0,0],[-0.15,0,0],[-0.17,0,0],[-0.15,0,0],[-0.14,0,0],[-0.12,0,0],[-0.11,0,0],[-0.12,0,0],[-0.14,0,0]], true, s)
+      ]);
+    }
 
 function _buildSoldierGaitClip(clipName, d, s, restY, isRun) {
   const N = 16, t = [], pelXYZ = [], pelR = [], abdR = [], torR = [], neckR = [], headR = [];
@@ -22766,14 +22766,23 @@ window.__mixamoCatalog = {
 
       const grp = new THREE.Group();
       grp.position.copy(startPos);
+      let rearExhaustZ = -14 * hs;
       if (auxCont && auxCont.children.length > 0) {
         const clone = auxCont.clone(true);
         auxCont.updateWorldMatrix(true, false);
         auxCont.getWorldScale(_bScale);
         clone.visible = true;
         clone.position.set(0, 0, 0);
-        clone.rotation.set(Math.PI * 0.5, 0, 0);
+        // All aux weapon GLBs have their barrel along local +Z and top along +Y — keep [0, 0, 0] for level horizontal flight!
+        clone.rotation.set(0, 0, 0);
         clone.scale.copy(_bScale);
+        clone.updateMatrixWorld(true);
+        const wBox = new THREE.Box3().setFromObject(clone);
+        if (!wBox.isEmpty()) {
+          const wCenter = wBox.getCenter(new THREE.Vector3());
+          clone.position.sub(wCenter);
+          rearExhaustZ = wBox.min.z - wCenter.z - 4 * hs;
+        }
         grp.add(clone);
       } else {
         const fb = new THREE.Mesh(new THREE.ConeGeometry(5, 42, 8), new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xfde047, emissiveIntensity: 3.0 }));
@@ -22781,27 +22790,30 @@ window.__mixamoCatalog = {
         grp.add(fb);
       }
       const flame = new THREE.Mesh(_thrFlameGeo, _thrFlameMat);
-      flame.position.set(0, 0, -14 * hs);
+      flame.position.set(0, 0, rearExhaustZ);
       grp.add(flame);
       const aura = new THREE.Mesh(_thrGlowSphereGeo, _thrGlowSphereMat);
-      aura.position.set(0, 0, -6 * hs);
+      aura.position.set(0, 0, rearExhaustZ * 0.45);
       grp.add(aura);
       const pl = new THREE.PointLight(0xfde047, 32, 340, 1.4);
-      pl.position.set(0, 0, -10 * hs);
+      pl.position.set(0, 0, rearExhaustZ * 0.7);
       grp.add(pl);
       vfxGroup.add(grp);
 
       if (auxCont) auxCont.visible = false;
 
+      const rawTgtY = target ? (target.y + 104 * (target.unitCtx?.heightScale || 1)) : startPos.y;
+      const tgtY = (Math.abs(rawTgtY - startPos.y) < 38 * hs) ? startPos.y : rawTgtY;
       const tgtPos = target
-        ? new THREE.Vector3(target.x, target.y + 92 * (target.unitCtx?.heightScale || 1), target.z)
-        : new THREE.Vector3(c.x + Math.sin(c.yaw) * 450, c.y + 92, c.z + Math.cos(c.yaw) * 450);
+        ? new THREE.Vector3(target.x, tgtY, target.z)
+        : new THREE.Vector3(c.x + Math.sin(c.yaw) * 450, startPos.y, c.z + Math.cos(c.yaw) * 450);
       const dir = tgtPos.clone().sub(startPos).normalize();
-      dir.y += 0.24;
-      dir.normalize();
+
+      grp.up.set(0, 1, 0);
+      grp.lookAt(_bV1.copy(startPos).add(dir));
 
       _thrownHandRockets.push({
-        grp, pos: startPos.clone(), vel: dir.multiplyScalar(820),
+        grp, pos: startPos.clone(), vel: dir.multiplyScalar(820), launchY: startPos.y,
         attackerIdx: c.idx, targetIdx: target ? target.idx : -1,
         age: 0, maxAge: 2.6, dmg: 2400, impact: 64, trailAcc: 0
       });
@@ -22819,18 +22831,19 @@ window.__mixamoCatalog = {
         r.age += dt;
         const tgt = r.targetIdx >= 0 ? battleEngine.combatants?.[r.targetIdx] : null;
         if (tgt && tgt.alive) {
-          const tgtP = _bV2.set(tgt.x, tgt.y + 92 * (tgt.unitCtx?.heightScale || 1), tgt.z);
+          const tgtBaseY = tgt.y + 104 * (tgt.unitCtx?.heightScale || 1);
+          const aimY = (Math.abs(tgtBaseY - r.launchY) < 38) ? r.launchY : tgtBaseY;
+          const tgtP = _bV2.set(tgt.x, aimY, tgt.z);
           const toTgt = _bV3.subVectors(tgtP, r.pos);
           const dTgt = toTgt.length();
           if (dTgt > 1) {
             toTgt.multiplyScalar(840 / dTgt);
             r.vel.lerp(toTgt, Math.min(1, dt * 6.5));
           }
-        } else {
-          r.vel.y -= 180 * dt;
         }
         r.pos.addScaledVector(r.vel, dt);
         r.grp.position.copy(r.pos);
+        r.grp.up.set(0, 1, 0);
         r.grp.lookAt(_bV1.copy(r.pos).add(r.vel));
 
         r.trailAcc += dt;
