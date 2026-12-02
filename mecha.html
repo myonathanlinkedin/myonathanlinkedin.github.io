@@ -3106,7 +3106,7 @@ gap: 7px;
 /* Battle Audio Mixer Popover & Hide-HUD Pure Cinema Mode */
 .battle-audio-popover {
   position: fixed;
-  bottom: 64px;
+  bottom: 144px;
   left: 50%;
   transform: translateX(-50%) translateY(8px);
   z-index: 56;
@@ -3170,6 +3170,37 @@ gap: 7px;
   border-color: rgba(56, 189, 248, 0.65);
   background: rgba(14, 165, 233, 0.22);
   color: #e0f2fe;
+}
+.bam-track-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+.bam-track-btn {
+  font-family: var(--font-mono);
+  font-size: 8.2px;
+  font-weight: 700;
+  padding: 5px 6px;
+  border-radius: 5px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(15, 23, 42, 0.85);
+  color: #cbd5e1;
+  cursor: pointer;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: all 0.14s ease;
+}
+.bam-track-btn:hover {
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #f8fafc;
+}
+.bam-track-btn.active {
+  border-color: rgba(56, 189, 248, 0.85);
+  background: rgba(14, 165, 233, 0.26);
+  color: #e0f2fe;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
 }
 .bam-row {
   display: flex;
@@ -3376,13 +3407,19 @@ overflow: hidden;
 text-overflow: ellipsis;
 }
 
+.battle-ctrl-btn#btn-battle-track,
+.battle-ctrl-btn#btn-battle-rematch,
+.battle-ctrl-btn#btn-battle-rematch-unique {
+grid-column: span 2;
+}
+
 .battle-ctrl-btn.exit {
 grid-column: 1 / -1;
 }
 
-/* Position Audio Mixer & Battle Toasts cleanly ABOVE the 3-row dock with ZERO overlap! */
+/* Position Audio Mixer & Battle Toasts cleanly ABOVE the mobile dock with ZERO overlap! */
 .battle-audio-popover {
-bottom: 112px;
+bottom: 176px;
 width: calc(100vw - 16px);
 }
 
@@ -3958,6 +3995,7 @@ grid-template-columns: 1fr;
         <button id="btn-mixer-next-track" class="bam-mini-btn" title="Switch War BGM Track">⏭ TRACK</button>
         <button id="btn-mixer-close" class="panel-close-x" title="Close Audio Mixer" aria-label="Close Audio Mixer">✕</button>
       </div>
+      <div id="bam-track-list" class="bam-track-list" role="group" aria-label="Battle Music Tracks"></div>
       <div class="bam-row">
         <button id="btn-mixer-bgm-toggle" class="bam-toggle active" title="Toggle Background Music">BGM ON</button>
         <input id="slider-battle-bgm" class="bam-slider" type="range" min="0" max="100" value="78" aria-label="BGM Volume" />
@@ -3976,8 +4014,9 @@ grid-template-columns: 1fr;
       <button id="btn-battle-nofly" class="battle-ctrl-btn" title="No-Fly Mode: Force all units to fight strictly on the ground during Battle Royale">🚫 NO FLY</button>
       <button id="btn-battle-slowmo" class="battle-ctrl-btn" title="Toggle 0.25x Bullet-Time Slow Motion (60fps Free Camera)">⏱️ SLOW-MO 0.25×</button>
       <button id="btn-battle-autocam" class="battle-ctrl-btn active" title="Toggle Dynamic Cinematic Action Camera Director">🎥 AUTO-CAM</button>
-      <button id="btn-battle-audio-mixer" class="battle-ctrl-btn" title="Open BGM & SFX Volume / Mute Mixer Toolbar">🎛️ AUDIO</button>
-      <button id="btn-battle-bgm" class="battle-ctrl-btn active" title="Quick Toggle AAA Orchestral Battle War BGM">🎵 WAR BGM</button>
+      <button id="btn-battle-audio-mixer" class="battle-ctrl-btn" title="Open BGM Track Picker & Volume Mixer Toolbar">🎛️ AUDIO</button>
+      <button id="btn-battle-bgm" class="battle-ctrl-btn active" title="Toggle Battle Background Music ON/OFF">🔊 BGM ON</button>
+      <button id="btn-battle-track" class="battle-ctrl-btn" title="Switch Battle Background Music Track">🎶 War Symphony</button>
       <button id="btn-battle-rec" class="battle-ctrl-btn rec" title="Record Compressed MPEG-4 (.mp4) Full Presentation (3D + All HUD Panels + BGM & SFX Audio, Hotkey: R)">⏺ REC MP4</button>
       <button id="btn-battle-rec-screen" class="battle-ctrl-btn" title="Record Compressed MPEG-4 (.mp4) Pure 3D Canvas Only + Audio (No HUD Panels)">🎬 3D MP4</button>
       <button id="btn-battle-hide-hud" class="battle-ctrl-btn" title="Hide All Battle HUD Panels for Pure Cinema View (Hotkey: H)">👁️ HIDE HUD</button>
@@ -7645,26 +7684,26 @@ function setIsolatedZone(zoneKey) {
         lerpRot(rig.shinL, Math.max(0.18, Math.sin(ang + Math.PI - 0.42) * 1.08 + 0.22), 0, 0, dampLimb);
         handRx = 0.14;
       } else if (stance === 'PatrolMarch') {
-        // 🦿 Upright Heavy Armored March: Level hips, relaxed outward-cleared arms, decisive straight-track stride
-        const ph = (t * 0.92) % 1.0;
+        // 🦿 Natural Everyday Walk: Upright torso, relaxed arms hanging down along sides, proportional straight-track stride
+        const ph = (t * 0.94) % 1.0;
         const ang = ph * Math.PI * 2;
         const stride = Math.sin(ang);
-        const swingFast = Math.sin(ang + 0.16 * Math.sin(ang));
-        const doubleDrop = -Math.abs(Math.sin(ang)) * 1.4 - 1.2;
-        const torLag = Math.sin(ang - 0.25);
+        const swingFast = Math.sin(ang + 0.14 * Math.sin(ang));
+        const doubleDrop = -Math.abs(Math.sin(ang)) * 1.1 - 0.8;
+        const torLag = Math.sin(ang - 0.22);
         lerpPosY(rig.pelvis, doubleDrop, dampLimb);
-        lerpRot(rig.pelvis, 0.01, -s * stride * 0.035, 0, dampLimb);
-        lerpRot(rig.torso, 0.01, s * torLag * 0.055, 0, dampSpine);
-        lerpRot(rig.head, -0.01, -s * (torLag - stride) * 0.035, 0, dampSpine);
-        lerpRot(rig.armR, -0.04 + torLag * 0.22, s * 0.14, s * 0.20, dampLimb);
-        lerpRot(rig.forearmR, -0.52 + Math.max(0, -torLag) * 0.14, s * 0.10, 0, dampLimb);
-        lerpRot(rig.armL, -0.04 - torLag * 0.20, -s * 0.22, -s * 0.24, dampLimb);
-        lerpRot(rig.forearmL, -0.54 + Math.max(0, torLag) * 0.14, -s * 0.12, 0, dampLimb);
-        lerpRot(rig.legR, -swingFast * 0.34 - 0.04, 0, s * 0.015, dampLimb);
-        lerpRot(rig.shinR, Math.max(0.10, Math.sin(ang - 0.35) * 0.56 + 0.14), 0, 0, dampLimb);
-        lerpRot(rig.legL, swingFast * 0.34 - 0.04, 0, -s * 0.015, dampLimb);
-        lerpRot(rig.shinL, Math.max(0.10, Math.sin(ang + Math.PI - 0.35) * 0.56 + 0.14), 0, 0, dampLimb);
-        handRx = 0.10;
+        lerpRot(rig.pelvis, 0.01, -s * stride * 0.03, 0, dampLimb);
+        lerpRot(rig.torso, 0.01, s * torLag * 0.045, 0, dampSpine);
+        lerpRot(rig.head, -0.01, -s * (torLag - stride) * 0.025, 0, dampSpine);
+        lerpRot(rig.armR, -0.02 + torLag * 0.18, 0, s * 0.12, dampLimb);
+        lerpRot(rig.forearmR, -0.24 + Math.max(0, -torLag) * 0.08, 0, 0, dampLimb);
+        lerpRot(rig.armL, -0.02 - torLag * 0.18, 0, -s * 0.12, dampLimb);
+        lerpRot(rig.forearmL, -0.24 + Math.max(0, torLag) * 0.08, 0, 0, dampLimb);
+        lerpRot(rig.legR, -swingFast * 0.28 - 0.03, 0, s * 0.012, dampLimb);
+        lerpRot(rig.shinR, Math.max(0.08, Math.sin(ang - 0.35) * 0.44 + 0.10), 0, 0, dampLimb);
+        lerpRot(rig.legL, swingFast * 0.28 - 0.03, 0, -s * 0.012, dampLimb);
+        lerpRot(rig.shinL, Math.max(0.08, Math.sin(ang + Math.PI - 0.35) * 0.44 + 0.10), 0, 0, dampLimb);
+        handRx = 0.04;
       } else {
         // ⚓ Sentinel (Vertically Aligned Heroic Standby): Zero twist between head, center vents & V-crotch!
         lerpPosY(rig.pelvis, -2.2 + br * 0.45, dampCore);
@@ -8300,12 +8339,16 @@ function setIsolatedZone(zoneKey) {
       let cursorX = 0;
       units.forEach((u, i) => {
         if (i > 0) cursorX += gap;
-        u.holder.position.set(cursorX - u.minX, 0, 0);
+        if (u.holder) {
+          u.holder.visible = true;
+          u.holder.rotation.set(0, 0, 0);
+          u.holder.position.set(cursorX - u.minX, 0, 0);
+        }
         cursorX += u.width;
       });
       const totalW = cursorX;
       const halfW = totalW * 0.5;
-      units.forEach(u => { u.holder.position.x -= halfW; });
+      units.forEach(u => { if (u.holder) u.holder.position.x -= halfW; });
       return totalW;
     }
 
@@ -11603,48 +11646,33 @@ function setIsolatedZone(zoneKey) {
 
         this.tracks = [
           {
-            name: 'Orbital Sortie (UC Battle Theme)', shortName: 'Orbital Sortie', bpm: 138,
+            name: 'Neon Mecha 80s Breakbeat (DailySounds)', shortName: 'Mecha Beat',
+            audioUrl: './assets/audio/mecha_anime_breakbeat.mp3', bpm: 94,
             bass: [38, 34, 36, 33, 34, 31, 33, 33],
             chords: [
               [50, 57, 62, 65], [46, 53, 58, 62], [48, 55, 60, 64], [45, 52, 57, 60],
-              [46, 53, 58, 62], [43, 50, 55, 58], [45, 52, 57, 61], [45, 52, 57, 61]
             ],
-            lead: [
-              74, 0, 74, 77, 81, 0, 79, 77, 74, 0, 72, 74, 77, 0, 76, 0,
-              74, 0, 77, 81, 86, 0, 84, 81, 79, 0, 77, 76, 77, 0, 81, 0,
-              82, 0, 81, 79, 77, 0, 74, 77, 79, 0, 77, 76, 74, 0, 72, 0,
-              73, 0, 76, 79, 81, 0, 85, 81, 86, 0, 85, 81, 79, 76, 73, 0
-            ],
+            lead: [74, 0, 74, 77, 81, 0, 79, 77, 74, 0, 72, 74, 77, 0, 76, 0],
             intensity: 'heroic_battle'
           },
           {
-            name: 'Zero-G Intercept (High-Mobility Combat)', shortName: 'Zero-G Combat', bpm: 146,
+            name: 'Orbital Iron Fortress Siege (DailySounds)', shortName: 'Iron Siege',
+            audioUrl: './assets/audio/mecha_iron_siege.mp3', bpm: 102,
             bass: [40, 36, 38, 35, 36, 33, 35, 35],
             chords: [
               [52, 59, 64, 67], [48, 55, 60, 64], [50, 57, 62, 66], [47, 54, 59, 62],
-              [48, 55, 60, 64], [45, 52, 57, 60], [47, 54, 59, 63], [47, 54, 59, 63]
             ],
-            lead: [
-              76, 79, 83, 0, 83, 81, 79, 76, 79, 81, 83, 0, 86, 0, 83, 0,
-              84, 83, 79, 0, 79, 76, 74, 76, 78, 81, 86, 0, 83, 0, 78, 0,
-              76, 79, 84, 0, 83, 81, 79, 76, 81, 84, 88, 0, 86, 84, 81, 0,
-              83, 0, 83, 81, 79, 78, 76, 78, 79, 83, 87, 0, 88, 0, 83, 0
-            ],
+            lead: [76, 79, 83, 0, 83, 81, 79, 76, 79, 81, 83, 0, 86, 0, 83, 0],
             intensity: 'cyber_combat'
           },
           {
-            name: 'Catapult Launch Deck (Tactical Pulse)', shortName: 'Launch Deck', bpm: 116,
+            name: 'Kinetic Piano Breakbeat Blitz (DailySounds)', shortName: 'Kinetic Blitz',
+            audioUrl: './assets/audio/mecha_kinetic_blitz.mp3', bpm: 124,
             bass: [36, 36, 32, 32, 29, 29, 31, 31],
             chords: [
-              [48, 55, 60, 63], [48, 55, 60, 63], [44, 51, 56, 60], [44, 51, 56, 60],
-              [41, 48, 53, 56], [41, 48, 53, 56], [43, 50, 55, 59], [43, 50, 55, 59]
+              [48, 55, 60, 63], [44, 51, 56, 60], [41, 48, 53, 56], [43, 50, 55, 59],
             ],
-            lead: [
-              72, 0, 0, 75, 79, 0, 75, 0, 72, 0, 74, 75, 79, 0, 0, 0,
-              80, 0, 0, 79, 75, 0, 72, 0, 75, 0, 79, 80, 84, 0, 0, 0,
-              77, 0, 0, 75, 72, 0, 68, 0, 72, 0, 75, 77, 80, 0, 0, 0,
-              79, 0, 77, 74, 71, 0, 74, 0, 79, 0, 83, 0, 86, 0, 79, 0
-            ],
+            lead: [72, 0, 0, 75, 79, 0, 75, 0, 72, 0, 74, 75, 79, 0, 0, 0],
             intensity: 'hangar_pulse'
           }
         ];
@@ -11704,6 +11732,22 @@ function setIsolatedZone(zoneKey) {
 
         const work = async () => {
           const tr = this.tracks[idx];
+          if (tr && tr.audioUrl && typeof fetch === 'function') {
+            try {
+              const res = await fetch(tr.audioUrl);
+              if (res.ok) {
+                const ab = await res.arrayBuffer();
+                const targetCtx = this.ctx || new (window.AudioContext || window.webkitAudioContext)();
+                if (targetCtx && typeof targetCtx.decodeAudioData === 'function') {
+                  const decoded = await targetCtx.decodeAudioData(ab);
+                  if (decoded) {
+                    this.cachedBuffers[idx] = decoded;
+                    return decoded;
+                  }
+                }
+              }
+            } catch (_) { }
+          }
           const sr = 44100;
           const totalBars = tr.chords.length;
           const totalSteps = totalBars * 16;
@@ -11828,11 +11872,12 @@ function setIsolatedZone(zoneKey) {
       }
 
       async start() {
+        const epoch = (this._playEpoch = (this._playEpoch || 0) + 1);
         this._initCtx();
         if (!this.ctx) return;
         if (this.ctx.state === 'suspended') await this.ctx.resume().catch(() => { });
         const buf = await this._renderTrackBuffer(this.trackIndex);
-        if (!buf) return;
+        if (!buf || epoch !== this._playEpoch) return;
         this._stopSource();
         const src = this.ctx.createBufferSource();
         src.buffer = buf; src.loop = true; src.connect(this.masterGain); src.start(0);
@@ -11847,14 +11892,29 @@ function setIsolatedZone(zoneKey) {
         }
       }
 
-      stop() { this._stopSource(); this.isPlaying = false; this._updateUi(); }
+      stop() {
+        this._playEpoch = (this._playEpoch || 0) + 1;
+        this._stopSource();
+        this.isPlaying = false;
+        this._updateUi();
+      }
 
       async toggle() {
         if (this.isPlaying) { this.userMuted = true; this.stop(); showToast('🔇 Battle BGM Muted'); }
         else { this.userMuted = false; await this.start(); }
       }
 
-      async nextTrack() { this.trackIndex = (this.trackIndex + 1) % this.tracks.length; this.userMuted = false; await this.start(); }
+      async selectTrack(idx, userPicked = true) {
+        if (!Array.isArray(this.tracks) || !this.tracks.length) return;
+        const n = this.tracks.length;
+        this.trackIndex = ((Number(idx) || 0) % n + n) % n;
+        if (userPicked) this._userSelectedTrack = true;
+        this.userMuted = false;
+        this._updateUi();
+        await this.start();
+      }
+
+      async nextTrack() { return this.selectTrack((this.trackIndex + 1) % this.tracks.length, true); }
 
       _updateUi() {
         if (this.toggleBtn) {
@@ -11864,7 +11924,7 @@ function setIsolatedZone(zoneKey) {
         if (this.trackBtn) {
           const isMobile = window.innerWidth <= 640;
           const track = this.tracks[this.trackIndex];
-          const mobileLabels = ['Sortie', 'Zero-G', 'Launch'];
+          const mobileLabels = ['War', 'Beat', 'Iron', 'Blitz'];
           const shortWord = isMobile ? (mobileLabels[this.trackIndex] || track.shortName.split(' ')[0]) : track.shortName;
           this.trackBtn.textContent = `🎵 ${shortWord}`;
           this.trackBtn.title = `Switch Mecha Battle Track (Current: ${track.name})`;
@@ -12189,9 +12249,10 @@ function setIsolatedZone(zoneKey) {
 
       const WAR_TRACK = {
         id: 'aaa_orbital_war_symphony',
-        name: 'Orbital War Symphony (AAA Cinema)',
+        name: 'War Symphony (Strings & War Drums)',
         shortName: 'War Symphony',
-        bpm: 136,
+        audioUrl: './assets/audio/mecha_war_symphony.mp3',
+        bpm: 148,
         isAAAWar: true
       };
 
@@ -12484,17 +12545,34 @@ function setIsolatedZone(zoneKey) {
         return cleanBuf;
       }
 
-      // Hook into battleAudio._renderTrackBuffer so Track #0 uses our AAA War Symphony!
+      // Hook into battleAudio._renderTrackBuffer so Track #0 loads DailySounds War Symphony MP3 cleanly (offline fallback supported)!
       const origRender = battleAudio._renderTrackBuffer.bind(battleAudio);
       battleAudio._renderTrackBuffer = async function (idx) {
         const tr = this.tracks[idx];
         if (tr && tr.isAAAWar) {
           if (this.cachedBuffers[idx]) return this.cachedBuffers[idx];
           if (this.renderPromises[idx]) return this.renderPromises[idx];
-          this.renderPromises[idx] = _renderAAAWarSymphonyBuffer().then(buf => {
+          this.renderPromises[idx] = (async () => {
+            if (tr.audioUrl && typeof fetch === 'function') {
+              try {
+                const res = await fetch(tr.audioUrl);
+                if (res.ok) {
+                  const ab = await res.arrayBuffer();
+                  const targetCtx = this.ctx || new (window.AudioContext || window.webkitAudioContext)();
+                  if (targetCtx && typeof targetCtx.decodeAudioData === 'function') {
+                    const decoded = await targetCtx.decodeAudioData(ab);
+                    if (decoded) {
+                      this.cachedBuffers[idx] = decoded;
+                      return decoded;
+                    }
+                  }
+                }
+              } catch (_) { }
+            }
+            const buf = await _renderAAAWarSymphonyBuffer();
             this.cachedBuffers[idx] = buf;
             return buf;
-          });
+          })();
           return this.renderPromises[idx];
         }
         return origRender(idx);
@@ -12537,6 +12615,29 @@ function setIsolatedZone(zoneKey) {
         }
       };
 
+      const _renderMixerTrackList = () => {
+        const listEl = document.getElementById('bam-track-list');
+        if (!listEl || !Array.isArray(battleAudio.tracks)) return;
+        if (!listEl._boundTrackClicks) {
+          listEl._boundTrackClicks = true;
+          listEl.addEventListener('click', (ev) => {
+            const btn = ev.target?.closest?.('.bam-track-btn');
+            if (!btn) return;
+            const idx = Number(btn.dataset.trackIdx);
+            if (Number.isFinite(idx)) battleAudio.selectTrack?.(idx, true);
+          });
+        }
+        if (listEl.children.length !== battleAudio.tracks.length) {
+          listEl.innerHTML = battleAudio.tracks.map((tr, i) => (
+            `<button type="button" class="bam-track-btn" data-track-idx="${i}" title="${tr.name} (${tr.bpm} BPM)">${i + 1}. ${tr.shortName}</button>`
+          )).join('');
+        }
+        listEl.querySelectorAll('.bam-track-btn').forEach((btn) => {
+          const idx = Number(btn.dataset.trackIdx);
+          btn.classList.toggle('active', idx === battleAudio.trackIndex && battleAudio.isPlaying);
+        });
+      };
+
       const _syncMixerUi = () => {
         const bBtn = document.getElementById('btn-mixer-bgm-toggle');
         const sBtn = document.getElementById('btn-mixer-sfx-toggle');
@@ -12558,6 +12659,7 @@ function setIsolatedZone(zoneKey) {
         if (bVal) bVal.textContent = `${Math.round(battleAudio.bgmVolume * 100)}%`;
         if (sVal) sVal.textContent = `${Math.round(battleAudio.sfxVolume * 100)}%`;
         if (trLbl) trLbl.textContent = battleAudio.tracks?.[battleAudio.trackIndex]?.shortName || 'War Symphony';
+        _renderMixerTrackList();
       };
 
       battleAudio.setBgmVolume = function (normVal) {
@@ -12587,23 +12689,39 @@ function setIsolatedZone(zoneKey) {
         _syncMixerUi();
       };
 
+      const origStop = battleAudio.stop.bind(battleAudio);
+      battleAudio.stop = function () {
+        origStop();
+        _applyMixerGains();
+        _syncMixerUi();
+      };
+
       battleAudio.startBattleWarBGM = async function () {
         if (this.userMuted) { _applyMixerGains(); _syncMixerUi(); return; }
-        const warIdx = this.tracks.findIndex(t => t.isAAAWar);
-        if (warIdx >= 0) this.trackIndex = warIdx;
+        if (!this._userSelectedTrack) {
+          const warIdx = this.tracks.findIndex(t => t.isAAAWar);
+          if (warIdx >= 0) this.trackIndex = warIdx;
+        }
         await this.start();
         _applyMixerGains();
         _syncMixerUi();
       };
 
-      // Sync Battle Cinema Bar BGM button & Mixer Popover with battleAudio UI state
+      // Sync Battle Cinema Bar BGM/Track buttons & Mixer Popover with battleAudio UI state
       const origUpdateUi = battleAudio._updateUi.bind(battleAudio);
       battleAudio._updateUi = function () {
         origUpdateUi();
+        const tr = this.tracks?.[this.trackIndex];
         const btn = document.getElementById('btn-battle-bgm');
         if (btn) {
           btn.classList.toggle('active', this.isPlaying);
-          btn.textContent = this.isPlaying ? '🎵 WAR BGM' : '🔇 BGM OFF';
+          btn.textContent = this.isPlaying ? '🔊 BGM ON' : '🔇 BGM OFF';
+        }
+        const trBtn = document.getElementById('btn-battle-track');
+        if (trBtn && tr) {
+          trBtn.classList.toggle('active', this.isPlaying);
+          trBtn.textContent = `🎶 ${tr.shortName}`;
+          trBtn.title = `Switch Music (${this.trackIndex + 1}/${this.tracks.length}: ${tr.name})`;
         }
         _syncMixerUi();
       };
@@ -14253,6 +14371,206 @@ const ribbonMat = new THREE.ShaderMaterial({
   depthWrite: false,
   side: THREE.DoubleSide
 });
+// Volumetric Multi-Layer Domain-Warped FBM Supersonic Rocket Exhaust (Long Flame + Mach Diamonds + Radial Throat Glow)
+function _makeCurvedPlumeGeo(topR, botR, len, radSeg = 32, hSeg = 34) {
+  const g = new THREE.CylinderGeometry(topR, botR, len, radSeg, hSeg, true);
+  const pos = g.attributes.position;
+  for (let k = 0; k < pos.count; k++) {
+    const x = pos.getX(k);
+    const y = pos.getY(k);
+    const z = pos.getZ(k);
+    const d = Math.max(0, Math.min(1, (len * 0.5 - y) / len)); // 0 at nozzle -> 1 at flame tip
+    // Natural nozzle bell flare near d=0.14 followed by long aerodynamic supersonic plume taper
+    const bellSwell = Math.sin(Math.min(1, d / 0.24) * Math.PI) * 0.18 * (1.0 - d);
+    const spearTaper = Math.pow(Math.max(0.0, 1.0 - d), 0.72);
+    const rScale = Math.max(0.015, spearTaper + bellSwell);
+    pos.setXYZ(k, x * rScale, y - len * 0.5, z * rScale);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
+const _sharedPlumeOuterGeo = _makeCurvedPlumeGeo(4.85, 0.08, 104, 32, 34);
+const _sharedPlumeCoreGeo = _makeCurvedPlumeGeo(2.85, 0.04, 82, 26, 28);
+const _sharedPlumeThroatGeo = _makeCurvedPlumeGeo(5.1, 2.2, 16, 24, 8);
+
+const _GLSL_NOISE_3D = `
+  float hash31(vec3 p) {
+    p = fract(p * 0.1031);
+    p += dot(p, p.yzx + 33.33);
+    return fract((p.x + p.y) * p.z);
+  }
+  float vnoise3(vec3 p) {
+    vec3 i = floor(p);
+    vec3 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float n000 = hash31(i + vec3(0,0,0));
+    float n100 = hash31(i + vec3(1,0,0));
+    float n010 = hash31(i + vec3(0,1,0));
+    float n110 = hash31(i + vec3(1,1,0));
+    float n001 = hash31(i + vec3(0,0,1));
+    float n101 = hash31(i + vec3(1,0,1));
+    float n011 = hash31(i + vec3(0,1,1));
+    float n111 = hash31(i + vec3(1,1,1));
+    float nx00 = mix(n000, n100, f.x);
+    float nx10 = mix(n010, n110, f.x);
+    float nx01 = mix(n001, n101, f.x);
+    float nx11 = mix(n011, n111, f.x);
+    return mix(mix(nx00, nx10, f.y), mix(nx01, nx11, f.y), f.z);
+  }
+  float fbm3(vec3 p) {
+    float v = 0.0;
+    float a = 0.54;
+    for (int k = 0; k < 4; k++) {
+      v += a * vnoise3(p);
+      p = p * 2.07 + vec3(17.1, 31.7, 11.3);
+      a *= 0.48;
+    }
+    return v;
+  }
+`;
+
+function _makeThrusterPlumeMat(colRgb, mode, seedVal = 0.0) {
+  // mode: 0 = outer turbulent plasma mantle (NormalBlending), 1 = inner Mach diamond spine (Additive), 2 = nozzle throat soft afterglow
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+      uThrottle: { value: 1.0 },
+      uSeed: { value: seedVal },
+      uMode: { value: mode },
+      uColor: { value: new THREE.Vector3(colRgb[0], colRgb[1], colRgb[2]) }
+    },
+    vertexShader: `
+      uniform float uTime;
+      uniform float uThrottle;
+      uniform float uSeed;
+      uniform float uMode;
+      varying vec2 vUv;
+      varying vec3 vNormalW;
+      varying vec3 vViewPos;
+      ${_GLSL_NOISE_3D}
+      void main() {
+        vUv = uv;
+        float d = clamp(1.0 - uv.y, 0.0, 1.0);
+        float angle = uv.x * 6.2831853;
+        vec3 cyl = vec3(cos(angle) * 1.4, sin(angle) * 1.4, d * 4.2 - uTime * 9.5 + uSeed);
+        float turb = (vnoise3(cyl * 1.35) - 0.48) * 2.0;
+        float whipX = sin(d * 8.5 - uTime * 22.0 + uSeed) * 1.35;
+        float whipZ = cos(d * 7.5 - uTime * 19.0 + uSeed * 1.6) * 1.35;
+        float amp = (uMode > 1.5 ? 0.25 : (uMode > 0.5 ? 0.65 : 1.65)) * pow(d, 0.8) * (0.68 + 0.45 * uThrottle);
+        vec3 displaced = position + normal * (turb * 0.95 + sin(d * 24.0 - uTime * 36.0 + angle * 2.0) * 0.25) * amp;
+        displaced.x += whipX * pow(d, 1.25) * (0.6 + 0.35 * uThrottle);
+        displaced.z += whipZ * pow(d, 1.25) * (0.6 + 0.35 * uThrottle);
+        vec4 mvPos = modelViewMatrix * vec4(displaced, 1.0);
+        vViewPos = -mvPos.xyz;
+        vNormalW = normalize(normalMatrix * normal);
+        gl_Position = projectionMatrix * mvPos;
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform float uThrottle;
+      uniform float uSeed;
+      uniform float uMode;
+      uniform vec3 uColor;
+      varying vec2 vUv;
+      varying vec3 vNormalW;
+      varying vec3 vViewPos;
+      ${_GLSL_NOISE_3D}
+      void main() {
+        float d = clamp(1.0 - vUv.y, 0.0, 1.0);
+        vec3 nrm = normalize(vNormalW);
+        vec3 vdir = normalize(vViewPos);
+        float facing = clamp(abs(dot(nrm, vdir)), 0.0, 1.0);
+
+        // Seamless 3D cylindrical domain-warped FBM (zero UV seam line!)
+        float angle = vUv.x * 6.2831853;
+        vec3 ring = vec3(cos(angle) * 1.6, sin(angle) * 1.6, uSeed * 0.7);
+        vec3 flowPos = vec3(ring.xy * (1.25 + d * 1.1), d * 5.8 - uTime * 11.5 + uSeed);
+        float warp = fbm3(flowPos * 0.85 + vec3(0.0, 0.0, -uTime * 3.0));
+        float plasma = fbm3(flowPos * 1.45 + vec3(warp * 2.1, -warp * 1.8, -uTime * 5.5));
+        float fineLick = fbm3(flowPos * 3.1 + vec3(plasma * 2.4, warp * 1.6, -uTime * 8.0));
+
+        // 5 pulsing supersonic Mach shock diamonds along exhaust spine
+        float machWave = pow(max(0.0, sin(d * 31.416 - uTime * 26.0 + warp * 1.4 + uSeed)), 4.5);
+        float machMask = smoothstep(0.04, 0.16, d) * smoothstep(0.92, 0.22, d);
+        float machDiamond = machWave * machMask;
+
+        float nozzleBlend = smoothstep(0.0, 0.08, d);
+        float throatGlow = smoothstep(0.26, 0.0, d);
+
+        if (uMode > 1.5) {
+          // Soft internal nozzle throat heat haze (no hard white disk!)
+          float rimSoft = pow(facing, 1.8);
+          float glowFade = pow(max(0.0, 1.0 - d), 1.4) * smoothstep(0.0, 0.12, d);
+          vec3 tCol = mix(uColor * 1.2, vec3(1.0, 0.92, 0.72), 0.55 + warp * 0.25);
+          float a = rimSoft * glowFade * (0.48 + 0.25 * plasma);
+          if (a < 0.015) discard;
+          gl_FragColor = vec4(tCol, a);
+        } else if (uMode > 0.5) {
+          // Layer 2: Blazing Inner Mach-Diamond Ion Spine (Additive)
+          float rimCore = pow(facing, 1.05);
+          float spineLen = pow(max(0.0, 1.0 - d), 1.12);
+          float ridge = smoothstep(0.28, 0.78, plasma * 0.65 + fineLick * 0.35 + machDiamond * 0.7);
+          vec3 coreWhite = vec3(1.0, 0.97, 0.88);
+          vec3 hotAccent = mix(uColor * 1.3, coreWhite, 0.65);
+          vec3 col = mix(uColor * 1.15, hotAccent, clamp(throatGlow * 0.65 + machDiamond * 0.95 + facing * 0.35, 0.0, 1.0));
+          float alpha = rimCore * spineLen * nozzleBlend * (0.34 + machDiamond * 1.15 + ridge * 0.42) * (0.72 + 0.38 * uThrottle);
+          if (alpha < 0.018) discard;
+          gl_FragColor = vec4(col * 1.5, min(1.0, alpha));
+        } else {
+          // Layer 1: Outer Domain-Warped Turbulent Plasma Flame Mantle (NormalBlending for rich high-contrast fire!)
+          float rimOuter = pow(facing, 1.18);
+          float flameBody = plasma * 0.62 + fineLick * 0.38;
+          // Progressively erode outer silhouette into dancing torn flame tongues toward the tail
+          float tongueCutoff = smoothstep(0.14 + d * 0.54, 0.46 + d * 0.42, flameBody + (1.0 - d) * 0.48);
+          float longFade = pow(max(0.0, 1.0 - d), 0.74) * tongueCutoff;
+
+          vec3 colNozzle = mix(uColor, vec3(1.0, 0.88, 0.52), 0.62);
+          vec3 colMid = clamp(uColor * vec3(1.18, 0.95, 1.06), 0.0, 1.0);
+          vec3 colHotFil = clamp(mix(uColor, vec3(1.0, 0.72, 0.25), 0.35), 0.0, 1.0);
+          vec3 colEmberTip = clamp(uColor * vec3(0.38, 0.18, 0.72), 0.0, 1.0);
+
+          vec3 col = mix(colEmberTip, colMid, smoothstep(0.95, 0.28, d));
+          col = mix(col, colHotFil, smoothstep(0.45, 0.85, fineLick) * 0.52);
+          col = mix(col, colNozzle, clamp(throatGlow * 0.75 + machDiamond * 0.55, 0.0, 1.0));
+          col = mix(col, vec3(1.0, 0.96, 0.84), pow(facing, 2.5) * 0.32 * (1.0 - d) * flameBody);
+
+          float alpha = clamp(rimOuter * longFade * nozzleBlend * (0.85 + 0.35 * fineLick) * (0.75 + 0.35 * uThrottle), 0.0, 0.96);
+          if (alpha < 0.02) discard;
+          gl_FragColor = vec4(col, alpha);
+        }
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    blending: mode === 0 ? THREE.NormalBlending : THREE.AdditiveBlending,
+    side: THREE.DoubleSide
+  });
+}
+
+function _createJetPlumeAssembly(colRgb, seedBase = 1.0) {
+  const outerMat = _makeThrusterPlumeMat(colRgb, 0, seedBase);
+  const coreMat = _makeThrusterPlumeMat(colRgb, 1, seedBase + 4.3);
+  const throatMat = _makeThrusterPlumeMat(colRgb, 2, seedBase + 8.7);
+  const buildNozzle = () => {
+    const grp = new THREE.Group();
+    grp.rotation.order = 'YXZ';
+    const outer = new THREE.Mesh(_sharedPlumeOuterGeo, outerMat);
+    outer.renderOrder = 2;
+    const core = new THREE.Mesh(_sharedPlumeCoreGeo, coreMat);
+    core.renderOrder = 3;
+    const throat = new THREE.Mesh(_sharedPlumeThroatGeo, throatMat);
+    throat.position.y = 1.8;
+    throat.renderOrder = 4;
+    grp.add(outer, core, throat);
+    grp.visible = false;
+    return grp;
+  };
+  return { left: buildNozzle(), right: buildNozzle(), outerMat, coreMat, throatMat };
+}
+window.__createMechaJetPlumeAssembly = _createJetPlumeAssembly;
+
 function _initBattleVFXPool() {
   const vfxGroup = new THREE.Group();
   vfxGroup.name = 'battleVFXGroup';
@@ -14590,9 +14908,6 @@ function _initBattleVFXPool() {
   vfxGroup.add(coreFlashSphere);
   const coreFlash = { active: false, age: 0, dur: 0.18, maxRad: 18, light: coreLight, sphere: coreFlashSphere };
 
-  // 11. AMBAC Boost Jet Plumes (4 units x 2 cones) + Twin Anime Thruster Contrail Ribbons (4 units x 2 ribbons!)
-  const plumeGeo = new THREE.ConeGeometry(6.2, 34, 10, 1, true);
-  plumeGeo.translate(0, -17, 0);
   const CONTRAIL_PTS = 28;
   const makeContrailRibbon = (colRgb) => {
     const rGeo = new THREE.BufferGeometry();
@@ -14659,20 +14974,11 @@ function _initBattleVFXPool() {
   ];
   for (let i = 0; i < 4; i++) {
     const col = contrailPalette[i % contrailPalette.length];
-    const mat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color(col[0], col[1], col[2]),
-      transparent: true,
-      opacity: 0.82,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      side: THREE.DoubleSide
-    });
-    const pL = new THREE.Mesh(plumeGeo, mat);
-    const pR = new THREE.Mesh(plumeGeo, mat);
-    pL.visible = false; pR.visible = false;
-    vfxGroup.add(pL, pR);
+    const asm = _createJetPlumeAssembly(col, (i + 1) * 3.7);
+    vfxGroup.add(asm.left, asm.right);
     jetPlumes.push({
-      left: pL, right: pR, mat,
+      left: asm.left, right: asm.right,
+      outerMat: asm.outerMat, coreMat: asm.coreMat, throatMat: asm.throatMat,
       ribbonL: makeContrailRibbon(col),
       ribbonR: makeContrailRibbon(col)
     });
@@ -19186,7 +19492,7 @@ function _pushHemisphereQuat(vals, q, i, prev) {
  * Synthesizes 4 synchronized smooth QuaternionKeyframeTracks for a full 4-link human arm
  * (`Rig_Clavicle`, `Rig_Arm`, `Rig_Forearm` [STRICT 1-DoF], `Rig_Hand`) using ISB Y-X-Y' biomechanics!
  */
-function _makeISBArmTracks(sideKey, s, times, planeDeg, elevDeg, axialDeg, elbowDeg, pronDeg, ulnarDeg) {
+function _makeISBArmTracks(sideKey, s, times, planeDeg, elevDeg, axialDeg, elbowDeg, pronDeg, ulnarDeg, abductDeg = null) {
   const isR = (sideKey === 'R');
   const suf = isR ? 'R' : 'L';
   const armSideSign = isR ? s : -s; // RX-78/Zeon: R = -1, L = +1
@@ -19199,6 +19505,7 @@ function _makeISBArmTracks(sideKey, s, times, planeDeg, elevDeg, axialDeg, elbow
     const pl = planeDeg[i];
     const el = Math.max(-25, Math.min(155, elevDeg[i]));
     const ax = axialDeg[i];
+    const ab = abductDeg ? abductDeg[i] : 0;
     const fl = Math.max(10, Math.min(115, elbowDeg[i]));
     const pr = Math.max(-75, Math.min(75, pronDeg ? pronDeg[i] : 0));
     const ul = Math.max(-18, Math.min(48, ulnarDeg ? ulnarDeg[i] : 12));
@@ -19210,11 +19517,19 @@ function _makeISBArmTracks(sideKey, s, times, planeDeg, elevDeg, axialDeg, elbow
     _isbQ1.setFromEuler(eTmp);
     _pushHemisphereQuat(vClav, _isbQ1, i, pClav);
 
-    // 2. ISB Y-X-Y' Glenohumeral Shoulder: Ry(plane) * Rx(-elev) * Ry(axial)
-    _isbQ1.setFromAxisAngle(_isbAxisY, mir * pl * _isbDeg);
+    // 2. ISB Y-X-Y' Glenohumeral Shoulder (+ optional resting side clearance Rz):
+    //    Rz(outAbduct) * Ry(plane) * Rx(-elev) * Ry(axial)
+    _isbQ1.setFromAxisAngle(_isbAxisZ, armSideSign * ab * _isbDeg);
+    if (pl) {
+      _isbQ2.setFromAxisAngle(_isbAxisY, mir * pl * _isbDeg);
+      _isbQ1.multiply(_isbQ2);
+    }
     _isbQ2.setFromAxisAngle(_isbAxisX, -el * _isbDeg);
-    _isbQ3.setFromAxisAngle(_isbAxisY, mir * ax * _isbDeg);
-    _isbQ1.multiply(_isbQ2).multiply(_isbQ3);
+    _isbQ1.multiply(_isbQ2);
+    if (ax) {
+      _isbQ3.setFromAxisAngle(_isbAxisY, mir * ax * _isbDeg);
+      _isbQ1.multiply(_isbQ3);
+    }
     _pushHemisphereQuat(vArm, _isbQ1, i, pArm);
 
     // 3. Anatomical Humeroulnar Elbow Hinge + 45% Longitudinal Forearm Pronation/Supination
@@ -19243,24 +19558,24 @@ function _makeISBArmTracks(sideKey, s, times, planeDeg, elevDeg, axialDeg, elbow
  * forward sprint lean, and ISB strict 1-DoF elbow/knee kinematics).
  */
 const _SOLDIER_WALK = {
-  dur: 1.033,
-  // Natural parallel-track everyday walk: upright torso, gentle symmetric counter-twist, realistic step length
+  dur: 1.06,
+  // Natural relaxed everyday walk: arms hanging down at sides, upright posture, symmetrical proportional leg stride
   pelX: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  pelY: [-0.2, 0.3, 0.1, -0.6, -1.2, -1.5, -1.1, -0.4, 0.2, 0.4, 0.1, -0.6, -1.2, -1.5, -1.1, -0.4, -0.2],
-  hipX: [0.02, 0.02, 0.025, 0.025, 0.02, 0.02, 0.015, 0.02, 0.02, 0.02, 0.025, 0.025, 0.02, 0.02, 0.015, 0.02, 0.02],
-  hipY: [0.02, 0.01, -0.01, -0.025, -0.025, -0.015, 0.00, 0.015, 0.025, 0.025, 0.02, 0.01, -0.01, -0.015, -0.01, 0.01, 0.02],
+  pelY: [-0.4, 0.2, 0.6, 0.2, -0.5, -0.9, -0.5, 0.1, -0.4, 0.2, 0.6, 0.2, -0.5, -0.9, -0.5, 0.1, -0.4],
+  hipX: [0.015, 0.015, 0.015, 0.015, 0.015, 0.015, 0.015, 0.015, 0.015, 0.015, 0.015, 0.015, 0.015, 0.015, 0.015, 0.015, 0.015],
+  hipY: [0.02, 0.01, -0.01, -0.02, -0.02, -0.01, 0.00, 0.01, 0.02, 0.015, 0.01, 0.00, -0.01, -0.015, -0.01, 0.01, 0.02],
   hipZ: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  torY: [-0.02, 0.00, 0.03, 0.05, 0.055, 0.045, 0.02, -0.01, -0.035, -0.05, -0.055, -0.045, -0.03, -0.02, -0.015, -0.015, -0.02],
-  legRx: [-0.22, -0.08, 0.04, 0.14, 0.22, 0.14, -0.04, -0.24, -0.40, -0.46, -0.44, -0.38, -0.36, -0.36, -0.34, -0.28, -0.22],
-  kneRx: [0.28, 0.18, 0.20, 0.22, 0.22, 0.42, 0.64, 0.70, 0.66, 0.56, 0.34, 0.16, 0.22, 0.34, 0.40, 0.36, 0.28],
-  legLx: [-0.40, -0.44, -0.42, -0.38, -0.36, -0.36, -0.34, -0.28, -0.22, -0.08, 0.04, 0.14, 0.22, 0.14, -0.04, -0.24, -0.40],
-  kneLx: [0.64, 0.48, 0.24, 0.16, 0.20, 0.34, 0.40, 0.36, 0.28, 0.18, 0.20, 0.22, 0.22, 0.42, 0.64, 0.70, 0.64],
-  ankR: [0.02, 0.04, 0.10, 0.14, 0.12, -0.05, -0.10, -0.08, -0.04, -0.02, -0.05, -0.08, 0.00, 0.02, 0.02, 0.02, 0.02],
-  ankL: [-0.04, -0.06, 0.00, 0.02, 0.02, 0.02, 0.02, 0.03, 0.06, 0.10, 0.14, 0.12, -0.04, -0.10, -0.10, -0.06, -0.04],
-  rElev: [-3, -6, -8, -6, -3, 2, 6, 10, 13, 14, 13, 10, 6, 3, 0, -2, -3],
-  rElb: [38, 40, 41, 40, 38, 36, 35, 34, 34, 34, 35, 36, 36, 36, 36, 37, 38],
-  lElev: [11, 13, 13, 10, 6, 2, -3, -6, -8, -6, -3, 2, 5, 8, 10, 10, 11],
-  lElb: [42, 41, 41, 42, 43, 44, 46, 48, 49, 49, 48, 46, 45, 44, 43, 42, 42]
+  torY: [-0.025, 0.00, 0.025, 0.04, 0.04, 0.03, 0.015, -0.01, -0.03, -0.04, -0.04, -0.03, -0.02, -0.01, 0.00, -0.015, -0.025],
+  legRx: [-0.18, -0.05, 0.08, 0.18, 0.22, 0.16, -0.02, -0.20, -0.30, -0.32, -0.28, -0.22, -0.18, -0.18, -0.20, -0.22, -0.18],
+  kneRx: [0.16, 0.12, 0.14, 0.18, 0.22, 0.34, 0.44, 0.46, 0.38, 0.26, 0.16, 0.12, 0.14, 0.18, 0.22, 0.20, 0.16],
+  legLx: [-0.30, -0.32, -0.28, -0.22, -0.18, -0.18, -0.20, -0.22, -0.18, -0.05, 0.08, 0.18, 0.22, 0.16, -0.02, -0.20, -0.30],
+  kneLx: [0.38, 0.26, 0.16, 0.12, 0.14, 0.18, 0.22, 0.20, 0.16, 0.12, 0.14, 0.18, 0.22, 0.34, 0.44, 0.46, 0.38],
+  ankR: [0.00, 0.02, 0.06, 0.08, 0.06, -0.04, -0.06, -0.04, 0.00, 0.02, 0.00, -0.02, 0.00, 0.02, 0.02, 0.02, 0.00],
+  ankL: [0.00, 0.02, 0.00, -0.02, 0.00, 0.02, 0.02, 0.02, 0.00, 0.02, 0.06, 0.08, 0.06, -0.04, -0.06, -0.04, 0.00],
+  rElev: [-4, -7, -9, -7, -4, 1, 5, 8, 10, 11, 9, 6, 3, 0, -2, -3, -4],
+  rElb: [14, 14, 15, 16, 17, 18, 19, 19, 18, 17, 16, 15, 14, 14, 14, 14, 14],
+  lElev: [10, 11, 9, 6, 3, 0, -3, -6, -9, -7, -4, 1, 5, 8, 9, 10, 10],
+  lElb: [18, 17, 16, 15, 14, 14, 14, 14, 14, 14, 15, 16, 17, 18, 19, 19, 18]
 };
 const _SOLDIER_RUN = {
   dur: 0.700,
@@ -19346,13 +19661,13 @@ const _SOLDIER_RUN = {
 function _buildSoldierGaitClip(clipName, d, s, restY, isRun) {
   const N = 16, t = [], pelXYZ = [], pelR = [], abdR = [], torR = [], neckR = [], headR = [];
   const legR = [], shinR = [], footR = [], legL = [], shinL = [], footL = [];
-  const rPl = [], rAx = [], rPr = [], rUl = [], lPl = [], lAx = [], lPr = [], lUl = [];
-  const leanAdd = isRun ? 0.11 : 0.032;
+  const rPl = [], rAx = [], rPr = [], rUl = [], lPl = [], lAx = [], lPr = [], lUl = [], walkAbd = [];
+  const leanAdd = isRun ? 0.11 : 0.015;
   for (let i = 0; i <= N; i++) {
     const idx = (i === N) ? 0 : i;
     const idxLag1 = (idx + N - 1) % N; // ~1/16 cycle (~45-64ms) anatomical kinetic-chain lag!
     t.push(Number(((i / N) * d.dur).toFixed(4)));
-    pelXYZ.push([s * d.pelX[idx], -3.0 + d.pelY[idx], isRun ? 4.8 : 2.4]);
+    pelXYZ.push([s * d.pelX[idx], (isRun ? -3.0 : -1.4) + d.pelY[idx], isRun ? 4.8 : 1.0]);
     const pY = s * d.hipY[idx], tY = s * d.torY[idxLag1], aY0 = s * d.torY[idx];
     const aY = aY0 * 0.44, cY = tY * 0.62;
     const pX = d.hipX[idx], aX = leanAdd * 0.45, cX = leanAdd * 0.58;
@@ -19371,17 +19686,21 @@ function _buildSoldierGaitClip(clipName, d, s, restY, isRun) {
       lAx.push(14);
       lPr.push(4);
       lUl.push(10);
+      walkAbd.push(0);
     } else {
-      rPl.push(-18 + (rE / 54) * 6);
-      rAx.push(-10 + (rE / 54) * 4);
-      rPr.push(-10 + (rE / 54) * 8);
-      rUl.push(16 + (d.rElev[(idx + N - 2) % N] / 54) * 6);
-      lPl.push(-16 + (lE / 54) * 6);
-      lAx.push(-8 + (lE / 54) * 4);
-      lPr.push(-6); lUl.push(10);
+      // Natural Walk: arms hang vertically DOWN beside hips/skirts with straight forward/back swing (0 deg flare/twist!)
+      rPl.push(0);
+      rAx.push(0);
+      rPr.push(-4);
+      rUl.push(6 + (rE / 24) * 3);
+      lPl.push(0);
+      lAx.push(0);
+      lPr.push(4);
+      lUl.push(6 + (lE / 24) * 3);
+      walkAbd.push(6.5);
     }
-    // Keep Run tight athletic track (0.068 inward), while Walk tracks naturally parallel like Standby (+s * 0.015 outward)
-    const legSpread = isRun ? -0.068 : 0.015;
+    // Keep Run tight athletic track (0.068 inward), while Walk tracks naturally parallel like Standby (+s * 0.012 outward)
+    const legSpread = isRun ? -0.068 : 0.012;
     legR.push([d.legRx[idx], 0, s * legSpread]);
     shinR.push([d.kneRx[idx], 0, 0]);
     footR.push([Math.max(-0.78, Math.min(0.58, -(pX + d.legRx[idx] + d.kneRx[idx]) + d.ankR[idx])), 0, 0]);
@@ -19396,8 +19715,8 @@ function _buildSoldierGaitClip(clipName, d, s, restY, isRun) {
     _makeBoneQuatTrack('Rig_Torso', t, torR, true, s),
     _makeBoneQuatTrack('Rig_Neck', t, neckR, true, s),
     _makeBoneQuatTrack('Rig_Head', t, headR, true, s),
-    ..._makeISBArmTracks('R', s, t, rPl, d.rElev, rAx, d.rElb, rPr, rUl),
-    ..._makeISBArmTracks('L', s, t, lPl, d.lElev, lAx, d.lElb, lPr, lUl),
+    ..._makeISBArmTracks('R', s, t, rPl, d.rElev, rAx, d.rElb, rPr, rUl, isRun ? null : walkAbd),
+    ..._makeISBArmTracks('L', s, t, lPl, d.lElev, lAx, d.lElb, lPr, lUl, isRun ? null : walkAbd),
     _makeBoneQuatTrack('Rig_Leg_R', t, legR, true, s),
     _makeBoneQuatTrack('Rig_Shin_R', t, shinR, true, s),
     _makeBoneQuatTrack('Rig_Foot_R', t, footR, true, s),
@@ -20605,7 +20924,10 @@ window.__mixamoCatalog = {
         const slumpPitch = k < 0.35 ? (k / 0.35) * 0.12 : (0.12 + ((k - 0.35) / 0.65) * 0.42);
         const slumpRoll = ((c.idx % 2 === 0 ? 1 : -1) * 0.28) * ease;
         u.holder.rotation.set(slumpPitch, c.yaw, slumpRoll);
-        u.holder.position.set(c.x, c.y, c.z);
+        if (!Number.isFinite(c.x) || !Number.isFinite(c.y) || !Number.isFinite(c.z)) {
+        c.x = 0; c.y = 0; c.z = 0; c.vx = 0; c.vy = 0; c.vz = 0;
+      }
+      u.holder.position.set(c.x, c.y, c.z);
         if (typeof _enforceFootGroundFloorClamp === 'function') _enforceFootGroundFloorClamp(c);
 
         // Phase 1 Knee-Impact Dust Shockwave (k >= 0.38)
@@ -20648,7 +20970,10 @@ window.__mixamoCatalog = {
         c.y += (0 - c.y) * Math.min(1, dt * 4.5);
         c.bodyPitch *= Math.max(0, 1 - dt * 5);
         c.bodyRoll *= Math.max(0, 1 - dt * 5);
-        u.holder.position.set(c.x, c.y, c.z);
+        if (!Number.isFinite(c.x) || !Number.isFinite(c.y) || !Number.isFinite(c.z)) {
+        c.x = 0; c.y = 0; c.z = 0; c.vx = 0; c.vy = 0; c.vz = 0;
+      }
+      u.holder.position.set(c.x, c.y, c.z);
         u.holder.rotation.set(c.bodyPitch, c.yaw, c.bodyRoll);
         if (u.kinematicRig) updateKinematicRigPose(u.kinematicRig, 'Sentinel', elapsed, dt);
         const pl = battleEngine.vfx?.jetPlumes[c.idx];
@@ -21052,6 +21377,9 @@ window.__mixamoCatalog = {
       c.bodyPitch = (c.bodyPitch || 0) + (desiredPitch - (c.bodyPitch || 0)) * bankDamp;
       c.bodyRoll = (c.bodyRoll || 0) + (desiredRoll - (c.bodyRoll || 0)) * bankDamp;
 
+      if (!Number.isFinite(c.x) || !Number.isFinite(c.y) || !Number.isFinite(c.z)) {
+        c.x = 0; c.y = 0; c.z = 0; c.vx = 0; c.vy = 0; c.vz = 0;
+      }
       u.holder.position.set(c.x, c.y, c.z);
       const kopAct = c.animCtrl?.actions?.get('Dive_Roll_Koprol');
       if (kopAct && kopAct.isRunning()) {
@@ -21088,18 +21416,38 @@ window.__mixamoCatalog = {
         if (showPlume) {
           plume.left.position.copy(nozLCopy);
           plume.right.position.copy(nozRCopy);
-          const fl = (c.aiState === 'AERIAL_SOAR' ? 1.25 : 0.92) + Math.random() * 0.42 + (c.mods.hasDorsalAero || c.mods.hasLegThrusters ? 0.34 : 0);
-          plume.left.scale.set(0.95, fl, 0.95);
-          plume.right.scale.set(0.95, fl, 0.95);
+          const throttle = (c.aiState === 'AERIAL_SOAR' ? 1.42 : 1.05) + (c.mods.hasDorsalAero || c.mods.hasLegThrusters ? 0.28 : 0);
+          const pulseLen = (0.98 + throttle * 0.34) + Math.sin(elapsed * 32.0 + c.idx * 2.1) * 0.14 + Math.cos(elapsed * 51.0 + c.idx) * 0.08;
+          const pulseRad = (0.92 + throttle * 0.12 + Math.sin(elapsed * 42.0 + c.idx) * 0.05) * (u.heightScale || 1.0);
+          plume.left.scale.set(pulseRad, pulseLen * (u.heightScale || 1.0), pulseRad);
+          plume.right.scale.set(pulseRad, pulseLen * (u.heightScale || 1.0), pulseRad);
+          if (plume.outerMat?.uniforms) {
+            plume.outerMat.uniforms.uTime.value = elapsed;
+            plume.outerMat.uniforms.uThrottle.value = throttle;
+          }
+          if (plume.coreMat?.uniforms) {
+            plume.coreMat.uniforms.uTime.value = elapsed;
+            plume.coreMat.uniforms.uThrottle.value = throttle;
+          }
+          if (plume.throatMat?.uniforms) {
+            plume.throatMat.uniforms.uTime.value = elapsed;
+            plume.throatMat.uniforms.uThrottle.value = throttle;
+          }
           const torsoPitch = (u.kinematicRig?.pelvis?.rotation?.x || 0) + (u.kinematicRig?.torso?.rotation?.x || 0);
-          plume.left.rotation.set(0.52 + c.bodyPitch + torsoPitch, c.yaw, c.bodyRoll);
-          plume.right.rotation.set(0.52 + c.bodyPitch + torsoPitch, c.yaw, c.bodyRoll);
-          // Subtle rocket booster exhaust smoke strictly out of the exact left & right booster nozzles!
+          plume.left.rotation.order = 'YXZ';
+          plume.right.rotation.order = 'YXZ';
+          plume.left.rotation.set(0.68 + c.bodyPitch + torsoPitch, c.yaw, c.bodyRoll);
+          plume.right.rotation.set(0.68 + c.bodyPitch + torsoPitch, c.yaw, c.bodyRoll);
+          // Rocket booster exhaust smoke + incandescent micro embers strictly out of booster nozzles
           c._boosterSmokeAcc = (c._boosterSmokeAcc || 0) + dt;
           if (c._boosterSmokeAcc >= 0.14) {
             c._boosterSmokeAcc = 0;
-            _spawnSmoke(nozLCopy, 1, 0.48);
-            _spawnSmoke(nozRCopy, 1, 0.48);
+            _spawnSmoke(nozLCopy, 1, 0.44);
+            _spawnSmoke(nozRCopy, 1, 0.44);
+            if (c.aiState === 'AERIAL_SOAR' && typeof _spawnSparks === 'function') {
+              _spawnSparks(nozLCopy, 2, _bUp, 0.45);
+              _spawnSparks(nozRCopy, 2, _bUp, 0.45);
+            }
           }
         }
         _updateContrailRibbon(plume.ribbonL, nozLCopy, showPlume, dt);
@@ -21208,25 +21556,37 @@ window.__mixamoCatalog = {
     }
 
     function _applyUnitSeparation(dt) {
+      if (!Number.isFinite(dt) || dt <= 0) return;
+      const safeDt = Math.min(0.05, dt);
       const list = battleEngine.combatants;
       for (let i = 0; i < list.length; i++) {
         const a = list[i];
-        if (!a.alive) continue;
+        if (!a || !a.alive) continue;
+        if (!Number.isFinite(a.x) || !Number.isFinite(a.y) || !Number.isFinite(a.z)) {
+          a.x = 0; a.y = 0; a.z = 0;
+        }
         for (let j = i + 1; j < list.length; j++) {
           const b = list[j];
-          if (!b.alive) continue;
+          if (!b || !b.alive) continue;
+          if (!Number.isFinite(b.x) || !Number.isFinite(b.y) || !Number.isFinite(b.z)) {
+            b.x = 0; b.y = 0; b.z = 0;
+          }
           const isActiveMeleePair = (a.aiState === 'MELEE_RUSH' && a.targetIdx === b.idx) || (b.aiState === 'MELEE_RUSH' && b.targetIdx === a.idx);
           const minDistXZ = isActiveMeleePair ? 92 : 245;
           const dx = b.x - a.x, dz = b.z - a.z;
           const dy = Math.abs(b.y - a.y);
           // Allow aerial units to gracefully fly OVER ground units if vertical separation >= 115u!
           if (dy > 115 && !isActiveMeleePair) continue;
-          const d = Math.hypot(dx, dz) || 0.01;
+          const rawDist = Math.hypot(dx, dz);
+          const d = Number.isFinite(rawDist) && rawDist > 1e-4 ? rawDist : 1.0;
+          const nx = rawDist > 1e-4 ? dx / d : ((i % 2 === 0 ? 1 : -1) * 0.7071);
+          const nz = rawDist > 1e-4 ? dz / d : ((j % 2 === 0 ? 1 : -1) * 0.7071);
           if (d < minDistXZ) {
-            const push = (minDistXZ - d) * 4.4 * dt;
-            const nx = dx / d, nz = dz / d;
-            a.x -= nx * push; a.z -= nz * push;
-            b.x += nx * push; b.z += nz * push;
+            const push = (minDistXZ - d) * 4.4 * safeDt;
+            if (Number.isFinite(push) && Number.isFinite(nx) && Number.isFinite(nz)) {
+              a.x -= nx * push; a.z -= nz * push;
+              b.x += nx * push; b.z += nz * push;
+            }
           }
         }
       }
@@ -22339,9 +22699,32 @@ window.__mixamoCatalog = {
       vfx.smokeInst.instanceMatrix.needsUpdate = true;
     }
 
+    function _resetRigToRestPose(rig) {
+      if (!rig) return;
+      const boneKeys = [
+        'hips', 'pelvis', 'abdomen', 'torso', 'neck', 'head',
+        'clavicleR', 'clavicleL', 'armR', 'armL', 'forearmR', 'forearmL',
+        'handR', 'handL', 'legR', 'legL', 'shinR', 'shinL', 'footR', 'footL',
+        'skirtFrontR', 'skirtFrontL', 'skirtSideR', 'skirtSideL', 'skirtRearR', 'skirtRearL'
+      ];
+      boneKeys.forEach(k => {
+        const b = rig[k];
+        if (!b) return;
+        b.rotation.set(0, 0, 0);
+        if (b.userData?.restPos) b.position.copy(b.userData.restPos);
+      });
+    }
+
     function _restoreUnitOpticsAndPose(u) {
-      u.holder.rotation.set(0, 0, 0);
-      u.holder.position.y = 0;
+      if (!u) return;
+      if (u.holder) {
+        u.holder.visible = true;
+        u.holder.rotation.set(0, 0, 0);
+        u.holder.position.y = 0;
+        if (!Number.isFinite(u.holder.scale.x) || u.holder.scale.x <= 0) u.holder.scale.set(1, 1, 1);
+      }
+      if (u.model) u.model.visible = true;
+      _resetRigToRestPose(u.kinematicRig);
       if (Array.isArray(u._battleBrokenMeshes)) {
         u._battleBrokenMeshes.forEach(m => { if (m) m.visible = true; });
         u._battleBrokenMeshes.length = 0;
@@ -22503,18 +22886,22 @@ window.__mixamoCatalog = {
     }
 
     async function enterBattleRoyale() {
-      if (state.battleMode) return;
-      // Contextual entry: ensure All Mecha Units 4-unit lineup is active first (e.g. from ?view=battle deep link)
-      if (!state.lineupMode || !state.lineupUnits || state.lineupUnits.length < 2) {
-        if (typeof enterLineup === 'function') await enterLineup();
-      }
-      if (!state.lineupUnits || state.lineupUnits.length < 2) {
-        showToast('⚠️ Load All Mecha Units first before starting Battle Royale');
-        return;
-      }
+      if (state.battleMode || state._enteringBattle) return;
+      state._enteringBattle = true;
+      try {
+        // Contextual entry: ensure All Mecha Units 4-unit lineup is active first (e.g. from ?view=battle deep link)
+        if (!state.lineupMode || !state.lineupUnits || state.lineupUnits.length < 2) {
+          if (typeof enterLineup === 'function') await enterLineup();
+        }
+        if (!state.lineupUnits || state.lineupUnits.length < 2) {
+          showToast('⚠️ Load All Mecha Units first before starting Battle Royale');
+          return;
+        }
+        // Guarantee clean runway layout before snapshotting lineup coordinates
+        if (typeof layoutLineup === 'function') layoutLineup(state.lineupUnits);
 
-      _ensureBattleEngineInitialized();
-      state.battleMode = true;
+        _ensureBattleEngineInitialized();
+        state.battleMode = true;
       state.explodedFactor = 0.0;
       if (typeof applyExplodedDisplacement === 'function') applyExplodedDisplacement(0.0);
       if (state.autoTour && typeof setAutoTour === 'function') setAutoTour(false);
@@ -22582,40 +22969,57 @@ window.__mixamoCatalog = {
       if (typeof battleAudio !== 'undefined' && battleAudio?.startBattleWarBGM) {
         battleAudio.startBattleWarBGM().catch(() => { });
       }
+      } finally {
+        state._enteringBattle = false;
+      }
     }
 
     function exitBattleRoyale(restoreLineupCamera = true) {
       if (!state.battleMode) return;
       state.battleMode = false;
-      battleEngine.combatants?.forEach(c => { c.animCtrl?.dispose(); });
-      _resetAllBattleVFXPools();
-      _detachDefaultVanguardBattleGear();
-      _restoreGoufStaticHeatRod();
-      _reset8ZoneModularHardwareTransforms();
+      try { battleEngine.combatants?.forEach(c => { c.animCtrl?.dispose(); }); } catch (_) { }
+      try { _resetAllBattleVFXPools(); } catch (_) { }
+      try { _detachDefaultVanguardBattleGear(); } catch (_) { }
+      try { _restoreGoufStaticHeatRod(); } catch (_) { }
+      try { _reset8ZoneModularHardwareTransforms(); } catch (_) { }
 
       if (battleEngine.root) {
         battleEngine.root.visible = false;
         battleEngine.arenaGroup.visible = false;
       }
+      if (typeof battleAudio !== 'undefined' && battleAudio?.stop) {
+        battleAudio.stop();
+      }
       document.body.classList.remove('battle-mode-active');
       document.body.classList.remove('battle-hud-hidden');
       document.body.classList.remove('battle-bottom-hidden');
       document.getElementById('battle-audio-popover')?.classList.remove('visible');
+      document.getElementById('btn-battle-audio-mixer')?.classList.remove('active');
       document.getElementById('battle-hud-layer')?.classList.remove('visible');
       document.getElementById('battle-victory-banner')?.classList.remove('visible');
       document.getElementById('battle-overdrive-badge')?.classList.remove('visible');
 
       // Restore all 4 units onto the All Mecha Units runway with EVERY mounted part intact!
-      if (Array.isArray(state.lineupUnits)) {
+      if (Array.isArray(state.lineupUnits) && state.lineupUnits.length > 0) {
         state.lineupUnits.forEach(u => {
           _restoreUnitOpticsAndPose(u);
-          const saved = battleEngine.savedLineupPositions.get(u.id);
-          if (saved) u.holder.position.copy(saved);
           if (u.badgeEl) u.badgeEl.classList.remove('ko-badge');
         });
+        if (typeof layoutLineup === 'function') {
+          layoutLineup(state.lineupUnits);
+        } else {
+          state.lineupUnits.forEach(u => {
+            const saved = battleEngine.savedLineupPositions.get(u.id);
+            if (saved && Number.isFinite(saved.x)) u.holder.position.copy(saved);
+          });
+        }
+        state.lineupUnits.forEach(u => { u.holder?.updateMatrixWorld?.(true); });
+      }
+      if (typeof lineupRoot !== 'undefined' && lineupRoot) {
+        lineupRoot.visible = Boolean(state.lineupMode);
       }
       if (typeof lineupRunwayGroup !== 'undefined' && lineupRunwayGroup) {
-        lineupRunwayGroup.visible = battleEngine.savedRunwayVis;
+        lineupRunwayGroup.visible = true;
       }
       if (typeof floorGroup !== 'undefined' && floorGroup && typeof battleEngine.savedFloorVis === 'boolean') {
         floorGroup.visible = battleEngine.savedFloorVis;
@@ -22835,6 +23239,9 @@ window.__mixamoCatalog = {
     });
     document.getElementById('btn-battle-bgm')?.addEventListener('click', () => {
       if (typeof battleAudio !== 'undefined' && battleAudio?.toggle) battleAudio.toggle();
+    });
+    document.getElementById('btn-battle-track')?.addEventListener('click', () => {
+      battleAudio?.nextTrack?.();
     });
     const _audioPopover = document.getElementById('battle-audio-popover');
     const _audioMixerBtn = document.getElementById('btn-battle-audio-mixer');
@@ -24341,6 +24748,85 @@ function animate() {
   // 1b. Universal 34-Node Verlet Rope Physics for Gouf Heat Rod (Single-Unit, Lineup & Battle!)
   if (!state.battleMode && typeof updateUniversalGoufHeatRod === 'function') {
     updateUniversalGoufHeatRod(delta, elapsed);
+  }
+  // 1c. Volumetric Animated Rocket Thruster Plumes during Hangar / Lineup AMBAC (BoostJump) Stance!
+  if (typeof window.__createMechaJetPlumeAssembly === 'function' && typeof _getExactBoosterNozzles === 'function') {
+    if (!window._hangarBoostPlumes) {
+      const pals = [[0.15, 0.88, 1.0], [0.98, 0.72, 0.16], [0.24, 0.74, 1.0], [1.0, 0.28, 0.52]];
+      window._hangarBoostPlumes = pals.map((rgb, i) => {
+        const asm = window.__createMechaJetPlumeAssembly(rgb, (i + 1) * 5.1);
+        scene.add(asm.left, asm.right);
+        return asm;
+      });
+      window._hangarBoostProxies = [];
+      window._hangarBoostVecL = new THREE.Vector3();
+      window._hangarBoostVecR = new THREE.Vector3();
+    }
+    const showHangarBoost = !state.battleMode && state.activeStance === 'BoostJump' && state.explodedFactor < 0.05;
+    if (!showHangarBoost) {
+      window._hangarBoostPlumes.forEach(p => { p.left.visible = false; p.right.visible = false; });
+    } else if (state.lineupMode && Array.isArray(state.lineupUnits) && state.lineupUnits.length > 0) {
+      window._hangarBoostPlumes.forEach((p, i) => {
+        const u = state.lineupUnits[i];
+        if (!u || !u.holder?.visible) { p.left.visible = false; p.right.visible = false; return; }
+        const px = window._hangarBoostProxies[i] || (window._hangarBoostProxies[i] = { id: u.id, x: 0, y: 0, z: 0, yaw: 0, unitCtx: u });
+        px.unitCtx = u;
+        px.x = u.holder.position.x; px.y = u.holder.position.y; px.z = u.holder.position.z;
+        px.yaw = u.holder.rotation.y || 0;
+        _getExactBoosterNozzles(px, window._hangarBoostVecL, window._hangarBoostVecR);
+        p.left.position.copy(window._hangarBoostVecL);
+        p.right.position.copy(window._hangarBoostVecR);
+        const pulse = 0.94 + Math.sin(elapsed * 28.0 + i * 1.9) * 0.11;
+        const sc = (u.heightScale || 1.0);
+        p.left.scale.set(0.95 * sc, pulse * sc, 0.95 * sc);
+        p.right.scale.set(0.95 * sc, pulse * sc, 0.95 * sc);
+        const pitch = (u.kinematicRig?.pelvis?.rotation?.x || 0) + (u.kinematicRig?.torso?.rotation?.x || 0);
+        p.left.rotation.order = 'YXZ';
+        p.right.rotation.order = 'YXZ';
+        p.left.rotation.set(0.68 + pitch, px.yaw, u.holder.rotation.z || 0);
+        p.right.rotation.set(0.68 + pitch, px.yaw, u.holder.rotation.z || 0);
+        p.outerMat.uniforms.uTime.value = elapsed;
+        p.coreMat.uniforms.uTime.value = elapsed;
+        p.outerMat.uniforms.uThrottle.value = 1.25;
+        p.coreMat.uniforms.uThrottle.value = 1.25;
+        if (p.throatMat?.uniforms) {
+          p.throatMat.uniforms.uTime.value = elapsed;
+          p.throatMat.uniforms.uThrottle.value = 1.25;
+        }
+        p.left.visible = true; p.right.visible = true;
+      });
+    } else if (state.chassisModel && state.kinematicRig) {
+      const idxMap = { vanguard_rx: 0, enemy_zaku: 1, enemy_gouf: 2, enemy_sazabi: 3 };
+      const pid = idxMap[state.activeUnitId] ?? 0;
+      window._hangarBoostPlumes.forEach((p, i) => {
+        if (i !== pid) { p.left.visible = false; p.right.visible = false; return; }
+        const px = window._hangarBoostProxies[9] || (window._hangarBoostProxies[9] = { id: state.activeUnitId, x: 0, y: 0, z: 0, yaw: 0, unitCtx: null });
+        px.id = state.activeUnitId;
+        px.x = mechaRoot.position.x; px.y = mechaRoot.position.y; px.z = mechaRoot.position.z;
+        px.yaw = mechaRoot.rotation.y || 0;
+        px.unitCtx = { id: state.activeUnitId, holder: mechaRoot, heightScale: 1.0, kinematicRig: state.kinematicRig, socketRig: state.socketRig, chassisParts: state.chassisParts };
+        _getExactBoosterNozzles(px, window._hangarBoostVecL, window._hangarBoostVecR);
+        p.left.position.copy(window._hangarBoostVecL);
+        p.right.position.copy(window._hangarBoostVecR);
+        const pulse = 0.96 + Math.sin(elapsed * 28.0) * 0.11;
+        p.left.scale.set(0.96, pulse, 0.96);
+        p.right.scale.set(0.96, pulse, 0.96);
+        const pitch = (state.kinematicRig?.pelvis?.rotation?.x || 0) + (state.kinematicRig?.torso?.rotation?.x || 0);
+        p.left.rotation.order = 'YXZ';
+        p.right.rotation.order = 'YXZ';
+        p.left.rotation.set(0.68 + pitch, px.yaw, 0);
+        p.right.rotation.set(0.68 + pitch, px.yaw, 0);
+        p.outerMat.uniforms.uTime.value = elapsed;
+        p.coreMat.uniforms.uTime.value = elapsed;
+        p.outerMat.uniforms.uThrottle.value = 1.25;
+        p.coreMat.uniforms.uThrottle.value = 1.25;
+        if (p.throatMat?.uniforms) {
+          p.throatMat.uniforms.uTime.value = elapsed;
+          p.throatMat.uniforms.uThrottle.value = 1.25;
+        }
+        p.left.visible = true; p.right.visible = true;
+      });
+    }
   }
   if (!state.battleMode && state.animPlaying && state.explodedFactor < 0.05) {
     battleAudio?.tickHangarLocomotionSfx?.(state.activeStance, delta);
