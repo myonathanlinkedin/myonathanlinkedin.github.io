@@ -7072,7 +7072,7 @@ function buildSocketRigForUnit(model, spec, rig) {
   const headScale = isSazabi ? 1.38 : (isGouf ? 1.28 : (isZaku ? 1.24 : 1.12));
   // Calibrated per-unit torso front face Z + arm/fist coordinates matched to Katoki Mk.II Spec V-taper CAD!
   const isHeroRX78 = !spec.isZeonEnemy && spec.id !== 'rival_frame';
-  const chestFrontZ = isSazabi ? 21.8 : (isGouf ? 21.2 : (isZaku ? 14.4 : (isHeroRX78 ? 19.6 : 12.6)));
+  const chestFrontZ = isSazabi ? 21.8 : (isGouf ? 21.2 : (isZaku ? 14.4 : (isHeroRX78 ? 18.6 : 12.6)));
   const chestFrontY = isSazabi ? 162.0 : (isHeroRX78 ? 148.5 : 149.0);
   const chestPitchX = 0.0;
   const chestScale = isSazabi ? 1.12 : (isGouf ? 1.08 : (isZaku ? 1.06 : 1.09));
@@ -9691,24 +9691,29 @@ function setIsolatedZone(zoneKey) {
           if (Number.isFinite(targetFrontZ) && targetFrontZ < 0.35 && targetFrontZ > -20.0) {
             packModel.position.z += (0.65 - targetFrontZ);
           }
-          // Ensure enlarged dorsal thruster bells clear the rear waist belt & waist ordnance (`waist_ordnance`)!
-          let lowestBellY = Infinity;
+          // Keep dorsal backpack seated at canonical spine socket (never jack entire pack up behind helmet!):
+          // nudge ONLY individual overhanging thruster bells/nozzles slightly up (+Y) & back (-Z) so corong roket clear waist belt cleanly!
+          const dScaleY = Math.abs((socket.wrapper?.scale?.y || 1.49) * (packModel.scale?.y || 1.0));
+          const dScaleZ = Math.abs((socket.wrapper?.scale?.z || 1.49) * (packModel.scale?.z || 1.0));
+          const anchorY = socket.worldPos ? socket.worldPos[1] : 148.0;
+          const uid = state.activeUnitId;
+          const minClearWorldY = uid === 'enemy_sazabi' ? 144.5 : (uid === 'enemy_gouf' ? 134.0 : (uid === 'enemy_zaku' ? 134.5 : 125.0));
           packMeshes.forEach(m => {
             const nm = (m.name || '').toLowerCase();
             if (nm.includes('dovetail') || !m.geometry?.boundingBox) return;
-            lowestBellY = Math.min(lowestBellY, m.geometry.boundingBox.min.y + (m.position?.y || 0));
-          });
-          if (Number.isFinite(lowestBellY)) {
-            const dScaleY = Math.abs((socket.wrapper?.scale?.y || 1.49) * (packModel.scale?.y || 1.0));
-            const anchorY = socket.worldPos ? socket.worldPos[1] : 148.0;
-            const uid = state.activeUnitId;
-            const minClearWorldY = uid === 'enemy_sazabi' ? 144.5 : (uid === 'enemy_gouf' ? 134.0 : (uid === 'enemy_zaku' ? 134.5 : 126.2));
-            const curWorldBotY = anchorY + lowestBellY * dScaleY;
+            const isNozzleBell = (nm.includes('bell') || nm.includes('nozzle') || nm.includes('vernier') || nm.includes('thruster')) &&
+              !nm.includes('tank') && !nm.includes('fuel') && !nm.includes('propellant') && !nm.includes('binder') &&
+              !nm.includes('wing') && !nm.includes('fin') && !nm.includes('core') && !nm.includes('hub') &&
+              !nm.includes('housing') && !nm.includes('chassis') && !nm.includes('pod') && !nm.includes('pack');
+            if (!isNozzleBell) return;
+            const curWorldBotY = anchorY + (m.geometry.boundingBox.min.y + (m.position?.y || 0)) * dScaleY;
             if (curWorldBotY < minClearWorldY) {
-              const liftLocal = Math.min(6.0, (minClearWorldY - curWorldBotY) / Math.max(0.5, dScaleY));
-              packModel.position.y += liftLocal;
+              const liftY = Math.min(4.2, (minClearWorldY - curWorldBotY) / Math.max(0.5, dScaleY));
+              m.position.y += liftY;
+              m.position.z -= Math.min(2.4, liftY * 0.55) / Math.max(0.5, dScaleZ * 0.68);
+              m.userData.initialPosition = m.position.clone();
             }
-          }
+          });
         }
         // Exact Right-Fist Grip Auto-Centering (aux_weapon):
         // Locks pistol grips, saber hilts, and palm latches dead-center inside the closed manipulator fingers!
@@ -9934,13 +9939,13 @@ function setIsolatedZone(zoneKey) {
 
           const lowerGrp = new THREE.Group();
           lowerGrp.name = 'VanguardLowerChestContour';
-          lowerGrp.position.set(0.0, -1.6, 1.4);
+          lowerGrp.position.set(0.0, -1.6, 0.5);
           lowerGrp.rotation.set(0.32, 0.0, 0.0); // +18.3 deg coplanar with Vanguard's chiseled lower chest!
           lowerGrp.scale.set(1.0, 0.95, 0.88);
 
           const weaponGrp = new THREE.Group();
           weaponGrp.name = 'VanguardLevelForwardWeapons';
-          weaponGrp.position.set(0.0, -1.2, 2.2); // DEAD-LEVEL 0.0 deg straight forward (+Z)!
+          weaponGrp.position.set(0.0, -1.5, 0.2); // DEAD-LEVEL 0.0 deg seated flush inside bay!
 
           allChestMeshes.forEach(m => {
             const nm = (m.name || '').toLowerCase();
@@ -10008,38 +10013,35 @@ function setIsolatedZone(zoneKey) {
 
           const mirrorPtsX = (pts) => pts.map(p => [-p[0], p[1]]).reverse();
 
-          // 1. Recessed dark gunmetal inner clavicle backing harness (rests flush onto upper torso slope -> visible machined cradle!)
-          const harnessGeo = makeBeveledPolyGeo([[-16.8, -5.4], [16.8, -5.4], [16.8, 5.4], [-16.8, 5.4]], 2.2, 0.36);
-          addVanguardMesh(harnessGeo, darkBridgeMat, 0.0, 7.6, -2.0, -49.0, 0.0, 0.0, 'vanguard_upper_chest_harness_dark');
+          // 1. Recessed dark gunmetal inner clavicle backing harness (embedded flush onto upper chest_armor_blue slope -> 0.0mm air gap!)
+          const harnessGeo = makeBeveledPolyGeo([[-16.8, -5.6], [16.8, -5.6], [16.8, 5.6], [-16.8, 5.6]], 2.8, 0.36);
+          addVanguardMesh(harnessGeo, darkBridgeMat, 0.0, 6.8, -3.9, -47.0, 0.0, 0.0, 'vanguard_upper_chest_harness_dark');
 
-          // 2. Center V-flared beveled upper hood cowl (-51.0 deg coplanar with VX-01 cockpit V-hood!) + stepped gunmetal crest
+          // 2. Center V-flared beveled upper hood cowl (-49.0 deg coplanar with VX-01 cockpit V-hood!) + stepped gunmetal crest
           const centerPoly = [[-5.2, -5.2], [5.2, -5.2], [7.8, 5.2], [-7.8, 5.2]];
-          addVanguardMesh(makeBeveledPolyGeo(centerPoly, 2.4, 0.48), centerArmorMat, 0.0, 7.5, 1.0, -51.0, 0.0, 0.0, 'vanguard_upper_chest_center');
+          addVanguardMesh(makeBeveledPolyGeo(centerPoly, 2.4, 0.48), centerArmorMat, 0.0, 6.8, 0.2, -49.0, 0.0, 0.0, 'vanguard_upper_chest_center');
 
           const centerRibPoly = [[-3.0, -2.6], [3.0, -2.6], [4.2, 2.6], [-4.2, 2.6]];
-          addVanguardMesh(makeBeveledPolyGeo(centerRibPoly, 1.1, 0.26), darkBridgeMat, 0.0, 8.0, 2.0, -51.0, 0.0, 0.0, 'vanguard_upper_center_rib_dark');
+          addVanguardMesh(makeBeveledPolyGeo(centerRibPoly, 1.1, 0.26), darkBridgeMat, 0.0, 7.2, 1.0, -49.0, 0.0, 0.0, 'vanguard_upper_center_rib_dark');
 
-          // 3. Left & Right counter-tapered beveled clavicle armor cowls (-49.0 deg coplanar!) + stepped secondary armor plates
+          // 3. Left & Right counter-tapered beveled clavicle armor cowls (-47.0 deg flush onto harness!) + stepped secondary armor plates
           const sidePolyR = [[5.9, -5.4], [17.6, -5.4], [17.9, 4.0], [16.4, 5.4], [8.5, 5.4]];
           const subPolyR = [[7.8, -2.6], [15.6, -2.6], [15.8, 2.4], [9.5, 2.4]];
-          addVanguardMesh(makeBeveledPolyGeo(sidePolyR, 2.6, 0.50), sideArmorMat, 0.0, 7.6, -0.6, -49.0,  2.2, 0.0, 'vanguard_upper_chest_slope_r');
-          addVanguardMesh(makeBeveledPolyGeo(mirrorPtsX(sidePolyR), 2.6, 0.50), sideArmorMat, 0.0, 7.6, -0.6, -49.0, -2.2, 0.0, 'vanguard_upper_chest_slope_l');
-          addVanguardMesh(makeBeveledPolyGeo(subPolyR, 1.2, 0.28), sideArmorMat, 0.0, 8.2, 0.4, -49.0,  2.2, 0.0, 'vanguard_upper_subplate_r');
-          addVanguardMesh(makeBeveledPolyGeo(mirrorPtsX(subPolyR), 1.2, 0.28), sideArmorMat, 0.0, 8.2, 0.4, -49.0, -2.2, 0.0, 'vanguard_upper_subplate_l');
+          addVanguardMesh(makeBeveledPolyGeo(sidePolyR, 2.4, 0.46), sideArmorMat, 0.0, 7.2, -2.5, -47.0,  2.0, 0.0, 'vanguard_upper_chest_slope_r');
+          addVanguardMesh(makeBeveledPolyGeo(mirrorPtsX(sidePolyR), 2.4, 0.46), sideArmorMat, 0.0, 7.2, -2.5, -47.0, -2.0, 0.0, 'vanguard_upper_chest_slope_l');
+          addVanguardMesh(makeBeveledPolyGeo(subPolyR, 1.2, 0.26), sideArmorMat, 0.0, 7.6, -1.7, -47.0,  2.0, 0.0, 'vanguard_upper_subplate_r');
+          addVanguardMesh(makeBeveledPolyGeo(mirrorPtsX(subPolyR), 1.2, 0.26), sideArmorMat, 0.0, 7.6, -1.7, -47.0, -2.0, 0.0, 'vanguard_upper_subplate_l');
 
-          // 4. Machined gunmetal chest-ridge knuckle hinges + gold pivot lock-pins + flank clamps & collar lock-clamps!
+          // 4. Machined gunmetal chest-ridge knuckle hinges + gold pivot lock-pins + collar lock-clamps (NO protruding outer black bricks!)
           for (const [sgn, sfx] of [[1.0, 'r'], [-1.0, 'l']]) {
-            const hingeGeo = makeBeveledPolyGeo([[-3.0, -1.25], [3.0, -1.25], [3.0, 1.25], [-3.0, 1.25]], 3.6, 0.34);
-            addVanguardMesh(hingeGeo, darkBridgeMat, sgn * 11.4, 3.6, 3.6, -14.0, sgn * 2.2, 0.0, `vanguard_chest_ridge_hinge_dark_${sfx}`);
+            const hingeGeo = makeBeveledPolyGeo([[-2.8, -1.2], [2.8, -1.2], [2.8, 1.2], [-2.8, 1.2]], 3.2, 0.30);
+            addVanguardMesh(hingeGeo, darkBridgeMat, sgn * 11.4, 3.0, 2.0, -14.0, sgn * 2.0, 0.0, `vanguard_chest_ridge_hinge_dark_${sfx}`);
 
-            const pinGeo = new THREE.CylinderGeometry(0.88, 0.88, 6.8, 14);
-            addVanguardMesh(pinGeo, goldPinMat, sgn * 11.4, 3.6, 4.1, 0.0, sgn * 2.2, 90.0, `vanguard_chest_ridge_pin_gold_${sfx}`);
+            const pinGeo = new THREE.CylinderGeometry(0.85, 0.85, 6.4, 14);
+            addVanguardMesh(pinGeo, goldPinMat, sgn * 11.4, 3.0, 2.5, 0.0, sgn * 2.0, 90.0, `vanguard_chest_ridge_pin_gold_${sfx}`);
 
-            const flankGeo = makeBeveledPolyGeo([[-1.4, -3.2], [1.4, -3.2], [1.4, 3.2], [-1.4, 3.2]], 3.4, 0.30);
-            addVanguardMesh(flankGeo, darkBridgeMat, sgn * 18.8, -0.4, 1.2, 18.0, 0.0, 0.0, `vanguard_chest_flank_clamp_dark_${sfx}`);
-
-            const latchGeo = makeBeveledPolyGeo([[-1.8, -1.2], [1.8, -1.2], [1.8, 1.2], [-1.8, 1.2]], 3.4, 0.30);
-            addVanguardMesh(latchGeo, darkBridgeMat, sgn * 12.8, 11.2, -4.4, -49.0, 0.0, 0.0, `vanguard_collar_latch_dark_${sfx}`);
+            const latchGeo = makeBeveledPolyGeo([[-1.8, -1.2], [1.8, -1.2], [1.8, 1.2], [-1.8, 1.2]], 3.2, 0.28);
+            addVanguardMesh(latchGeo, darkBridgeMat, sgn * 12.8, 10.2, -7.2, -47.0, 0.0, 0.0, `vanguard_collar_latch_dark_${sfx}`);
           }
         }
         socket.adapterVis.visible = true;
