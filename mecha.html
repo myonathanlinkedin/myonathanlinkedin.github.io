@@ -4043,10 +4043,10 @@ grid-template-columns: 1fr;
     const _isLocalMechaHost = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
     const MECHA_ASSETS_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/main';
     // Immutable commit-pinned baseline CDN bypasses Fastly raw.githubusercontent.com 300s /main/ edge cache!
-    const MECHA_BASELINE_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/e598e7b9e9fb7b2d4c4d668fab5d680f87a6a55a';
+    const MECHA_BASELINE_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/7dd02c1342ebb36d408c0d2e86d620abc8dc79ad';
 
     // Enemy GLBs pinned to immutable commit (bypasses 300s /main/ edge cache)
-    const MECHA_ENEMY_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/e598e7b9e9fb7b2d4c4d668fab5d680f87a6a55a';
+    const MECHA_ENEMY_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/7dd02c1342ebb36d408c0d2e86d620abc8dc79ad';
 
     const HERO_RX78_SPEC = {
       id: 'vanguard_rx',
@@ -6426,12 +6426,12 @@ function buildProceduralKinematicRig(model, spec, opts = null) {
 
   // True top-edge skirt hinge anchors under the waist belt so opening flaps NEVER swing backward into belt/abdomen!
   const isBellSkirtUnit = Boolean(spec?.isZeonEnemy && !isSazabiRig);
-  const pSkFR = [rSign * (isSazabiRig ? 16.5 : 14.4), isSazabiRig ? 129.8 : 119.5, isSazabiRig ? 13.2 : 12.6];
-  const pSkFL = [lSign * (isSazabiRig ? 16.5 : 14.4), isSazabiRig ? 129.8 : 119.5, isSazabiRig ? 13.2 : 12.6];
-  const pSkSR = [rSign * (isSazabiRig ? 24.5 : 24.2), isSazabiRig ? 133.2 : 118.8, 0.0];
-  const pSkSL = [lSign * (isSazabiRig ? 24.5 : 24.2), isSazabiRig ? 133.2 : 118.8, 0.0];
-  const pSkRR = [rSign * (isSazabiRig ? 16.5 : 14.4), isSazabiRig ? 129.8 : 119.5, isSazabiRig ? -13.2 : -12.4];
-  const pSkRL = [lSign * (isSazabiRig ? 16.5 : 14.4), isSazabiRig ? 129.8 : 119.5, isSazabiRig ? -13.2 : -12.4];
+  const pSkFR = [rSign * (isSazabiRig ? 16.5 : 13.0), isSazabiRig ? 129.8 : 119.5, isSazabiRig ? 13.2 : 11.4];
+  const pSkFL = [lSign * (isSazabiRig ? 16.5 : 13.0), isSazabiRig ? 129.8 : 119.5, isSazabiRig ? 13.2 : 11.4];
+  const pSkSR = [rSign * (isSazabiRig ? 24.5 : 18.8), isSazabiRig ? 133.2 : 118.8, 0.0];
+  const pSkSL = [lSign * (isSazabiRig ? 24.5 : 18.8), isSazabiRig ? 133.2 : 118.8, 0.0];
+  const pSkRR = [rSign * (isSazabiRig ? 16.5 : 13.0), isSazabiRig ? 129.8 : 119.5, isSazabiRig ? -13.2 : -11.4];
+  const pSkRL = [lSign * (isSazabiRig ? 16.5 : 13.0), isSazabiRig ? 129.8 : 119.5, isSazabiRig ? -13.2 : -11.4];
 
   const hipX = spec?.isZeonEnemy ? (isSazabiRig ? 17.5 : 16.2) : 14.8;
   const hipY = isSazabiRig ? 109.0 : (spec?.isZeonEnemy ? 100.0 : 105.5);
