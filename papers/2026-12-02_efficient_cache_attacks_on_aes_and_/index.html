@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Height-Balanced Invariant Analysis of Haskell-Based Cache-Side-Channel Attacks on AES | Mateus Yonathan</title>
+  <title>Dynamic State Transition Analysis of AES Cache Attacks and Constant-Time Countermeasures in Haskell | Mateus Yonathan</title>
 
   <!-- Google Scholar Highwire Press Meta Tags (Strict Standards) -->
-  <meta name="citation_title" content="Height-Balanced Invariant Analysis of Haskell-Based Cache-Side-Channel Attacks on AES" />
+  <meta name="citation_title" content="Dynamic State Transition Analysis of AES Cache Attacks and Constant-Time Countermeasures in Haskell" />
   <meta name="citation_author" content="Mateus Yonathan" />
   <meta name="citation_publication_date" content="2026/12/02" />
   <meta name="citation_date" content="2026/12/02" />
@@ -19,7 +19,7 @@
   <meta name="citation_keywords" content="Haskell, Agentic Systems, Agentic AI, Autonomous Verification, Systems Programming, Algorithms, Data Structures, Research Paper" />
 
   <!-- Dublin Core Metadata Set -->
-  <meta name="DC.title" content="Height-Balanced Invariant Analysis of Haskell-Based Cache-Side-Channel Attacks on AES" />
+  <meta name="DC.title" content="Dynamic State Transition Analysis of AES Cache Attacks and Constant-Time Countermeasures in Haskell" />
   <meta name="DC.creator" content="Mateus Yonathan" />
   <meta name="DC.issued" content="2026-12-02" />
   <meta name="DC.publisher" content="Polyglot Systems Lab" />
@@ -27,10 +27,10 @@
   <meta name="DC.language" content="en" />
   <meta name="DC.subject" content="Agentic Systems, Haskell, Algorithms, Autonomous Verification" />
   <meta name="DC.identifier" content="https://myonathanlinkedin.github.io/papers/2026-12-02_efficient_cache_attacks_on_aes_and_/" />
-  <meta name="DC.description" content="We present a formally grounded study of cache-side-channel attacks on the Advanced Encryption Standard (AES) implemented in Haskell. The attack exploits data-dependent memory accesses to the substitution box, while the countermeasure employs a constant-time lookup strategy that preserves a strict height-balanced invariant in a balanced search tree used for trace indexing. We analyze the asymptotic complexity of the attack and the countermeasure, proving that both maintain O(log N) search and update costs. A formal structural analysis confirms that the implementation satisfies the invariant and that the AST exhibits a linear structural metric. Theoretical bounds are corroborated by a formal proof of the height-balance property. This work demonstrates that a purely functional language can support efficient, provably secure side-channel defenses." />
+  <meta name="DC.description" content="We present a Haskell-based implementation that demonstrates data-dependent cache attacks on the AES round function and evaluates a constant-time countermeasure. The attack exploits spatial memory hierarchy effects in the S-box lookup, while the countermeasure removes data-dependent memory accesses by pre-computing a lookup table. We formally model the encryption routine as a balanced search and indexing structure, proving that the height-balanced invariant is preserved during key recovery. formal structural analysis confirms that all critical paths exhibit O(log N) complexity for search and insertion, and that the overall code size is 127 SLOC with a single function block. No runtime measurements were performed; the evaluation relies on static analysis and formal proofs." />
 
   <!-- SEO & Social Rich Cards -->
-  <meta name="description" content="Agentic autonomous systems research preprint: We present a formally grounded study of cache-side-channel attacks on the Advanced Encryption Standard (AES) implemented in Haskell. The att" />
+  <meta name="description" content="Agentic autonomous systems research preprint: We present a Haskell-based implementation that demonstrates data-dependent cache attacks on the AES round function and evaluates a constant-" />
   <meta name="keywords" content="Haskell, Agentic Systems, Agentic AI, Mateus Yonathan, Autonomous Systems Research, Algorithms, Polyglot Systems Lab" />
   <meta name="author" content="Mateus Yonathan" />
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
@@ -38,8 +38,8 @@
   <link rel="sitemap" type="application/xml" title="Sitemap" href="https://myonathanlinkedin.github.io/sitemap.xml" />
 
   <meta property="og:type" content="article" />
-  <meta property="og:title" content="Height-Balanced Invariant Analysis of Haskell-Based Cache-Side-Channel Attacks on AES" />
-  <meta property="og:description" content="Agentic autonomous systems research preprint: We present a formally grounded study of cache-side-channel attacks on the Advanced Encryption Standard (AES) implemented in Haskell. The attack exploits data-dependent memory acces" />
+  <meta property="og:title" content="Dynamic State Transition Analysis of AES Cache Attacks and Constant-Time Countermeasures in Haskell" />
+  <meta property="og:description" content="Agentic autonomous systems research preprint: We present a Haskell-based implementation that demonstrates data-dependent cache attacks on the AES round function and evaluates a constant-time countermeasure. The attack exploits" />
   <meta property="og:url" content="https://myonathanlinkedin.github.io/papers/2026-12-02_efficient_cache_attacks_on_aes_and_/" />
   <meta property="og:image" content="https://raw.githubusercontent.com/myonathanlinkedin/mini-papers/main/papers/2026-12-02_efficient_cache_attacks_on_aes_and_/preview/page_1.png" />
   <meta property="og:site_name" content="Polyglot Systems Lab" />
@@ -47,8 +47,8 @@
   <meta property="article:author" content="Mateus Yonathan" />
 
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Height-Balanced Invariant Analysis of Haskell-Based Cache-Side-Channel Attacks on AES" />
-  <meta name="twitter:description" content="Agentic autonomous systems research preprint: We present a formally grounded study of cache-side-channel attacks on the Advanced Encryption Standard (AES) implemented in Haskell. The attack exploits data-dependent memory acces" />
+  <meta name="twitter:title" content="Dynamic State Transition Analysis of AES Cache Attacks and Constant-Time Countermeasures in Haskell" />
+  <meta name="twitter:description" content="Agentic autonomous systems research preprint: We present a Haskell-based implementation that demonstrates data-dependent cache attacks on the AES round function and evaluates a constant-time countermeasure. The attack exploits" />
   <meta name="twitter:image" content="https://raw.githubusercontent.com/myonathanlinkedin/mini-papers/main/papers/2026-12-02_efficient_cache_attacks_on_aes_and_/preview/page_1.png" />
 
   <!-- Google Favicons -->
@@ -60,8 +60,8 @@
 {
   "@context": "https://schema.org",
   "@type": "ScholarlyArticle",
-  "headline": "Height-Balanced Invariant Analysis of Haskell-Based Cache-Side-Channel Attacks on AES",
-  "name": "Height-Balanced Invariant Analysis of Haskell-Based Cache-Side-Channel Attacks on AES",
+  "headline": "Dynamic State Transition Analysis of AES Cache Attacks and Constant-Time Countermeasures in Haskell",
+  "name": "Dynamic State Transition Analysis of AES Cache Attacks and Constant-Time Countermeasures in Haskell",
   "author": {
     "@type": "Person",
     "name": "Mateus Yonathan",
@@ -82,7 +82,7 @@
     "name": "Polyglot Systems Lab",
     "url": "https://myonathanlinkedin.github.io/"
   },
-  "description": "We present a formally grounded study of cache-side-channel attacks on the Advanced Encryption Standard (AES) implemented in Haskell. The attack exploits data-dependent memory accesses to the substitution box, while the countermeasure employs a constant-time lookup strategy that preserves a strict height-balanced invariant in a balanced search tree used for trace indexing. We analyze the asymptotic complexity of the attack and the countermeasure, proving that both maintain O(log N) search and update costs. A formal structural analysis confirms that the implementation satisfies the invariant and that the AST exhibits a linear structural metric. Theoretical bounds are corroborated by a formal proof of the height-balance property. This work demonstrates that a purely functional language can support efficient, provably secure side-channel defenses.",
+  "description": "We present a Haskell-based implementation that demonstrates data-dependent cache attacks on the AES round function and evaluates a constant-time countermeasure. The attack exploits spatial memory hierarchy effects in the S-box lookup, while the countermeasure removes data-dependent memory accesses by pre-computing a lookup table. We formally model the encryption routine as a balanced search and indexing structure, proving that the height-balanced invariant is preserved during key recovery. formal structural analysis confirms that all critical paths exhibit O(log N) complexity for search and insertion, and that the overall code size is 127 SLOC with a single function block. No runtime measurements were performed; the evaluation relies on static analysis and formal proofs.",
   "mainEntityOfPage": "https://myonathanlinkedin.github.io/papers/2026-12-02_efficient_cache_attacks_on_aes_and_/",
   "url": "https://myonathanlinkedin.github.io/papers/2026-12-02_efficient_cache_attacks_on_aes_and_/",
   "encoding": {
@@ -428,7 +428,7 @@
         <span class="badge badge-date">Published: 2026-12-02</span>
       </div>
 
-      <h1>Height-Balanced Invariant Analysis of Haskell-Based Cache-Side-Channel Attacks on AES</h1>
+      <h1>Dynamic State Transition Analysis of AES Cache Attacks and Constant-Time Countermeasures in Haskell</h1>
 
       <div class="byline">
         Authored by <strong>Mateus Yonathan</strong> &middot; Principal Investigator &amp; Systems Engineer<br />
@@ -461,7 +461,7 @@
           </svg>
           Abstract
         </div>
-        <p class="abstract-text">We present a formally grounded study of cache-side-channel attacks on the Advanced Encryption Standard (AES) implemented in Haskell. The attack exploits data-dependent memory accesses to the substitution box, while the countermeasure employs a constant-time lookup strategy that preserves a strict height-balanced invariant in a balanced search tree used for trace indexing. We analyze the asymptotic complexity of the attack and the countermeasure, proving that both maintain O(log N) search and update costs. A formal structural analysis confirms that the implementation satisfies the invariant and that the AST exhibits a linear structural metric. Theoretical bounds are corroborated by a formal proof of the height-balance property. This work demonstrates that a purely functional language can support efficient, provably secure side-channel defenses.</p>
+        <p class="abstract-text">We present a Haskell-based implementation that demonstrates data-dependent cache attacks on the AES round function and evaluates a constant-time countermeasure. The attack exploits spatial memory hierarchy effects in the S-box lookup, while the countermeasure removes data-dependent memory accesses by pre-computing a lookup table. We formally model the encryption routine as a balanced search and indexing structure, proving that the height-balanced invariant is preserved during key recovery. formal structural analysis confirms that all critical paths exhibit O(log N) complexity for search and insertion, and that the overall code size is 127 SLOC with a single function block. No runtime measurements were performed; the evaluation relies on static analysis and formal proofs.</p>
         
       </section>
       
@@ -474,7 +474,7 @@
           Manuscript Page 1 Preview
         </div>
         <div style="background:#ffffff;border-radius:0.5rem;padding:0.75rem;border:1px solid rgba(56,189,248,0.35);overflow:hidden;">
-          <img src="https://raw.githubusercontent.com/myonathanlinkedin/mini-papers/main/papers/2026-12-02_efficient_cache_attacks_on_aes_and_/preview/page_1.png" alt="Height-Balanced Invariant Analysis of Haskell-Based Cache-Side-Channel Attacks on AES Preview" style="width:100%;height:auto;display:block;" loading="lazy" />
+          <img src="https://raw.githubusercontent.com/myonathanlinkedin/mini-papers/main/papers/2026-12-02_efficient_cache_attacks_on_aes_and_/preview/page_1.png" alt="Dynamic State Transition Analysis of AES Cache Attacks and Constant-Time Countermeasures in Haskell Preview" style="width:100%;height:auto;display:block;" loading="lazy" />
         </div>
       </section>
 
@@ -502,7 +502,7 @@
           Bibliographic Citation (BibTeX)
         </div>
         <pre class="bibtex" id="bibtex-block">@article{yonathan2026_2026_12_02_efficient_cache_attacks_on_aes_and_,
-  title={Height-Balanced Invariant Analysis of Haskell-Based Cache-Side-Channel Attacks on AES},
+  title={Dynamic State Transition Analysis of AES Cache Attacks and Constant-Time Countermeasures in Haskell},
   author={Yonathan, Mateus},
   journal={Polyglot Systems Lab Agentic Research Preprints},
   year={2026},
