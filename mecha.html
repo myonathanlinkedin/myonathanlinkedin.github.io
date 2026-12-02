@@ -7077,18 +7077,18 @@ function buildSocketRigForUnit(model, spec, rig) {
   const chestFrontY = isSazabi ? 162.5 : 149.5;
   const chestPitchX = 0.0;
   const chestScale = isSazabi ? 1.48 : (isGouf ? 1.36 : (isZaku ? 1.34 : 1.24));
-  const dorsalBackZ = isSazabi ? -15.7 : (isGouf ? -15.2 : (isZaku ? -14.9 : -10.8));
+  const dorsalBackZ = isSazabi ? -17.3 : (isGouf ? -16.8 : (isZaku ? -16.5 : -12.4));
   const dorsalHeightY = isSazabi ? 160.5 : (isGouf ? 144.0 : (isZaku ? 143.0 : 141.5));
-  const dorsalScale = isSazabi ? 1.52 : (isGouf ? 1.35 : (isZaku ? 1.30 : 1.24));
+  const dorsalScale = isSazabi ? 1.82 : (isGouf ? 1.62 : (isZaku ? 1.56 : 1.49));
   const shoulderScale = isSazabi ? 1.52 : (isGouf ? 1.38 : (isZaku ? 1.34 : 1.26));
-  const weaponScale = isSazabi ? 1.78 : (isGouf ? 1.58 : (isZaku ? 1.52 : 1.42));
-  const shieldScale = isSazabi ? 1.86 : (isGouf ? 1.64 : (isZaku ? 1.56 : 1.44));
+  const weaponScale = isSazabi ? 1.34 : (isGouf ? 1.19 : (isZaku ? 1.14 : 1.07));
+  const shieldScale = isSazabi ? 1.64 : (isGouf ? 1.48 : (isZaku ? 1.44 : 1.36));
   const legScale = isSazabi ? 1.54 : (isGouf ? 1.38 : (isZaku ? 1.32 : 1.24));
   const legHeightY = isSazabi ? 46.0 : (isGouf ? 40.5 : (isZaku ? 39.0 : 38.0));
-  const fistX = rSign * (isSazabi ? 45.2 : (isGouf ? 41.2 : (isZaku ? 40.6 : 32.8)));
+  const fistX = rSign * (isSazabi ? 43.2 : (isGouf ? 39.5 : (isZaku ? 39.0 : 31.3)));
   const fistY = isSazabi ? 101.5 : (isGouf ? 92.8 : (isZaku ? 92.5 : 91.5));
   const fistZ = isSazabi ? 10.1 : (isGouf ? 10.3 : (isZaku ? 10.0 : 7.4));
-  const forearmOuterX = lSign * (isSazabi ? 55.2 : (isGouf ? 48.0 : (isZaku ? 47.0 : 38.8)));
+  const forearmOuterX = lSign * (isSazabi ? 51.2 : (isGouf ? 44.8 : (isZaku ? 43.9 : 36.0)));
   const forearmOuterY = isSazabi ? 122.0 : 109.5;
   const forearmOuterZ = isSazabi ? 4.0 : 4.2;
 
@@ -8204,10 +8204,10 @@ function setIsolatedZone(zoneKey) {
     const LINEUP_ORDER = ['vanguard_rx', 'enemy_zaku', 'enemy_gouf', 'enemy_sazabi'];
     const LINEUP_LABEL_COLORS = { vanguard_rx: '#00e5ff', enemy_zaku: '#6ee7b7', enemy_gouf: '#93c5fd', enemy_sazabi: '#fca5a5' };
     const LINEUP_DISPLAY_NAMES = {
-      vanguard_rx: 'RX-78 VANGUARD',
-      enemy_zaku: 'MS-06Z ZAKU-II',
-      enemy_gouf: 'MS-07B GOUF ACE',
-      enemy_sazabi: 'MSN-04S SAZABI'
+      vanguard_rx: 'VX-01 VANGUARD',
+      enemy_zaku: 'KR-06 IRONCLAD',
+      enemy_gouf: 'TR-07 STORMBLADE',
+      enemy_sazabi: 'NX-04 SOVEREIGN'
     };
     const lineupRoot = new THREE.Group();
     lineupRoot.name = 'lineup_root';
@@ -9573,6 +9573,79 @@ function setIsolatedZone(zoneKey) {
             }
           }
         });
+        // Flush Forearm C-Clamp & Exact Left-Fist Handle Lock (aux_shield):
+        // Keeps the scaled composite shield tightly bolted onto the outer forearm AND locks
+        // `adapter_shield_handle_dark` cleanly inside the left manipulator palm (zero dangling gap!).
+        if (slotGroup === 'aux_shield' && state.kinematicRig) {
+          const rig = state.kinematicRig;
+          const uid = state.activeUnitId;
+          const shS = Math.max(0.5, socket.wrapper?.scale?.x || 1.36);
+          const isSaz = uid === 'enemy_sazabi';
+          const isGouf = uid === 'enemy_gouf';
+          const isZaku = uid === 'enemy_zaku';
+          const fistW = isSaz ? [lSign * 42.88, 101.66, 10.56]
+            : (isGouf ? [lSign * 39.25, 93.09, 10.32]
+            : (isZaku ? [lSign * 38.85, 93.06, 10.31] : [lSign * 31.18, 92.27, 6.93]));
+          const fwPos = socket.worldPos || [lSign * 36.0, 109.5, 4.2];
+          const xFlip = lSign > 0 ? -1.0 : 1.0;
+          const palmLx = (xFlip * (fistW[0] - fwPos[0])) / shS;
+          const palmLy = (fistW[1] - fwPos[1]) / shS;
+          const palmLz = (fistW[2] - fwPos[2]) / shS;
+
+          let hasClampToZero = false;
+          const handles = [];
+          let innerWallMaxX = -12.0;
+          packMeshes.forEach(m => {
+            const nm = (m.name || '').toLowerCase();
+            if (nm.includes('c_clamp') || (nm.includes('forearm_clamp') && m.geometry?.boundingBox?.max.x >= -0.2)) {
+              hasClampToZero = true;
+            }
+            if (nm.includes('shield_handle') || nm.includes('handle_dark')) {
+              handles.push(m);
+            } else if (m.geometry?.boundingBox && (nm.includes('shield_frame') || nm.includes('tower_shield') || nm.includes('forearm_clamp'))) {
+              innerWallMaxX = Math.max(innerWallMaxX, m.geometry.boundingBox.max.x);
+            }
+          });
+          // For clamp geometries starting slightly outward (e.g. x_max = -1.7), seat shield inward flush onto forearm
+          if (!hasClampToZero && innerWallMaxX < -0.5) {
+            packModel.position.x += (-0.25 - innerWallMaxX);
+          }
+
+          if (handles.length > 0) {
+            const invGripScale = Math.max(0.55, Math.min(1.0, 1.02 / shS));
+            const bridgeMat = getSharedMechaMaterial({ color: 0x222936, roughness: 0.36, metalness: 0.78, materialClass: 'metal_gunmetal' });
+            handles.forEach(h => {
+              const bb = h.geometry?.boundingBox;
+              if (!bb) return;
+              const gripPx = bb.max.x - 1.1;
+              const gripPy = 0.5 * (bb.min.y + bb.max.y);
+              const gripPz = bb.max.z - 1.2;
+              const tgtLx = palmLx - packModel.position.x;
+              h.scale.setScalar(invGripScale);
+              h.position.set(
+                tgtLx - gripPx * invGripScale,
+                palmLy - gripPy * invGripScale,
+                palmLz - gripPz * invGripScale
+              );
+              h.userData.initialPosition = h.position.clone();
+            });
+            // Machined dark standoff strut bridging relocated handle grip cleanly back into inner shield wall
+            const tgtLx = palmLx - packModel.position.x;
+            const shieldAttachX = Math.min(-3.5, innerWallMaxX - 1.2);
+            const bridgeSpan = Math.max(2.0, tgtLx - shieldAttachX);
+            const brGeo = new THREE.BoxGeometry(bridgeSpan, 2.2 / shS, 2.6 / shS);
+            const brMesh = new THREE.Mesh(brGeo, bridgeMat);
+            brMesh.name = 'adapter_shield_grip_bridge_dark';
+            brMesh.position.set(0.5 * (tgtLx + shieldAttachX), palmLy, palmLz - 0.8);
+            brMesh.castShadow = true;
+            brMesh.receiveShadow = true;
+            brMesh.userData.origMaterial = bridgeMat;
+            brMesh.userData.initialPosition = brMesh.position.clone();
+            brMesh.userData.isModularPack = true;
+            packModel.add(brMesh);
+            state.chassisParts.push(brMesh);
+          }
+        }
         // Horn-Safe Clean SINGLE-SIDE Tactical Cranial Mount (r70):
         // - Vanguard & Ironclad: 100% untouched (canonical centered crown).
         // - Sovereign & Stormblade (tall central commander horn at |X|<=0.98mm): NEVER collide with the center horn!
@@ -10988,7 +11061,7 @@ function setIsolatedZone(zoneKey) {
           if (rig?.torso) { out.set(0, 22, 16); rig.torso.localToWorld(out); return out; }
           return out.set(0, 140, 16);
         },
-        title: () => UNIT_REGISTRY[state.activeUnitId]?.isZeonEnemy ? 'ZEON ULTRACOMPACT REACTOR' : 'MINOVSKY 3-GEAR CORE & VENTS',
+        title: () => UNIT_REGISTRY[state.activeUnitId]?.isZeonEnemy ? 'HELIOS ULTRACOMPACT REACTOR' : 'QUANTUM 3-GEAR CORE & VENTS',
         desc: () => state.hatchOpen ? 'Cockpit hatch open — internal core exposed' : 'Armored sternum hatch & cooling intake vents',
         sub: () => 'HP-09/10 STANDBY • READY FOR CHEST ARMOR'
       },
@@ -11347,7 +11420,7 @@ function setIsolatedZone(zoneKey) {
       },
       {
         id: 'starter_zaku_commander',
-        name: 'MS-06Z Heavy Barrage Commander',
+        name: 'KR-06 Heavy Barrage Commander',
         unitId: 'enemy_zaku',
         unitName: 'KR-06 Ironclad',
         stance: 'RifleBurst',
@@ -11386,7 +11459,7 @@ function setIsolatedZone(zoneKey) {
       },
       {
         id: 'starter_sazabi_dreadnought',
-        name: 'MSN-04S Crimson Apex Dreadnought Kai',
+        name: 'NX-04 Crimson Apex Dreadnought Kai',
         unitId: 'enemy_sazabi',
         unitName: 'NX-04 Sovereign',
         stance: 'BoostJump',
@@ -11658,7 +11731,7 @@ function setIsolatedZone(zoneKey) {
       loadoutPresetsList.innerHTML = filtered.map(p => {
         const dateStr = new Date(p.createdAt || Date.now()).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
         const unitClass = p.unitId === 'vanguard_rx' ? 'hero' : p.unitId === 'enemy_zaku' ? 'zaku' : p.unitId === 'enemy_gouf' ? 'gouf' : 'sazabi';
-        const unitName = p.unitName || (p.unitId === 'vanguard_rx' ? 'RX-78 VANGUARD' : p.unitId === 'enemy_zaku' ? 'MS-06Z ZAKU-II' : p.unitId === 'enemy_gouf' ? 'MS-07B GOUF' : 'MSN-04S SAZABI');
+        const unitName = p.unitName || (p.unitId === 'vanguard_rx' ? 'VX-01 VANGUARD' : p.unitId === 'enemy_zaku' ? 'KR-06 IRONCLAD' : p.unitId === 'enemy_gouf' ? 'TR-07 STORMBLADE' : 'NX-04 SOVEREIGN');
 
         const slots = p.slots || {};
         const equippedCount = Object.values(slots).filter(Boolean).length;
@@ -11792,7 +11865,7 @@ function setIsolatedZone(zoneKey) {
     btnExportPresets?.addEventListener('click', exportPresetsAsJson);
     inputImportPresets?.addEventListener('change', importPresetsFromJson);
     btnResetStarterPresets?.addEventListener('click', () => {
-      if (confirm('Reset custom builds back to the 4 default Bandai starter kits?')) {
+      if (confirm('Reset custom builds back to the 4 default starter kits?')) {
         savePresetsToStorage(STARTER_PRESETS);
         renderPresetsList();
         showToast('↺ Restored 4 Starter Modular Frame Presets!', true);
@@ -13310,7 +13383,7 @@ function setIsolatedZone(zoneKey) {
           const isBunker = /(bunker|pile)/.test(txt);
           const isLance = /(lance|spear|naginata|glaive|pike)/.test(txt);
           const isHeavyAxe = /(axe|tomahawk|hawk|halberd|scythe|hammer|mace|cleaver)/.test(txt);
-          const isThrowRocket = isBunker || (isLance && /(kinetic|fin-nozzle|bunker|breach|piercer|sturm|faust|rocket)/.test(txt));
+          const isThrowRocket = !isHeavyAxe && !/(beam|laser|plasma|mega|naginata|glaive|sword|saber)/.test(txt) && (isLance && /(kinetic|fin-nozzle|sturm|faust|rocket|piercer|breach|bunker)/.test(txt));
           const sub = isBunker ? 'pile_bunker' : (isLance ? 'lance' : (isHeavyAxe ? 'axe_heavy' : 'saber'));
           stats.meleeMult = isBunker ? 1.58 : (isHeavyAxe ? 1.52 : 1.46);
           stats.shieldPierce = isBunker ? 0.68 : (isHeavyAxe ? 0.58 : 0.50);
@@ -13676,16 +13749,17 @@ function setIsolatedZone(zoneKey) {
 
       if (sg === 'aux_weapon') {
         const isGlaive = /(glaive_shaft|naginata_shaft|naginata_emitter|top_emitter_shroud|bot_emitter_shroud)/.test(ns);
-        const isLance = /(lance_guard|lance_tip|bunker_rear|counterweight_bell)/.test(ns);
+        const isRocketWarheadLance = /(lance_guard_cone|lance_tip_spike)/.test(ns) && /(counterweight_bell|vernier)/.test(ns) && !/(scythe|axe|mace|glaive|naginata|sniper|bazooka|barrel_bl)/.test(ns);
+        const isLance = isRocketWarheadLance || /(lance_guard|lance_tip)/.test(ns);
         const isAxe = /(axe_haft|axe_emitter|scythe_boom|scythe_head|mace_shaft|mace_head)/.test(ns);
         const isSword = /(buster_blade|sword_pommel|crossguard_bar|adapter_melee_grip)/.test(ns);
         const isGunMesh = /(sniper_bore|sniper_receiver|rail_coil|barrel_bl|barrel_br|cannon_body|magnum_barrel|magnum_body|muzzle_diffuser|condenser_cell|bazooka_main|teardown_rifle)/.test(ns);
+        mods.hasThrowableHandRocket = isRocketWarheadLance;
         if (isGlaive || isLance || isAxe || isSword || (/(beam_saber)/.test(ns) && !isGunMesh)) {
           mods.weaponType = 'melee';
           mods.isMeleePrimary = true;
           mods.hasHandMegaBeam = false;
-          if (isLance) mods.hasThrowableHandRocket = true;
-          mods.meleeSubStyle = isLance ? 'pile_bunker' : (isGlaive ? 'lance' : (isAxe ? 'axe_heavy' : 'saber'));
+          mods.meleeSubStyle = isRocketWarheadLance ? 'pile_bunker' : (isGlaive || isLance ? 'lance' : (isAxe ? 'axe_heavy' : 'saber'));
         } else if (/(sniper_bore|sniper_receiver|rail_coil|rail_plasma)/.test(ns)) {
           mods.weaponType = 'railgun'; mods.isMeleePrimary = false; mods.hasHandMegaBeam = true;
         } else if (/(bazooka_main|bazooka_ammo)/.test(ns)) {
@@ -22930,18 +23004,113 @@ window.__mixamoCatalog = {
     // K. THROWABLE HANDHELD ROCKET WEAPON (THROW -> YELLOW ROCKET -> BIG BLAST -> DEFAULT WEAPON)
     // =========================================================================
     const _thrownHandRockets = [];
-    const _thrFlameGeo = new THREE.ConeGeometry(5.4, 42, 8, 1, true);
+    const _thrFlameGeo = new THREE.ConeGeometry(4.6, 38, 16, 1, true);
     _thrFlameGeo.rotateX(-Math.PI * 0.5);
-    _thrFlameGeo.translate(0, 0, -21);
+    _thrFlameGeo.translate(0, 0, -19);
     const _thrFlameMat = new THREE.MeshBasicMaterial({
-      color: 0xfde047, transparent: true, opacity: 0.96,
+      color: 0xffa726, transparent: true, opacity: 0.90,
       blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
     });
-    const _thrGlowSphereGeo = new THREE.SphereGeometry(12.5, 10, 8);
+    const _thrCoreGeo = new THREE.ConeGeometry(2.3, 28, 12, 1, true);
+    _thrCoreGeo.rotateX(-Math.PI * 0.5);
+    _thrCoreGeo.translate(0, 0, -14);
+    const _thrCoreMat = new THREE.MeshBasicMaterial({
+      color: 0xfff8dc, transparent: true, opacity: 0.98,
+      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+    });
+    const _thrGlowSphereGeo = new THREE.SphereGeometry(7.2, 12, 10);
     const _thrGlowSphereMat = new THREE.MeshBasicMaterial({
-      color: 0xfacc15, transparent: true, opacity: 0.56,
+      color: 0xfde047, transparent: true, opacity: 0.65,
       blending: THREE.AdditiveBlending, depthWrite: false
     });
+
+    // Aligns ANY cloned handheld rocket/lance geometry strictly collinear along local +Z (X=0, Y=0, nose +Z, nozzle -Z).
+    function _alignThrownRocketAxisToPlusZ(clone) {
+      clone.updateMatrixWorld(true);
+      const pts = [];
+      let nozzleBias = new THREE.Vector3(), nozzleCnt = 0;
+      let tipBias = new THREE.Vector3(), tipCnt = 0;
+      const v = new THREE.Vector3();
+
+      clone.traverse(n => {
+        if (!n.isMesh || !n.visible || !n.geometry?.attributes?.position) return;
+        const nm = (n.name || '').toLowerCase();
+        const isNoz = /(nozzle|thruster|vernier|bell|exhaust|pommel|handle|hilt|adapter|grip)/.test(nm);
+        const isTip = /(tip|warhead|nose|cone|spear|lance|blade|spire|point)/.test(nm);
+        const pos = n.geometry.attributes.position;
+        const step = Math.max(1, Math.floor(pos.count / 120));
+        for (let i = 0; i < pos.count; i += step) {
+          v.fromBufferAttribute(pos, i).applyMatrix4(n.matrixWorld);
+          pts.push(v.x, v.y, v.z);
+          if (isNoz) { nozzleBias.add(v); nozzleCnt++; }
+          if (isTip) { tipBias.add(v); tipCnt++; }
+        }
+      });
+
+      const nPts = pts.length / 3;
+      if (nPts < 6) return { rearZ: -16, flameRScale: 1.0 };
+
+      let mx = 0, my = 0, mz = 0;
+      for (let i = 0; i < pts.length; i += 3) { mx += pts[i]; my += pts[i + 1]; mz += pts[i + 2]; }
+      mx /= nPts; my /= nPts; mz /= nPts;
+
+      let cxx = 0, cxy = 0, cxz = 0, cyy = 0, cyz = 0, czz = 0;
+      for (let i = 0; i < pts.length; i += 3) {
+        const dx = pts[i] - mx, dy = pts[i + 1] - my, dz = pts[i + 2] - mz;
+        cxx += dx * dx; cxy += dx * dy; cxz += dx * dz;
+        cyy += dy * dy; cyz += dy * dz; czz += dz * dz;
+      }
+      const invN = 1 / nPts;
+      let axis = new THREE.Vector3(0, 0, 1);
+      if (typeof eigenDecomposeSymmetric3x3 === 'function') {
+        const eig = eigenDecomposeSymmetric3x3(cxx * invN, cxy * invN, cxz * invN, cyy * invN, cyz * invN, czz * invN);
+        axis.copy(eig[2].vec).normalize();
+      }
+
+      // Resolve forward sign (warhead tip = +axis, rear thruster nozzle = -axis)
+      if (tipCnt > 0 && nozzleCnt > 0) {
+        const dirHint = tipBias.multiplyScalar(1 / tipCnt).sub(nozzleBias.multiplyScalar(1 / nozzleCnt));
+        if (dirHint.dot(axis) < 0) axis.negate();
+      } else {
+        // Taper heuristic: pointed warhead end has smaller cross-section than body/shroud toward rear end
+        let minP = Infinity, maxP = -Infinity;
+        for (let i = 0; i < pts.length; i += 3) {
+          const p = (pts[i] - mx) * axis.x + (pts[i + 1] - my) * axis.y + (pts[i + 2] - mz) * axis.z;
+          if (p < minP) minP = p;
+          if (p > maxP) maxP = p;
+        }
+        const span = maxP - minP;
+        let rPos = 0, cPos = 0, rNeg = 0, cNeg = 0;
+        for (let i = 0; i < pts.length; i += 3) {
+          const dx = pts[i] - mx, dy = pts[i + 1] - my, dz = pts[i + 2] - mz;
+          const p = dx * axis.x + dy * axis.y + dz * axis.z;
+          const rad = Math.hypot(dx - p * axis.x, dy - p * axis.y, dz - p * axis.z);
+          if (p >= maxP - span * 0.14) { rPos += rad; cPos++; }
+          if (p <= minP + span * 0.14) { rNeg += rad; cNeg++; }
+        }
+        const avgRPos = rPos / Math.max(1, cPos), avgRNeg = rNeg / Math.max(1, cNeg);
+        if (Math.abs(avgRPos - avgRNeg) > 0.25) {
+          if (avgRNeg < avgRPos) axis.negate();
+        } else if (axis.y * 0.8 + axis.z < 0) {
+          axis.negate();
+        }
+      }
+
+      const wrapper = new THREE.Group();
+      wrapper.quaternion.setFromUnitVectors(axis, new THREE.Vector3(0, 0, 1));
+      wrapper.add(clone);
+      wrapper.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(wrapper);
+      if (box.isEmpty()) return { wrapper, rearZ: -16, flameRScale: 1.0 };
+
+      const center = box.getCenter(new THREE.Vector3());
+      clone.position.sub(center.clone().applyQuaternion(wrapper.quaternion.clone().invert()));
+      wrapper.updateMatrixWorld(true);
+      const centeredBox = new THREE.Box3().setFromObject(wrapper);
+      const tailExtent = centeredBox.min.z;
+      const bodyRadius = Math.max(1.8, Math.min(5.2, 0.28 * Math.min(centeredBox.max.x - centeredBox.min.x, centeredBox.max.y - centeredBox.min.y)));
+      return { wrapper, rearZ: tailExtent, flameRScale: bodyRadius / 4.2 };
+    }
 
     function _clearThrownHandRockets() {
       const vfxGroup = battleEngine.vfx?.group;
@@ -23003,46 +23172,48 @@ window.__mixamoCatalog = {
 
       const grp = new THREE.Group();
       grp.position.copy(startPos);
-      let rearExhaustZ = -14 * hs;
+      let rearExhaustZ = -16 * hs;
+      let flameRScale = hs;
       if (auxCont && auxCont.children.length > 0) {
         const clone = auxCont.clone(true);
         auxCont.updateWorldMatrix(true, false);
         auxCont.getWorldScale(_bScale);
         clone.visible = true;
         clone.position.set(0, 0, 0);
-        // All aux weapon GLBs have their barrel along local +Z and top along +Y — keep [0, 0, 0] for level horizontal flight!
         clone.rotation.set(0, 0, 0);
         clone.scale.copy(_bScale);
-        clone.updateMatrixWorld(true);
-        const wBox = new THREE.Box3().setFromObject(clone);
-        if (!wBox.isEmpty()) {
-          const wCenter = wBox.getCenter(new THREE.Vector3());
-          clone.position.sub(wCenter);
-          rearExhaustZ = wBox.min.z - wCenter.z - 4 * hs;
-        }
-        grp.add(clone);
+        const aligned = _alignThrownRocketAxisToPlusZ(clone);
+        if (aligned.wrapper) grp.add(aligned.wrapper);
+        else grp.add(clone);
+        rearExhaustZ = aligned.rearZ;
+        flameRScale = Math.max(0.7, Math.min(1.5, aligned.flameRScale || hs));
       } else {
-        const fb = new THREE.Mesh(new THREE.ConeGeometry(5, 42, 8), new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xfde047, emissiveIntensity: 3.0 }));
+        const fb = new THREE.Mesh(new THREE.ConeGeometry(5, 42, 12), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0xf97316, emissiveIntensity: 1.8 }));
         fb.rotation.x = Math.PI * 0.5;
         grp.add(fb);
       }
+      // Precision coaxial thruster nozzle flame strictly out of rear corong (X=0, Y=0, -Z)
       const flame = new THREE.Mesh(_thrFlameGeo, _thrFlameMat);
-      flame.position.set(0, 0, rearExhaustZ);
+      flame.position.set(0, 0, rearExhaustZ + 2.2 * hs);
+      flame.scale.set(flameRScale, flameRScale, 1.0);
       grp.add(flame);
+      const flameCore = new THREE.Mesh(_thrCoreGeo, _thrCoreMat);
+      flameCore.position.set(0, 0, rearExhaustZ + 2.6 * hs);
+      flameCore.scale.set(flameRScale, flameRScale, 1.0);
+      grp.add(flameCore);
       const aura = new THREE.Mesh(_thrGlowSphereGeo, _thrGlowSphereMat);
-      aura.position.set(0, 0, rearExhaustZ * 0.45);
+      aura.position.set(0, 0, rearExhaustZ + 0.5 * hs);
+      aura.scale.setScalar(flameRScale * 0.82);
       grp.add(aura);
       const pl = new THREE.PointLight(0xfde047, 32, 340, 1.4);
-      pl.position.set(0, 0, rearExhaustZ * 0.7);
+      pl.position.set(0, 0, rearExhaustZ);
       grp.add(pl);
       vfxGroup.add(grp);
 
       if (auxCont) auxCont.visible = false;
 
-      const rawTgtY = target ? (target.y + 104 * (target.unitCtx?.heightScale || 1)) : startPos.y;
-      const tgtY = (Math.abs(rawTgtY - startPos.y) < 38 * hs) ? startPos.y : rawTgtY;
       const tgtPos = target
-        ? new THREE.Vector3(target.x, tgtY, target.z)
+        ? new THREE.Vector3(target.x, target.y + 92 * (target.unitCtx?.heightScale || 1), target.z)
         : new THREE.Vector3(c.x + Math.sin(c.yaw) * 450, startPos.y, c.z + Math.cos(c.yaw) * 450);
       const dir = tgtPos.clone().sub(startPos).normalize();
 
@@ -23050,7 +23221,8 @@ window.__mixamoCatalog = {
       grp.lookAt(_bV1.copy(startPos).add(dir));
 
       _thrownHandRockets.push({
-        grp, pos: startPos.clone(), vel: dir.multiplyScalar(820), launchY: startPos.y,
+        grp, flame, flameCore, rearOffset: Math.abs(rearExhaustZ),
+        pos: startPos.clone(), vel: dir.multiplyScalar(980), launchY: startPos.y,
         attackerIdx: c.idx, targetIdx: target ? target.idx : -1,
         age: 0, maxAge: 2.6, dmg: 2400, impact: 64, trailAcc: 0
       });
@@ -23068,26 +23240,31 @@ window.__mixamoCatalog = {
         r.age += dt;
         const tgt = r.targetIdx >= 0 ? battleEngine.combatants?.[r.targetIdx] : null;
         if (tgt && tgt.alive) {
-          const tgtBaseY = tgt.y + 104 * (tgt.unitCtx?.heightScale || 1);
-          const aimY = (Math.abs(tgtBaseY - r.launchY) < 38) ? r.launchY : tgtBaseY;
-          const tgtP = _bV2.set(tgt.x, aimY, tgt.z);
+          const tgtP = _bV2.set(tgt.x, tgt.y + 92 * (tgt.unitCtx?.heightScale || 1), tgt.z);
           const toTgt = _bV3.subVectors(tgtP, r.pos);
           const dTgt = toTgt.length();
           if (dTgt > 1) {
-            toTgt.multiplyScalar(840 / dTgt);
-            r.vel.lerp(toTgt, Math.min(1, dt * 6.5));
+            toTgt.multiplyScalar(980 / dTgt);
+            r.vel.lerp(toTgt, Math.min(1, dt * 16.0));
           }
         }
         r.pos.addScaledVector(r.vel, dt);
         r.grp.position.copy(r.pos);
         r.grp.up.set(0, 1, 0);
         r.grp.lookAt(_bV1.copy(r.pos).add(r.vel));
+        if (r.flame) {
+          const fl = 0.88 + Math.sin(elapsed * 58 + i) * 0.22;
+          r.flame.scale.z = fl;
+          if (r.flameCore) r.flameCore.scale.z = fl * 1.05;
+        }
 
         r.trailAcc += dt;
-        if (r.trailAcc >= 0.028) {
+        if (r.trailAcc >= 0.024) {
           r.trailAcc = 0;
-          _spawnSparks(r.pos, 3, _bUp, 0.45);
-          _spawnSmoke(r.pos, 1, 0.85);
+          const fwdN = _bV3.copy(r.vel).normalize();
+          const tailW = _bV2.copy(r.pos).addScaledVector(fwdN, -(r.rearOffset || 14));
+          _spawnSparks(tailW, 2, fwdN.clone().negate(), 0.45);
+          _spawnSmoke(tailW, 1, 0.72, 0.35);
         }
 
         let hitTarget = null;
