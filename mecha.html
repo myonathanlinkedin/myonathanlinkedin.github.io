@@ -9,9 +9,9 @@
   <meta http-equiv="Expires" content="0" />
   <title>Mateus Yonathan | Agentic Autonomous Mecha Kits — 3D Engineering Hangar</title>
   <meta name="description"
-    content="Interactive Agentic Autonomous Mecha Kits 3D Engineering Hangar by Mateus Yonathan. Full-body 8-zone modular Gunpla customization (Head, Chest, Shoulders, Backpack, Weapons, Shield, Waist Binders, Leg Boosters), physical snap-fit adapters with CLICK lock mechanics, and live 60fps kinematic combat stances." />
+    content="Interactive Agentic Autonomous Mecha Kits 3D Engineering Hangar by Mateus Yonathan. Full-body 8-zone modular armor customization (Head, Chest, Shoulders, Backpack, Weapons, Shield, Waist Binders, Leg Boosters), physical snap-fit adapters with CLICK lock mechanics, and live 60fps kinematic combat stances." />
   <meta name="keywords"
-    content="Mateus Yonathan, Agentic Autonomous Mecha Kits, Gundam-Like Mecha Hangar, 3D WebGL Three.js, Full-Body Gunpla Customization, Autonomous Agentic CAD, UHIS 26-Station Hardpoints, Systems Engineering Lab" />
+    content="Mateus Yonathan, Agentic Autonomous Mecha Kits, 3D Mecha Engineering Hangar, 3D WebGL Three.js, Full-Body Modular Mecha Customization, Autonomous Agentic CAD, UHIS 26-Station Hardpoints, Systems Engineering Lab" />
   <meta name="author" content="Mateus Yonathan" />
   <meta name="application-name" content="Mateus Yonathan" />
   <link rel="canonical" href="https://myonathanlinkedin.github.io/mecha.html" />
@@ -24,7 +24,7 @@
   <meta property="og:url" content="https://myonathanlinkedin.github.io/mecha.html" />
   <meta property="og:title" content="Mateus Yonathan | Agentic Autonomous Mecha Kits — 3D Engineering Hangar" />
   <meta property="og:description"
-    content="Agentic Autonomous Mecha Kits 3D Engineering Hangar featuring full-body 8-zone Gunpla snap-fit adapters, smooth Auto-Normal Mobile Suits, zero-duplicate agentic synthesis, and 60fps combat stances." />
+    content="Agentic Autonomous Mecha Kits 3D Engineering Hangar featuring full-body 8-zone modular snap-fit adapters, smooth Auto-Normal Tactical Frames, zero-duplicate agentic synthesis, and 60fps combat stances." />
   <meta property="og:image" content="https://myonathanlinkedin.github.io/assets/avatar.png" />
   <meta property="og:image:alt" content="Mateus Yonathan — Agentic Autonomous Mecha Kits" />
 
@@ -32,7 +32,7 @@
   <meta name="twitter:url" content="https://myonathanlinkedin.github.io/mecha.html" />
   <meta name="twitter:title" content="Mateus Yonathan | Agentic Autonomous Mecha Kits" />
   <meta name="twitter:description"
-    content="Autonomous 3D Gundam-Like Mecha Hangar by Mateus Yonathan with 8-zone full-body Gunpla snap-fit customization and 26-station UHIS kitbashing." />
+    content="Autonomous 3D Tactical Mecha Hangar by Mateus Yonathan with 8-zone full-body modular snap-fit customization and 26-station UHIS kitbashing." />
   <meta name="twitter:image" content="https://myonathanlinkedin.github.io/assets/avatar.png" />
 
   <script type="application/ld+json">
@@ -41,7 +41,7 @@
     "@type": "WebApplication",
     "@id": "https://myonathanlinkedin.github.io/mecha.html#webapp",
     "url": "https://myonathanlinkedin.github.io/mecha.html",
-    "name": "Mateus Yonathan | 3D Gundam-Like Mecha Hangar",
+    "name": "Mateus Yonathan | 3D Tactical Mecha Hangar",
     "applicationCategory": "DesignApplication",
     "operatingSystem": "WebGL / Modern Browser",
     "author": {
@@ -531,7 +531,7 @@
       display: none;
     }
 
-    /* Left Drawer: Pure Gundam-Universe 4-Unit Roster + 8-Zone Full-Body Modular Parts Catalog */
+    /* Left Drawer: Pure Tactical Mecha-Universe 4-Unit Roster + 8-Zone Full-Body Modular Parts Catalog */
     #left-drawer {
       position: fixed;
       top: 62px;
@@ -591,7 +591,7 @@
       background: rgba(0, 229, 255, 0.12);
     }
 
-    /* Unified 4-Unit Gundam-Universe Mobile Suit Roster Grid (2x2) */
+    /* Unified 4-Unit Tactical Mecha-Universe Mobile Suit Roster Grid (2x2) */
     .unit-roster {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -1620,7 +1620,7 @@ line-height: 1.48;
 }
 
 /* =========================================================================
-HANGAR LOADOUT VAULT // CUSTOM GUNPLA CONFIG MANAGER (LOCAL STORAGE)
+HANGAR LOADOUT VAULT // CUSTOM Modular Frame CONFIG MANAGER (LOCAL STORAGE)
 ========================================================================= */
 #loadout-backdrop {
 display: none;
@@ -1847,13 +1847,13 @@ border: 1px solid #22c55e;
 color: #22c55e;
 }
 
-.preset-unit-badge.gouf {
+.preset-unit-badge.Stormblade {
 background: rgba(59, 130, 246, 0.18);
 border: 1px solid #3b82f6;
 color: #60a5fa;
 }
 
-.preset-unit-badge.sazabi {
+.preset-unit-badge.Sovereign {
 background: rgba(239, 68, 68, 0.18);
 border: 1px solid #ef4444;
 color: #f87171;
@@ -2649,53 +2649,80 @@ top: 12px;
 left: 50%;
 transform: translateX(-50%);
 display: grid;
-grid-template-columns: repeat(4, minmax(146px, 186px));
-gap: 8px;
+grid-template-columns: repeat(4, minmax(178px, 234px));
+gap: 10px;
 pointer-events: auto;
 max-width: calc(100vw - 24px);
 }
 
 .battle-unit-card {
-background: rgba(8, 13, 25, 0.84);
-border: 1px solid rgba(255, 255, 255, 0.16);
-border-top: 2.5px solid var(--bu-accent, #00e5ff);
-border-radius: 9px;
-padding: 6px 9px;
-box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-backdrop-filter: blur(12px);
--webkit-backdrop-filter: blur(12px);
-transition: transform 0.16s ease, opacity 0.25s ease, box-shadow 0.2s ease;
+position: relative;
+background: linear-gradient(155deg, rgba(13, 21, 39, 0.94) 0%, rgba(5, 9, 18, 0.97) 100%);
+border: 1px solid rgba(148, 163, 184, 0.22);
+border-top: 2px solid var(--bu-accent, #00e5ff);
+clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+padding: 8px 11px 8px;
+box-shadow: 0 10px 28px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+backdrop-filter: blur(14px);
+-webkit-backdrop-filter: blur(14px);
+transition: transform 0.18s ease, opacity 0.28s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+overflow: hidden;
+}
+
+.battle-unit-card::before {
+content: '';
+position: absolute;
+inset: 0 0 auto 0;
+height: 22px;
+background: linear-gradient(180deg, color-mix(in srgb, var(--bu-accent, #00e5ff) 14%, transparent), transparent);
+pointer-events: none;
+}
+
+.battle-unit-card::after {
+content: '';
+position: absolute;
+bottom: 0;
+right: 0;
+width: 14px;
+height: 14px;
+background: linear-gradient(135deg, transparent 50%, color-mix(in srgb, var(--bu-accent, #00e5ff) 45%, transparent) 50%);
+pointer-events: none;
 }
 
 .battle-unit-card.ko {
-opacity: 0.48;
-filter: grayscale(0.75);
+opacity: 0.62;
+background: linear-gradient(155deg, rgba(24, 14, 22, 0.92), rgba(10, 8, 14, 0.95));
+border-color: rgba(244, 63, 94, 0.26);
 border-top-color: #64748b;
 }
 
 .battle-unit-card.staggered {
-box-shadow: 0 0 18px rgba(245, 158, 11, 0.65);
-border-color: rgba(251, 191, 36, 0.75);
+box-shadow: 0 0 22px rgba(245, 158, 11, 0.55), inset 0 0 12px rgba(245, 158, 11, 0.18);
+border-color: rgba(251, 191, 36, 0.8);
 }
 
 .battle-unit-card.special-ready {
-box-shadow: 0 0 18px rgba(0, 229, 255, 0.55);
+box-shadow: 0 0 22px rgba(0, 229, 255, 0.5), inset 0 0 10px rgba(0, 229, 255, 0.14);
 }
 
 .bu-head {
+position: relative;
 display: flex;
 justify-content: space-between;
 align-items: center;
-gap: 4px;
-margin-bottom: 4px;
+gap: 6px;
+margin-bottom: 5px;
+padding-bottom: 4px;
+border-bottom: 1px solid rgba(148, 163, 184, 0.14);
 }
 
 .bu-name {
 font-family: var(--font-display);
-font-size: 9.4px;
+font-size: 8.6px;
 font-weight: 800;
-letter-spacing: 0.5px;
+letter-spacing: 0.2px;
 color: #f8fafc;
+text-shadow: 0 0 10px color-mix(in srgb, var(--bu-accent, #38bdf8) 40%, transparent);
 white-space: nowrap;
 overflow: hidden;
 text-overflow: ellipsis;
@@ -2703,29 +2730,40 @@ text-overflow: ellipsis;
 
 .bu-mods {
 font-family: var(--font-mono);
-font-size: 7.6px;
-font-weight: 700;
+font-size: 6.8px;
+font-weight: 800;
+letter-spacing: 0.35px;
 padding: 1px 4px;
-border-radius: 4px;
-background: rgba(255, 255, 255, 0.08);
-color: #cbd5e1;
+border-radius: 3px;
+border: 1px solid color-mix(in srgb, var(--bu-accent, #38bdf8) 38%, rgba(255,255,255,0.12));
+background: rgba(15, 23, 42, 0.85);
+color: #e2e8f0;
 flex-shrink: 0;
 }
 
 .bu-bar-row {
 display: flex;
 align-items: center;
-gap: 6px;
-margin-bottom: 3px;
+gap: 7px;
+margin-bottom: 3.5px;
 }
 
 .bu-bar-track {
+position: relative;
 flex: 1;
-height: 7px;
-border-radius: 4px;
-background: rgba(15, 23, 42, 0.92);
-border: 1px solid rgba(255, 255, 255, 0.09);
+height: 7.5px;
+border-radius: 2px;
+background: rgba(2, 6, 17, 0.94);
+border: 1px solid rgba(148, 163, 184, 0.2);
 overflow: hidden;
+}
+
+.bu-bar-track::after {
+content: '';
+position: absolute;
+inset: 0;
+background: repeating-linear-gradient(90deg, transparent 0 11px, rgba(2, 6, 17, 0.45) 11px 12.5px);
+pointer-events: none;
 }
 
 .bu-bar-track.sp {
@@ -2735,40 +2773,42 @@ height: 4.5px;
 .bu-hp-fill {
 height: 100%;
 width: 100%;
-border-radius: 3px;
-background: linear-gradient(90deg, #10b981, #34d399);
+background: linear-gradient(90deg, #059669, #34d399);
+box-shadow: 0 0 8px rgba(52, 211, 153, 0.45);
 transition: width 0.14s ease-out;
 }
 
 .bu-hp-fill.mid {
-background: linear-gradient(90deg, #f59e0b, #fbbf24);
+background: linear-gradient(90deg, #d97706, #fbbf24);
+box-shadow: 0 0 8px rgba(251, 191, 36, 0.45);
 }
 
 .bu-hp-fill.low {
-background: linear-gradient(90deg, #e11d48, #fb7185);
+background: linear-gradient(90deg, #be123c, #fb7185);
+box-shadow: 0 0 10px rgba(251, 113, 133, 0.55);
 }
 
 .bu-sp-fill {
 height: 100%;
 width: 0%;
-border-radius: 3px;
-background: linear-gradient(90deg, #06b6d4, #67e8f9);
+background: linear-gradient(90deg, #0284c7, #38bdf8, #a5f3fc);
 transition: width 0.14s ease-out;
 }
 
 .bu-hp-num,
 .bu-sp-num {
 font-family: var(--font-mono);
-font-size: 8.3px;
-font-weight: 700;
-color: #e2e8f0;
-min-width: 30px;
+font-variant-numeric: tabular-nums;
+font-size: 8.4px;
+font-weight: 800;
+color: #f1f5f9;
+min-width: 34px;
 text-align: right;
 }
 
 .bu-sp-num {
 color: #67e8f9;
-font-size: 7.7px;
+font-size: 7.6px;
 }
 
 .bu-foot {
@@ -2778,17 +2818,26 @@ align-items: center;
 font-family: var(--font-mono);
 font-size: 7.8px;
 color: #94a3b8;
-margin-top: 2px;
+margin-top: 3px;
 }
 
 .bu-status {
 font-weight: 800;
+letter-spacing: 0.4px;
 color: #34d399;
 }
 
 .bu-status.stagger { color: #fbbf24; }
 .bu-status.special { color: #38bdf8; }
-.bu-status.ko { color: #fb7185; }
+.bu-status.ko { color: #fb7185; letter-spacing: 0.6px; }
+
+.bu-kills {
+font-weight: 800;
+color: #cbd5e1;
+background: rgba(255, 255, 255, 0.05);
+padding: 0.5px 4.5px;
+border-radius: 3px;
+}
 
 .battle-overdrive-badge {
 position: fixed;
@@ -2984,19 +3033,24 @@ position: fixed;
 top: 50%;
 left: 50%;
 transform: translate(-50%, -50%) scale(0.95);
-width: min(560px, calc(100vw - 24px));
-padding: 18px 20px;
-border-radius: 14px;
-border: 1.5px solid rgba(251, 191, 36, 0.68);
-box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 36px rgba(245, 158, 11, 0.24);
+width: min(620px, calc(100vw - 24px));
+padding: 22px 24px 20px;
+background:
+  radial-gradient(ellipse at top center, rgba(245, 158, 11, 0.14), transparent 55%),
+  linear-gradient(168deg, rgba(10, 17, 34, 0.96) 0%, rgba(4, 8, 18, 0.98) 100%);
+border: 1px solid rgba(251, 191, 36, 0.42);
+border-top: 3px solid #fbbf24;
+clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px), 0 16px);
+box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 text-align: center;
 pointer-events: auto;
 display: none;
+overflow: hidden;
 }
 
 .battle-victory-banner.visible {
 display: block;
-animation: victoryReveal 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+animation: victoryReveal 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes victoryReveal {
@@ -3005,59 +3059,78 @@ to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 }
 
 .bv-crown {
+display: inline-flex;
+align-items: center;
+gap: 6px;
 font-family: var(--font-mono);
-font-size: 10px;
+font-size: 9.5px;
 font-weight: 800;
-letter-spacing: 1.4px;
-color: #fbbf24;
-margin-bottom: 4px;
+letter-spacing: 2px;
+color: #fde68a;
+background: rgba(245, 158, 11, 0.14);
+border: 1px solid rgba(251, 191, 36, 0.38);
+padding: 3px 12px;
+border-radius: 3px;
+margin-bottom: 10px;
 }
 
 .bv-winner-name {
 font-family: var(--font-display);
-font-size: 23px;
+font-size: 26px;
 font-weight: 900;
-letter-spacing: 1.2px;
+letter-spacing: 2px;
 color: #ffffff;
-text-shadow: 0 0 20px rgba(251, 191, 36, 0.55);
+text-shadow: 0 0 26px rgba(56, 189, 248, 0.45), 0 2px 6px rgba(0,0,0,0.8);
 }
 
 .bv-winner-sub {
 font-family: var(--font-mono);
-font-size: 9.8px;
+font-size: 10px;
+letter-spacing: 0.6px;
 color: #cbd5e1;
-margin: 4px 0 12px;
+margin: 6px 0 16px;
+padding-bottom: 12px;
+border-bottom: 1px solid rgba(148, 163, 184, 0.18);
 }
 
 .bv-rankings {
 display: grid;
 grid-template-columns: 1fr 1fr;
-gap: 6px;
-margin-bottom: 14px;
+gap: 8px;
+margin-bottom: 16px;
 text-align: left;
 }
 
 .bv-rank-row {
-background: rgba(15, 23, 42, 0.76);
-border: 1px solid rgba(255, 255, 255, 0.1);
+position: relative;
+background: linear-gradient(145deg, rgba(15, 24, 46, 0.88), rgba(7, 12, 24, 0.94));
+border: 1px solid rgba(148, 163, 184, 0.16);
 border-left: 3px solid var(--rk-accent, #00e5ff);
-border-radius: 7px;
-padding: 6px 8px;
+clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+padding: 8px 10px;
 font-family: var(--font-mono);
-font-size: 8.8px;
-color: #e2e8f0;
+font-size: 8.6px;
+line-height: 1.45;
+color: #cbd5e1;
+}
+
+.bv-rank-row.rk-1st {
+border-color: rgba(251, 191, 36, 0.45);
+border-left-color: #fbbf24;
+background: linear-gradient(145deg, rgba(30, 27, 18, 0.65), rgba(11, 17, 34, 0.94));
 }
 
 .bv-rank-row strong {
-color: #ffffff;
-font-size: 9.4px;
+color: #f8fafc;
+font-size: 9.6px;
+letter-spacing: 0.4px;
 }
 
 .bv-actions {
 display: flex;
 flex-wrap: wrap;
 justify-content: center;
-gap: 7px;
+gap: 8px;
 }
 
 .part-tactics-box {
@@ -3450,7 +3523,7 @@ grid-template-columns: 1fr;
   <!-- Loading Overlay -->
   <div id="loading-overlay">
     <div class="spinner"></div>
-    <div id="loading-label" class="loading-text">INITIALIZING 3D GUNDAM-LIKE HANGAR...</div>
+    <div id="loading-label" class="loading-text">INITIALIZING 3D Tactical HANGAR...</div>
   </div>
 
   <!-- 3D Viewport -->
@@ -3614,7 +3687,7 @@ grid-template-columns: 1fr;
               HANGAR LOADOUT VAULT // CUSTOM KIT MANAGER
             </div>
             <div style="font-family:var(--font-mono);font-size:9.3px;color:var(--text-muted);margin-top:2px;">
-              BROWSER LOCAL STORAGE • INFINITE CUSTOM GUNPLA BUILDS • 1-CLICK HOT-SWAP, RENAME &amp; BACKUP
+              BROWSER LOCAL STORAGE • INFINITE CUSTOM Modular Frame BUILDS • 1-CLICK HOT-SWAP, RENAME &amp; BACKUP
             </div>
           </div>
         </div>
@@ -3624,7 +3697,7 @@ grid-template-columns: 1fr;
       <!-- Quick Action Toolbar -->
       <div class="loadout-toolbar">
         <div class="loadout-save-box">
-          <input type="text" id="input-preset-name" placeholder="Enter Custom Kit Name (e.g. RX-78 Full Armor Kai)..."
+          <input type="text" id="input-preset-name" placeholder="Enter Custom Kit Name (e.g. VX-01 Full Armor Kai)..."
             maxlength="48" />
           <button id="btn-save-new-preset" class="btn-equip-preset" style="flex:0 0 auto;padding:6px 12px;"
             title="Save current suit &amp; equipped parts as a new preset">
@@ -3649,9 +3722,10 @@ grid-template-columns: 1fr;
         <div class="filter-unit-chips" id="filter-unit-chips">
           <button class="filter-chip active" data-unit="all">All Suits (<span id="count-all-units">0</span>)</button>
           <button class="filter-chip" data-unit="vanguard_rx">⚔️ RX-78</button>
-          <button class="filter-chip" data-unit="enemy_zaku">👁️ Zaku-II</button>
-          <button class="filter-chip" data-unit="enemy_gouf">⚡ Gouf</button>
-          <button class="filter-chip" data-unit="enemy_sazabi">🔥 Sazabi</button>
+          <button class="filter-chip" data-unit="vanguard_rx">⚔️ VX-01</button>
+          <button class="filter-chip" data-unit="enemy_zaku">👁️ Ironclad</button>
+          <button class="filter-chip" data-unit="enemy_gouf">⚡ Stormblade</button>
+          <button class="filter-chip" data-unit="enemy_sazabi">🔥 Sovereign</button>
         </div>
         <input type="search" id="input-search-presets" class="loadout-search" placeholder="🔍 Search saved builds..." />
       </div>
@@ -3684,28 +3758,28 @@ grid-template-columns: 1fr;
       </div>
     </div>
 
-    <!-- Unified 4-Unit Mecha-Universe Roster (1 Smooth Hero RX-78 Vanguard + 3 Smooth Zeon Mono-Eye Enemies) -->
+    <!-- Unified 4-Unit Mecha-Universe Roster (1 Smooth Hero VX-01 Vanguard + 3 Cyclops-Sensor Rivals) -->
     <div id="unit-roster" class="unit-roster">
       <button class="unit-btn active hero" data-unit="vanguard_rx">
-        <span>⚔️ RX-78 VANGUARD</span>
-        <span class="u-sub">Hero Gundam • Smooth Ver.Ka</span>
+        <span>⚔️ VX-01 VANGUARD</span>
+        <span class="u-sub">Hero Frame • Mk.II Spec</span>
       </button>
       <button class="unit-btn orbital" data-unit="enemy_zaku">
-        <span>👁️ MS-06Z ZAKU-II</span>
-        <span class="u-sub">Zeon Infantry • Mono-Eye</span>
+        <span>👁️ KR-06 IRONCLAD</span>
+        <span class="u-sub">Helios Infantry • Cyclops Eye</span>
       </button>
       <button class="unit-btn titans" data-unit="enemy_gouf">
-        <span>⚡ MS-07B GOUF</span>
-        <span class="u-sub">Zeon Ace • Heat Saber</span>
+        <span>⚡ TR-07 STORMBLADE</span>
+        <span class="u-sub">Helios Ace • Thermal Saber</span>
       </button>
       <button class="unit-btn ace" data-unit="enemy_sazabi">
-        <span>🔥 MSN-04S SAZABI</span>
-        <span class="u-sub">Neo-Zeon • Emerald Eye</span>
+        <span>🔥 NX-04 SOVEREIGN</span>
+        <span class="u-sub">Crimson Apex • Emerald Eye</span>
       </button>
     </div>
-    <button id="btn-lineup" class="lineup-btn" title="Display all 4 Mobile Suits side-by-side at true relative scale (Hotkey: L)">
+    <button id="btn-lineup" class="lineup-btn" title="Display all 4 Tactical Frames side-by-side at true relative scale (Hotkey: L)">
       <span>ALL MECHA UNITS</span>
-      <span class="u-sub">Compare all 4 Mobile Suits side-by-side • true scale</span>
+      <span class="u-sub">Compare all 4 Tactical Frames side-by-side • true scale</span>
     </button>
 
     <div class="section-divider-label">
@@ -3839,8 +3913,8 @@ grid-template-columns: 1fr;
 
       <div class="telemetry-block">
         <div class="telemetry-row">
-          <span class="telemetry-label">ACTIVE MOBILE SUIT</span>
-          <span id="tel-chassis" class="telemetry-val cyan">RX-78 VANGUARD</span>
+          <span class="telemetry-label">ACTIVE TACTICAL FRAME</span>
+          <span id="tel-chassis" class="telemetry-val cyan">VX-01 VANGUARD</span>
         </div>
         <div class="telemetry-row">
           <span class="telemetry-label">HEIGHT / GEOMETRY</span>
@@ -3886,10 +3960,10 @@ grid-template-columns: 1fr;
         <div style="font-family: var(--font-mono); font-size: 8.4px; color: var(--accent-gold); margin-bottom: 2px;">
           UNIT ARCHITECTURE &amp; INSPECTOR
         </div>
-        <div id="inspect-title" style="font-size: 10.2px; font-weight: 700;">RX-78 VANGUARD (Ver.Ka Smooth Frame)</div>
+        <div id="inspect-title" style="font-size: 10.2px; font-weight: 700;">VX-01 VANGUARD (Mk.II Smooth Frame)</div>
         <div id="inspect-body" style="font-size: 8.9px; color: var(--text-muted); line-height: 1.32; margin-top: 2px;">
-          Unified 18m Federation Hero Gundam with smooth 54° Auto-Normal beveled Gundarium armor, 11-bone kinematic rig,
-          and 8-zone full-body Gunpla snap-fit sockets.
+          Unified 18m Aegis Hero Frame with smooth 54° Auto-Normal beveled Aegis-Titanium armor, 11-bone kinematic rig,
+          and 8-zone full-body modular snap-fit sockets.
         </div>
       </div>
     </aside>
@@ -3903,31 +3977,31 @@ grid-template-columns: 1fr;
         </div>
       </div>
 
-      <div class="control-sublabel">AMBAC Kinetic Stance (All 4 Suits)</div>
+      <div class="control-sublabel">AMBAC Kinetic Stance (All 4 Frames)</div>
       <div id="anim-chips" class="anim-chips"></div>
 
       <div class="control-sublabel">Optical Sensor &amp; Teardown Cutaway</div>
       <div class="mode-grid">
-        <button class="mode-btn active" data-render-mode="standard">◆ Gundarium PBR</button>
+        <button class="mode-btn active" data-render-mode="standard">◆ Aegis Alloy PBR</button>
         <button class="mode-btn" data-render-mode="glass">🧊 Glass Cutaway</button>
-        <button class="mode-btn" data-render-mode="hologram">◇ Minovsky Scan</button>
+        <button class="mode-btn" data-render-mode="hologram">◇ Plasma Scan</button>
         <button class="mode-btn" data-render-mode="xray">▦ Movable Frame</button>
-        <button class="mode-btn" data-render-mode="blueprint" style="grid-column: span 2;">📐 Anaheim CAD
+        <button class="mode-btn" data-render-mode="blueprint" style="grid-column: span 2;">📐 Apex Orbital
           Blueprint</button>
       </div>
 
       <div class="control-sublabel">Tactical Sector &amp; Studio Lighting</div>
       <div id="planet-grid" class="planet-grid">
-        <button class="planet-btn active" data-env="hangar" title="A Baoa Qu Asteroid Dock"><span
-            class="p-icon">🛸</span><span class="p-name">A Baoa Qu</span></button>
+        <button class="planet-btn active" data-env="hangar" title="Sector Zero Orbital Dock"><span
+            class="p-icon">🛸</span><span class="p-name">Sector Zero</span></button>
         <button class="planet-btn" data-env="studio" title="Teardown Pale Studio Light Lab"><span
             class="p-icon">☀️</span><span class="p-name">Studio Lab</span></button>
-        <button class="planet-btn" data-env="earth" title="Side-7 Orbital Colony Bay"><span
-            class="p-icon">🛰️</span><span class="p-name">Side-7 Bay</span></button>
-        <button class="planet-btn" data-env="mars" title="Jaburo Subterranean Catapult"><span
-            class="p-icon">🏜️</span><span class="p-name">Jaburo Deck</span></button>
-        <button class="planet-btn" data-env="cyberpunk" title="Minovsky I-Field Reactor Chamber"><span
-            class="p-icon">⚡</span><span class="p-name">Minovsky Lab</span></button>
+        <button class="planet-btn" data-env="earth" title="Orbit Bay-07 Colony Deck"><span
+            class="p-icon">🛰️</span><span class="p-name">Bay-07 Orbit</span></button>
+        <button class="planet-btn" data-env="mars" title="Sub-Deck Orbital Catapult"><span
+            class="p-icon">🏜️</span><span class="p-name">Sub-Deck</span></button>
+        <button class="planet-btn" data-env="cyberpunk" title="Quantum Ion Reactor Chamber"><span
+            class="p-icon">⚡</span><span class="p-name">Quantum Lab</span></button>
         <button class="planet-btn" data-env="lunar" title="Lunar Von Braun Foundry"><span class="p-icon">🌑</span><span
             class="p-name">Von Braun</span></button>
       </div>
@@ -3977,8 +4051,8 @@ grid-template-columns: 1fr;
     <div id="battle-callouts-layer" class="battle-callouts-layer" aria-hidden="true"></div>
 
     <div id="battle-victory-banner" class="battle-victory-banner glass-hud" role="dialog" aria-label="Battle Royale Champion">
-      <div class="bv-crown">🏆 LAST SUIT STANDING — CHAMPION</div>
-      <div id="bv-winner-name" class="bv-winner-name">RX-78 VANGUARD</div>
+      <div class="bv-crown">🏆 COMBAT DEBRIEF // LAST FRAME OPERATIONAL</div>
+      <div id="bv-winner-name" class="bv-winner-name">VX-01 VANGUARD</div>
       <div id="bv-winner-sub" class="bv-winner-sub">4-Way Free-For-All Survivor</div>
       <div id="bv-rankings" class="bv-rankings"></div>
       <div class="bv-actions">
@@ -3991,8 +4065,8 @@ grid-template-columns: 1fr;
     <div id="battle-audio-popover" class="battle-audio-popover glass-hud" aria-label="Battle Audio Mixer">
       <div class="bam-head">
         <span>AUDIO MIXER</span>
-        <span id="lbl-mixer-track" class="bam-track">War Symphony</span>
-        <button id="btn-mixer-next-track" class="bam-mini-btn" title="Switch War BGM Track">⏭ TRACK</button>
+        <span id="lbl-mixer-track" class="bam-track">Neon Laser</span>
+        <button id="btn-mixer-next-track" class="bam-mini-btn" title="Switch Next Mecha Battle Track">⏭ TRACK</button>
         <button id="btn-mixer-close" class="panel-close-x" title="Close Audio Mixer" aria-label="Close Audio Mixer">✕</button>
       </div>
       <div id="bam-track-list" class="bam-track-list" role="group" aria-label="Battle Music Tracks"></div>
@@ -4016,7 +4090,7 @@ grid-template-columns: 1fr;
       <button id="btn-battle-autocam" class="battle-ctrl-btn active" title="Toggle Dynamic Cinematic Action Camera Director">🎥 AUTO-CAM</button>
       <button id="btn-battle-audio-mixer" class="battle-ctrl-btn" title="Open BGM Track Picker & Volume Mixer Toolbar">🎛️ AUDIO</button>
       <button id="btn-battle-bgm" class="battle-ctrl-btn active" title="Toggle Battle Background Music ON/OFF">🔊 BGM ON</button>
-      <button id="btn-battle-track" class="battle-ctrl-btn" title="Switch Battle Background Music Track">🎶 War Symphony</button>
+      <button id="btn-battle-track" class="battle-ctrl-btn" title="Switch Battle Soundtrack (Default: Neon Laser)">🎶 Neon Laser</button>
       <button id="btn-battle-rec" class="battle-ctrl-btn rec" title="Record Compressed MPEG-4 (.mp4) Full Presentation (3D + All HUD Panels + BGM & SFX Audio, Hotkey: R)">⏺ REC MP4</button>
       <button id="btn-battle-rec-screen" class="battle-ctrl-btn" title="Record Compressed MPEG-4 (.mp4) Pure 3D Canvas Only + Audio (No HUD Panels)">🎬 3D MP4</button>
       <button id="btn-battle-hide-hud" class="battle-ctrl-btn" title="Hide All Battle HUD Panels for Pure Cinema View (Hotkey: H)">👁️ HIDE HUD</button>
@@ -4089,7 +4163,7 @@ grid-template-columns: 1fr;
 
     const HERO_RX78_SPEC = {
       id: 'vanguard_rx',
-      name: 'RX-78 VANGUARD',
+      name: 'VX-01 VANGUARD',
       faction: 'hero',
       heightStr: '18.0 m (95 Smooth CAD Nodes)',
       massKg: 24500,
@@ -4101,14 +4175,14 @@ grid-template-columns: 1fr;
       dorsalZ: -19.0,
       defaultStance: 'Sentinel',
       packColors: {
-        primary: 0xc4cedb,    // Eye-comfortable Satin Gundarium Grey-White (zero blinding glare!)
-        secondary: 0x1e40af,  // Federation Cobalt Blue
+        primary: 0xc4cedb,    // Eye-comfortable Satin Aegis-Titanium Grey-White (zero blinding glare!)
+        secondary: 0x1e40af,  // Aegis Cobalt Blue
         accent: 0xb91c1c,     // Signal Crimson Red
-        gold: 0xd99b16,       // Burnished V-Fin Gold
+        gold: 0xd99b16,       // Burnished V-Crest Gold
         frame: 0x263140,      // Graphite Inner Frame
         optic: 0x00e5ff       // Twin-Eye Emerald-Cyan
       },
-      desc: 'Unified 18m Federation Hero Gundam (RX-78 Ver.Ka style) compiled with 32-segment superellipse curvature, 54° Auto-Smooth normals, 11-bone kinematic combat rig, and 8-zone full-body Gunpla snap-fit hardpoints.'
+      desc: 'Unified 18m Aegis Orbital Command Hero Frame (VX-01 Mk.II Spec) compiled with 32-segment superellipse curvature, 54° Auto-Smooth normals, 11-bone kinematic combat rig, and 8-zone full-body modular snap-fit hardpoints.'
     };
 
     const UNIT_REGISTRY = {
@@ -4116,7 +4190,7 @@ grid-template-columns: 1fr;
       cad_rx: HERO_RX78_SPEC, // Backward-compatible alias
       enemy_zaku: {
         id: 'enemy_zaku',
-        name: 'MS-06Z Zaku-II Infantry',
+        name: 'KR-06 IRONCLAD Infantry',
         faction: 'zeon_zaku',
         heightStr: '17.5 m (72 Smooth Nodes)',
         massKg: 58100,
@@ -4132,18 +4206,18 @@ grid-template-columns: 1fr;
         monoEyeRadius: 10.4,
         defaultStance: 'Sentinel',
         packColors: {
-          primary: 0x70875b,    // Zeon Sage Olive
+          primary: 0x70875b,    // Tactical Sage Olive
           secondary: 0x3a4d34,  // Deep Forest Olive
           accent: 0x262d36,     // Industrial Charcoal
           gold: 0xc29b38,       // Military Brass Trim
           frame: 0x232933,
-          optic: 0xff2268       // Sweeping Ruby-Pink Mono-Eye
+          optic: 0xff2268       // Sweeping Ruby-Pink Cyclops Sensor
         },
-        desc: 'Principality of Zeon mass-production Mono-Eye Mobile Suit: smooth 58° Auto-Normal dome helmet with sweeping Ruby Mono-Eye, braided cheek & waist power cables, left 3-spike dome pauldron, right shoulder shield, 120mm drum-mag MG, and Heat Hawk.'
+        desc: 'Helios Vanguard Corps mass-production Cyclops-Sensor Tactical Frame: smooth 58° Auto-Normal dome helmet with sweeping Ruby Optic, braided cheek & waist power cables, left 3-spike dome pauldron, right shoulder shield, 120mm drum-mag MG, and Plasma Axe.'
       },
       enemy_gouf: {
         id: 'enemy_gouf',
-        name: 'MS-07B Gouf Close-Combat Ace',
+        name: 'TR-07 STORMBLADE Ace',
         faction: 'zeon_gouf',
         heightStr: '18.2 m (71 Smooth Nodes)',
         massKg: 58500,
@@ -4164,13 +4238,13 @@ grid-template-columns: 1fr;
           accent: 0x262e3c,     // Stealth Gunmetal
           gold: 0xf97316,       // Thermal Heat Accent
           frame: 0x222936,
-          optic: 0xff2266       // Ruby Mono-Eye
+          optic: 0xff2266       // Ruby Cyclops Optic
         },
-        desc: 'Specialized Zeon ground-combat Mono-Eye ace featuring a swept commander blade helmet, twin curved horned shoulder pauldrons, two-tone military blue/navy armor, Knight Shield, and molten-orange Thermal Heat Saber.'
+        desc: 'Specialized Helios ground-combat Cyclops Interceptor featuring a swept commander blade helmet, twin curved horned shoulder pauldrons, two-tone military blue/navy armor, Knight Shield, and molten-orange Thermal Heat Saber.'
       },
       enemy_sazabi: {
         id: 'enemy_sazabi',
-        name: 'MSN-04S Sazabi Commander',
+        name: 'NX-04 CRIMSON SOVEREIGN',
         faction: 'neo_zeon',
         heightStr: '23.0 m (72 Smooth Heavy Nodes)',
         massKg: 71200,
@@ -4186,14 +4260,14 @@ grid-template-columns: 1fr;
         monoEyeRadius: 10.6,
         defaultStance: 'Sentinel',
         packColors: {
-          primary: 0x8f1820,    // Neo-Zeon Satin Crimson-Maroon
+          primary: 0x8f1820,    // Apex Satin Crimson-Maroon
           secondary: 0x1d222c,  // Obsidian Inner Armor
           accent: 0x5c0f15,     // Deep Oxblood Shade
           gold: 0xeab308,       // Burnished Commander Gold
           frame: 0x1c212b,
-          optic: 0x22ff88       // Blazing Emerald Mono-Eye
+          optic: 0x22ff88       // Blazing Emerald Optic
         },
-        desc: 'Flagship Neo-Zeon Heavy Commander Mobile Suit: unoccluded 180° visor track with blazing Emerald Mono-Eye, flared shoulder wing binders, Golden Abdominal Mega-Particle Cannon, braided gold conduits, bell-bottom hover calves, and Heavy Beam Shot-Rifle.'
+        desc: 'Flagship Crimson Apex Heavy Commander Frame: unoccluded 180° visor track with blazing Emerald Optic, flared shoulder wing binders, Golden Abdominal Mega-Particle Cannon, braided gold conduits, bell-bottom hover calves, and Heavy Beam Shot-Rifle.'
       }
     };
 
@@ -4524,8 +4598,8 @@ grid-template-columns: 1fr;
     controls.autoRotate = state.autoRotate;
     controls.autoRotateSpeed = 0.72;
 
-    // Calibrated 5400K Gunpla 3-Point Studio Lighting (Three.js r170 Physically-Based Units, ~3:1 Key:Fill Ratio!)
-    // Enabled identically on BOTH Desktop & Mobile so shadows on dark armor (Sazabi/Gouf/Zaku) never crush to black.
+    // Calibrated 5400K Modular Frame 3-Point Studio Lighting (Three.js r170 Physically-Based Units, ~3:1 Key:Fill Ratio!)
+    // Enabled identically on BOTH Desktop & Mobile so shadows on dark armor (Sovereign/Stormblade/Zaku) never crush to black.
     const hemiLight = new THREE.HemisphereLight(0xd8e8f8, 0x2a3b52, isCoarseMobile ? 0.82 : 0.68);
     scene.add(hemiLight);
 
@@ -5142,7 +5216,7 @@ function createProceduralMechaPBR() {
     aCtx.lineTo(rx + Math.cos(ang) * len, ry + Math.sin(ang) * len);
     aCtx.stroke();
   }
-  // Crisp Gunpla panel ink lines + corner micro-fastener dots (balanced contrast without darkening white armor!)
+  // Crisp Modular Frame panel ink lines + corner micro-fastener dots (balanced contrast without darkening white armor!)
   aCtx.strokeStyle = 'rgba(18, 26, 40, 0.19)';
   aCtx.lineWidth = 1.05 * scale;
   aCtx.beginPath(); aCtx.moveTo(0, 128 * scale); aCtx.lineTo(size, 128 * scale); aCtx.stroke();
@@ -5285,7 +5359,7 @@ function ensureBakedMaskAttribute(geometry) {
   geometry.setAttribute('aBakedMask', new THREE.BufferAttribute(arr, 4, true));
 }
 
-// Async upgrade to RTX 4090M GPU-forged 2K Normal/Roughness/Detail Maps + Ver.Ka Decal Atlas
+// Async upgrade to RTX 4090M GPU-forged 2K Normal/Roughness/Detail Maps + Mk.II Spec Decal Atlas
 const _decalMaterialsToRefresh = [];
 (function loadForgedStudioTextures() {
   const tl = new THREE.TextureLoader();
@@ -5438,7 +5512,7 @@ function applyEnvironment(envKey) {
 }
 
 // =========================================================================
-// 6. SHARED CACHED PBR MATERIAL POOL (RTX-Baked COLOR_0 + Gunpla Studio v4)
+// 6. SHARED CACHED PBR MATERIAL POOL (RTX-Baked COLOR_0 + Modular Frame Studio v4)
 // =========================================================================
 const MECHA_MAT_CACHE = new Map();
 
@@ -5632,7 +5706,7 @@ function getSharedMechaMaterial(cfg) {
 
 function buildCadPBRMaterial(node) {
   const n = (node.name || '').toLowerCase();
-  // Iconic RX-78 Default Beam Saber 3-layer plasma shader + Hexagonal Coffin Hollow Shield PBR rules!
+  // Iconic VX-01 Default Beam Saber 3-layer plasma shader + Hexagonal Coffin Hollow Shield PBR rules!
   if (n.includes('core_laser')) return beamSaberCoreMat;
   if (n.includes('mid_laser')) return beamSaberMidMat;
   if (n.includes('halo_laser')) return beamSaberHaloMat;
@@ -5655,7 +5729,7 @@ function buildCadPBRMaterial(node) {
     return getSharedMechaMaterial({ color: 0xcbe8ff, roughness: 0.08, metalness: 0.10, transparent: true, opacity: 0.30, envMapIntensity: 1.38, materialClass: 'glass_optic' });
   }
   if (n.includes('_servo_accent')) {
-    // Sleek brushed anodized titanium-steel (no loud orange rings on classic RX-78-2 joints!)
+    // Sleek brushed anodized titanium-steel (no loud orange rings on classic VX-01 joints!)
     return getSharedMechaMaterial({ color: 0x64748b, roughness: 0.26, metalness: 0.86, envMapIntensity: 1.28, materialClass: 'metal_brushed' });
   }
   let color = 0xf0f2ec, roughness = 0.38, metalness = 0.08, emissive = 0x000000, emissiveIntensity = 0.0, useDetail = true, isEmissive = false, materialClass = 'armor_white';
@@ -5896,6 +5970,7 @@ function isModularRocketGimbalName(rawName) {
         n.includes('zaku_thruster_') ||
         n.includes('gouf_thruster_') ||
         n.includes('sazabi_thruster_') ||
+        n.includes('sazabi_tank_thruster_bell_') ||
         n.includes('sazabi_shoulder_thruster_') ||
         n.includes('sazabi_skirt_rear_thruster_') ||
         n.includes('sazabi_backpack_uvern_') ||
@@ -5949,8 +6024,8 @@ function eigenDecomposeSymmetric3x3(cxx, cxy, cxz, cyy, cyz, czz) {
   return pairs;
 }
 
-// Shared helper: injects the exact RX-78 default backpack plasma exhaust glow cone strictly coaxial
-// and dead-centered inside any rotated hollow supersonic vernier bell (stock Zeon bells + all modular bells!).
+// Shared helper: injects the exact VX-01 default backpack plasma exhaust glow cone strictly coaxial
+// and dead-centered inside any rotated hollow supersonic vernier bell (stock Helios bells + all modular bells!).
 function attachThrusterBellInnerGlow(bellMesh, opts = {}) {
   if (!bellMesh || !bellMesh.isMesh || !bellMesh.geometry || bellMesh.userData.hasBellGlow) return;
   const posAttr = bellMesh.geometry.attributes?.position;
@@ -6030,7 +6105,7 @@ function attachThrusterBellInnerGlow(bellMesh, opts = {}) {
     ? new THREE.Vector3(rcx / rcCnt, rcy / rcCnt, rcz / rcCnt)
     : mean.clone().addScaledVector(mouthDir, mouthProj);
 
-  // 4. Exact RX-78 default `backpack_thruster_glow` proportions — recessed cleanly INSIDE the hollow bell!
+  // 4. Exact VX-01 default `backpack_thruster_glow` proportions — recessed cleanly INSIDE the hollow bell!
   // Bazooka / Artillery rear recoilless venturis use Blazing Solar Amber-Orange (distinct from propulsion rocket blue!)
   const bellLower = (bellMesh.name || '').toLowerCase();
   const isBazookaVenturi = bellLower.includes('venturi');
@@ -6059,6 +6134,8 @@ function attachThrusterBellInnerGlow(bellMesh, opts = {}) {
     glowMesh.userData.isModularPack = true;
   }
   bellMesh.add(glowMesh);
+  bellMesh.userData.bellMouthLocal = mouthCenter.clone();
+  bellMesh.userData.bellMouthDirLocal = mouthDir.clone().normalize();
   bellMesh.userData.hasBellGlow = true;
   bellMesh.userData.hasModularBellGlow = true;
 }
@@ -6091,7 +6168,7 @@ function isModularWeaponBarrelName(rawName) {
 // Coaxial PCA RECESSED inner-bore muzzle glow for ALL guns & bazookas (0.0mm protrusion past muzzle lip!):
 // - Strictly recessed inside the hollow barrel bore (visible from front/3/4 bore view ONLY; zero side protrusion!)
 // - Bazooka / Dorsal Artillery / Rotary Autocannon / CIWS / Gatling / Vulcan / MG: Blazing Solar Amber-Orange
-// - Beam Rifle / Sniper Railgun / Beam Magnum / Pulse Scattergun / Beam Cannon / Sazabi Rifle: High-Output Crimson-Rose
+// - Beam Rifle / Sniper Railgun / Beam Magnum / Pulse Scattergun / Beam Cannon / Sovereign Rifle: High-Output Crimson-Rose
 function attachWeaponMuzzlePlasmaGlow(barrelMesh, partMeta = null) {
   if (
     !barrelMesh || !barrelMesh.isMesh || !barrelMesh.geometry ||
@@ -6302,10 +6379,10 @@ function buildPackPBRMaterial(node, unitId = state.activeUnitId) {
     });
   }
   if (isModularRocketBellName(n) || isModularRocketGimbalName(n)) {
-    // Unified Bandai Ver.Ka rocket nozzle & coaxial mount finish (ZERO patchwork collars, ZERO green!):
-    // - Sazabi: 100% Pure Burnished Metallic Gold (all-gold rocket nozzle)
-    // - Vanguard / Zaku / Gouf: 100% Pure Satin-Gloss Obsidian Black (all-black rocket nozzle)
-    // Inner electric plasma exhaust glow matching RX-78 default backpack thruster is attached inside every hollow bell mouth.
+    // Unified Bandai Mk.II Spec rocket nozzle & coaxial mount finish (ZERO patchwork collars, ZERO green!):
+    // - Sovereign: 100% Pure Burnished Metallic Gold (all-gold rocket nozzle)
+    // - Vanguard / Zaku / Stormblade: 100% Pure Satin-Gloss Obsidian Black (all-black rocket nozzle)
+    // Inner electric plasma exhaust glow matching VX-01 default backpack thruster is attached inside every hollow bell mouth.
     if (unitId === 'enemy_sazabi') {
       return getSharedMechaMaterial({
         color: 0xeab308, roughness: 0.18, metalness: 0.92, useDetail: false, materialClass: 'metal_gold'
@@ -6326,14 +6403,14 @@ function buildPackPBRMaterial(node, unitId = state.activeUnitId) {
   }
   let color = pc.frame, roughness = 0.36, metalness = 0.74, emissive = 0x000000, emissiveIntensity = 0.0, useDetail = true, materialClass = 'metal_gunmetal';
   if (n.includes('psycho_emerald')) {
-    // ZERO-GREEN Bandai Ver.Ka 60-30-10 metallic harmony remap (eliminates clashing mint green on rockets/weapons/armor!)
+    // ZERO-GREEN Bandai Mk.II Spec 60-30-10 metallic harmony remap (eliminates clashing mint green on rockets/weapons/armor!)
     if (unitId === 'enemy_sazabi') {
       color = 0xeab308; roughness = 0.20; metalness = 0.90; useDetail = true; materialClass = 'metal_gold';
     } else {
       color = 0x94a3b8; roughness = 0.24; metalness = 0.86; useDetail = true; materialClass = 'metal_brushed';
     }
   } else if (n.includes('amber_optic')) {
-    // Burnished Titanium Champagne-Gold accent (Ver.Ka 10% metallic accent harmony)
+    // Burnished Titanium Champagne-Gold accent (Mk.II Spec 10% metallic accent harmony)
     color = 0xd4961a; roughness = 0.24; metalness = 0.84; useDetail = true; materialClass = 'metal_gold';
   } else if (n.includes('titanium_silver')) {
     color = 0xcbd5e1; roughness = 0.24; metalness = 0.86; useDetail = true; materialClass = 'metal_brushed';
@@ -6406,7 +6483,7 @@ async function loadAdapterTemplate() {
 
 /**
  * Builds an articulated 23-Bone Full Human Inner-Frame Three.js Kinematic Rig for ANY Mobile Suit
- * (RX-78 VANGUARD, MS-06Z ZAKU-II, MS-07B GOUF, MSN-04S SAZABI) by auto-snapping every joint pivot
+ * (VX-01 Vanguard, KR-06 Ironclad, TR-07 Stormblade, NX-04 Sovereign) by auto-snapping every joint pivot
  * directly onto the existing GLB inner-frame meshes while preserving exact 0.000mm rest pose & exploded view.
  */
 function buildProceduralKinematicRig(model, spec, opts = null) {
@@ -6620,7 +6697,7 @@ function buildProceduralKinematicRig(model, spec, opts = null) {
       rig.nativeBackpackMeshes.push(mesh);
     }
     // Lower dorsal propellant tanks & rocket cones that hang down into the rear-waist envelope:
-    // automatically hidden when EITHER dorsal_pack OR waist_ordnance is equipped so Sazabi's stock
+    // automatically hidden when EITHER dorsal_pack OR waist_ordnance is equipped so Sovereign's stock
     // rear rocket tanks/cones never overlap with waist_ordnance pods or dorsal packs!
     if (
       n.includes('sazabi_tank_') ||
@@ -6650,7 +6727,7 @@ function buildProceduralKinematicRig(model, spec, opts = null) {
     }
   });
 
-  // When RX-78's default handheld Beam Saber is drawn in right hand, hide the right-side backpack hilt (1 spare remains!)
+  // When VX-01's default handheld Beam Saber is drawn in right hand, hide the right-side backpack hilt (1 spare remains!)
   const hasStockSaber = rig.nativeRightWeaponMeshes.some(m => (m.name || '').toLowerCase().includes('rx78_stock_saber_'));
   if (hasStockSaber && rig.backpackSaberHilts.r) {
     rig.backpackSaberHilts.r.visible = false;
@@ -6660,11 +6737,93 @@ function buildProceduralKinematicRig(model, spec, opts = null) {
 }
 
 /**
+ * Bolts symmetric, machined hollow supersonic booster bells with glowing plasma throats
+ * coaxially onto the distal tips of Sovereign's rear propellant tanks so exhaust plumes
+ * emerge cleanly from crisp, unmistakable mirrored thruster apertures.
+ */
+function attachSovereignPropellantNozzleBells(spec, rig, bellList, chassisList) {
+  if (!spec || !rig?.torso) return;
+  const uid = (spec.id || '').toLowerCase();
+  if (!uid.includes('sazabi') && !uid.includes('sovereign')) return;
+  if (rig.torso.userData.hasSovereignTankBells) return;
+  rig.torso.userData.hasSovereignTankBells = true;
+
+  const torsoOrg = rig.torso.userData.worldOrigin || new THREE.Vector3();
+  const collarMat = getSharedMechaMaterial({
+    color: 0x1e2430, roughness: 0.32, metalness: 0.84, materialClass: 'metal_gunmetal'
+  });
+  const bellGoldMat = getSharedMechaMaterial({
+    color: 0xd9a126, roughness: 0.24, metalness: 0.90, materialClass: 'metal_gold'
+  });
+
+  // Hollow double-walled supersonic bell profile oriented along -Y (mouth at Y = -8.6, mount at Y = 0)
+  const lathePts = [
+    new THREE.Vector2(3.1, 0.0),
+    new THREE.Vector2(4.7, 0.0),
+    new THREE.Vector2(5.4, -2.4),
+    new THREE.Vector2(7.0, -7.8),
+    new THREE.Vector2(7.3, -8.6),
+    new THREE.Vector2(6.4, -8.6),
+    new THREE.Vector2(4.8, -3.2),
+    new THREE.Vector2(3.1, -1.2),
+    new THREE.Vector2(3.1, 0.0)
+  ];
+  const bellLatheGeo = new THREE.LatheGeometry(lathePts, 24);
+  bellLatheGeo.computeVertexNormals();
+  bellLatheGeo.computeBoundingBox();
+
+  const downVec = new THREE.Vector3(0, -1, 0);
+  [
+    { sgn: 1, sfx: 'l' },
+    { sgn: -1, sfx: 'r' }
+  ].forEach(({ sgn, sfx }) => {
+    const dir = new THREE.Vector3(sgn * 0.1757, -0.8800, -0.4409).normalize();
+    const tipWorld = new THREE.Vector3(sgn * 24.45, 86.05, -55.70);
+    const quat = new THREE.Quaternion().setFromUnitVectors(downVec, dir);
+
+    const collarGeo = new THREE.CylinderGeometry(5.7, 5.1, 3.8, 22);
+    const collarMesh = new THREE.Mesh(collarGeo, collarMat);
+    collarMesh.name = `sazabi_tank_thruster_collar_dark_${sfx}`;
+    collarMesh.position.copy(tipWorld).sub(torsoOrg);
+    collarMesh.quaternion.copy(quat);
+    collarMesh.castShadow = true;
+    collarMesh.receiveShadow = true;
+    collarMesh.userData.origMaterial = collarMat;
+    collarMesh.userData.initialPosition = collarMesh.position.clone();
+    collarMesh.userData.explodeMeta = classifyExplodeRole(collarMesh.name, tipWorld.x);
+    rig.torso.add(collarMesh);
+    rig.nativeBackpackMeshes.push(collarMesh);
+    rig.nativeLowerPropellantMeshes.push(collarMesh);
+    if (Array.isArray(chassisList)) chassisList.push(collarMesh);
+
+    const bellMesh = new THREE.Mesh(bellLatheGeo.clone(), bellGoldMat);
+    bellMesh.name = `sazabi_tank_thruster_bell_gold_${sfx}`;
+    const bellAnchor = tipWorld.clone().addScaledVector(dir, 0.6);
+    bellMesh.position.copy(bellAnchor).sub(torsoOrg);
+    bellMesh.quaternion.copy(quat);
+    bellMesh.castShadow = true;
+    bellMesh.receiveShadow = true;
+    bellMesh.userData.origMaterial = bellGoldMat;
+    bellMesh.userData.initialPosition = bellMesh.position.clone();
+    bellMesh.userData.explodeMeta = classifyExplodeRole('sazabi_thruster_gold_' + sfx, bellAnchor.x);
+    bellMesh.geometry.computeBoundingBox();
+    bellMesh.userData.geomCenter = new THREE.Vector3();
+    bellMesh.geometry.boundingBox.getCenter(bellMesh.userData.geomCenter);
+    bellMesh.userData.rootGeomCenter = bellMesh.userData.geomCenter.clone();
+    rig.torso.add(bellMesh);
+    rig.nativeBackpackMeshes.push(bellMesh);
+    rig.nativeLowerPropellantMeshes.push(bellMesh);
+    if (Array.isArray(chassisList)) chassisList.push(bellMesh);
+    if (Array.isArray(bellList)) bellList.push(bellMesh);
+  });
+}
+
+/**
  * Deterministic 540-mesh Exploded-View Classifier shared by BOTH the mobile
  * draw-call batcher (`07_camera_stances_loader.js`) and `applyExplodedDisplacement`
  * (`08_catalog_equip_exploded.js`).
  * - Always derives outward `sideSign` from TRUE 3D spatial `rootX` (never `_l`/`_r`
- *   suffixes, which are opposite-handed between RX-78 and Zeon suits!).
+ *   suffixes, which are opposite-handed between VX-01 and Helios suits!).
  * - Prevents mobile batching from merging inner skeleton struts with outer armor
  *   shells or merging opposite-direction sub-assemblies on the same bone.
  */
@@ -6777,7 +6936,7 @@ function classifyExplodeRole(meshName, rootX = 0) {
     return mk('backpack_back', 0, n.includes('backpack_core') || n.includes('backpack_obsidian') || n.includes('backpack_dark') || n.includes('funnel_pod'));
   }
 
-  // 7. Shoulders & Sazabi shoulder-binder verniers
+  // 7. Shoulders & Sovereign shoulder-binder verniers
   if (n.includes('sazabi_shoulder_thruster_gold')) {
     return mk('sz_sh_bell_s2', side, true);
   }
@@ -6808,7 +6967,7 @@ function classifyExplodeRole(meshName, rootX = 0) {
     return mk('thigh_out', side, !n.includes('trim'));
   }
 
-  // 12. Sazabi calf hover jets (Stage-2 coaxial) & Calves/Shins (outward +-X 18)
+  // 12. Sovereign calf hover jets (Stage-2 coaxial) & Calves/Shins (outward +-X 18)
   if (n.includes('sazabi_calf_jet_gold')) {
     return mk('sz_calf_jet_s2', side, true);
   }
@@ -6839,7 +6998,7 @@ function createPhysicalAdapterSocket(parentNode, opts) {
   wrapper.scale.setScalar(opts.scale || 1.0);
   parentNode.add(wrapper);
 
-  // 1. Machined Graphite Gunpla Physical Adapter Bracket
+  // 1. Machined Graphite Modular Frame Physical Adapter Bracket
   const adapterVis = new THREE.Group();
   adapterVis.name = `PhysicalAdapter_${opts.adapterId}`;
   if (state.adapterTemplate && opts.showBracket !== false) {
@@ -6896,8 +7055,8 @@ function createPhysicalAdapterSocket(parentNode, opts) {
  * 2. chest_armor    -> rig.torso (anterior pectoral)
  * 3. shoulder_pods  -> bilateral split onto rig.armR & rig.armL
  * 4. dorsal_pack    -> rig.torso (posterior dorsal spine)
- * 5. aux_weapon     -> rig.forearmR (on RX-78) or rear-waist weapon rack on rig.pelvis (on armed Zeon suits)
- * 6. aux_shield     -> rig.forearmL (on RX-78, sleek lateral clamp) or rear-waist shield rack on rig.pelvis
+ * 5. aux_weapon     -> rig.forearmR (on VX-01) or rear-waist weapon rack on rig.pelvis (on armed Helios suits)
+ * 6. aux_shield     -> rig.forearmL (on VX-01, sleek lateral clamp) or rear-waist shield rack on rig.pelvis
  * 7. waist_ordnance -> rig.pelvis (hip skirt railgun pylons)
  * 8. leg_thrusters  -> bilateral split onto rig.shinR & rig.shinL
  */
@@ -6908,28 +7067,28 @@ function buildSocketRigForUnit(model, spec, rig) {
   const isGouf = spec.id === 'enemy_gouf';
   const isZaku = spec.id === 'enemy_zaku';
   // Per-unit calibrated raw-mm anatomical socket coordinates & zone scales
-  // Compensates for model normalization (RX 0.991, Zaku 0.989, Gouf 0.929, Sazabi 0.813)
+  // Compensates for model normalization (RX 0.991, Zaku 0.989, Stormblade 0.929, Sovereign 0.813)
   // AND each unit's actual armor width/limb girth so all 8-zone item parts fit proportionally!
   const headHeightY = isSazabi ? 200.5 : (isGouf ? 176.5 : (isZaku ? 176.5 : 172.8));
-  const headScale = isSazabi ? 1.20 : (isGouf ? 1.12 : (isZaku ? 1.08 : 0.94));
-  // Calibrated per-unit torso front face Z + arm/fist coordinates matched to Katoki Ver.Ka V-taper CAD!
+  const headScale = isSazabi ? 1.38 : (isGouf ? 1.28 : (isZaku ? 1.24 : 1.12));
+  // Calibrated per-unit torso front face Z + arm/fist coordinates matched to Katoki Mk.II Spec V-taper CAD!
   const isHeroRX78 = !spec.isZeonEnemy && spec.id !== 'rival_frame';
-  const chestFrontZ = isSazabi ? 19.8 : (isGouf ? 16.0 : (isZaku ? 14.6 : (isHeroRX78 ? 15.8 : 12.6)));
+  const chestFrontZ = isSazabi ? 20.6 : (isGouf ? 16.8 : (isZaku ? 15.4 : (isHeroRX78 ? 16.5 : 13.4)));
   const chestFrontY = isSazabi ? 162.5 : 149.5;
   const chestPitchX = 0.0;
-  const chestScale = isSazabi ? 1.30 : (isGouf ? 1.18 : (isZaku ? 1.16 : 1.09));
-  const dorsalBackZ = isSazabi ? -14.5 : (isGouf ? -14.0 : (isZaku ? -13.7 : -9.6));
+  const chestScale = isSazabi ? 1.48 : (isGouf ? 1.36 : (isZaku ? 1.34 : 1.24));
+  const dorsalBackZ = isSazabi ? -15.7 : (isGouf ? -15.2 : (isZaku ? -14.9 : -10.8));
   const dorsalHeightY = isSazabi ? 160.5 : (isGouf ? 144.0 : (isZaku ? 143.0 : 141.5));
-  const dorsalScale = isSazabi ? 1.26 : (isGouf ? 1.10 : (isZaku ? 1.05 : 1.0));
-  const shoulderScale = isSazabi ? 1.26 : (isGouf ? 1.14 : (isZaku ? 1.08 : 1.0));
-  const weaponScale = isSazabi ? 1.26 : (isGouf ? 1.10 : (isZaku ? 1.04 : 0.96));
-  const shieldScale = isSazabi ? 1.28 : (isGouf ? 1.12 : (isZaku ? 1.06 : 0.96));
-  const legScale = isSazabi ? 1.28 : (isGouf ? 1.14 : (isZaku ? 1.08 : 1.0));
+  const dorsalScale = isSazabi ? 1.52 : (isGouf ? 1.35 : (isZaku ? 1.30 : 1.24));
+  const shoulderScale = isSazabi ? 1.52 : (isGouf ? 1.38 : (isZaku ? 1.34 : 1.26));
+  const weaponScale = isSazabi ? 1.78 : (isGouf ? 1.58 : (isZaku ? 1.52 : 1.42));
+  const shieldScale = isSazabi ? 1.86 : (isGouf ? 1.64 : (isZaku ? 1.56 : 1.44));
+  const legScale = isSazabi ? 1.54 : (isGouf ? 1.38 : (isZaku ? 1.32 : 1.24));
   const legHeightY = isSazabi ? 46.0 : (isGouf ? 40.5 : (isZaku ? 39.0 : 38.0));
-  const fistX = rSign * (isSazabi ? 42.9 : (isGouf ? 39.2 : (isZaku ? 38.8 : 31.0)));
+  const fistX = rSign * (isSazabi ? 45.2 : (isGouf ? 41.2 : (isZaku ? 40.6 : 32.8)));
   const fistY = isSazabi ? 101.5 : (isGouf ? 92.8 : (isZaku ? 92.5 : 91.5));
   const fistZ = isSazabi ? 10.1 : (isGouf ? 10.3 : (isZaku ? 10.0 : 7.4));
-  const forearmOuterX = lSign * (isSazabi ? 51.7 : (isGouf ? 45.4 : (isZaku ? 44.5 : 36.5)));
+  const forearmOuterX = lSign * (isSazabi ? 55.2 : (isGouf ? 48.0 : (isZaku ? 47.0 : 38.8)));
   const forearmOuterY = isSazabi ? 122.0 : 109.5;
   const forearmOuterZ = isSazabi ? 4.0 : 4.2;
 
@@ -7016,7 +7175,7 @@ function buildSocketRigForUnit(model, spec, rig) {
 
     // 7. WAIST / HIP FOLDING RAILGUNS ZONE (HP-13/17 — seated 0.0mm flush into the black rear abdomen directly ABOVE the rear waist skirt on ALL 5 units!)
     // Calibrated exact embed_Z >= 2.1mm into black abdomen + seat_Y >= 1.0mm onto waist belt top:
-    // RX-78 (canonical): [0, 111.8, +2.2], Rival: [0, 115.2, +2.2], Zaku-II: [0, 117.0, +2.0], Gouf: [0, 117.0, +2.2], Sazabi: [0, 117.2, +2.4]
+    // VX-01 (canonical): [0, 111.8, +2.2], Rival: [0, 115.2, +2.2], Ironclad: [0, 117.0, +2.0], Stormblade: [0, 117.0, +2.2], Sovereign: [0, 117.2, +2.4]
     waist_ordnance: createPhysicalAdapterSocket(rig.pelvis, {
       slotGroup: 'waist_ordnance',
       adapterId: 'ADP-HP13-WAIST',
@@ -7026,7 +7185,7 @@ function buildSocketRigForUnit(model, spec, rig) {
         isSazabi ? 2.8 : (isGouf ? 2.4 : (isZaku ? 2.2 : 2.6))
       ],
       rot: [0, 0, 0],
-      scale: isSazabi ? 1.32 : (isGouf ? 1.20 : (isZaku ? 1.16 : 1.0)),
+      scale: isSazabi ? 1.62 : (isGouf ? 1.48 : (isZaku ? 1.42 : 1.26)),
       dockedZ: 0.0,
       slideSign: 1.0,
       showBracket: false,
@@ -7049,9 +7208,9 @@ function buildSocketRigForUnit(model, spec, rig) {
 
   // Attach dedicated bilateral limb containers onto armR/armL and shinR/shinL so shoulder & leg pods articulate independently with each limb!
   // Horn-Preserving Adaptive Shoulder Anchors (ZERO detached horns & ZERO hollow C-gap across ALL 5 units!):
-  // - RX-78 / Sazabi: standard pauldron flank saddle (RX-78 out=0 Y=148, Sazabi out=8.4 Y=151.5)
-  // - Gouf (ALL 6 shoulder horns preserved): top-deck pauldron crown (inward -9.0mm, Y=164.0 above all horns Y<=159.5)
-  // - Zaku-II (ALL 3 left pauldron horns + right shield preserved): left rear-upper flank (-3.0, Y=156.5, Z=-12.2); right top-cowl (-7.0, Y=154.5, Z=-0.8)
+  // - VX-01 / Sovereign: standard pauldron flank saddle (VX-01 out=0 Y=148, Sovereign out=8.4 Y=151.5)
+  // - Stormblade (ALL 6 shoulder horns preserved): top-deck pauldron crown (inward -9.0mm, Y=164.0 above all horns Y<=159.5)
+  // - Ironclad (ALL 3 left pauldron horns + right shield preserved): left rear-upper flank (-3.0, Y=156.5, Z=-12.2); right top-cowl (-7.0, Y=154.5, Z=-0.8)
   // - Rival Frame (ALL 3 left spikes + right curved tower shield preserved): left rear-upper flank (-1.5, Y=157.0, Z=-13.2); right subarm (-5.5, Y=156.5, Z=-0.8)
   const isRival = spec.id === 'rival_frame';
   const shOutR = isSazabi ? 8.4 : (isGouf ? -9.0 : (isZaku ? -7.0 : (isRival ? -5.5 : 3.8)));
@@ -7072,8 +7231,8 @@ function buildSocketRigForUnit(model, spec, rig) {
   sockets.shoulder_pods.bilateralLeftContainer = shL;
 
   // Exact per-unit outer calf contour mounting (flare roll + A-stance yaw + pivot-compensated flush wall contact!):
-  // All leg_thrusters GLBs are sculpted at RX-78's +5.0 deg calf slope with inner clamp anchor at (xSign*31.0, 0.0, -1.5).
-  // Zeon flared bell-bottom calves (Sazabi 15.4 deg / 7.5 deg yaw, Gouf 12.0 deg / 7.0 deg yaw, Zaku 11.0 deg / 7.0 deg yaw)
+  // All leg_thrusters GLBs are sculpted at VX-01's +5.0 deg calf slope with inner clamp anchor at (xSign*31.0, 0.0, -1.5).
+  // Helios flared bell-bottom calves (Sovereign 15.4 deg / 7.5 deg yaw, Stormblade 12.0 deg / 7.0 deg yaw, Zaku 11.0 deg / 7.0 deg yaw)
   // rotate right around the clamp contact point so EVERY calf thruster sits 0.0mm flush & parallel to the leg contour!
   const legWallX = isSazabi ? 44.0 : (isGouf ? 38.2 : (isZaku ? 37.5 : 33.4));
   const legWallZ = isSazabi ? -2.2 : (isGouf ? -2.0 : (isZaku ? -2.0 : -2.5));
@@ -7198,7 +7357,7 @@ function applyRenderMode(mode) {
 }
 
 // =========================================================================
-// 7B. RAYCAST-PROJECTED CANONICAL VER.KA / ZEON / NEO-ZEON / EFSF DECALS
+// 7B. RAYCAST-PROJECTED CANONICAL Mk.II Spec / Helios / Crimson Apex / EFSF DECALS
 // =========================================================================
 // Atlas 4x2 grid (flipY=true -> row 0 top = V [0.5..1.0], row 1 bottom = V [0.0..0.5]):
 //   zeon_crest (0,0), neo_zeon (1,0), ms06 (2,0), ms07b (3,0),
@@ -7257,10 +7416,10 @@ function attachVerKaDecalsForUnit(model, rig, spec) {
   let specs = [];
   if (unitId === 'vanguard_rx') {
     specs = [
-      // Shoulders: RX-78-2 / EFSF stencil + Red Ver.Ka Caution Triangle
+      // Shoulders: VX-01 / EFSF stencil + Red Mk.II Spec Caution Triangle
       { bone: rig.armR, cell: 'rx78_efsf', origin: [32.0, 146.5, 34.0], dir: [0, 0, -1], w: 12.5, h: 12.5, nameTag: 'decal_shoulder_r' },
       { bone: rig.armL, cell: 'caution_red', origin: [-32.0, 146.5, 34.0], dir: [0, 0, -1], w: 8.5, h: 8.5, nameTag: 'decal_shoulder_l' },
-      // Forearms: subtle red Ver.Ka caution triangles
+      // Forearms: subtle red Mk.II Spec caution triangles
       { bone: rig.forearmR, cell: 'caution_red', origin: [35.0, 106.0, 32.0], dir: [0, 0, -1], w: 6.2, h: 6.2, nameTag: 'decal_arm_r' },
       { bone: rig.forearmL, cell: 'caution_red', origin: [-35.0, 106.0, 32.0], dir: [0, 0, -1], w: 6.2, h: 6.2, nameTag: 'decal_arm_l' },
       // Shins / Ankles: iconic inverted red caution triangles (matching Image 2!)
@@ -7271,10 +7430,10 @@ function attachVerKaDecalsForUnit(model, rig, spec) {
     ];
   } else if (unitId === 'enemy_zaku') {
     specs = [
-      // Chest: Zeon Crest on Left Pectoral (+X), MS-06 stencil on Right Pectoral (-X)
+      // Chest: Helios Crest on Left Pectoral (+X), MS-06 stencil on Right Pectoral (-X)
       { bone: rig.torso, cell: 'zeon_crest', origin: [13.5, 143.0, 38.0], dir: [0, 0, -1], w: 9.2, h: 11.2, nameTag: 'decal_chest_zeon' },
       { bone: rig.torso, cell: 'ms06', origin: [-13.5, 142.0, 38.0], dir: [0, 0, -1], w: 10.5, h: 9.0, nameTag: 'decal_chest_ms06' },
-      // Right Shoulder Shield (-X): prominent Zeon Heraldic Crest!
+      // Right Shoulder Shield (-X): prominent Helios Heraldic Crest!
       { bone: rig.armR, cell: 'zeon_crest', origin: [-68.0, 138.0, 1.0], dir: [1, 0, 0], w: 14.5, h: 18.0, nameTag: 'decal_shield_zeon' },
       // Front skirts & Lower Calves: tactical white stripes + ankle triangle (matching Image 3!)
       { bone: rig.pelvis, cell: 'tactical_white', origin: [11.0, 96.0, 36.0], dir: [0, 0, -1], w: 7.5, h: 8.5, nameTag: 'decal_skirt_l' },
@@ -7283,10 +7442,10 @@ function attachVerKaDecalsForUnit(model, rig, spec) {
     ];
   } else if (unitId === 'enemy_gouf') {
     specs = [
-      // Chest: Zeon Crest on Left (+X), MS-07B stencil on Right (-X)
+      // Chest: Helios Crest on Left (+X), MS-07B stencil on Right (-X)
       { bone: rig.torso, cell: 'zeon_crest', origin: [14.0, 143.0, 40.0], dir: [0, 0, -1], w: 9.4, h: 11.4, nameTag: 'decal_chest_zeon' },
       { bone: rig.torso, cell: 'ms07b', origin: [-14.0, 142.0, 40.0], dir: [0, 0, -1], w: 11.0, h: 9.2, nameTag: 'decal_chest_ms07b' },
-      // Curved Knight Shield (+X, Rig_Forearm_L): prominent Zeon Heraldic Crest conforming to 24-deg curve!
+      // Curved Knight Shield (+X, Rig_Forearm_L): prominent Helios Heraldic Crest conforming to 24-deg curve!
       { bone: rig.forearmL, cell: 'zeon_crest', origin: [81.6, 104.5, 13.5], dir: [-0.9418, -0.3090, -0.1324], w: 15.0, h: 18.2, nameTag: 'decal_shield_zeon' },
       // Lower Calves: white tactical triangles (matching Image 3!)
       { bone: rig.shinR, cell: 'tactical_white', origin: [-19.5, 25.0, 38.0], dir: [0, 0, -1], w: 7.4, h: 8.4, nameTag: 'decal_calf_r' },
@@ -7294,7 +7453,7 @@ function attachVerKaDecalsForUnit(model, rig, spec) {
     ];
   } else if (unitId === 'enemy_sazabi') {
     specs = [
-      // Chest: Neo-Zeon Commander Sigil (Left +X) + MSN-04S stencil (Right -X)
+      // Chest: Crimson Apex Commander Sigil (Left +X) + MSN-04S stencil (Right -X)
       { bone: rig.torso, cell: 'neo_zeon', origin: [15.5, 143.0, 42.0], dir: [0, 0, -1], w: 10.2, h: 12.4, nameTag: 'decal_chest_neozeon' },
       { bone: rig.torso, cell: 'msn04s', origin: [-15.5, 142.0, 42.0], dir: [0, 0, -1], w: 11.5, h: 9.2, nameTag: 'decal_chest_msn04s' },
       // Left Curved Commander Shield (+X, Rig_Forearm_L): seated strictly INSIDE curved gold crest adapter bezel!
@@ -7494,7 +7653,7 @@ function setIsolatedZone(zoneKey) {
 
     function updateKinematicRigPose(rig, stance, t, delta) {
       if (!rig) return;
-      const s = rig.rSign || 1.0; // +1 on RX-78 (+X = Right), -1 on Zeon (-X = Right)
+      const s = rig.rSign || 1.0; // +1 on VX-01 (+X = Right), -1 on Helios (-X = Right)
       const dt = Math.min(delta || 0.016, 0.05);
       const dampCore = 1.0 - Math.exp(-7.2 * dt);
       const dampSpine = 1.0 - Math.exp(-8.8 * dt);
@@ -7722,7 +7881,7 @@ function setIsolatedZone(zoneKey) {
         clavRz = -s * brShrug * 0.018;
       }
       // Smoothly drive 23-bone inner-frame joints in Hangar stances (flat ankles, opening skirts, soft wrists/spine)
-      // Bell-skirt Zeon units (Zaku/Gouf) cap forward thigh flexion softly so thighs never pierce the continuous flared skirt!
+      // Bell-skirt Helios units (Zaku/Stormblade) cap forward thigh flexion softly so thighs never pierce the continuous flared skirt!
       const isBellRig = Boolean(rig.isZeon && (rig.pelvis?.userData?.worldOrigin?.y || 102) < 108);
       if (isBellRig) {
         if (rig.legR) rig.legR.rotation.x = Math.max(-0.58, rig.legR.rotation.x);
@@ -7746,7 +7905,7 @@ function setIsolatedZone(zoneKey) {
     }
 
     // =========================================================================
-    // 10. LOAD GUNDAM-UNIVERSE UNIT & RE-MOUNT 8-ZONE LOCKED ADAPTER PACKS
+    // 10. LOAD Tactical Mecha-UNIVERSE UNIT & RE-MOUNT 8-ZONE LOCKED ADAPTER PACKS
     // =========================================================================
     async function loadUnit(unitId) {
       window.__tamaniHangarCtrl?.resetToOrigin?.();
@@ -7870,7 +8029,7 @@ function setIsolatedZone(zoneKey) {
                 ln.includes('gouf_cockpit_prow') || ln.includes('gouf_pectoral_') ||
                 ln.includes('sazabi_pectoral_') || ln.includes('sazabi_chest_vent_')
               ) {
-                // Spatial X sign guarantees doors swing OUTWARD on both Federation (+X=R) and Zeon (-X=R) units!
+                // Spatial X sign guarantees doors swing OUTWARD on both Federation (+X=R) and Helios (-X=R) units!
                 const gcX = node.userData.geomCenter ? node.userData.geomCenter.x : 0;
                 const sideDir = gcX > 2.5 ? 1 : (gcX < -2.5 ? -1 : 0);
                 state.hingeNodes.push({ node, sideDir, basePos: null, baseRot: null });
@@ -7880,20 +8039,23 @@ function setIsolatedZone(zoneKey) {
           });
           // Bind all meshes into the 11-Bone Hierarchical Kinematic Rig FIRST so child glows stay strictly parented!
           state.kinematicRig = buildProceduralKinematicRig(model, spec);
-          // Attach matching default-backpack plasma exhaust glow inside every stock Zaku / Gouf / Sazabi thruster bell!
+          if (typeof attachSovereignPropellantNozzleBells === 'function') {
+            attachSovereignPropellantNozzleBells(spec, state.kinematicRig, zeonStockBellMeshes, state.chassisParts);
+          }
+          // Attach matching default-backpack plasma exhaust glow inside every stock Zaku / Stormblade / Sovereign thruster bell!
           if (zeonStockBellMeshes.length > 0 && typeof attachThrusterBellInnerGlow === 'function') {
             zeonStockBellMeshes.forEach(bellNode => attachThrusterBellInnerGlow(bellNode, { isModularPack: false }));
           }
-          // Attach recessed inner-bore muzzle glow on stock unit gun barrels (e.g. Zaku MG / Sazabi Beam Rifle)!
+          // Attach recessed inner-bore muzzle glow on stock unit gun barrels (e.g. Zaku MG / Sovereign Beam Rifle)!
           if (stockWeaponBarrelMeshes.length > 0 && typeof attachWeaponMuzzlePlasmaGlow === 'function') {
             stockWeaponBarrelMeshes.forEach(barrelNode => attachWeaponMuzzlePlasmaGlow(barrelNode, { name: barrelNode.name, isModularPack: false }));
           }
           mechaRoot.add(model);
-          // Project canonical Ver.Ka / Zeon / Neo-Zeon / EFSF unit logos & warning decals cleanly onto bone armor faces!
+          // Project canonical Mk.II Spec / Helios / Crimson Apex / EFSF unit logos & warning decals cleanly onto bone armor faces!
           attachVerKaDecalsForUnit(model, state.kinematicRig, spec);
 
           // Root-Cause Mobile FPS Fix #2: Batch static non-animated meshes per kinematic bone & shared material!
-          // Collapses ~138 separate RX-78 draw calls down to ~22-28 draw calls (~82% WebGL driver overhead reduction)
+          // Collapses ~138 separate VX-01 draw calls down to ~22-28 draw calls (~82% WebGL driver overhead reduction)
           // while preserving all 11 articulated bones, 5 combat stances, spinning gears, hinged hatches, and mono-eye!
           if (isMobileViewport() && typeof mergeGeometries === 'function') {
             const keepIndividual = new Set([
@@ -7996,7 +8158,7 @@ function setIsolatedZone(zoneKey) {
             }
           });
 
-          // Mount 8-Zone Full-Body Gunpla Adapter Sockets onto the Kinematic Bones!
+          // Mount 8-Zone Full-Body Modular Frame Adapter Sockets onto the Kinematic Bones!
           state.socketRig = buildSocketRigForUnit(model, spec, state.kinematicRig);
 
           renderAnimationChips(state.activeStance || spec.defaultStance || 'Sentinel');
@@ -8256,6 +8418,9 @@ function setIsolatedZone(zoneKey) {
       // Full 11-bone kinematic rig with isolated per-unit monoEyeNodes list
       const monoEyeNodes = [];
       const kinematicRig = buildProceduralKinematicRig(model, spec, { monoEyeList: monoEyeNodes });
+      if (typeof attachSovereignPropellantNozzleBells === 'function') {
+        attachSovereignPropellantNozzleBells(spec, kinematicRig, zeonBells, chassisParts);
+      }
       if (zeonBells.length > 0 && typeof attachThrusterBellInnerGlow === 'function') {
         zeonBells.forEach(b => attachThrusterBellInnerGlow(b, { isModularPack: false }));
       }
@@ -8270,7 +8435,7 @@ function setIsolatedZone(zoneKey) {
       holder.name = `lineup_${spec.id}`;
       holder.add(model);
 
-      // Attach canonical Ver.Ka / Zeon / Neo-Zeon decals onto rigged bone armor faces
+      // Attach canonical Mk.II Spec / Helios / Crimson Apex decals onto rigged bone armor faces
       attachVerKaDecalsForUnit(model, kinematicRig, spec);
 
       // Pivot-center hinged hatches & spinning gears (identical to loadUnit!)
@@ -8297,7 +8462,7 @@ function setIsolatedZone(zoneKey) {
       // Full 8-zone physical snap-fit hardpoint socket rig!
       const socketRig = buildSocketRigForUnit(model, spec, kinematicRig);
 
-      // Apply canonical lore scale (RX-78 18.0m = 1.0x, Zaku 17.5m = 0.972x, Gouf 18.2m = 1.011x, Sazabi 23.0m = 1.278x)
+      // Apply canonical lore scale (VX-01 18.0m = 1.0x, Zaku 17.5m = 0.972x, Stormblade 18.2m = 1.011x, Sovereign 23.0m = 1.278x)
       holder.scale.setScalar(heightScale);
       holder.updateMatrixWorld(true);
       const scaledBox = new THREE.Box3().setFromObject(holder);
@@ -8577,6 +8742,34 @@ function setIsolatedZone(zoneKey) {
       return false;
     }
 
+    function _sanitizeBrandText(str) {
+      if (!str || typeof str !== 'string') return str || '';
+      return str
+        .replace(/\bDestiny\s+Tactical Mecha\b/gi, 'Apex Nova')
+        .replace(/\bStrike\s+Freedom\b/gi, 'Aegis Seraph')
+        .replace(/\bUnicorn\s+Tactical Mecha\b/gi, 'White Vesper')
+        .replace(/\bNu\s+Tactical Mecha\b/gi, 'Vanguard Prime')
+        .replace(/\bGundam\s+Exia\b/gi, 'Blade Astra')
+        .replace(/\bZGMF-X\w+\b/gi, 'AX-02A')
+        .replace(/\bGXM-GEN\b/gi, 'AX-SYS')
+        .replace(/\bRX-78(-\d)?\b/gi, 'VX-01')
+        .replace(/\bMS-06[ZF]?\b/gi, 'KR-06')
+        .replace(/\bMS-07B?\b/gi, 'TR-07')
+        .replace(/\bMSN-04S?\b/gi, 'NX-04')
+        .replace(/\bZaku(\s*-?\s*II)?\b/gi, 'Ironclad')
+        .replace(/\bGouf\b/gi, 'Stormblade')
+        .replace(/\bSazabi\b/gi, 'Sovereign')
+        .replace(/\bSinanju\b/gi, 'Crimson Vesper')
+        .replace(/\bNeo[-\s]?Helios\b/gi, 'Crimson Apex')
+        .replace(/\bZeon\b/gi, 'Helios')
+        .replace(/\bGundarium\b/gi, 'Aegis-Titanium')
+        .replace(/\bMinovsky\b/gi, 'Quantum Ion')
+        .replace(/\bAnaheim(\s+Electronics)?\b/gi, 'Apex Orbital')
+        .replace(/\bVer\.?\s*Ka\b/gi, 'Mk.II Spec')
+        .replace(/\bGunpla\b/gi, 'Modular Frame')
+        .replace(/\bGundam\b/gi, 'Valiant Frame');
+    }
+
     function renderInventory() {
       partsList.innerHTML = '';
       if (!state.catalog || !state.catalog.modular_parts) return;
@@ -8600,12 +8793,12 @@ function setIsolatedZone(zoneKey) {
           const q = state.searchQuery;
           const sg = resolvePartSlotGroup(part);
           const zInfo = BODY_ZONES[sg]?.label || '';
-          const hit = (part.name || '').toLowerCase().includes(q)
-            || (part.serial_number || '').toLowerCase().includes(q)
+          const hit = _sanitizeBrandText(part.name || '').toLowerCase().includes(q)
+            || _sanitizeBrandText(part.serial_number || '').toLowerCase().includes(q)
             || (part.adapter_id || '').toLowerCase().includes(q)
             || (part.entropy_seed || '').toLowerCase().includes(q)
             || zInfo.toLowerCase().includes(q)
-            || (part.telemetry_and_lore?.operational_role || '').toLowerCase().includes(q)
+            || _sanitizeBrandText(part.telemetry_and_lore?.operational_role || '').toLowerCase().includes(q)
             || (part.compatible_hardpoints || []).some(hp => hp.toLowerCase().includes(q));
           if (!hit) return false;
         }
@@ -8655,6 +8848,8 @@ function setIsolatedZone(zoneKey) {
             <div class="tactic-fx">⚡ ${tac.effect}</div>
           </div>
         ` : '';
+        const displayName = _sanitizeBrandText(part.name);
+        const displayDesc = _sanitizeBrandText(part.telemetry_and_lore?.operational_role || '');
         const card = document.createElement('div');
         card.className = `part-card ${isEquipped ? 'equipped' : ''} ${isHighlighted ? 'deep-link-highlight' : ''}`.trim();
         card.setAttribute('data-part-id', part.part_id);
@@ -8662,12 +8857,12 @@ function setIsolatedZone(zoneKey) {
         card.innerHTML = `
           <div class="part-card-top">
             <div class="part-name-group">
-              <span class="part-name">${part.name}</span>
-              <span class="part-serial">${part.serial_number}</span>
+              <span class="part-name">${displayName}</span>
+              <span class="part-serial">${_sanitizeBrandText(part.serial_number)}</span>
             </div>
             <button class="equip-action-btn ${isEquipped ? 'equipped' : ''}">${isEquipped ? '🔒 LOCKED' : '+ SNAP IN'}</button>
           </div>
-          <div class="part-desc">${part.telemetry_and_lore?.operational_role || ''}</div>
+          <div class="part-desc">${displayDesc}</div>
           ${tacHtml}
           <div class="part-specs-grid">
             <span class="spec-pill zone">${zMeta.label}</span>
@@ -8808,7 +9003,7 @@ function setIsolatedZone(zoneKey) {
       if (!silent) {
         battleAudio.playGunplaUnlatch();
         const suffix = state.lineupMode ? ' (All 4 Units)' : '';
-        showToast(`🔓 [UNLATCH] ${entry.adapterId} Released — ${entry.part.name}${suffix}`, false);
+        showToast(`🔓 [UNLATCH] ${entry.adapterId} Released — ${_sanitizeBrandText(entry.part.name)}${suffix}`, false);
       }
     }
 
@@ -8954,7 +9149,7 @@ function setIsolatedZone(zoneKey) {
 
       const rSign = state.kinematicRig?.rSign || 1.0;
       const lSign = state.kinematicRig?.lSign || -1.0;
-      // On Zeon suits (rSign = -1, lSign = +1), right hand is at -X and outer left forearm faces +X,
+      // On Helios suits (rSign = -1, lSign = +1), right hand is at -X and outer left forearm faces +X,
       // so mirror X on hand/forearm modular parts and temporarily hide the native hand weapon/shield!
       if (slotGroup === 'aux_weapon') {
         const gripType = resolveWeaponGripType(part);
@@ -8974,12 +9169,12 @@ function setIsolatedZone(zoneKey) {
           state.kinematicRig.nativeBackpackMeshes.forEach(m => { m.visible = false; });
         }
       } else if (slotGroup === 'waist_ordnance') {
-        // Hide hanging lower propellant tanks/thrusters on Sazabi so they never overlap with waist_ordnance pods!
+        // Hide hanging lower propellant tanks/thrusters on Sovereign so they never overlap with waist_ordnance pods!
         if (state.kinematicRig?.nativeLowerPropellantMeshes) {
           state.kinematicRig.nativeLowerPropellantMeshes.forEach(m => { m.visible = false; });
         }
       } else if (slotGroup === 'shoulder_pods') {
-        // Detach/hide stock shoulder-mounted shield (Zaku-II right olive shield / Rival right tower shield)
+        // Detach/hide stock shoulder-mounted shield (Ironclad right olive shield / Rival right tower shield)
         // so modular shoulder pods & wing binders lock directly onto the right shoulder cowl cleanly (zero double-shield!).
         // All native shoulder horns/spikes remain 100% preserved.
         if (state.kinematicRig?.nativeShoulderShieldMeshes) {
@@ -9062,8 +9257,8 @@ function setIsolatedZone(zoneKey) {
             rightGrp.add(node);
           }
         });
-        // GR-14/R35 Universal Samurai-Mantle / Sazabi MEKAR Outward-Flared Shoulder Mount (Gouf, Zaku-II, Rival):
-        // - Hides RX-78's square-pauldron inverted-L `adapter_shoulder_yoke` (eliminating ALL hollow C-cavities!)
+        // GR-14/R35 Universal Samurai-Mantle / Sovereign MEKAR Outward-Flared Shoulder Mount (Stormblade, Ironclad, Rival):
+        // - Hides VX-01's square-pauldron inverted-L `adapter_shoulder_yoke` (eliminating ALL hollow C-cavities!)
         // - Wing binders & assault ram shrouds (`isWingOrMantle`) flare OUTWARD left & right (`+sgn * 48/44 deg` roll)
         //   with the colored armor shell ('tempurung') proudly ON TOP and thrusters/hinge tucked cleanly underneath!
         // - Forward-firing weapon/turret pods (`!isWingOrMantle`) sit low & snug with a sleek `12 deg` outward cant!
@@ -9283,7 +9478,7 @@ function setIsolatedZone(zoneKey) {
               addWorldAngledHinge(bridgeR, ancR, rSign * (isWM ? 35.5 : 32.5), 168.5, tpZ, fx, fy - 0.8, fz, 'r');
             }
           } else if (state.activeUnitId === 'enemy_sazabi') {
-            // Sazabi tall regal binder: mount shoulder_pods proud above Y=207.2mm roof peak!
+            // Sovereign tall regal binder: mount shoulder_pods proud above Y=207.2mm roof peak!
             for (const [grp, bGrp, anc, m, sgn, sfx] of [
               [rightGrp, bridgeR, ancR, mR, rSign, 'r'],
               [leftGrp, bridgeL, ancL, mL, lSign, 'l'],
@@ -9379,8 +9574,8 @@ function setIsolatedZone(zoneKey) {
           }
         });
         // Horn-Safe Clean SINGLE-SIDE Tactical Cranial Mount (r70):
-        // - Vanguard & Zaku-II: 100% untouched (canonical centered crown).
-        // - Sazabi & Gouf (tall central commander horn at |X|<=0.98mm): NEVER collide with the center horn!
+        // - Vanguard & Ironclad: 100% untouched (canonical centered crown).
+        // - Sovereign & Stormblade (tall central commander horn at |X|<=0.98mm): NEVER collide with the center horn!
         //   Hides the redundant center `crown_riser` box and mounts ONE sleek tactical crown sensor on the +X
         //   side cleanly clear of the center horn (inner edge >= +2.2mm), anchored flush to the curved helmet
         //   temple via a single low-profile rail cradle, contour-hugging dome strap to the right ear clamp &
@@ -9436,7 +9631,7 @@ function setIsolatedZone(zoneKey) {
             const cy = 0.5 * (cMinY + cMaxY);
             const cz = 0.5 * (cMinZ + cMaxZ);
             const halfWWorld = 0.5 * (cMaxX - cMinX) * hs * cs;
-            // Strict >= 2.2mm horn clearance on +X side (Sazabi horn |X|<=0.98mm, Gouf fin |X|<=0.87mm -> >1.2mm clean air gap!)
+            // Strict >= 2.2mm horn clearance on +X side (Sovereign horn |X|<=0.98mm, Stormblade fin |X|<=0.87mm -> >1.2mm clean air gap!)
             const targetCxWorld = Math.max(4.8, 2.2 + halfWWorld);
             const targetBotYWorld = isSaz ? 4.4 : (isGouf ? 4.8 : 6.0);
             const targetCzWorld = -2.0;
@@ -9509,8 +9704,8 @@ function setIsolatedZone(zoneKey) {
             addMountPart(packModel, boltGeo, goldBoltMat, topX, railY - (0.2 / hs), railZ, 'adapter_single_bolt_gold');
           }
         }
-        // Vanguard-ONLY (RX-78) 2-Facet Full-Armor Chest Contour Adaptation (r61):
-        // Keeps Zaku-II, Gouf, Sazabi & Rival 100% untouched (canonical pre-r45 geometry & sockets!),
+        // Vanguard-ONLY (VX-01) 2-Facet Full-Armor Chest Contour Adaptation (r61):
+        // Keeps Ironclad, Stormblade, Sovereign & Rival 100% untouched (canonical pre-r45 geometry & sockets!),
         // seats custom chest armor coplanar (+19.5 deg) onto Vanguard's chiseled lower chest,
         // adds a beveled, V-tapered coplanar (-49/-51 deg) upper clavicle cowl + stepped armor layers +
         // gunmetal/gold chest-ridge knuckle hinges + collar lock-clamps (ZERO flat pasted boxes!),
@@ -9613,7 +9808,7 @@ function setIsolatedZone(zoneKey) {
           const harnessGeo = makeBeveledPolyGeo([[-16.6, -5.2], [16.6, -5.2], [16.6, 5.2], [-16.6, 5.2]], 1.8, 0.35);
           addVanguardMesh(harnessGeo, darkBridgeMat, 0.0, 8.2, 2.0, -49.0, 0.0, 0.0, 'vanguard_upper_chest_harness_dark');
 
-          // 2. Center V-flared beveled upper hood cowl (-51.0 deg coplanar with RX-78 cockpit V-hood!) + stepped gunmetal crest
+          // 2. Center V-flared beveled upper hood cowl (-51.0 deg coplanar with VX-01 cockpit V-hood!) + stepped gunmetal crest
           const centerPoly = [[-5.2, -5.2], [5.2, -5.2], [7.8, 5.2], [-7.8, 5.2]];
           addVanguardMesh(makeBeveledPolyGeo(centerPoly, 2.4, 0.48), centerArmorMat, 0.0, 8.1, 5.3, -51.0, 0.0, 0.0, 'vanguard_upper_chest_center');
 
@@ -9685,7 +9880,7 @@ function setIsolatedZone(zoneKey) {
           if (bpRightHilt) bpRightHilt.visible = !isMeleeGrip && !hasDorsalNow;
           socket.payloadContainer.position.z = socket.dockedZ;
         } else if (isMeleeGrip && bpRightHilt && !hasDorsalNow) {
-          // Canonical RX-78 Backpack Beam Saber Draw: arm reaches back over right shoulder, plucks right white hilt from rack, sweeps overhead & ignites blade!
+          // Canonical VX-01 Backpack Beam Saber Draw: arm reaches back over right shoulder, plucks right white hilt from rack, sweeps overhead & ignites blade!
           const bladeMeshes = collectBladeMeshes();
           bladeMeshes.forEach(b => {
             b.mesh.visible = false;
@@ -9701,7 +9896,7 @@ function setIsolatedZone(zoneKey) {
             socket,
             bpHilt: bpRightHilt,
             bladeMeshes,
-            partName: part.name,
+            partName: _sanitizeBrandText(part.name),
             adapterId,
             elapsed: 0,
             totalDur: 0.96,
@@ -9726,7 +9921,7 @@ function setIsolatedZone(zoneKey) {
             socket,
             bpHilt: null,
             bladeMeshes,
-            partName: part.name,
+            partName: _sanitizeBrandText(part.name),
             adapterId,
             elapsed: 0,
             totalDur: 0.56,
@@ -9747,7 +9942,7 @@ function setIsolatedZone(zoneKey) {
         state.snapAnimations.push({
           socket,
           startOffset,
-          partName: part.name,
+          partName: _sanitizeBrandText(part.name),
           adapterId,
           elapsed: 0,
           slideDur: 0.22,
@@ -9759,7 +9954,7 @@ function setIsolatedZone(zoneKey) {
     }
 
     // Ironclad 4-Unit Invariant: guarantees STRICTLY <= 1 weapon in right hand, <= 1 shield in left hand,
-    // <= 1 part in EVERY ONE of the 8 zones, and native Zeon weapons strictly hidden whenever aux_weapon is locked!
+    // <= 1 part in EVERY ONE of the 8 zones, and native Helios weapons strictly hidden whenever aux_weapon is locked!
     function _enforceSinglePartCore() {
       if (!state.socketRig) return;
       const keepBySlot = new Map();
@@ -10116,7 +10311,7 @@ function setIsolatedZone(zoneKey) {
           }
         }));
         if (state.batchLoadToken !== myBatchToken) return;
-        // RANDOM BUILD preserves the Gundam's current combat stance / movement scene untouched!
+        // RANDOM BUILD preserves the Tactical Mecha's current combat stance / movement scene untouched!
         battleAudio.playGunplaSnapClick();
         triggerStagePulse(0x00e5ff);
         showToast(state.lineupMode
@@ -10262,7 +10457,7 @@ function setIsolatedZone(zoneKey) {
           return;
         }
 
-        // Layer 1 & 2: STRICT ORTHOGONAL & COAXIAL SEPARATION across ALL 4 Mobile Suits (RX-78, Zaku-II, Gouf, Sazabi)!
+        // Layer 1 & 2: STRICT ORTHOGONAL & COAXIAL SEPARATION across ALL 4 Mobile Suits (VX-01, Ironclad, Stormblade, Sovereign)!
         const offset = new THREE.Vector3(0, 0, 0);
         const trailOriginOffset = new THREE.Vector3(0, 0, 0);
         const drawTrail = !!meta.drawTrail;
@@ -10564,7 +10759,7 @@ function setIsolatedZone(zoneKey) {
       }));
       if (!silent) {
         triggerStagePulse(state.hatchOpen ? 0xf97316 : 0x00e5ff);
-        showToast(state.hatchOpen ? '🔓 Maintenance Hatch OPEN — Internal Minovsky Gear Core Exposed!' : '🔒 Maintenance Hatch SEALED');
+        showToast(state.hatchOpen ? '🔓 Maintenance Hatch OPEN — Internal Quantum Ion Gear Core Exposed!' : '🔒 Maintenance Hatch SEALED');
       }
     }
     btnHatchOpen?.addEventListener('click', () => setHatchOpen(!state.hatchOpen));
@@ -11084,7 +11279,7 @@ function setIsolatedZone(zoneKey) {
     });
 
     // =========================================================================
-    // 14. INFO GUIDE MODAL + GUNDAM BATTLE BGM + TACTILE GUNPLA "CLICK!" SFX
+    // 14. INFO GUIDE MODAL + Tactical Mecha BATTLE BGM + TACTILE Modular Frame "CLICK!" SFX
     // =========================================================================
     const guideBackdrop = document.getElementById('guide-backdrop');
     const toastEl = document.getElementById('mecha-toast');
@@ -11109,7 +11304,7 @@ function setIsolatedZone(zoneKey) {
     window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeGuide(); });
 
     // =========================================================================
-    // 14B. HANGAR LOADOUT VAULT // CUSTOM GUNPLA CONFIG MANAGER (LOCAL STORAGE)
+    // 14B. HANGAR LOADOUT VAULT // CUSTOM Modular Frame CONFIG MANAGER (LOCAL STORAGE)
     // =========================================================================
     const loadoutBackdrop = document.getElementById('loadout-backdrop');
     const loadoutPresetsList = document.getElementById('loadout-presets-list');
@@ -11131,9 +11326,9 @@ function setIsolatedZone(zoneKey) {
     const STARTER_PRESETS = [
       {
         id: 'starter_rx78_full_armor',
-        name: 'RX-78 Full Armor Heavy Strike',
+        name: 'VX-01 Full Armor Heavy Strike',
         unitId: 'vanguard_rx',
-        unitName: 'RX-78 VANGUARD',
+        unitName: 'VX-01 Vanguard',
         stance: 'Sentinel',
         renderMode: 'standard',
         env: 'hangar',
@@ -11154,7 +11349,7 @@ function setIsolatedZone(zoneKey) {
         id: 'starter_zaku_commander',
         name: 'MS-06Z Heavy Barrage Commander',
         unitId: 'enemy_zaku',
-        unitName: 'MS-06Z ZAKU-II',
+        unitName: 'KR-06 Ironclad',
         stance: 'RifleBurst',
         renderMode: 'standard',
         env: 'hangar',
@@ -11173,9 +11368,9 @@ function setIsolatedZone(zoneKey) {
       },
       {
         id: 'starter_gouf_duelist',
-        name: 'MS-07B Gouf Beam Blade Duelist',
+        name: 'TR-07 Stormblade Beam Blade Duelist',
         unitId: 'enemy_gouf',
-        unitName: 'MS-07B GOUF',
+        unitName: 'TR-07 Stormblade',
         stance: 'MeleeSlash',
         renderMode: 'standard',
         env: 'hangar',
@@ -11191,9 +11386,9 @@ function setIsolatedZone(zoneKey) {
       },
       {
         id: 'starter_sazabi_dreadnought',
-        name: 'MSN-04S Neo-Zeon Dreadnought Kai',
+        name: 'MSN-04S Crimson Apex Dreadnought Kai',
         unitId: 'enemy_sazabi',
-        unitName: 'MSN-04S SAZABI',
+        unitName: 'NX-04 Sovereign',
         stance: 'BoostJump',
         renderMode: 'standard',
         env: 'hangar',
@@ -11600,7 +11795,7 @@ function setIsolatedZone(zoneKey) {
       if (confirm('Reset custom builds back to the 4 default Bandai starter kits?')) {
         savePresetsToStorage(STARTER_PRESETS);
         renderPresetsList();
-        showToast('↺ Restored 4 Starter Gunpla Presets!', true);
+        showToast('↺ Restored 4 Starter Modular Frame Presets!', true);
       }
     });
 
@@ -11646,18 +11841,12 @@ function setIsolatedZone(zoneKey) {
 
         this.tracks = [
           {
-            name: 'Neon Mecha 80s Breakbeat (DailySounds)', shortName: 'Mecha Beat',
-            audioUrl: './assets/audio/mecha_anime_breakbeat.mp3', bpm: 94,
-            bass: [38, 34, 36, 33, 34, 31, 33, 33],
-            chords: [
-              [50, 57, 62, 65], [46, 53, 58, 62], [48, 55, 60, 64], [45, 52, 57, 60],
-            ],
-            lead: [74, 0, 74, 77, 81, 0, 79, 77, 74, 0, 72, 74, 77, 0, 76, 0],
-            intensity: 'heroic_battle'
-          },
-          {
-            name: 'Orbital Iron Fortress Siege (DailySounds)', shortName: 'Iron Siege',
-            audioUrl: './assets/audio/mecha_iron_siege.mp3', bpm: 102,
+            id: 'aaa_neon_laser_battle',
+            name: 'Neon Laser Horizon (160 BPM Cyber Mecha Sortie — Kevin MacLeod, CC-BY 4.0)',
+            shortName: 'Neon Laser',
+            audioUrl: './assets/audio/mecha_neon_laser.mp3',
+            bpm: 160,
+            isAAAWar: true,
             bass: [40, 36, 38, 35, 36, 33, 35, 35],
             chords: [
               [52, 59, 64, 67], [48, 55, 60, 64], [50, 57, 62, 66], [47, 54, 59, 62],
@@ -11666,14 +11855,32 @@ function setIsolatedZone(zoneKey) {
             intensity: 'cyber_combat'
           },
           {
-            name: 'Kinetic Piano Breakbeat Blitz (DailySounds)', shortName: 'Kinetic Blitz',
-            audioUrl: './assets/audio/mecha_kinetic_blitz.mp3', bpm: 124,
-            bass: [36, 36, 32, 32, 29, 29, 31, 31],
+            id: 'aaa_volatile_reaction',
+            name: 'Volatile Reaction (155 BPM Heavy Boss Brass — Kevin MacLeod, CC-BY 4.0)',
+            shortName: 'Volatile Core',
+            audioUrl: './assets/audio/mecha_volatile_reaction.mp3',
+            bpm: 155,
+            isAAAWar: true,
+            bass: [38, 38, 41, 40, 36, 36, 39, 38],
             chords: [
-              [48, 55, 60, 63], [44, 51, 56, 60], [41, 48, 53, 56], [43, 50, 55, 59],
+              [50, 57, 62, 65], [53, 60, 65, 68], [48, 55, 60, 63], [50, 57, 62, 67],
             ],
-            lead: [72, 0, 0, 75, 79, 0, 75, 0, 72, 0, 74, 75, 79, 0, 0, 0],
-            intensity: 'hangar_pulse'
+            lead: [74, 77, 81, 0, 81, 79, 77, 74, 77, 81, 84, 0, 86, 0, 81, 0],
+            intensity: 'boss_assault'
+          },
+          {
+            id: 'aaa_clash_defiant',
+            name: 'Clash Defiant (170 BPM Orbital War Finale — Kevin MacLeod, CC-BY 4.0)',
+            shortName: 'Clash Defiant',
+            audioUrl: './assets/audio/mecha_clash_defiant.mp3',
+            bpm: 170,
+            isAAAWar: true,
+            bass: [36, 36, 39, 41, 34, 34, 38, 39],
+            chords: [
+              [48, 55, 60, 63], [51, 58, 63, 67], [46, 53, 58, 62], [48, 55, 60, 65],
+            ],
+            lead: [72, 75, 79, 0, 80, 79, 75, 72, 79, 82, 84, 0, 87, 0, 84, 0],
+            intensity: 'war_finale'
           }
         ];
 
@@ -11924,7 +12131,7 @@ function setIsolatedZone(zoneKey) {
         if (this.trackBtn) {
           const isMobile = window.innerWidth <= 640;
           const track = this.tracks[this.trackIndex];
-          const mobileLabels = ['War', 'Beat', 'Iron', 'Blitz'];
+          const mobileLabels = ['Neon', 'Volatile', 'Clash'];
           const shortWord = isMobile ? (mobileLabels[this.trackIndex] || track.shortName.split(' ')[0]) : track.shortName;
           this.trackBtn.textContent = `🎵 ${shortWord}`;
           this.trackBtn.title = `Switch Mecha Battle Track (Current: ${track.name})`;
@@ -12247,18 +12454,8 @@ function setIsolatedZone(zoneKey) {
     (function installAAAWarBattleBGM() {
       if (typeof battleAudio === 'undefined' || !battleAudio) return;
 
-      const WAR_TRACK = {
-        id: 'aaa_orbital_war_symphony',
-        name: 'War Symphony (Strings & War Drums)',
-        shortName: 'War Symphony',
-        audioUrl: './assets/audio/mecha_war_symphony.mp3',
-        bpm: 148,
-        isAAAWar: true
-      };
-
-      // Insert AAA War Symphony as Track #0 (default battle score) and shift cache cleanly
-      if (Array.isArray(battleAudio.tracks) && !battleAudio.tracks.some(t => t.id === WAR_TRACK.id)) {
-        battleAudio.tracks.unshift(WAR_TRACK);
+      // Preserve the 3 curated Incompetech battle tracks configured in battleAudio.tracks!
+      if (Array.isArray(battleAudio.tracks) && battleAudio.tracks.length > 0) {
         battleAudio.cachedBuffers = [];
         battleAudio.renderPromises = {};
         battleAudio.trackIndex = 0;
@@ -12446,7 +12643,7 @@ function setIsolatedZone(zoneKey) {
           { root: 38, notes: [50, 57, 62, 65], ost: [50, 50, 53, 50, 57, 55, 53, 52] }, // Dm
           { root: 34, notes: [46, 53, 58, 62], ost: [46, 46, 50, 46, 53, 55, 57, 58] }, // Bb
           { root: 33, notes: [45, 52, 57, 61], ost: [45, 45, 49, 45, 52, 50, 49, 45] }, // A7
-          // B-Section (Soaring Gundam Unicorn Climax!)
+          // B-Section (Soaring Tactical Mecha Unicorn Climax!)
           { root: 38, notes: [50, 57, 62, 65], ost: [50, 50, 57, 50, 53, 50, 57, 55] }, // Dm
           { root: 41, notes: [48, 53, 57, 65], ost: [41, 41, 48, 41, 45, 41, 48, 46] }, // F
           { root: 36, notes: [48, 55, 60, 64], ost: [48, 48, 55, 48, 52, 48, 55, 53] }, // C
@@ -12464,7 +12661,7 @@ function setIsolatedZone(zoneKey) {
           [5, 0, 69, 1.5], [5, 1.5, 70, 0.5], [5, 2, 69, 1.5], [5, 3.5, 65, 0.5],
           [6, 0, 70, 1.5], [6, 1.5, 72, 0.5], [6, 2, 74, 2.0],
           [7, 0, 73, 3.2],
-          // Bars 8-15 full soaring Gundam Unicorn battle theme!
+          // Bars 8-15 full soaring Tactical Mecha Unicorn battle theme!
           [8, 0, 74, 1.5], [8, 1.5, 76, 0.5], [8, 2, 77, 1.5], [8, 3.5, 76, 0.5],
           [9, 0, 77, 1.5], [9, 1.5, 79, 0.5], [9, 2, 81, 2.0],
           [10, 0, 79, 1.5], [10, 1.5, 77, 0.5], [10, 2, 76, 1.5], [10, 3.5, 72, 0.5],
@@ -12545,7 +12742,7 @@ function setIsolatedZone(zoneKey) {
         return cleanBuf;
       }
 
-      // Hook into battleAudio._renderTrackBuffer so Track #0 loads DailySounds War Symphony MP3 cleanly (offline fallback supported)!
+      // Hook into battleAudio._renderTrackBuffer so war/battle tracks load curated MP3s cleanly (offline fallback supported)!
       const origRender = battleAudio._renderTrackBuffer.bind(battleAudio);
       battleAudio._renderTrackBuffer = async function (idx) {
         const tr = this.tracks[idx];
@@ -12658,7 +12855,7 @@ function setIsolatedZone(zoneKey) {
         if (sSl) sSl.value = String(Math.round(battleAudio.sfxVolume * 100));
         if (bVal) bVal.textContent = `${Math.round(battleAudio.bgmVolume * 100)}%`;
         if (sVal) sVal.textContent = `${Math.round(battleAudio.sfxVolume * 100)}%`;
-        if (trLbl) trLbl.textContent = battleAudio.tracks?.[battleAudio.trackIndex]?.shortName || 'War Symphony';
+        if (trLbl) trLbl.textContent = battleAudio.tracks?.[battleAudio.trackIndex]?.shortName || 'Neon Laser';
         _renderMixerTrackList();
       };
 
@@ -13590,8 +13787,8 @@ function setIsolatedZone(zoneKey) {
 // =========================================================================
 const BATTLE_BASE_STATS = {
   vanguard_rx: {
-    name: 'RX-78 VANGUARD',
-    shortName: 'RX-78',
+    name: 'VX-01 VANGUARD',
+    shortName: 'VX-01',
     accent: '#38bdf8',
     beamColor: [1.0, 0.24, 0.64],
     saberColor: [1.0, 0.22, 0.62],
@@ -13601,8 +13798,8 @@ const BATTLE_BASE_STATS = {
     preferredRange: [150, 360], stockWeaponType: 'melee', stockMelee: true, stockHasShield: true
   },
   enemy_zaku: {
-    name: 'MS-06F ZAKU-II',
-    shortName: 'ZAKU-II',
+    name: 'KR-06 IRONCLAD',
+    shortName: 'IRONCLAD',
     accent: '#a3e635',
     beamColor: [1.0, 0.72, 0.22],
     saberColor: [1.0, 0.44, 0.06],
@@ -13612,8 +13809,8 @@ const BATTLE_BASE_STATS = {
     preferredRange: [180, 440], stockWeaponType: 'autocannon', stockMelee: true, stockHasShield: true
   },
   enemy_gouf: {
-    name: 'MS-07B GOUF',
-    shortName: 'GOUF',
+    name: 'TR-07 STORMBLADE',
+    shortName: 'STORMBLADE',
     accent: '#60a5fa',
     beamColor: [0.22, 0.78, 1.0],
     saberColor: [1.0, 0.42, 0.05],
@@ -13623,8 +13820,8 @@ const BATTLE_BASE_STATS = {
     preferredRange: [140, 340], stockWeaponType: 'melee_whip', stockMelee: true, stockHasShield: true
   },
   enemy_sazabi: {
-    name: 'MSN-04S SAZABI',
-    shortName: 'SAZABI',
+    name: 'NX-04 SOVEREIGN',
+    shortName: 'SOVEREIGN',
     accent: '#fb7185',
     beamColor: [0.20, 1.0, 0.64],
     saberColor: [0.18, 1.0, 0.62],
@@ -13746,7 +13943,7 @@ function _createCombatantRigSprings() {
   };
 }
 
-// RX-78 Vanguard now carries its REAL permanent CAD Beam Rifle + Clean Hollow Federation Shield in the baseline GLB!
+// VX-01 Vanguard now carries its REAL permanent CAD Beam Rifle + Clean Hollow Federation Shield in the baseline GLB!
 function _attachDefaultVanguardBattleGearIfStock(c) {
   if (c.id !== 'vanguard_rx') return;
   c.hasShield = true;
@@ -13947,35 +14144,77 @@ function _makeAnimeFireballMat() {
           uniform float uProgress;
           uniform float uSeed;
           varying vec3 vNormal;
-          varying vec3 vPos;
+          varying vec3 vLocalPos;
+          varying vec3 vViewPos;
+          float _h31(vec3 p) {
+            p = fract(p * 0.1031);
+            p += dot(p, p.yzx + 33.33);
+            return fract((p.x + p.y) * p.z);
+          }
+          float _vn(vec3 p) {
+            vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+            return mix(
+              mix(mix(_h31(i), _h31(i+vec3(1,0,0)), f.x), mix(_h31(i+vec3(0,1,0)), _h31(i+vec3(1,1,0)), f.x), f.y),
+              mix(mix(_h31(i+vec3(0,0,1)), _h31(i+vec3(1,0,1)), f.x), mix(_h31(i+vec3(0,1,1)), _h31(i+vec3(1,1,1)), f.x), f.y),
+              f.z
+            );
+          }
           void main() {
-            float lump = 1.0 + 0.16 * sin(position.x * 4.5 + uSeed) * cos(position.y * 4.2 - uProgress * 6.0)
-                       + 0.10 * sin(position.z * 6.1 + uProgress * 8.0);
-            vec3 p = position * lump;
-            vPos = p;
+            float swirl = _vn(position * 2.6 + vec3(uSeed, -uProgress * 4.2, uSeed * 0.7));
+            float fine = _vn(position * 5.2 + vec3(-uProgress * 6.5, uSeed * 1.4, 0.0));
+            float billow = 1.0 + (swirl * 0.34 + fine * 0.16 - 0.18) * (0.45 + uProgress * 0.85);
+            vec3 p = position * billow;
+            vLocalPos = position;
+            vec4 mv = modelViewMatrix * vec4(p, 1.0);
+            vViewPos = -mv.xyz;
             vNormal = normalize(normalMatrix * normal);
-            gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+            gl_Position = projectionMatrix * mv;
           }
         `,
     fragmentShader: `
           uniform float uProgress;
+          uniform float uSeed;
           varying vec3 vNormal;
-          varying vec3 vPos;
+          varying vec3 vLocalPos;
+          varying vec3 vViewPos;
+          float _fh(vec3 p) {
+            p = fract(p * 0.1031);
+            p += dot(p, p.yzx + 33.33);
+            return fract((p.x + p.y) * p.z);
+          }
+          float _fn(vec3 p) {
+            vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+            return mix(
+              mix(mix(_fh(i), _fh(i+vec3(1,0,0)), f.x), mix(_fh(i+vec3(0,1,0)), _fh(i+vec3(1,1,0)), f.x), f.y),
+              mix(mix(_fh(i+vec3(0,0,1)), _fh(i+vec3(1,0,1)), f.x), mix(_fh(i+vec3(0,1,1)), _fh(i+vec3(1,1,1)), f.x), f.y),
+              f.z
+            );
+          }
+          float _fbm(vec3 p) {
+            float v = 0.0, a = 0.55;
+            for (int k = 0; k < 4; k++) { v += a * _fn(p); p = p * 2.1 + vec3(13.7, 7.3, 19.1); a *= 0.48; }
+            return v;
+          }
           void main() {
-            float rim = 1.0 - abs(vNormal.z);
-            float heat = clamp(1.0 - uProgress * 1.05 - rim * 0.42, 0.0, 1.0);
-            vec3 cWhite = vec3(1.0, 0.98, 0.88) * 2.6;
-            vec3 cYellow = vec3(1.0, 0.82, 0.18) * 2.1;
-            vec3 cOrange = vec3(1.0, 0.38, 0.06) * 1.6;
-            vec3 cRed = vec3(0.58, 0.08, 0.05);
-            vec3 cSmoke = vec3(0.14, 0.14, 0.18);
-            vec3 col = cSmoke;
-            if (heat > 0.72) col = cWhite;
-            else if (heat > 0.48) col = cYellow;
-            else if (heat > 0.25) col = cOrange;
-            else if (heat > 0.10) col = cRed;
-            float alpha = smoothstep(1.0, 0.62, uProgress) * 0.95;
-            if (alpha < 0.02) discard;
+            float facing = clamp(abs(dot(normalize(vNormal), normalize(vViewPos))), 0.0, 1.0);
+            float rimSoft = pow(facing, 1.15);
+            vec3 np = normalize(vLocalPos) * 2.3 + vec3(uSeed, -uProgress * 3.8, uSeed * 1.3);
+            float n1 = _fbm(np);
+            float n2 = _fbm(np * 2.2 + vec3(n1 * 1.8));
+            float heat = clamp((1.0 - uProgress * 0.92) * (0.48 + n2 * 0.72) + facing * 0.22 - uProgress * 0.25, 0.0, 1.0);
+
+            vec3 cWhite = vec3(1.0, 0.96, 0.84) * 2.1;
+            vec3 cAmber = vec3(1.0, 0.58, 0.10) * 1.45;
+            vec3 cEmber = vec3(0.86, 0.16, 0.04);
+            vec3 cSoot  = vec3(0.08, 0.09, 0.12);
+
+            vec3 col = mix(cSoot, cEmber, smoothstep(0.10, 0.36, heat));
+            col = mix(col, cAmber, smoothstep(0.34, 0.66, heat));
+            col = mix(col, cWhite, smoothstep(0.64, 0.92, heat));
+
+            float dissolve = smoothstep(uProgress * 0.75 - 0.18, uProgress * 0.75 + 0.28, n2);
+            float alpha = rimSoft * dissolve * smoothstep(1.0, 0.42, uProgress) * 0.96;
+            if (alpha < 0.025) discard;
             gl_FragColor = vec4(col, alpha);
           }
         `,
@@ -14791,7 +15030,7 @@ function _initBattleVFXPool() {
   }
   const megaBeam = megaBeams[0]; // Backward-compatible alias
 
-  // 8. Gouf High-Voltage Electric Heat Rod Whip (4 pooled)
+  // 8. Stormblade High-Voltage Electric Heat Rod Whip (4 pooled)
   const whipGeo = new THREE.PlaneGeometry(4.2, 1.0, 2, 32);
   const whips = [];
   for (let i = 0; i < 4; i++) {
@@ -14804,7 +15043,7 @@ function _initBattleVFXPool() {
     whips.push({ active: false, mesh, mat, timer: 0, maxDur: 0.85, attackerIdx: -1, targetIdx: -1 });
   }
 
-  // 9. Sazabi & Modular Orbital Attack Funnels (12 instances: 6 Sazabi + 6 Modular Dorsal)
+  // 9. Sovereign & Modular Orbital Attack Funnels (12 instances: 6 Sovereign + 6 Modular Dorsal)
   const MAX_FUNNELS = 12;
   const funnelGeo = new THREE.CylinderGeometry(1.4, 2.2, 10.5, 6);
   funnelGeo.rotateX(Math.PI * 0.5);
@@ -14827,8 +15066,8 @@ function _initBattleVFXPool() {
     fireCooldown: 0.55 + (idx % 6) * 0.16, palette: 'emerald'
   }));
 
-  // 10. Multi-Layer Anime Explosions: Fireballs (24), Shockwave Rings (24), Sparks (260), Smoke (90), Core Flash Light
-  const fireGeo = new THREE.IcosahedronGeometry(1.0, 2);
+  // 10. Volumetric FBM Explosions & Damage FX: Plasma Fireballs (24), Shockwave Shaders (24), Radiant Sparks (260), Volumetric FBM Smoke (128), Core Flash
+  const fireGeo = new THREE.IcosahedronGeometry(1.0, 4);
   const fireballs = [];
   for (let i = 0; i < 24; i++) {
     const mat = _makeAnimeFireballMat();
@@ -14839,13 +15078,41 @@ function _initBattleVFXPool() {
     fireballs.push({ active: false, mesh, mat, age: 0, dur: 0.48, maxRad: 18 });
   }
 
-  const ringGeo = new THREE.RingGeometry(0.72, 1.0, 32);
+  const ringGeo = new THREE.RingGeometry(0.18, 1.0, 48);
   const shockRings = [];
   for (let i = 0; i < 24; i++) {
-    const mat = new THREE.MeshBasicMaterial({
-      color: 0xffd166,
+    const mat = new THREE.ShaderMaterial({
+      uniforms: {
+        uColor: { value: new THREE.Color(0xffd166) },
+        uProgress: { value: 0.0 },
+        uSeed: { value: (i + 1) * 2.71 }
+      },
+      vertexShader: `
+        varying vec2 vPos2;
+        void main() {
+          vPos2 = position.xy;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uColor;
+        uniform float uProgress;
+        uniform float uSeed;
+        varying vec2 vPos2;
+        void main() {
+          float r = length(vPos2);
+          float ang = atan(vPos2.y, vPos2.x);
+          float wave = sin(ang * 14.0 + uSeed + uProgress * 9.0) * 0.5 + 0.5;
+          float sharpFront = exp(-pow((r - 0.86) * 14.0, 2.0));
+          float innerWisp = smoothstep(0.24, 0.78, r) * smoothstep(1.0, 0.84, r) * (0.45 + 0.55 * wave);
+          float life = pow(max(0.0, 1.0 - uProgress), 1.45);
+          vec3 col = mix(uColor, vec3(1.0, 0.96, 0.86), sharpFront * 0.8);
+          float a = (sharpFront * 0.92 + innerWisp * 0.52) * life;
+          if (a < 0.015) discard;
+          gl_FragColor = vec4(col * 1.4, a);
+        }
+      `,
       transparent: true,
-      opacity: 0.9,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       side: THREE.DoubleSide
@@ -14853,15 +15120,38 @@ function _initBattleVFXPool() {
     const mesh = new THREE.Mesh(ringGeo, mat);
     mesh.visible = false;
     vfxGroup.add(mesh);
-    shockRings.push({ active: false, mesh, mat, age: 0, dur: 0.42, maxRad: 42 });
+    shockRings.push({ active: false, mesh, mat, age: 0, dur: 0.44, maxRad: 42 });
   }
 
   const MAX_SPARKS = 260;
-  const sparkGeo = new THREE.BoxGeometry(0.9, 0.9, 4.2);
-  const sparkMat = new THREE.MeshBasicMaterial({
-    color: 0xffc857,
+  const sparkGeo = new THREE.OctahedronGeometry(1.15, 0);
+  sparkGeo.scale(0.55, 0.55, 4.4);
+  const sparkMat = new THREE.ShaderMaterial({
+    uniforms: { uTime: { value: 0 } },
+    vertexShader: `
+      varying vec3 vNormalW;
+      varying vec3 vViewPos;
+      varying vec3 vLocal;
+      void main() {
+        vLocal = position;
+        vec4 mv = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+        vViewPos = -mv.xyz;
+        vNormalW = normalize(normalMatrix * mat3(instanceMatrix) * normal);
+        gl_Position = projectionMatrix * mv;
+      }
+    `,
+    fragmentShader: `
+      varying vec3 vNormalW;
+      varying vec3 vViewPos;
+      varying vec3 vLocal;
+      void main() {
+        float rim = clamp(abs(dot(normalize(vNormalW), normalize(vViewPos))), 0.0, 1.0);
+        float tip = clamp(1.0 - abs(vLocal.z) * 0.16, 0.0, 1.0);
+        vec3 col = mix(vec3(1.0, 0.42, 0.08), vec3(1.0, 0.98, 0.86), pow(rim * tip, 0.65));
+        gl_FragColor = vec4(col * 2.2, clamp(0.65 + rim * 0.35, 0.0, 1.0));
+      }
+    `,
     transparent: true,
-    opacity: 0.95,
     blending: THREE.AdditiveBlending,
     depthWrite: false
   });
@@ -14873,14 +15163,83 @@ function _initBattleVFXPool() {
     active: false, pos: new THREE.Vector3(), vel: new THREE.Vector3(), age: 0, maxAge: 0.65, scale: 1.0
   }));
 
-  const MAX_SMOKE = 90;
-  const smokeGeo = new THREE.DodecahedronGeometry(4.2, 0);
-  const smokeMat = new THREE.MeshStandardMaterial({
-    color: 0x334155,
-    roughness: 0.95,
-    metalness: 0.05,
+  const MAX_SMOKE = 128;
+  const smokeGeo = new THREE.IcosahedronGeometry(6.4, 3);
+  const smokeAgeArr = new Float32Array(MAX_SMOKE);
+  const smokeHeatArr = new Float32Array(MAX_SMOKE);
+  const smokeSeedArr = new Float32Array(MAX_SMOKE);
+  for (let i = 0; i < MAX_SMOKE; i++) smokeSeedArr[i] = (i * 1.731) % 31.4;
+  const smokeAgeAttr = new THREE.InstancedBufferAttribute(smokeAgeArr, 1);
+  const smokeHeatAttr = new THREE.InstancedBufferAttribute(smokeHeatArr, 1);
+  const smokeSeedAttr = new THREE.InstancedBufferAttribute(smokeSeedArr, 1);
+  smokeAgeAttr.setUsage(THREE.DynamicDrawUsage);
+  smokeHeatAttr.setUsage(THREE.DynamicDrawUsage);
+  smokeGeo.setAttribute('aProgress', smokeAgeAttr);
+  smokeGeo.setAttribute('aHeat', smokeHeatAttr);
+  smokeGeo.setAttribute('aSeed', smokeSeedAttr);
+
+  const smokeMat = new THREE.ShaderMaterial({
+    uniforms: { uTime: { value: 0 } },
+    vertexShader: `
+      uniform float uTime;
+      attribute float aProgress;
+      attribute float aHeat;
+      attribute float aSeed;
+      varying vec3 vLocal;
+      varying vec3 vNormalW;
+      varying vec3 vViewPos;
+      varying float vProg;
+      varying float vHeat;
+      varying float vSeed;
+      ${_GLSL_NOISE_3D}
+      void main() {
+        vProg = aProgress;
+        vHeat = aHeat;
+        vSeed = aSeed;
+        vec3 nPos = position * 0.24 + vec3(aSeed, -uTime * 0.75 + aProgress * 2.2, aSeed * 0.6);
+        float disp = (vnoise3(nPos) - 0.45) * 2.6 * (0.45 + aProgress * 0.85);
+        vec3 p = position + normal * disp;
+        vLocal = position;
+        vec4 mv = modelViewMatrix * instanceMatrix * vec4(p, 1.0);
+        vViewPos = -mv.xyz;
+        vNormalW = normalize(normalMatrix * mat3(instanceMatrix) * normal);
+        gl_Position = projectionMatrix * mv;
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      varying vec3 vLocal;
+      varying vec3 vNormalW;
+      varying vec3 vViewPos;
+      varying float vProg;
+      varying float vHeat;
+      varying float vSeed;
+      ${_GLSL_NOISE_3D}
+      void main() {
+        float facing = clamp(abs(dot(normalize(vNormalW), normalize(vViewPos))), 0.0, 1.0);
+        // Very soft atmospheric sphere falloff so zero polygon outline or sphere cap is visible
+        float edgeFade = pow(facing, 1.65);
+        vec3 sampleP = normalize(vLocal) * 2.15 + vec3(vSeed * 0.8, -uTime * 0.55 - vProg * 2.1, vSeed * 0.4);
+        float w = fbm3(sampleP);
+        float billow = fbm3(sampleP * 1.9 + vec3(w * 1.5));
+
+        float fadeLife = smoothstep(0.0, 0.10, vProg) * pow(max(0.0, 1.0 - vProg), 1.25);
+        float erode = smoothstep(0.18 + vProg * 0.42, 0.68 + vProg * 0.28, billow + facing * 0.35);
+
+        // Internal incandescent fire embers cooling into dense scorched smoke
+        float glowStrength = vHeat * max(0.0, 1.0 - vProg * 1.65) * smoothstep(0.35, 0.88, billow);
+        vec3 sootDark = vec3(0.07, 0.08, 0.11);
+        vec3 sootMid  = vec3(0.24, 0.27, 0.33);
+        vec3 smokeCol = mix(sootDark, sootMid, clamp(w * 0.75 + facing * 0.35, 0.0, 1.0));
+        vec3 emberCol = mix(vec3(0.95, 0.24, 0.04), vec3(1.0, 0.68, 0.16), glowStrength);
+        vec3 col = mix(smokeCol, emberCol * 1.45, clamp(glowStrength * 1.15, 0.0, 0.92));
+
+        float alpha = edgeFade * erode * fadeLife * 0.82;
+        if (alpha < 0.015) discard;
+        gl_FragColor = vec4(col, alpha);
+      }
+    `,
     transparent: true,
-    opacity: 0.46,
     depthWrite: false
   });
   const smokeInst = new THREE.InstancedMesh(smokeGeo, smokeMat, MAX_SMOKE);
@@ -14888,7 +15247,7 @@ function _initBattleVFXPool() {
   smokeInst.frustumCulled = false;
   vfxGroup.add(smokeInst);
   const smokes = Array.from({ length: MAX_SMOKE }, () => ({
-    active: false, pos: new THREE.Vector3(), vel: new THREE.Vector3(), age: 0, maxAge: 1.6, baseScale: 1.0
+    active: false, pos: new THREE.Vector3(), vel: new THREE.Vector3(), age: 0, maxAge: 1.6, baseScale: 1.0, heat: 0.45
   }));
 
   // Pooled Core Flash PointLight + Core Sphere
@@ -15044,7 +15403,7 @@ function _initBattleVFXPool() {
   lockReticle.visible = false;
   vfxGroup.add(lockReticle);
 
-  // 15. Universal 34-Node Verlet Rope Physics Gouf Heat Rod (runs in Single-Unit, Lineup & Battle!)
+  // 15. Universal 34-Node Verlet Rope Physics Stormblade Heat Rod (runs in Single-Unit, Lineup & Battle!)
   const goufDynamicRod = _ensureGoufUniversalWhip();
 
   // 16. Detachable Tumbling 3D Armor-Break Debris Shards (48 pooled chunks with gravity, spin & bounce!)
@@ -15727,7 +16086,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       const isPunukUnder = (item.zoneKey === 'sazabi_punuk_rockets');
       if (item.isBazooka) _getMuzzleWorldPos(attacker, startPos);
       else if (isPunukUnder) {
-        // SAZABI SIGNATURE WEAPON: Fire rockets symmetrically out of BOTH Left & Right golden punuk nozzles!
+        // Sovereign SIGNATURE WEAPON: Fire rockets symmetrically out of BOTH Left & Right golden punuk nozzles!
         if (!attacker._punukNozzlesL) {
           const allG = (attacker.unitCtx?.chassisParts || []).filter(m => (m.name || '').toLowerCase().includes('sazabi_funnel_gold_') && m.visible);
           attacker._punukNozzlesL = allG.filter(m => /_l_/i.test(m.name || '')).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
@@ -15739,7 +16098,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         const nozzle = pool.length > 0 ? pool[(Math.floor(item.idxInSalvo / 2) + (attacker._punukCycle || 0)) % pool.length] : null;
         if (item.idxInSalvo === item.totalInSalvo - 1) attacker._punukCycle = ((attacker._punukCycle || 0) + 3) % Math.max(1, pool.length);
         if (nozzle && nozzle.visible && _getFastWorldCenter(nozzle, startPos) && _isAnchorNearCombatant(attacker, startPos)) {
-          // Exact 3D world position of that individual golden nozzle ring on Sazabi's Left/Right punuk underside!
+          // Exact 3D world position of that individual golden nozzle ring on Sovereign's Left/Right punuk underside!
         } else {
           const fwdX = Math.sin(attacker.yaw), fwdZ = Math.cos(attacker.yaw);
           const rightX = Math.cos(attacker.yaw), rightZ = -Math.sin(attacker.yaw);
@@ -15771,7 +16130,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       const fwdX = Math.sin(attacker.yaw), fwdZ = Math.cos(attacker.yaw);
       const rightX = fwdZ, rightZ = -fwdX;
       if (isPunukUnder) {
-        // Eject symmetrically downward & outward from underneath Sazabi's twin dorsal punuk pods!
+        // Eject symmetrically downward & outward from underneath Sovereign's twin dorsal punuk pods!
         slot.outward.set(
           rightX * (item.sideSign * (0.95 + Math.abs(Math.sin(fanAngle)) * 0.45)) - fwdX * 0.36,
           -0.48 - (Math.floor(item.idxInSalvo / 2) % 2) * 0.20,
@@ -15826,7 +16185,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       }
     }
 
-    function _spawnSmoke(pos, count = 4, scale = 1.0) {
+    function _spawnSmoke(pos, count = 4, scale = 1.0, heat = 0.42) {
       const vfx = battleEngine.vfx;
       if (!vfx) return;
       let spawned = 0;
@@ -15835,14 +16194,15 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         if (sm.active) continue;
         sm.active = true;
         sm.age = 0;
-        sm.maxAge = 1.15 + Math.random() * 0.95;
-        sm.baseScale = scale * (0.85 + Math.random() * 0.65);
+        sm.maxAge = 1.35 + Math.random() * 0.95;
+        sm.baseScale = scale * (0.95 + Math.random() * 0.65);
+        sm.heat = heat;
         sm.pos.set(
-          pos.x + (Math.random() - 0.5) * 14 * scale,
-          Math.max(4, pos.y + (Math.random() - 0.5) * 10 * scale),
-          pos.z + (Math.random() - 0.5) * 14 * scale
+          pos.x + (Math.random() - 0.5) * 16 * scale,
+          Math.max(4, pos.y + (Math.random() - 0.5) * 12 * scale),
+          pos.z + (Math.random() - 0.5) * 16 * scale
         );
-        sm.vel.set((Math.random() - 0.5) * 14, 16 + Math.random() * 14, (Math.random() - 0.5) * 14);
+        sm.vel.set((Math.random() - 0.5) * 18, 22 + Math.random() * 18, (Math.random() - 0.5) * 18);
         spawned++;
       }
     }
@@ -15854,11 +16214,11 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       if (!slot) return;
       slot.active = true;
       slot.age = 0;
-      slot.dur = 0.42;
+      slot.dur = 0.44;
       slot.maxRad = maxRad;
       slot.mesh.position.copy(pos);
-      slot.mat.color.setHex(hexColor);
-      slot.mat.opacity = 0.92;
+      if (slot.mat.uniforms?.uColor) slot.mat.uniforms.uColor.value.setHex(hexColor);
+      if (slot.mat.uniforms?.uProgress) slot.mat.uniforms.uProgress.value = 0.0;
       if (alignNormal) {
         slot.mesh.quaternion.setFromUnitVectors(_bZAxis, alignNormal);
       } else {
@@ -15908,9 +16268,9 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         _spawnShockRing(pos, 78 * scale, 0xfb7185);
       }
 
-      // 4. Bouncing Metal Sparks + Rising Volumetric Smoke
+      // 4. Bouncing Metal Sparks + Rising Volumetric FBM Ember Smoke
       _spawnSparks(pos, isKO ? 48 : Math.round(16 * scale), null, isKO ? 1.45 : 1.0);
-      _spawnSmoke(pos, isKO ? 10 : Math.max(2, Math.round(3 * scale)), isKO ? 2.1 : scale);
+      _spawnSmoke(pos, isKO ? 12 : Math.max(3, Math.round(4 * scale)), isKO ? 2.2 : scale * 1.15, isKO ? 0.95 : 0.72);
 
       // 5. Trauma² Camera Shake + Procedural WebAudio Boom
       _addTrauma(isKO ? 0.78 : Math.min(0.32, 0.14 * scale));
@@ -15972,7 +16332,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
     }
 
     // =========================================================================
-    // D2. UNIVERSAL 34-NODE VERLET ROPE PHYSICS FOR GOUF HEAT ROD WHIP
+    // D2. UNIVERSAL 34-NODE VERLET ROPE PHYSICS FOR Stormblade HEAT ROD WHIP
     //     Active in Single-Unit Hangar, All Mecha Units Lineup, AND Battle Royale!
     // =========================================================================
     let goufUniversalWhip = null;
@@ -15985,7 +16345,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       whipGroup.visible = false;
       scene.add(whipGroup);
 
-      // Chamfered barrel-bead lathe profile matching Gouf's iconic segmented metallic Heat Rod!
+      // Chamfered barrel-bead lathe profile matching Stormblade's iconic segmented metallic Heat Rod!
       const beadPts = [
         new THREE.Vector2(0.01, -0.44),
         new THREE.Vector2(0.74, -0.44),
@@ -16024,7 +16384,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       coreInst.frustumCulled = false;
       whipGroup.add(coreInst);
 
-      // Authentic tapered Gouf shock-stinger dart tip!
+      // Authentic tapered Stormblade shock-stinger dart tip!
       const tipPts = [
         new THREE.Vector2(0.01, -1.2),
         new THREE.Vector2(1.15, -1.2),
@@ -16101,7 +16461,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
     function _triggerElectricWhip(attacker, target) {
       const vfx = battleEngine.vfx;
       if (!vfx || !target || Math.hypot(target.x - attacker.x, target.z - attacker.z) > 385) return;
-      // Crack Gouf's physical 34-node Verlet rope Heat Rod with curved travelling S-wave + electric surge (NEVER a straight pole!)
+      // Crack Stormblade's physical 34-node Verlet rope Heat Rod with curved travelling S-wave + electric surge (NEVER a straight pole!)
       if (attacker.id === 'enemy_gouf') {
         const whip = _ensureGoufUniversalWhip();
         whip.lashTimer = 0.96;
@@ -16173,7 +16533,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         if (!c || !c.alive || _hasGoufCustomAuxWeapon(c.unitCtx)) return null;
         return {
           mode: 'battle',
-          key: `battle:${c.unitCtx.holder?.uuid || 'gouf'}`,
+          key: `battle:${c.unitCtx.holder?.uuid || 'Stormblade'}`,
           combatant: c,
           unitCtx: c.unitCtx,
           holder: c.unitCtx.holder,
@@ -16204,7 +16564,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       if (state.activeUnitId === 'enemy_gouf' && state.kinematicRig && state.explodedFactor < 0.05 && !_hasGoufCustomAuxWeapon(null)) {
         return {
           mode: 'single',
-          key: `single:${mechaRoot?.uuid || 'gouf'}:${state.chassisParts?.length || 0}`,
+          key: `single:${mechaRoot?.uuid || 'Stormblade'}:${state.chassisParts?.length || 0}`,
           combatant: null,
           unitCtx: null,
           holder: mechaRoot,
@@ -16231,7 +16591,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
           if (rig?.forearmR) {
             const q = _bQuat;
             rig.forearmR.getWorldQuaternion(q);
-            // Emitter points slightly down-out-forward from Gouf's right forearm port
+            // Emitter points slightly down-out-forward from Stormblade's right forearm port
             outExitDir.set(-0.34, -0.82, 0.46).applyQuaternion(q).normalize();
             outPos.addScaledVector(outExitDir, 3.6 * ctx.heightScale);
           } else {
@@ -16345,7 +16705,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       const isMeleeStance = ctx.mode !== 'battle' && state.activeStance === 'MeleeSlash' && state.animPlaying;
       const isBoostStance = ctx.mode !== 'battle' && state.activeStance === 'BoostJump' && state.animPlaying;
 
-      // Body self-collision center (keeps whip outside Gouf's torso/legs!)
+      // Body self-collision center (keeps whip outside Stormblade's torso/legs!)
       const bodyCenter = _bV5.set(0, 0, 0);
       if (ctx.kinematicRig?.pelvis) {
         ctx.kinematicRig.pelvis.getWorldPosition(bodyCenter);
@@ -16494,7 +16854,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
               b.x -= dx * diff * wB; b.y -= dy * diff * wB; b.z -= dz * diff * wB;
             }
             if (b.y < floorY) b.y = floorY;
-            // Self-collision cylinder push-out so metallic cable never slices through Gouf's legs/skirt!
+            // Self-collision cylinder push-out so metallic cable never slices through Stormblade's legs/skirt!
             if (i >= 1 && b.y < bodyMaxY) {
               const bx = b.x - bodyCenter.x;
               const bz = b.z - bodyCenter.z;
@@ -16684,7 +17044,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
           c.hudStatus.className = 'bu-status';
           if (!c.alive) {
             c.hudStatus.classList.add('ko');
-            c.hudStatus.textContent = c.rankLabel ? `KO • ${c.rankLabel}` : 'KO';
+            c.hudStatus.textContent = c.rankLabel ? `SIGNAL LOST // ${c.rankLabel}` : 'SIGNAL LOST';
           } else if (c.aiState === 'STAGGERED') {
             c.hudStatus.classList.add('stagger');
             c.hudStatus.textContent = 'STAGGERED!';
@@ -16961,7 +17321,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
           _spawnExplosion(breakPos, 1.15, false);
           _spawnCombatCallout(_bV6.set(target.x, target.y + 162 * (u.heightScale || 1.0), target.z), z.label, 'stagger');
           if (z.key === 'aux_shield') target.hasShield = false;
-          // Armor-Purge Guarantee: if outer modular dorsal_pack blows off, reveal core stock backpack underneath so Gundam's back is NEVER naked!
+          // Armor-Purge Guarantee: if outer modular dorsal_pack blows off, reveal core stock backpack underneath so Tactical Mecha's back is NEVER naked!
           if (z.key === 'dorsal_pack' && Array.isArray(u.kinematicRig?.nativeBackpackMeshes)) {
             u.kinematicRig.nativeBackpackMeshes.forEach(m => { if (m) m.visible = true; });
             target._boosterCache = null;
@@ -17049,9 +17409,9 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       if (rankEl) {
         const ranked = [...battleEngine.combatants].sort((a, b) => (a.rank || 4) - (b.rank || 4));
         rankEl.innerHTML = ranked.map(c => `
-          <div class="bv-rank-row" style="--rk-accent:${c.base.accent};">
+          <div class="bv-rank-row ${c.rank === 1 ? 'rk-1st' : ''}" style="--rk-accent:${c.base.accent};">
             <strong>${c.rankLabel || '4TH'} • ${c.base.name}</strong><br>
-            ${c.kills} KOs • ${c.damageDealt.toLocaleString()} DMG • ${c.blockedCount} Blocked${c.mods.mountedCount > 0 ? ` • ${c.mods.mountedCount} Mods` : ' • Stock'}
+            <span style="color:#94a3b8;">${c.kills} KOs • ${c.damageDealt.toLocaleString()} DMG • ${c.blockedCount} BLK • ${c.mods.mountedCount > 0 ? `${c.mods.mountedCount} Mods` : 'Stock'}</span>
           </div>
         `).join('');
       }
@@ -17159,7 +17519,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         }
       }
 
-      // 2. Shoulder / Dorsal / Balanced Sazabi Punuk Support Special
+      // 2. Shoulder / Dorsal / Balanced Sovereign Punuk Support Special
       if (!isHandMega && isShoulderOrDorsalMega) {
         const zKey = (c.mods.hasShoulderBazooka || c.mods.hasShoulderBeams) ? 'shoulder_pods' : 'dorsal_pack';
         _triggerMegaBeamFromBarrel(c, target, zKey, 0, true);
@@ -18437,7 +18797,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
 
     /**
      * Synthesizes 7 industry-standard multi-keyframe skeletal AnimationClips for
-     * our 11-bone hierarchical mecha rig (RX-78, Zaku-II, Gouf, Sazabi), cached per (rSign, pelvisRestY).
+     * our 11-bone hierarchical mecha rig (VX-01, Ironclad, Stormblade, Sovereign), cached per (rSign, pelvisRestY).
      */
     function _getMechaBattleClips(rSign, pelvisRestY) {
       const s = rSign < 0 ? -1 : 1;
@@ -18941,7 +19301,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         ]);
       }
 
-      // 14. Aesthetic 3-Phase Gundam / Armored Core VI Articulated KO_Collapse (Kneel -> Slump -> Wreckage Settle, 1.75s!)
+      // 14. Aesthetic 3-Phase Tactical Mecha / Armored Core VI Articulated KO_Collapse (Kneel -> Slump -> Wreckage Settle, 1.75s!)
       {
         const t = [0.0, 0.38, 0.72, 1.18, 1.50, 1.75];
         clips.KO_Collapse = new THREE.AnimationClip('KO_Collapse', 1.75, [
@@ -18979,7 +19339,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         ]);
       }
 
-      // 16. Shield_Guard_Shoulder (Zaku-II / Shoulder Armor Pauldron Check): Turns armored shoulder 45 deg directly into fire! (1.2s loop)
+      // 16. Shield_Guard_Shoulder (Ironclad / Shoulder Armor Pauldron Check): Turns armored shoulder 45 deg directly into fire! (1.2s loop)
       {
         const t = [0.0, 0.6, 1.2];
         clips.Shield_Guard_Shoulder = new THREE.AnimationClip('Shield_Guard_Shoulder', 1.2, [
@@ -19129,7 +19489,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       }
 
       // 19. Mixamo Contact-Sheet Verified Clips (Running Dive Roll Koprol, Dodging Back, Standing Taunt Battlecry, Sword & Shield Attack)
-      //     + Stock Zaku-II Left-Hand Heat Hawk Axe Combos (LeftHand_Axe_Chop / Sweep / Uppercut)!
+      //     + Stock Ironclad Left-Hand Heat Hawk Axe Combos (LeftHand_Axe_Chop / Sweep / Uppercut)!
       {
         const t = [0.0, 0.12, 0.28, 0.44, 0.58, 0.72];
         clips.Dive_Roll_Koprol = new THREE.AnimationClip('Dive_Roll_Koprol', 0.72, [
@@ -19183,7 +19543,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
           _makeBoneQuatTrack('Rig_Shin_R', t, [[0.48, 0, 0], [1.24, 0, 0], [1.02, 0, 0], [1.26, 0, 0], [0.72, 0, 0], [0.36, 0, 0]])
         ]);
       }
-      // Dedicated Stock Zaku-II Left-Hand Heat Hawk Axe Combos (Rig_Arm_L + Rig_Forearm_L swing full power!)
+      // Dedicated Stock Ironclad Left-Hand Heat Hawk Axe Combos (Rig_Arm_L + Rig_Forearm_L swing full power!)
       for (const [nm, armLKeys, foreLKeys, torsoKeys] of [
         ['LeftHand_Axe_Chop', [[-0.52, 0, -s * 0.16], [-2.58, -s * 0.34, -s * 0.38], [0.36, s * 0.54, -s * 0.10], [-0.18, s * 0.42, -s * 0.18], [-0.50, 0, -s * 0.14]], [[-0.62, 0, 0], [-0.92, 0, 0], [-0.16, 0, 0], [-0.42, 0, 0], [-0.56, 0, 0]], [[0.08, 0, 0], [-0.24, -s * 0.48, 0], [0.36, s * 0.54, 0], [0.18, s * 0.28, 0], [0.06, 0, 0]]],
         ['LeftHand_Axe_Sweep', [[-0.52, 0, -s * 0.16], [-1.06, -s * 0.94, -s * 0.84], [-1.08, s * 0.96, s * 0.18], [-0.72, s * 0.48, -s * 0.18], [-0.50, 0, -s * 0.14]], [[-0.62, 0, 0], [-0.74, 0, 0], [-0.18, 0, 0], [-0.46, 0, 0], [-0.56, 0, 0]], [[0.08, 0, 0], [0.14, -s * 0.52, -s * 0.12], [0.22, s * 0.56, s * 0.12], [0.12, s * 0.30, 0], [0.06, 0, 0]]],
@@ -19495,8 +19855,8 @@ function _pushHemisphereQuat(vals, q, i, prev) {
 function _makeISBArmTracks(sideKey, s, times, planeDeg, elevDeg, axialDeg, elbowDeg, pronDeg, ulnarDeg, abductDeg = null) {
   const isR = (sideKey === 'R');
   const suf = isR ? 'R' : 'L';
-  const armSideSign = isR ? s : -s; // RX-78/Zeon: R = -1, L = +1
-  const mir = -armSideSign;         // +1 for RX-78 Right, -1 for RX-78 Left -> plane>0 ALWAYS inward!
+  const armSideSign = isR ? s : -s; // VX-01/Helios: R = -1, L = +1
+  const mir = -armSideSign;         // +1 for VX-01 Right, -1 for VX-01 Left -> plane>0 ALWAYS inward!
   const vClav = [], vArm = [], vFore = [], vHand = [];
   const pClav = [0, 0, 0, 1], pArm = [0, 0, 0, 1], pFore = [0, 0, 0, 1], pHand = [0, 0, 0, 1];
   const eTmp = new THREE.Euler(0, 0, 0, 'XYZ');
@@ -19817,7 +20177,7 @@ function _buildHarmonicLocoClip(clipName, nf, ns, dur, s, restY) {
  * Piercing Thrust, Rising Uppercut, Shield Counter-Slash, & Left-Hand Heat Hawk!
  */
 function _buildISBSwordClip(clipName, style, dur, s, restY, leftHanded = false) {
-  const m = -s; // +1 for RX-78/Zeon right-handed, flips cleanly for Rival
+  const m = -s; // +1 for VX-01/Helios right-handed, flips cleanly for Rival
   const hSign = leftHanded ? -1 : 1;
   const atkSide = leftHanded ? 'L' : 'R';
   const offSide = leftHanded ? 'R' : 'L';
@@ -20016,7 +20376,7 @@ function _applyISBBiomechUpgrades(clips, s, restY) {
   clips.Sword_UpperCut = _buildISBSwordClip('Sword_UpperCut', 'uppercut', 1.48, s, restY, false);
   clips.Sword_And_Shield_Attack = _buildISBSwordClip('Sword_And_Shield_Attack', 'shield_slash', 1.48, s, restY, false);
 
-  // 3. Zaku-II Left-Hand Heat Hawk Axe Clips -> Mirror-Symmetric ISB Biomechanics!
+  // 3. Ironclad Left-Hand Heat Hawk Axe Clips -> Mirror-Symmetric ISB Biomechanics!
   clips.LeftHand_Axe_Chop = _buildISBSwordClip('LeftHand_Axe_Chop', 'heavy_chop', 1.42, s, restY, true);
   clips.LeftHand_Axe_Sweep = _buildISBSwordClip('LeftHand_Axe_Sweep', 'backhand', 1.42, s, restY, true);
   clips.LeftHand_Axe_Uppercut = _buildISBSwordClip('LeftHand_Axe_Uppercut', 'uppercut', 1.42, s, restY, true);
@@ -20503,6 +20863,9 @@ window.__mixamoCatalog = {
     const _ikV1 = new THREE.Vector3(), _ikV2 = new THREE.Vector3(), _ikV3 = new THREE.Vector3();
     const _ikEuler = new THREE.Euler(0, 0, 0, 'XYZ');
     const _ikInvM = new THREE.Matrix4(), _ikRelM = new THREE.Matrix4();
+    const _nozDirL = new THREE.Vector3(), _nozDirR = new THREE.Vector3();
+    const _nozDownVec = new THREE.Vector3(0, -1, 0);
+    const _nozNrmMat = new THREE.Matrix3();
 
     // Measures the ACTUAL 3D barrel pointing vector of ANY mounted or stock firearm in Rig_Hand_R local space (O(1) cached!)
     function _getWeaponLocalBarrelAxis(c, rig) {
@@ -20908,7 +21271,7 @@ window.__mixamoCatalog = {
     function _updateCombatantAI(c, dt, elapsed) {
       const u = c.unitCtx;
 
-      // Aesthetic 3-Phase Articulated Gundam / AC6 KO Collapse (Kneel -> Slump -> Secondary Blast -> Smoldering Wreckage!)
+      // Aesthetic 3-Phase Articulated Tactical Mecha / AC6 KO Collapse (Kneel -> Slump -> Secondary Blast -> Smoldering Wreckage!)
       if (!c.alive) {
         if (battleEngine.meleeTokenHolder === c.idx) battleEngine.meleeTokenHolder = -1;
         c.koCollapseProgress = Math.min(1.0, (c.koCollapseProgress || 0) + dt * 0.62);
@@ -21016,7 +21379,7 @@ window.__mixamoCatalog = {
       c.heavyOrdnanceCooldown = (c.heavyOrdnanceCooldown ?? 5.5) - dt;
       c.recentThreatTimer = Math.max(0, (c.recentThreatTimer || 0) - dt);
 
-      // Armored Core VI / Gundam Versus Boost Energy Economy:
+      // Armored Core VI / Tactical Mecha Versus Boost Energy Economy:
       // Walking & Guarding RECHARGE thrusters (+26/s); Boost-Skate drains -14/s; Aerial Flight drains -28/s (-20/s with Aero Wing)!
       if (typeof c.boostEnergy !== 'number') c.boostEnergy = 75;
       if (c.aiState === 'AERIAL_SOAR') {
@@ -21189,7 +21552,7 @@ window.__mixamoCatalog = {
             const doWhip = Boolean(c.pendingWhipOverdrive) || (isWhip && Math.random() < 0.42);
             c._didWhipThisStrike = doWhip;
             if (doWhip) {
-              // Close enough for Gouf Heat Rod Electric Whip lash!
+              // Close enough for Stormblade Heat Rod Electric Whip lash!
               const isOver = Boolean(c.pendingWhipOverdrive);
               c.pendingWhipOverdrive = false;
               c.actionTag = isOver ? 'HEAT ROD OVERDRIVE' : 'HEAT ROD';
@@ -21296,7 +21659,7 @@ window.__mixamoCatalog = {
       // TRUE 3D NEWTONIAN MECHA FLIGHT & COMBAT PHYSICS (Gravity + Mass Inertia + Thruster PD Lift + Centripetal Banking!)
       const prevY = c.y;
       const prevVx = c.vx || 0, prevVz = c.vz || 0;
-      // Sazabi-grade inertial mass & smooth acceleration curves unified across all 4 units!
+      // Sovereign-grade inertial mass & smooth acceleration curves unified across all 4 units!
       const mass = Math.max(0.88, 1.16 + (c.mods.hasChestArmor ? 0.16 : 0) + (c.id === 'enemy_sazabi' ? 0.08 : 0) - (c.mods.hasDorsalAero ? 0.12 : 0) - (c.mods.hasLegThrusters ? 0.08 : 0));
       const isAirState = (c.aiState === 'AERIAL_SOAR' || c.aiState === 'BOOST_SKATE' || c.aiState === 'MELEE_RUSH');
       const hAccel = Math.min(1.0, dt * (c.aiState === 'AERIAL_SOAR' ? 3.0 : (isAirState ? 4.1 : 5.6)) / mass);
@@ -21411,7 +21774,8 @@ window.__mixamoCatalog = {
         plume.left.visible = showPlume;
         plume.right.visible = showPlume;
         const leftNozzle = _bV4.set(0, 0, 0), rightNozzle = _bV5.set(0, 0, 0);
-        _getExactBoosterNozzles(c, leftNozzle, rightNozzle);
+        const lDirW = _nozDirL.set(0, -0.78, -0.62).normalize(), rDirW = _nozDirR.set(0, -0.78, -0.62).normalize();
+        _getExactBoosterNozzles(c, leftNozzle, rightNozzle, lDirW, rDirW);
         const nozLCopy = leftNozzle.clone(), nozRCopy = rightNozzle.clone();
         if (showPlume) {
           plume.left.position.copy(nozLCopy);
@@ -21433,17 +21797,22 @@ window.__mixamoCatalog = {
             plume.throatMat.uniforms.uTime.value = elapsed;
             plume.throatMat.uniforms.uThrottle.value = throttle;
           }
-          const torsoPitch = (u.kinematicRig?.pelvis?.rotation?.x || 0) + (u.kinematicRig?.torso?.rotation?.x || 0);
-          plume.left.rotation.order = 'YXZ';
-          plume.right.rotation.order = 'YXZ';
-          plume.left.rotation.set(0.68 + c.bodyPitch + torsoPitch, c.yaw, c.bodyRoll);
-          plume.right.rotation.set(0.68 + c.bodyPitch + torsoPitch, c.yaw, c.bodyRoll);
+          if (lDirW.lengthSq() > 0.2 && rDirW.lengthSq() > 0.2) {
+            plume.left.quaternion.setFromUnitVectors(_nozDownVec, lDirW);
+            plume.right.quaternion.setFromUnitVectors(_nozDownVec, rDirW);
+          } else {
+            const torsoPitch = (u.kinematicRig?.pelvis?.rotation?.x || 0) + (u.kinematicRig?.torso?.rotation?.x || 0);
+            plume.left.rotation.order = 'YXZ';
+            plume.right.rotation.order = 'YXZ';
+            plume.left.rotation.set(0.68 + c.bodyPitch + torsoPitch, c.yaw, c.bodyRoll);
+            plume.right.rotation.set(0.68 + c.bodyPitch + torsoPitch, c.yaw, c.bodyRoll);
+          }
           // Rocket booster exhaust smoke + incandescent micro embers strictly out of booster nozzles
           c._boosterSmokeAcc = (c._boosterSmokeAcc || 0) + dt;
           if (c._boosterSmokeAcc >= 0.14) {
             c._boosterSmokeAcc = 0;
-            _spawnSmoke(nozLCopy, 1, 0.44);
-            _spawnSmoke(nozRCopy, 1, 0.44);
+            _spawnSmoke(nozLCopy, 1, 0.52, 0.25);
+            _spawnSmoke(nozRCopy, 1, 0.52, 0.25);
             if (c.aiState === 'AERIAL_SOAR' && typeof _spawnSparks === 'function') {
               _spawnSparks(nozLCopy, 2, _bUp, 0.45);
               _spawnSparks(nozRCopy, 2, _bUp, 0.45);
@@ -21452,6 +21821,26 @@ window.__mixamoCatalog = {
         }
         _updateContrailRibbon(plume.ribbonL, nozLCopy, showPlume, dt);
         _updateContrailRibbon(plume.ribbonR, nozRCopy, showPlume, dt);
+      }
+
+      // Battle-Damaged Hull Ember Smoke & Arcing Sparks when HP drops below 55%
+      const hpRatio = c.hp / Math.max(1, c.maxHp);
+      if (hpRatio < 0.55) {
+        c._dmgSmokeAcc = (c._dmgSmokeAcc || 0) + dt;
+        const interval = hpRatio < 0.28 ? 0.16 : 0.34;
+        if (c._dmgSmokeAcc >= interval) {
+          c._dmgSmokeAcc = 0;
+          const hs = u.heightScale || 1.0;
+          const ventPos = _bV1.set(
+            c.x + (Math.random() - 0.5) * 28 * hs,
+            c.y + (95 + Math.random() * 44) * hs,
+            c.z + (Math.random() - 0.5) * 26 * hs
+          );
+          _spawnSmoke(ventPos, 1, hpRatio < 0.28 ? 1.35 : 0.92, hpRatio < 0.28 ? 0.85 : 0.48);
+          if (hpRatio < 0.28 && typeof _spawnSparks === 'function') {
+            _spawnSparks(ventPos, 3, _bUp, 0.6);
+          }
+        }
       }
 
       // Console Spectator Depth Anchors: Ground Projection Ring + Vertical Altitude Drop-Line
@@ -21486,66 +21875,134 @@ window.__mixamoCatalog = {
       }
     }
 
+    function _extractBellMouthLocal(m) {
+      if (m.userData.bellMouthLocal && m.userData.bellMouthDirLocal) {
+        return { pos: m.userData.bellMouthLocal, dir: m.userData.bellMouthDirLocal };
+      }
+      const posAttr = m.geometry?.attributes?.position;
+      const defaultDir = new THREE.Vector3(0, -0.78, -0.62).normalize();
+      if (!posAttr || posAttr.count < 3) return null;
+      let maxD = -Infinity;
+      for (let i = 0; i < posAttr.count; i++) {
+        const d = posAttr.getY(i) * defaultDir.y + posAttr.getZ(i) * defaultDir.z;
+        if (d > maxD) maxD = d;
+      }
+      let sx = 0, sy = 0, sz = 0, cnt = 0;
+      const rimEps = 1.4;
+      for (let i = 0; i < posAttr.count; i++) {
+        const x = posAttr.getX(i), y = posAttr.getY(i), z = posAttr.getZ(i);
+        const d = y * defaultDir.y + z * defaultDir.z;
+        if (d >= maxD - rimEps) {
+          sx += x; sy += y; sz += z; cnt++;
+        }
+      }
+      const center = cnt > 0 ? new THREE.Vector3(sx / cnt, sy / cnt, sz / cnt) : new THREE.Vector3();
+      m.userData.bellMouthLocal = center.clone();
+      m.userData.bellMouthDirLocal = defaultDir.clone();
+      return { pos: m.userData.bellMouthLocal, dir: m.userData.bellMouthDirLocal };
+    }
+
     // Extracts the EXACT Left & Right 3D booster nozzle rims ("corong roket") from mounted dorsal_pack or native backpack!
-    // Cached per dorsal child UUID for O(1) zero-stutter per-frame projection.
-    function _getExactBoosterNozzles(c, leftOut, rightOut) {
+    // Cached per dorsal child UUID for O(1) zero-stutter per-frame projection + exact L/R bilateral symmetry.
+    function _getExactBoosterNozzles(c, leftOut, rightOut, leftDirOut = null, rightDirOut = null) {
       const u = c.unitCtx;
       if (u?.holder) u.holder.updateMatrixWorld(true);
       const dorsalCont = u.socketRig?.dorsal_pack?.payloadContainer;
       const hasModularDorsal = Boolean(dorsalCont && dorsalCont.visible && dorsalCont.children.length > 0);
       const anchorRoot = hasModularDorsal ? dorsalCont : (u.kinematicRig?.torso || u.holder);
+      const sovTankBell = !hasModularDorsal && (u.kinematicRig?.nativeBackpackMeshes || []).find(m => m && m.visible && /sazabi_tank_thruster_bell_gold_/i.test(m.name || ''));
       const cacheKey = hasModularDorsal
         ? ('mod:' + dorsalCont.children.map(ch => ch.uuid).join('|'))
-        : ('stock:' + (u.id || c.id));
+        : ('stock:' + (u.id || c.id) + ':' + (sovTankBell ? 'tankbell' : 'std'));
 
       if (anchorRoot && (!c._boosterCache || c._boosterCache.key !== cacheKey || c._boosterCache.root !== anchorRoot)) {
         anchorRoot.updateWorldMatrix(true, true);
         const invMat = new THREE.Matrix4().copy(anchorRoot.matrixWorld).invert();
         const relMat = new THREE.Matrix4();
-        const v = new THREE.Vector3();
-        const bellRx = /(vernier|thruster|nozzle|exhaust|booster|jet|bell|cone|afterburner|propellant_tip)/i;
+        const relNrm = new THREE.Matrix3();
+        const bellRx = /(vernier|thruster|nozzle|exhaust|booster|jet|bell|cone|afterburner|uvern|cvern)/i;
+        const rejectRx = /(glow|collar|socket|gimbal|mount|tank_obsidian|tank_band|funnel_)/i;
 
         let meshPool = [];
         if (hasModularDorsal) {
-          dorsalCont.traverse(n => { if (n.isMesh && n.visible && n.geometry?.attributes?.position) meshPool.push(n); });
+          dorsalCont.traverse(n => {
+            if (n.isMesh && n.visible && !n.userData?.isBellGlowChild && n.geometry?.attributes?.position) meshPool.push(n);
+          });
         } else {
-          const bpMeshes = (u.kinematicRig?.nativeBackpackMeshes || []).filter(m => m && m.visible && m.geometry?.attributes?.position);
-          meshPool = bpMeshes.length > 0 ? bpMeshes : (u.chassisParts || []).filter(m => m && m.visible && m.geometry?.attributes?.position && /(backpack|vernier|thruster|nozzle|jet|exhaust|funnel_pack)/i.test(m.name || ''));
+          const bpMeshes = (u.kinematicRig?.nativeBackpackMeshes || []).filter(m => m && m.visible && !m.userData?.isBellGlowChild && m.geometry?.attributes?.position);
+          meshPool = bpMeshes.length > 0 ? bpMeshes : (u.chassisParts || []).filter(m => m && m.visible && !m.userData?.isBellGlowChild && m.geometry?.attributes?.position && /(backpack|vernier|thruster|nozzle|jet|exhaust|uvern)/i.test(m.name || ''));
         }
 
-        const bellMeshes = meshPool.filter(m => bellRx.test(m.name || ''));
-        const scanPool = bellMeshes.length >= 2 ? bellMeshes : meshPool;
+        const sovBells = meshPool.filter(m => /sazabi_tank_thruster_bell_gold_/i.test(m.name || ''));
+        let scanPool = sovBells.length >= 2
+          ? sovBells
+          : meshPool.filter(m => (m.userData?.hasBellGlow || bellRx.test(m.name || '')) && !rejectRx.test(m.name || ''));
+        if (scanPool.length < 2) scanPool = meshPool.filter(m => !rejectRx.test(m.name || ''));
+        if (scanPool.length < 2) scanPool = meshPool;
+
         const leftPts = [], rightPts = [];
         for (const m of scanPool) {
           relMat.multiplyMatrices(invMat, m.matrixWorld);
-          if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
-          const bb = m.geometry.boundingBox;
-          if (!bb || bb.isEmpty()) continue;
-          // Exact bottom-rear mouth of each booster bell (minY, minZ)
-          v.set((bb.min.x + bb.max.x) * 0.5, bb.min.y, bb.min.z).applyMatrix4(relMat);
-          if (v.x >= 0) leftPts.push(v.clone());
-          else rightPts.push(v.clone());
+          relNrm.getNormalMatrix(relMat);
+          const mouth = _extractBellMouthLocal(m);
+          if (!mouth) continue;
+          const pt = mouth.pos.clone().applyMatrix4(relMat);
+          const dir = mouth.dir.clone().applyMatrix3(relNrm).normalize();
+          const entry = { pt, dir };
+          if (pt.x >= 0) leftPts.push(entry);
+          else rightPts.push(entry);
         }
 
-        const pickBestExhaust = (pts, sideSign) => {
+        const pickBestExhaust = (pts) => {
           if (pts.length === 0) return null;
-          // Pick lowest + rear-most thruster nozzle opening on this side
-          pts.sort((a, b) => (a.y + a.z * 0.65) - (b.y + b.z * 0.65));
+          pts.sort((a, b) => (a.pt.y + a.pt.z * 0.65) - (b.pt.y + b.pt.z * 0.65));
           return pts[0];
         };
 
-        let lLoc = pickBestExhaust(leftPts, 1);
-        let rLoc = pickBestExhaust(rightPts, -1);
-        if (lLoc && !rLoc) rLoc = new THREE.Vector3(-Math.abs(lLoc.x || 10), lLoc.y, lLoc.z);
-        if (rLoc && !lLoc) lLoc = new THREE.Vector3(Math.abs(rLoc.x || 10), rLoc.y, rLoc.z);
-        c._boosterCache = { key: cacheKey, root: anchorRoot, lLoc, rLoc };
+        const lBest = pickBestExhaust(leftPts);
+        const rBest = pickBestExhaust(rightPts);
+        let lLoc = lBest ? lBest.pt.clone() : null;
+        let rLoc = rBest ? rBest.pt.clone() : null;
+        let lDirLoc = lBest ? lBest.dir.clone() : null;
+        let rDirLoc = rBest ? rBest.dir.clone() : null;
+
+        if (lLoc && rLoc && Math.abs(Math.abs(lLoc.x) - Math.abs(rLoc.x)) < 12.0 && Math.abs(lLoc.y - rLoc.y) < 12.0) {
+          const symX = 0.5 * (Math.abs(lLoc.x) + Math.abs(rLoc.x));
+          const symY = 0.5 * (lLoc.y + rLoc.y);
+          const symZ = 0.5 * (lLoc.z + rLoc.z);
+          lLoc.set(symX, symY, symZ);
+          rLoc.set(-symX, symY, symZ);
+          if (lDirLoc && rDirLoc) {
+            const symDx = 0.5 * (Math.abs(lDirLoc.x) + Math.abs(rDirLoc.x));
+            const symDy = 0.5 * (lDirLoc.y + rDirLoc.y);
+            const symDz = 0.5 * (lDirLoc.z + rDirLoc.z);
+            const sgnL = (lDirLoc.x >= 0 ? 1 : -1);
+            lDirLoc.set(sgnL * symDx, symDy, symDz).normalize();
+            rDirLoc.set(-sgnL * symDx, symDy, symDz).normalize();
+          }
+        } else {
+          if (lLoc && !rLoc) {
+            rLoc = new THREE.Vector3(-Math.abs(lLoc.x || 10), lLoc.y, lLoc.z);
+            rDirLoc = lDirLoc ? new THREE.Vector3(-lDirLoc.x, lDirLoc.y, lDirLoc.z).normalize() : null;
+          }
+          if (rLoc && !lLoc) {
+            lLoc = new THREE.Vector3(Math.abs(rLoc.x || 10), rLoc.y, rLoc.z);
+            lDirLoc = rDirLoc ? new THREE.Vector3(-rDirLoc.x, rDirLoc.y, rDirLoc.z).normalize() : null;
+          }
+        }
+        c._boosterCache = { key: cacheKey, root: anchorRoot, lLoc, rLoc, lDirLoc, rDirLoc };
       }
 
       const bc = c._boosterCache;
       if (bc && bc.root && bc.lLoc && bc.rLoc) {
         leftOut.copy(bc.lLoc).applyMatrix4(bc.root.matrixWorld);
         rightOut.copy(bc.rLoc).applyMatrix4(bc.root.matrixWorld);
-        if (_isAnchorNearCombatant(c, leftOut) && _isAnchorNearCombatant(c, rightOut)) return;
+        if (_isAnchorNearCombatant(c, leftOut) && _isAnchorNearCombatant(c, rightOut)) {
+          _nozNrmMat.getNormalMatrix(bc.root.matrixWorld);
+          if (leftDirOut && bc.lDirLoc) leftDirOut.copy(bc.lDirLoc).applyMatrix3(_nozNrmMat).normalize();
+          if (rightDirOut && bc.rDirLoc) rightDirOut.copy(bc.rDirLoc).applyMatrix3(_nozNrmMat).normalize();
+          return;
+        }
       }
       // Safe fallback anchored tightly to torso rear
       const fwd = _bV1.set(Math.sin(c.yaw), 0, Math.cos(c.yaw));
@@ -21553,6 +22010,8 @@ window.__mixamoCatalog = {
       const backPos = _bV3.set(c.x, c.y + 114 * u.heightScale, c.z).addScaledVector(fwd, -19 * u.heightScale);
       leftOut.copy(backPos).addScaledVector(right, 11 * u.heightScale);
       rightOut.copy(backPos).addScaledVector(right, -11 * u.heightScale);
+      if (leftDirOut) leftDirOut.copy(_bUp).multiplyScalar(-0.78).addScaledVector(fwd, -0.62).normalize();
+      if (rightDirOut) rightDirOut.copy(_bUp).multiplyScalar(-0.78).addScaledVector(fwd, -0.62).normalize();
     }
 
     function _applyUnitSeparation(dt) {
@@ -21986,7 +22445,7 @@ window.__mixamoCatalog = {
         }
       }
 
-      // 8. Gouf Electric Heat Rod Whip
+      // 8. Stormblade Electric Heat Rod Whip
       for (const w of vfx.whips) {
         if (!w.active) continue;
         w.timer += dt;
@@ -22008,7 +22467,7 @@ window.__mixamoCatalog = {
         w.mat.uniforms.uOpacity.value = Math.sin((1.0 - w.timer / w.maxDur) * Math.PI * 0.5);
       }
 
-      // 9. Orbiting Attack Funnels (6 Sazabi + Modular Dorsal Funnels)
+      // 9. Orbiting Attack Funnels (6 Sovereign + Modular Dorsal Funnels)
       let funnelDirty = false;
       for (let i = 0; i < vfx.funnels.length; i++) {
         const f = vfx.funnels[i];
@@ -22089,7 +22548,7 @@ window.__mixamoCatalog = {
         const p = sr.age / sr.dur;
         if (p >= 1.0) { sr.active = false; sr.mesh.visible = false; continue; }
         sr.mesh.scale.setScalar(2.0 + sr.maxRad * (1 - Math.pow(1 - p, 2.2)));
-        sr.mat.opacity = (1 - p) * (1 - p) * 0.92;
+        if (sr.mat.uniforms?.uProgress) sr.mat.uniforms.uProgress.value = p;
       }
 
       let sparkDirty = false;
@@ -22123,6 +22582,11 @@ window.__mixamoCatalog = {
       }
       if (sparkDirty) vfx.sparkInst.instanceMatrix.needsUpdate = true;
 
+      if (vfx.smokeInst?.material?.uniforms?.uTime) {
+        vfx.smokeInst.material.uniforms.uTime.value = elapsed;
+      }
+      const smokeAgeAttr = vfx.smokeInst?.geometry?.getAttribute?.('aProgress');
+      const smokeHeatAttr = vfx.smokeInst?.geometry?.getAttribute?.('aHeat');
       let smokeDirty = false;
       for (let i = 0; i < vfx.smokes.length; i++) {
         const sm = vfx.smokes[i];
@@ -22133,16 +22597,24 @@ window.__mixamoCatalog = {
           sm.active = false;
           _bMat4.makeScale(0, 0, 0);
           vfx.smokeInst.setMatrixAt(i, _bMat4);
+          if (smokeAgeAttr) smokeAgeAttr.setX(i, 1.0);
           continue;
         }
         const p = sm.age / sm.maxAge;
+        sm.vel.multiplyScalar(Math.max(0.85, 1.0 - dt * 0.65));
         sm.pos.addScaledVector(sm.vel, dt);
-        const sc = sm.baseScale * (1.0 + p * 1.8) * (1.0 - Math.pow(p, 3.0));
-        _bQuat.setFromAxisAngle(_bUp, p * 1.5);
+        const sc = sm.baseScale * (0.95 + p * 2.15);
+        _bQuat.setFromAxisAngle(_bUp, p * 1.8 + i * 0.7);
         _bMat4.compose(sm.pos, _bQuat, _bScale.setScalar(Math.max(0.01, sc)));
         vfx.smokeInst.setMatrixAt(i, _bMat4);
+        if (smokeAgeAttr) smokeAgeAttr.setX(i, p);
+        if (smokeHeatAttr) smokeHeatAttr.setX(i, sm.heat ?? 0.45);
       }
-      if (smokeDirty) vfx.smokeInst.instanceMatrix.needsUpdate = true;
+      if (smokeDirty) {
+        vfx.smokeInst.instanceMatrix.needsUpdate = true;
+        if (smokeAgeAttr) smokeAgeAttr.needsUpdate = true;
+        if (smokeHeatAttr) smokeHeatAttr.needsUpdate = true;
+      }
 
       // 10b. Detachable Tumbling 3D Flaming Armor-Break Debris Shards (gravity + spin + floor bounce!)
       if (vfx.debris && vfx.debrisInst) {
@@ -22178,7 +22650,7 @@ window.__mixamoCatalog = {
         if (debrisDirty) vfx.debrisInst.instanceMatrix.needsUpdate = true;
       }
 
-      // 11. Gouf 22-Node Verlet Rope Physics Dynamic Heat Rod Whip
+      // 11. Stormblade 22-Node Verlet Rope Physics Dynamic Heat Rod Whip
       _updateGoufVerletHeatRod(dt, elapsed);
 
       // 12. Console Spectator Target Lock-On Reticle (billboard diamond around active Special / Melee Dive target!)
@@ -24619,7 +25091,7 @@ function animate() {
       if (u.kinematicRig && u.weaponDrawAnim && state.explodedFactor < 0.05 && typeof _withLineupUnitCtx === 'function') {
         _withLineupUnitCtx(u, () => updateWeaponDrawAnimation(u.kinematicRig, delta));
       }
-      // Live Recessed Mono-Eye Scanner (Zaku-II & Gouf sweep; Sazabi stays locked dead-center!)
+      // Live Recessed Mono-Eye Scanner (Ironclad & Stormblade sweep; Sovereign stays locked dead-center!)
       if (u.spec?.isZeonEnemy && u.monoEyeNodes && u.monoEyeNodes.length > 0 && state.animPlaying && state.explodedFactor < 0.05) {
         const sweepAng = u.id === 'enemy_sazabi' ? 0.0 : Math.sin((elapsed + idx * 0.65) * 1.45) * 0.42;
         const axisZ = 0.4;
@@ -24637,7 +25109,7 @@ function animate() {
           }
         });
       }
-      // 3-Stage Gunpla Slide-In + Recoil + "CLICK!" Ring Burst across all 4 lineup units!
+      // 3-Stage Modular Frame Slide-In + Recoil + "CLICK!" Ring Burst across all 4 lineup units!
       if (u.snapAnimations && u.snapAnimations.length > 0) {
         for (let i = u.snapAnimations.length - 1; i >= 0; i--) {
           const anim = u.snapAnimations[i];
@@ -24684,7 +25156,7 @@ function animate() {
       updateWeaponDrawAnimation(state.kinematicRig, delta);
     }
 
-    // 2. Live Iconic Zeon Recessed Internal Mono-Eye Scanner (Zaku-II & Gouf sweep; Sazabi stays locked dead-center!)
+    // 2. Live Iconic Helios Recessed Internal Mono-Eye Scanner (Ironclad & Stormblade sweep; Sovereign stays locked dead-center!)
     if (state.monoEyeNodes && state.monoEyeNodes.length > 0 && state.animPlaying && state.explodedFactor < 0.05) {
       const spec = UNIT_REGISTRY[state.activeUnitId];
       if (spec && spec.isZeonEnemy) {
@@ -24705,7 +25177,7 @@ function animate() {
       }
     }
 
-    // 3. 3-Stage Gunpla Slide-In + Physical Detent Recoil + "CLICK!" Ring Burst
+    // 3. 3-Stage Modular Frame Slide-In + Physical Detent Recoil + "CLICK!" Ring Burst
     if (state.snapAnimations.length > 0) {
       for (let i = state.snapAnimations.length - 1; i >= 0; i--) {
         const anim = state.snapAnimations[i];
@@ -24745,7 +25217,7 @@ function animate() {
     }
   }
 
-  // 1b. Universal 34-Node Verlet Rope Physics for Gouf Heat Rod (Single-Unit, Lineup & Battle!)
+  // 1b. Universal 34-Node Verlet Rope Physics for Stormblade Heat Rod (Single-Unit, Lineup & Battle!)
   if (!state.battleMode && typeof updateUniversalGoufHeatRod === 'function') {
     updateUniversalGoufHeatRod(delta, elapsed);
   }
@@ -24761,6 +25233,9 @@ function animate() {
       window._hangarBoostProxies = [];
       window._hangarBoostVecL = new THREE.Vector3();
       window._hangarBoostVecR = new THREE.Vector3();
+      window._hangarBoostDirL = new THREE.Vector3();
+      window._hangarBoostDirR = new THREE.Vector3();
+      window._hangarBoostDown = new THREE.Vector3(0, -1, 0);
     }
     const showHangarBoost = !state.battleMode && state.activeStance === 'BoostJump' && state.explodedFactor < 0.05;
     if (!showHangarBoost) {
@@ -24773,18 +25248,25 @@ function animate() {
         px.unitCtx = u;
         px.x = u.holder.position.x; px.y = u.holder.position.y; px.z = u.holder.position.z;
         px.yaw = u.holder.rotation.y || 0;
-        _getExactBoosterNozzles(px, window._hangarBoostVecL, window._hangarBoostVecR);
+        window._hangarBoostDirL.set(0, -0.78, -0.62);
+        window._hangarBoostDirR.set(0, -0.78, -0.62);
+        _getExactBoosterNozzles(px, window._hangarBoostVecL, window._hangarBoostVecR, window._hangarBoostDirL, window._hangarBoostDirR);
         p.left.position.copy(window._hangarBoostVecL);
         p.right.position.copy(window._hangarBoostVecR);
         const pulse = 0.94 + Math.sin(elapsed * 28.0 + i * 1.9) * 0.11;
         const sc = (u.heightScale || 1.0);
         p.left.scale.set(0.95 * sc, pulse * sc, 0.95 * sc);
         p.right.scale.set(0.95 * sc, pulse * sc, 0.95 * sc);
-        const pitch = (u.kinematicRig?.pelvis?.rotation?.x || 0) + (u.kinematicRig?.torso?.rotation?.x || 0);
-        p.left.rotation.order = 'YXZ';
-        p.right.rotation.order = 'YXZ';
-        p.left.rotation.set(0.68 + pitch, px.yaw, u.holder.rotation.z || 0);
-        p.right.rotation.set(0.68 + pitch, px.yaw, u.holder.rotation.z || 0);
+        if (window._hangarBoostDirL.lengthSq() > 0.2 && window._hangarBoostDirR.lengthSq() > 0.2) {
+          p.left.quaternion.setFromUnitVectors(window._hangarBoostDown, window._hangarBoostDirL);
+          p.right.quaternion.setFromUnitVectors(window._hangarBoostDown, window._hangarBoostDirR);
+        } else {
+          const pitch = (u.kinematicRig?.pelvis?.rotation?.x || 0) + (u.kinematicRig?.torso?.rotation?.x || 0);
+          p.left.rotation.order = 'YXZ';
+          p.right.rotation.order = 'YXZ';
+          p.left.rotation.set(0.68 + pitch, px.yaw, u.holder.rotation.z || 0);
+          p.right.rotation.set(0.68 + pitch, px.yaw, u.holder.rotation.z || 0);
+        }
         p.outerMat.uniforms.uTime.value = elapsed;
         p.coreMat.uniforms.uTime.value = elapsed;
         p.outerMat.uniforms.uThrottle.value = 1.25;
@@ -24805,17 +25287,24 @@ function animate() {
         px.x = mechaRoot.position.x; px.y = mechaRoot.position.y; px.z = mechaRoot.position.z;
         px.yaw = mechaRoot.rotation.y || 0;
         px.unitCtx = { id: state.activeUnitId, holder: mechaRoot, heightScale: 1.0, kinematicRig: state.kinematicRig, socketRig: state.socketRig, chassisParts: state.chassisParts };
-        _getExactBoosterNozzles(px, window._hangarBoostVecL, window._hangarBoostVecR);
+        window._hangarBoostDirL.set(0, -0.78, -0.62);
+        window._hangarBoostDirR.set(0, -0.78, -0.62);
+        _getExactBoosterNozzles(px, window._hangarBoostVecL, window._hangarBoostVecR, window._hangarBoostDirL, window._hangarBoostDirR);
         p.left.position.copy(window._hangarBoostVecL);
         p.right.position.copy(window._hangarBoostVecR);
         const pulse = 0.96 + Math.sin(elapsed * 28.0) * 0.11;
         p.left.scale.set(0.96, pulse, 0.96);
         p.right.scale.set(0.96, pulse, 0.96);
-        const pitch = (state.kinematicRig?.pelvis?.rotation?.x || 0) + (state.kinematicRig?.torso?.rotation?.x || 0);
-        p.left.rotation.order = 'YXZ';
-        p.right.rotation.order = 'YXZ';
-        p.left.rotation.set(0.68 + pitch, px.yaw, 0);
-        p.right.rotation.set(0.68 + pitch, px.yaw, 0);
+        if (window._hangarBoostDirL.lengthSq() > 0.2 && window._hangarBoostDirR.lengthSq() > 0.2) {
+          p.left.quaternion.setFromUnitVectors(window._hangarBoostDown, window._hangarBoostDirL);
+          p.right.quaternion.setFromUnitVectors(window._hangarBoostDown, window._hangarBoostDirR);
+        } else {
+          const pitch = (state.kinematicRig?.pelvis?.rotation?.x || 0) + (state.kinematicRig?.torso?.rotation?.x || 0);
+          p.left.rotation.order = 'YXZ';
+          p.right.rotation.order = 'YXZ';
+          p.left.rotation.set(0.68 + pitch, px.yaw, 0);
+          p.right.rotation.set(0.68 + pitch, px.yaw, 0);
+        }
         p.outerMat.uniforms.uTime.value = elapsed;
         p.coreMat.uniforms.uTime.value = elapsed;
         p.outerMat.uniforms.uThrottle.value = 1.25;

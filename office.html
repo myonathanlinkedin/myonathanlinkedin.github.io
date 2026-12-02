@@ -499,7 +499,7 @@
 
     /* Sleek Floating Audio Toast for Mobile & Desktop */
     .office-toast {
-      position: fixed; top: 56px; left: 50%;
+      position: fixed; top: 136px; left: 50%;
       transform: translateX(-50%) translateY(-14px); z-index: 9999;
       background: rgba(15, 23, 42, 0.90);
       backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
@@ -513,6 +513,62 @@
     }
     .office-toast.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
     .office-toast strong { color: var(--accent-cyan); font-weight: 700; }
+
+    /* Universal Cinema Video + WebAudio MP4 Recorder */
+    .top-btn.rec-nav-pill.recording {
+      background: rgba(220, 38, 38, 0.28) !important;
+      border-color: rgba(248, 113, 113, 0.85) !important;
+      color: #fecaca !important;
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.45);
+    }
+    .rec-status-pill {
+      position: fixed;
+      top: 136px;
+      right: 14px;
+      z-index: 950;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(15, 10, 18, 0.90);
+      border: 1px solid rgba(248, 113, 113, 0.65);
+      box-shadow: 0 6px 24px rgba(220, 38, 38, 0.32);
+      backdrop-filter: blur(8px);
+    }
+    .rec-status-pill.visible { display: inline-flex; }
+    .rec-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 10px #ef4444;
+      animation: recPulse 1.0s ease-in-out infinite;
+    }
+    @keyframes recPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.8); }
+    }
+    .rec-timer {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #fecaca;
+    }
+    .rec-stop-btn {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(254, 202, 202, 0.55);
+      background: rgba(220, 38, 38, 0.85);
+      color: #ffffff;
+      cursor: pointer;
+    }
+    .rec-stop-btn:hover { background: #ef4444; }
 
     /* Dedicated Right Drawer Discussion Section */
     .drawer-dialogue-card {
@@ -599,7 +655,7 @@
       .ticker-title { flex: 0 0 100%; width: 100%; white-space: normal; text-overflow: clip; }
       #hud-bottom { width: 100%; gap: 4px; padding: 5px 7px; }
       .cam-btn { padding: 5px 7px; font-size: 0.66rem; }
-      .office-toast { top: 48px; font-size: 0.67rem; padding: 5px 12px; max-width: calc(100vw - 24px); }
+      .office-toast { top: 210px; font-size: 0.67rem; padding: 5px 12px; max-width: calc(100vw - 24px); }
       .speech-bubble { max-width: 170px; font-size: 0.61rem; padding: 4px 7px; cursor: pointer; }
       .bubble-activity { max-width: 68px; font-size: 0.53rem; }
       .bubble-toggle-btn { padding: 1px 4px; font-size: 0.53rem; }
@@ -610,6 +666,12 @@
         padding: 0 10px;
         font-size: 0.65rem;
         gap: 4px;
+      }
+      .rec-status-pill {
+        top: 172px;
+        right: 8px;
+        padding: 4px 8px;
+        gap: 6px;
       }
     }
 </style>
@@ -658,19 +720,27 @@
         <span class="btn-text-full">🎵 Music: OFF</span>
         <span class="btn-text-short">🎵 OFF</span>
       </button>
-      <button type="button" id="btn-office-track" class="top-btn" title="Switch Studio Soundtrack (Default: Sunny Bossa Lounge)">
-        <span class="btn-text-full">⏭ Sunny Bossa</span>
+      <button type="button" id="btn-office-track" class="top-btn" title="Switch Studio Soundtrack (Default: Bossa Antigua)">
+        <span class="btn-text-full">⏭ Bossa Antigua</span>
         <span class="btn-text-short">⏭</span>
       </button>
-      <button type="button" id="btn-office-theme" class="top-btn active" title="Toggle Bright White / Night Mode">
-        <span class="btn-text-full">☀️ White</span>
-        <span class="btn-text-short">☀️</span>
+      <button type="button" id="btn-office-rec" class="top-btn rec-nav-pill" title="Record Full Virtual Office Presentation to MPEG-4 (.mp4) with Audio (Hotkey: R)">
+        <span class="btn-text-full">⏺ Record MP4</span>
+        <span class="btn-text-short">⏺ MP4</span>
+      </button>
+      <button type="button" id="btn-office-rec-3d" class="top-btn rec-nav-pill" title="Record Pure 3D Virtual Office Canvas Only to MPEG-4 (.mp4) + Soundtrack">
+        <span class="btn-text-full">🎬 3D MP4</span>
+        <span class="btn-text-short">🎬 3D</span>
+      </button>
+      <button type="button" id="btn-office-theme" class="top-btn" title="Toggle Night Mode / Bright White Studio">
+        <span class="btn-text-full">🌙 Night Mode</span>
+        <span class="btn-text-short">🌙</span>
       </button>
       <a href="constellation.html" class="top-btn primary" title="Open 3D Celestial Constellation Graph">
         <span class="btn-text-full">🌌 Graph ↗</span>
         <span class="btn-text-short">🌌 Graph</span>
       </a>
-      <a href="mecha.html" class="top-btn primary" title="Open 3D Gundam-Like Mecha Hangar" style="background: linear-gradient(135deg, rgba(239, 68, 68, 0.35) 0%, rgba(245, 158, 11, 0.35) 100%); border-color: rgba(239, 68, 68, 0.65); color: #fca5a5;">
+      <a href="mecha.html" class="top-btn primary" title="Open 3D Tactical Mecha Hangar" style="background: linear-gradient(135deg, rgba(239, 68, 68, 0.35) 0%, rgba(245, 158, 11, 0.35) 100%); border-color: rgba(239, 68, 68, 0.65); color: #fca5a5;">
         <span class="btn-text-full">🤖 Mecha ↗</span>
         <span class="btn-text-short">🤖 Mecha</span>
       </a>
@@ -703,10 +773,10 @@
         • <strong>📊 Quality &amp; Complexity Lab:</strong> Reviews algorithmic efficiency, asymptotic complexity, and software reliability.<br/>
         • <strong>🌐 Public Portfolio Hub:</strong> Connects directly to all 14 public open-source GitHub language repositories.<br/>
         • <strong>☕ Executive Lounge &amp; Kitchen Bar:</strong> Social hub where researchers sit down for coffee, snacks, and daily research discussions.<br/>
-        • <strong>🤖 3D Gundam &amp; Mecha Robotics Wing (Right Wing):</strong> Houses the giant 3.6m RX-78 Vanguard Gundam prototype on an illuminated catapult gantry alongside our 2 dedicated Mecha CAD &amp; AMBAC Kinematics engineers. Click the Giant Gundam to open the Mecha Hangar modal and launch <code>mecha.html</code>!</p>
+        • <strong>🤖 3D Tactical Mecha &amp; Mecha Robotics Wing (Right Wing):</strong> Houses the giant 3.6m VX-01 Vanguard Tactical Mecha prototype on an illuminated catapult gantry alongside our 2 dedicated Mecha CAD &amp; AMBAC Kinematics engineers. Click the Giant Tactical Frame to open the Mecha Hangar modal and launch <code>mecha.html</code>!</p>
         <p><strong>How to Explore (Visitor Controls):</strong><br/>
         • <strong>Free Camera Move / Pan (Left, Right, Up, Down):</strong> Click <code>✋ Pan: OFF</code> in the bottom dock to turn <strong>Left-Drag / 1-Finger Drag</strong> into free camera panning, use the on-screen <code>⬅ ⬆ ⬇ ➡</code> buttons, press <code>WASD</code> / <code>Arrow Keys</code>, or hold <strong>Right-Click Drag</strong> / <strong>Shift + Left-Drag</strong> (2-finger drag on touchscreens) anytime!<br/>
-        • <strong>Click Any Character or Desk:</strong> Opens the portfolio summary card on the right with direct links to open the Scholar Preprint, 3D Gundam Hangar, or GitHub code.<br/>
+        • <strong>Click Any Character or Desk:</strong> Opens the portfolio summary card on the right with direct links to open the Scholar Preprint, 3D Tactical Mecha Hangar, or GitHub code.<br/>
         • <strong><code>💬 Hide / Show</code> Button on Characters:</strong> Toggle any individual character's overhead conversation bubble on or off.<br/>
         • <strong>Show / Hide Panels:</strong> Use <code>☰ Left</code>, <code>📋 Right</code>, and <code>🎛️ Bottom</code> in the top bar (or the <code>✕</code> buttons) to show or hide panels anytime.</p>
       </div>
@@ -755,14 +825,14 @@
     </div>
   </div>
 
-  <!-- Right-Side Wing: 3D Gundam & Mecha Robotics Hangar Modal (Triggered by clicking Giant Gundam in Gantry!) -->
-  <div id="mecha-hangar-modal" role="dialog" aria-modal="true" aria-label="3D Gundam & Mecha Robotics Hangar Dialog" class="glass-panel" style="display:none;position:fixed;inset:0;margin:auto;max-width:580px;width:92%;max-height:85vh;height:fit-content;padding:24px;border-radius:18px;background:rgba(2,6,23,0.94);border:1px solid rgba(239,68,68,0.48);box-shadow:0 0 44px rgba(239,68,68,0.32);backdrop-filter:blur(22px);z-index:9999;overflow-y:auto;color:#f8fafc;font-family:var(--font-sans);">
+  <!-- Right-Side Wing: 3D Mecha CAD & Robotics Hangar Modal (Triggered by clicking Giant Tactical Frame in Gantry!) -->
+  <div id="mecha-hangar-modal" role="dialog" aria-modal="true" aria-label="3D Mecha CAD & Robotics Hangar Dialog" class="glass-panel" style="display:none;position:fixed;inset:0;margin:auto;max-width:580px;width:92%;max-height:85vh;height:fit-content;padding:24px;border-radius:18px;background:rgba(2,6,23,0.94);border:1px solid rgba(239,68,68,0.48);box-shadow:0 0 44px rgba(239,68,68,0.32);backdrop-filter:blur(22px);z-index:9999;overflow-y:auto;color:#f8fafc;font-family:var(--font-sans);">
     <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(239,68,68,0.28);padding-bottom:12px;margin-bottom:16px;">
       <div style="display:flex;align-items:center;gap:10px;">
         <span style="font-size:1.7rem;">🤖</span>
         <div>
-          <h3 style="margin:0;font-size:1.15rem;font-weight:800;color:#fca5a5;letter-spacing:0.04em;">3D GUNDAM &amp; MECHA ROBOTICS HANGAR</h3>
-          <span style="font-size:0.74rem;color:#94a3b8;font-family:var(--font-mono);">1/100 MG VER.KA &bull; 8-ZONE PHYSICAL GUNPLA ADAPTERS &bull; AMBAC RIG</span>
+          <h3 style="margin:0;font-size:1.15rem;font-weight:800;color:#fca5a5;letter-spacing:0.04em;">3D Tactical Mecha &amp; MECHA ROBOTICS HANGAR</h3>
+          <span style="font-size:0.74rem;color:#94a3b8;font-family:var(--font-mono);">1/100 MG Mk.II Spec &bull; 8-ZONE PHYSICAL Modular Frame ADAPTERS &bull; AMBAC RIG</span>
         </div>
       </div>
       <button type="button" id="btn-close-mecha-modal" class="panel-close" style="width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#f8fafc;cursor:pointer;font-size:0.85rem;display:flex;align-items:center;justify-content:center;">✕</button>
@@ -771,7 +841,7 @@
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;font-family:var(--font-mono);font-size:0.74rem;">
       <div style="background:rgba(15,23,42,0.84);border:1px solid rgba(239,68,68,0.26);border-radius:10px;padding:10px;">
         <div style="color:#94a3b8;margin-bottom:4px;">ACTIVE PROTOTYPE</div>
-        <div style="color:#fca5a5;font-weight:700;font-size:0.84rem;">RX-78 Vanguard + 3 Zeon Suits</div>
+        <div style="color:#fca5a5;font-weight:700;font-size:0.84rem;">VX-01 Vanguard + 3 Helios Suits</div>
       </div>
       <div style="background:rgba(15,23,42,0.84);border:1px solid rgba(245,158,11,0.26);border-radius:10px;padding:10px;">
         <div style="color:#94a3b8;margin-bottom:4px;">SNAP-FIT HARDPOINTS</div>
@@ -788,12 +858,12 @@
     </div>
 
     <p style="font-size:0.82rem;line-height:1.62;color:#cbd5e1;margin-bottom:18px;">
-      Welcome to the East <strong>3D Gundam &amp; Mecha Robotics Wing</strong>. Our dedicated Mecha CAD Architect and AMBAC Kinematics Lead continuously synthesize 1/100 Master Grade Ver.Ka &amp; Real Grade mobile suits (<strong>RX-78 Vanguard, MS-06Z Zaku-II, MS-07B Gouf, and MSN-04S Sazabi</strong>) with recessed internal mono-eye optics, outward forearm C-clamp shield adapters, palm trigger-latch weapon grips, and 8-zone modular armor packs. Click below to launch the interactive 3D Gundam-Like Hangar!
+      Welcome to the East <strong>3D Tactical Mecha &amp; Mecha Robotics Wing</strong>. Our dedicated Mecha CAD Architect and AMBAC Kinematics Lead continuously synthesize 1/100 Master Grade Mk.II Spec &amp; Real Grade mobile suits (<strong>VX-01 Vanguard, KR-06 Ironclad, TR-07 Stormblade, and NX-04 Sovereign</strong>) with recessed internal mono-eye optics, outward forearm C-clamp shield adapters, palm trigger-latch weapon grips, and 8-zone modular armor packs. Click below to launch the interactive 3D Tactical Hangar!
     </p>
 
     <div style="display:flex;align-items:center;gap:10px;justify-content:flex-end;">
       <button type="button" id="btn-dismiss-mecha" style="padding:9px 16px;border-radius:10px;background:rgba(30,41,59,0.7);border:1px solid rgba(148,163,184,0.3);color:#cbd5e1;cursor:pointer;font-size:0.82rem;">Close</button>
-      <a href="mecha.html" style="display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:10px;background:linear-gradient(135deg, #dc2626 0%, #d97706 100%);color:#ffffff;font-size:0.82rem;font-weight:700;text-decoration:none;box-shadow:0 0 18px rgba(239,68,68,0.45);transition:all 0.2s ease;">🤖 Enter 3D Gundam-Like Hangar Page ↗</a>
+      <a href="mecha.html" style="display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:10px;background:linear-gradient(135deg, #dc2626 0%, #d97706 100%);color:#ffffff;font-size:0.82rem;font-weight:700;text-decoration:none;box-shadow:0 0 18px rgba(239,68,68,0.45);transition:all 0.2s ease;">🤖 Enter 3D Tactical Hangar Page ↗</a>
     </div>
   </div>
 
@@ -931,10 +1001,17 @@
       <button type="button" class="cam-btn" data-zone="zone_lounge" title="Zone 5: Coffee Lounge">☕ Lounge</button>
       <button type="button" class="cam-btn" data-zone="zone_telescope" id="btn-cam-garden" title="Outdoor Garden Terrace & Cosmic Telescope">🔭 Garden</button>
       <button type="button" class="cam-btn" data-zone="zone_gods_eye" id="btn-cam-gods-eye" title="Floor 2: 'God's Eye' AI Command Center">👁️ God's Eye</button>
-      <button type="button" class="cam-btn" data-zone="zone_mecha" id="btn-cam-mecha" title="Right Wing: 3D Gundam & Mecha Robotics Hangar Bay">🤖 Gundam Bay</button>
+      <button type="button" class="cam-btn" data-zone="zone_mecha" id="btn-cam-mecha" title="Right Wing: 3D Mecha CAD & Robotics Hangar Bay">🤖 Mecha Bay</button>
       <button type="button" class="cam-btn" id="btn-autotour" data-cam="autotour" title="Toggle 360 Isometric Auto-Tour">▶ Auto-Tour: OFF</button>
       <button type="button" class="cam-btn" id="btn-close-bottom" title="Hide Bottom Camera Dock">✕ Hide</button>
     </nav>
+  </div>
+
+  <!-- Universal Floating Live Recording Status Pill (visible even when HUD panels are hidden) -->
+  <div id="rec-status-pill" class="rec-status-pill" role="status" aria-live="polite">
+    <span class="rec-dot"></span>
+    <span id="rec-timer-label" class="rec-timer">MP4 00:00</span>
+    <button type="button" id="btn-rec-stop-pill" class="rec-stop-btn" title="Stop Recording &amp; Save Video File (Hotkey: R)">⏹ STOP</button>
   </div>
 
   <script type="module">
@@ -1299,7 +1376,7 @@ function buildMechaFloorTexture(isLight = true) {
   ctx.stroke();
   ctx.setLineDash([]);
 
-  // Utility floor power conduits linking West desks to East Gundam Gantry
+  // Utility floor power conduits linking West desks to East Tactical Mecha Gantry
   ctx.strokeStyle = isLight ? 'rgba(14, 116, 144, 0.32)' : 'rgba(56, 189, 248, 0.32)';
   ctx.lineWidth = 3.5;
   ctx.beginPath();
@@ -1684,7 +1761,7 @@ class BillboardHUDAnimator {
     const curShift = this.shifts[curIdx];
     const nextShift = this.shifts[nextIdx];
 
-    // Card A: CURRENT SHIFT (ON-DUTY — ALL 7 DIVISIONS INCLUDING 2 GUNDAM/MECHA ENGINEERS)
+    // Card A: CURRENT SHIFT (ON-DUTY — ALL 7 DIVISIONS INCLUDING 2 MECHA ENGINEERS)
     const cAX = 918, cAY = 18, cAW = 646, cAH = 192;
     drawBox(ctx, cAX, cAY, cAW, cAH, 10, 'rgba(6, 78, 59, 0.65)', '#10b981', 2.2);
 
@@ -1694,7 +1771,7 @@ class BillboardHUDAnimator {
     ctx.font = '900 16px monospace';
     ctx.fillText('🕒 ON-DUTY • SHIFT ' + curShift.id + '/4: ' + curShift.name.toUpperCase() + ' (' + curShift.hours + ')', cAX + 22, cAY + 28);
 
-    // Active Engineer Names (Row 1: Leads, Row 2: Core Team, Row 3: 2 Gundam/Mecha Specialists)
+    // Active Engineer Names (Row 1: Leads, Row 2: Core Team, Row 3: 2 Mecha Specialists)
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 17.5px system-ui, -apple-system, sans-serif';
     ctx.fillText('👤 ' + curShift.team[0] + '   •   👤 ' + curShift.team[1], cAX + 20, cAY + 62);
@@ -1704,7 +1781,7 @@ class BillboardHUDAnimator {
     if (curShift.team[5] || curShift.team[6]) {
       ctx.fillStyle = '#fca5a5';
       ctx.font = 'bold 15.5px system-ui, -apple-system, sans-serif';
-      ctx.fillText('🤖 ' + (curShift.team[5] || '') + (curShift.team[6] ? '   •   🤖 ' + curShift.team[6] : '') + '  [GUNDAM BAY]', cAX + 20, cAY + 117);
+      ctx.fillText('🤖 ' + (curShift.team[5] || '') + (curShift.team[6] ? '   •   🤖 ' + curShift.team[6] : '') + '  [MECHA BAY]', cAX + 20, cAY + 117);
     }
 
     // Verification status with green light
@@ -1713,7 +1790,7 @@ class BillboardHUDAnimator {
     ctx.font = 'bold 14.5px monospace';
     ctx.fillText('🟢 7/7 ATTENDED • BIOMETRIC FINGERPRINT VERIFIED', cAX + 24, cAY + 160);
 
-    // Card B: NEXT ROTATION (STANDBY — ALL 7 DIVISIONS INCLUDING 2 GUNDAM/MECHA ENGINEERS)
+    // Card B: NEXT ROTATION (STANDBY — ALL 7 DIVISIONS INCLUDING 2 MECHA ENGINEERS)
     const cBX = 1580, cBY = 18, cBW = 646, cBH = 192;
     drawBox(ctx, cBX, cBY, cBW, cBH, 10, 'rgba(30, 58, 138, 0.55)', '#38bdf8', 2.2);
 
@@ -1723,7 +1800,7 @@ class BillboardHUDAnimator {
     ctx.font = '900 16px monospace';
     ctx.fillText('⏭ UPCOMING • SHIFT ' + nextShift.id + '/4: ' + nextShift.name.toUpperCase() + ' (' + nextShift.hours + ')', cBX + 22, cBY + 28);
 
-    // Standby Engineer Names (Row 1: Leads, Row 2: Core Team, Row 3: 2 Gundam/Mecha Specialists)
+    // Standby Engineer Names (Row 1: Leads, Row 2: Core Team, Row 3: 2 Mecha Specialists)
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 17.5px system-ui, -apple-system, sans-serif';
     ctx.fillText('⏳ ' + nextShift.team[0] + '   •   ⏳ ' + nextShift.team[1], cBX + 20, cBY + 62);
@@ -1733,7 +1810,7 @@ class BillboardHUDAnimator {
     if (nextShift.team[5] || nextShift.team[6]) {
       ctx.fillStyle = '#fde68a';
       ctx.font = 'bold 15.5px system-ui, -apple-system, sans-serif';
-      ctx.fillText('🤖 ' + (nextShift.team[5] || '') + (nextShift.team[6] ? '   •   🤖 ' + nextShift.team[6] : '') + '  [GUNDAM BAY]', cBX + 20, cBY + 117);
+      ctx.fillText('🤖 ' + (nextShift.team[5] || '') + (nextShift.team[6] ? '   •   🤖 ' + nextShift.team[6] : '') + '  [MECHA BAY]', cBX + 20, cBY + 117);
     }
 
     // Verification status
@@ -1914,8 +1991,8 @@ class CutawayRoomBuilder {
     shellParts.push(createColoredPart(new THREE.BoxGeometry(0.12, 3.20, 0.16), '#475569', 5.6, 1.60, 9.0));
     shellParts.push(createColoredPart(new THREE.BoxGeometry(3.72, 0.14, 0.16), '#0284c7', 3.8, 3.20, 9.0));
 
-    // 3. HORIZONTAL EXPANSION WING C: 3D Gundam & Mecha Robotics Hangar Wing (East / Right Side: X: 9.0 to 16.2, Z: -7.5 to +4.5)
-    // Dedicated right-side expansion wing housing the Giant 3D RX-78 Gundam Gantry Bay & 2 Mecha Engineering Workstations!
+    // 3. HORIZONTAL EXPANSION WING C: 3D Mecha CAD & Robotics Hangar Wing (East / Right Side: X: 9.0 to 16.2, Z: -7.5 to +4.5)
+    // Dedicated right-side expansion wing housing the Giant 3D VX-01 Tactical Mecha Gantry Bay & 2 Mecha Engineering Workstations!
     shellParts.push(createColoredPart(new THREE.BoxGeometry(7.2, 0.36, 12.0), '#cbd5e1', 12.6, -0.19, -1.5));
     shellParts.push(createColoredPart(new THREE.BoxGeometry(7.36, 0.08, 12.16), '#94a3b8', 12.6, -0.35, -1.5));
     shellParts.push(createColoredPart(new THREE.BoxGeometry(7.0, 0.024, 11.8), '#1e293b', 12.6, 0.012, -1.5));
@@ -2085,9 +2162,9 @@ class CutawayRoomBuilder {
     const gndZone = makeZonePlate(5.2, 3.8, gndFill, 'rgba(5, 150, 105, 0.50)', 'GROUND HARDWARE & GPU SERVER LAB', isLight);
     gndZone.position.set(-4.6, 0.030, 12.80);
     scene.add(gndZone);
-    // 4. Zone 10: Right-Side 3D Gundam & Mecha Robotics Hangar Wing Floor Plate (ultra-light tint so titanium hex-grid motif shines!)
+    // 4. Zone 10: Right-Side 3D Mecha CAD & Robotics Hangar Wing Floor Plate (ultra-light tint so titanium hex-grid motif shines!)
     const mechaFill = isLight ? 'rgba(239, 68, 68, 0.06)' : 'rgba(153, 27, 27, 0.08)';
-    const mechaZone = makeZonePlate(6.6, 11.4, mechaFill, 'rgba(239, 68, 68, 0.58)', '3D GUNDAM & MECHA ROBOTICS HANGAR', isLight);
+    const mechaZone = makeZonePlate(6.6, 11.4, mechaFill, 'rgba(239, 68, 68, 0.58)', '3D MECHA CAD & ROBOTICS HANGAR', isLight);
     mechaZone.position.set(12.6, 0.036, -1.30);
     scene.add(mechaZone);
     const zonePlates = [teleZone, godsZone, gndZone, mechaZone];
@@ -2315,6 +2392,7 @@ class IsometricSceneEngine {
     this._setupLighting();
     this.roomHandles = CutawayRoomBuilder.build(this.scene);
     this.billboardAnimator = this.roomHandles.billboardAnimator;
+    this.toggleTheme(); // Default to Night Mode on startup
 
     window.addEventListener('resize', () => this.onResize());
   }
@@ -3238,7 +3316,7 @@ class OfficeFurnitureBuilder {
     [-5.6, -4.6, -3.6].forEach((cx) => addChair(cx, 12.85, Math.PI, '#38bdf8', 2.30));
 
     // =========================================================================
-    // RIGHT-SIDE EXPANSION WING C: 3D GUNDAM & MECHA ROBOTICS HANGAR (X: 9.0 to 16.2)
+    // RIGHT-SIDE EXPANSION WING C: 3D MECHA CAD & ROBOTICS HANGAR (X: 9.0 to 16.2)
     // =========================================================================
     // 1. Two Dedicated Mecha Engineering Workstations:
     //    - North Desk (zone_mecha: Kenji Gunawan at [10.6, -4.8], Chair at [10.6, -3.75] facing North)
@@ -3258,13 +3336,13 @@ class OfficeFurnitureBuilder {
     addCyl(0.035, 0.035, 0.26, 8, '#64748b', 10.60, 0.88, 1.46);
     screenAnchors.mechaRigMain = { pos: [10.60, 1.16, 1.53], rotY: 0.0, w: 1.12, h: 0.52 };
 
-    // 2. Giant Illuminated Catapult Maintenance Gantry & 3.6m Hero RX-78 Gundam Mobile Suit Prototype (X = 13.8, Z = -1.6)
+    // 2. Giant Illuminated Catapult Maintenance Gantry & 3.6m Hero VX-01 Tactical Mecha Mobile Suit Prototype (X = 13.8, Z = -1.6)
     const gx = 13.8, gz = -1.6;
     // Octagonal Dark-Graphite Hangar Catapult Pedestal & Glowing Cyan/Amber Calibration Rings
     addCyl(1.45, 1.60, 0.18, 16, '#0f172a', gx, 0.09, gz);
     addCyl(1.28, 1.32, 0.04, 16, '#0284c7', gx, 0.19, gz);
     addCyl(1.18, 1.18, 0.05, 16, '#1e293b', gx, 0.22, gz);
-    // Twin Steel Gantry Service Towers flanking the Giant Gundam
+    // Twin Steel Gantry Service Towers flanking the Giant Tactical Frame
     [-1.25, 1.25].forEach((zOff) => {
       addBox(0.22, 3.65, 0.22, '#334155', gx + 0.85, 1.85, gz + zOff);
       addBox(0.28, 0.12, 0.28, '#f59e0b', gx + 0.85, 0.24, gz + zOff);
@@ -3275,12 +3353,12 @@ class OfficeFurnitureBuilder {
     // Overhead Gantry Cross-Bridge Truss
     addBox(0.24, 0.18, 2.75, '#334155', gx + 0.85, 3.65, gz);
 
-    // 3. Sculpted Giant 3.6m Hero RX-78 Vanguard Gundam Mobile Suit standing in the Gantry Bay (Facing West -X into the lab!)
+    // 3. Sculpted Giant 3.6m Hero VX-01 Vanguard Tactical Mecha Mobile Suit standing in the Gantry Bay (Facing West -X into the lab!)
     //    - Red Combat Boots & Ankle Guards
     [-0.38, 0.38].forEach((zLeg) => {
       addBox(0.52, 0.18, 0.28, '#dc2626', gx - 0.08, 0.31, gz + zLeg); // Red Boot Toe/Sole
       addBox(0.34, 0.16, 0.26, '#f8fafc', gx + 0.02, 0.44, gz + zLeg); // White Ankle Cuff
-      // White Flared Gundam Lower Leg (Shin/Calf) + Grey Knee Joint + White Thigh
+      // White Flared Tactical Mecha Lower Leg (Shin/Calf) + Grey Knee Joint + White Thigh
       addBox(0.36, 0.86, 0.32, '#f1f5f9', gx + 0.02, 0.92, gz + zLeg);
       addBox(0.14, 0.26, 0.22, '#eab308', gx - 0.16, 1.18, gz + zLeg); // Gold Knee Fin
       addCyl(0.12, 0.12, 0.26, 12, '#334155', gx + 0.02, 1.38, gz + zLeg, Math.PI / 2, 0, 0);
@@ -3292,7 +3370,7 @@ class OfficeFurnitureBuilder {
     addBox(0.42, 0.34, 1.02, '#f8fafc', gx, 2.12, gz);
     addBox(0.46, 0.38, 0.28, '#ffffff', gx - 0.04, 2.12, gz);
     addBox(0.06, 0.16, 0.16, '#eab308', gx - 0.28, 2.15, gz); // Gold V-Emblem
-    //    - Crimson Red Abdomen & Royal-Blue Gundarium Chest Cuirass + Twin Golden Louver Vents
+    //    - Crimson Red Abdomen & Royal-Blue Aegis-Titanium Chest Cuirass + Twin Golden Louver Vents
     addBox(0.44, 0.36, 0.72, '#dc2626', gx, 2.44, gz);
     addBox(0.54, 0.56, 1.08, '#1d4ed8', gx, 2.86, gz);
     addBox(0.58, 0.42, 0.30, '#dc2626', gx - 0.04, 2.82, gz); // Red Cockpit Hatch
@@ -3323,7 +3401,7 @@ class OfficeFurnitureBuilder {
     addBox(0.42, 0.98, 0.06, '#dc2626', gx - 0.18, 2.28, gz + 1.06); // Outer Red Shield Core
     addBox(0.10, 0.42, 0.06, '#eab308', gx - 0.18, 2.25, gz + 1.09); // Gold Cross Vertical
     addBox(0.28, 0.10, 0.06, '#eab308', gx - 0.18, 2.34, gz + 1.09); // Gold Cross Horizontal
-    //    - Gundam Head, Red Chin, Emerald Dual Eyes & Iconic Quad White/Gold V-Fin Crest!
+    //    - Tactical Mecha Head, Red Chin, Emerald Dual Eyes & Iconic Quad White/Gold V-Fin Crest!
     addBox(0.38, 0.36, 0.38, '#f8fafc', gx - 0.02, 3.34, gz);
     addBox(0.08, 0.10, 0.26, '#10f5a0', gx - 0.21, 3.34, gz); // Glowing Emerald Twin Eyes
     addBox(0.08, 0.08, 0.12, '#dc2626', gx - 0.22, 3.20, gz); // Red Chin Guard
@@ -3334,7 +3412,7 @@ class OfficeFurnitureBuilder {
     addBox(0.04, 0.34, 0.04, '#eab308', gx - 0.19, 3.60, gz - 0.26, 0.82, 0, 0);
     addBox(0.04, 0.34, 0.04, '#eab308', gx - 0.19, 3.60, gz + 0.26, -0.82, 0, 0);
 
-    // Animated Vertical Cyan Laser Calibration Ring scanning up and down the Giant Gundam!
+    // Animated Vertical Cyan Laser Calibration Ring scanning up and down the Giant Tactical Frame!
     const scanRingGeo = new THREE.RingGeometry(1.12, 1.22, 32);
     scanRingGeo.rotateX(-Math.PI / 2);
     const scanRingMat = new THREE.MeshBasicMaterial({
@@ -4025,7 +4103,7 @@ class OfficeAnimationEngine {
       [-4.50, 14.40, 1.15], // Ground Tech Diagnostics Workbench
       [10.60, -4.80, 0.85], // Zone 10 North Mecha CAD Desk
       [10.60, 1.60, 0.85],  // Zone 10 South Mecha Kinematics Desk
-      [13.80, -1.60, 1.50], // Giant 3.6m RX-78 Gundam Gantry Pedestal
+      [13.80, -1.60, 1.50], // Giant 3.6m VX-01 Tactical Mecha Gantry Pedestal
     ];
 
     this._dummy = new THREE.Object3D();
@@ -4129,7 +4207,7 @@ class OfficeAnimationEngine {
     const isStartSofa = (Math.abs(startPos[2] - 2.32) < 0.25 && Math.abs(startPos[0]) < 1.15);
     const isEndSofa = (Math.abs(endPos[2] - 2.32) < 0.25 && Math.abs(endPos[0]) < 1.15);
 
-    // Clean portal corridor routing when crossing between Main Office (X < 8.8) and East Gundam Wing (X > 9.0)
+    // Clean portal corridor routing when crossing between Main Office (X < 8.8) and East Tactical Mecha Wing (X > 9.0)
     const startInMechaWing = startPos[0] > 9.0;
     const endInMechaWing = endPos[0] > 9.0;
     if (startInMechaWing !== endInMechaWing) {
@@ -4282,7 +4360,7 @@ class OfficeAnimationEngine {
             d.speaker_a === 'worker_mecha' || d.speaker_b === 'worker_mecha' || d.speaker_c === 'worker_mecha' ||
             d.speaker_a === 'worker_mecha_rig' || d.speaker_b === 'worker_mecha_rig' || d.speaker_c === 'worker_mecha_rig'
           );
-          if (name.includes('Gundam') || name.includes('Mecha') || name.includes('Zone 10')) {
+          if (name.includes('Tactical Mecha') || name.includes('Mecha') || name.includes('Zone 10')) {
             catMechaBay.push(idx);
           } else if (involvesMecha) {
             catMechaCross.push(idx);
@@ -4784,7 +4862,7 @@ class OfficeAnimationEngine {
             b.rForearm.rotation.set(-0.85 - tWave, 0.10, 0);
           }
         } else if (spotPosture === 'mecha_gantry_calibration') {
-          activityBadge = isSpeakerA ? '🤖 Calibrating RX-78 Gundam Gantry' : '🎯 Auditing 8-Zone Gunpla Adapters';
+          activityBadge = isSpeakerA ? '🤖 Calibrating VX-01 Tactical Mecha Gantry' : '🎯 Auditing 8-Zone Modular Frame Adapters';
           b.pelvis.position.set(0, 0.84, 0);
           if (b.lThigh && b.rThigh && b.lCalf && b.rCalf) {
             b.lThigh.rotation.set(-0.03, 0, 0);
@@ -4985,7 +5063,7 @@ class OfficeAnimationEngine {
       posAttr.needsUpdate = true;
     }
 
-    // 4. Giant RX-78 Gundam Vertical Laser Calibration Ring Animation in Right-Side Mecha Wing
+    // 4. Giant VX-01 Tactical Mecha Vertical Laser Calibration Ring Animation in Right-Side Mecha Wing
     if (this.mechaScannerRing) {
       this.mechaScannerRing.position.y = 0.35 + ((Math.sin(elapsedSec * 1.45) + 1.0) * 0.5) * 3.15;
       this.mechaScannerRing.rotation.z = elapsedSec * 1.2;
@@ -5249,11 +5327,11 @@ class DynamicMonitorScreensEngine {
     ctxML.fillStyle = '#090d16'; ctxML.fillRect(0, 0, 512, 256);
     ctxML.strokeStyle = '#ef4444'; ctxML.lineWidth = 4; ctxML.strokeRect(2, 2, 508, 252);
     ctxML.fillStyle = '#ef4444'; ctxML.font = 'bold 15px monospace';
-    ctxML.fillText('🤖 1/100 MG VER.KA GUNDAM CAD COMPILER', 14, 26);
+    ctxML.fillText('🤖 1/100 MG Mk.II Spec Tactical Mecha CAD COMPILER', 14, 26);
     ctxML.fillStyle = '#38bdf8'; ctxML.font = '12px monospace';
     ctxML.fillText('• Polyhedral 14-Pt Double-Chamfer Armor Lofts', 14, 58);
     ctxML.fillText('• Recessed Internal Mono-Eye (Z=+8.6mm Track)', 14, 86);
-    ctxML.fillText('• 8-Zone Anti-Sinking Physical Gunpla Adapters', 14, 114);
+    ctxML.fillText('• 8-Zone Anti-Sinking Physical Modular Frame Adapters', 14, 114);
     ctxML.fillText('• Forearm C-Clamp Outward (-X) Shield Strut', 14, 142);
     ctxML.fillText('• Palm Trigger-Latch Horizontal Beam Aim (+Z)', 14, 170);
     ctxML.fillStyle = '#34d399'; ctxML.font = 'bold 12px monospace';
@@ -5264,7 +5342,7 @@ class DynamicMonitorScreensEngine {
     ctxMR.fillStyle = '#090d16'; ctxMR.fillRect(0, 0, 512, 256);
     ctxMR.strokeStyle = '#f59e0b'; ctxMR.lineWidth = 4; ctxMR.strokeRect(2, 2, 508, 252);
     ctxMR.fillStyle = '#fbbf24'; ctxMR.font = 'bold 15px monospace';
-    ctxMR.fillText('🔌 8-ZONE GUNPLA SNAP-FIT ADAPTER GRID', 14, 26);
+    ctxMR.fillText('🔌 8-ZONE Modular Frame SNAP-FIT ADAPTER GRID', 14, 26);
     const adpList = [
       '1. ADP-HP01-CRANIAL  : Temple & Crown Standoff',
       '2. ADP-HP09-PECTORAL : Chobham Chest Harness',
@@ -5285,11 +5363,11 @@ class DynamicMonitorScreensEngine {
     ctxMG.fillStyle = '#34d399'; ctxMG.font = '13px monospace';
     ctxMG.fillText('• Beam Aim Barrel Pitch : 0.0° Horizontal (+Z Target Lock)', 16, 66);
     ctxMG.fillText('• Shield Outward Normal : [-1, 0, 0] Lateral Forearm Clamp', 16, 96);
-    ctxMG.fillText('• Roster : RX-78 Vanguard | Zaku-II | Gouf | Sazabi', 16, 126);
-    ctxMG.fillText('• Shader : Gunpla Studio Bevel Highlight & Hemi-Cavity AO', 16, 156);
+    ctxMG.fillText('• Roster : VX-01 Vanguard | Ironclad | Stormblade | Sovereign', 16, 126);
+    ctxMG.fillText('• Shader : Modular Frame Studio Bevel Highlight & Hemi-Cavity AO', 16, 156);
     ctxMG.fillText('• CDN    : Private Storage -> Public mecha-assets Sync', 16, 186);
     ctxMG.fillStyle = '#38bdf8'; ctxMG.font = 'bold 13px monospace';
-    ctxMG.fillText('▶ CLICK GIANT GUNDAM IN GANTRY TO ENTER 3D MECHA HANGAR ↗', 16, 246);
+    ctxMG.fillText('▶ CLICK Giant Tactical Frame IN GANTRY TO ENTER 3D MECHA HANGAR ↗', 16, 246);
     addScreenPlane(screenAnchors.mechaRigMain, cMechaRig);
 
     // =========================================================================
@@ -5914,7 +5992,7 @@ class DeskDetailsDrawerController {
     );
     const primaryLabel = links.scholar_url
       ? '🎓 Scholar Preprint ↗'
-      : (links.source_url === 'mecha.html' ? '🤖 Enter 3D Gundam Hangar ↗' : (links.source_url ? 'Open Public Module ↗' : 'Open Public Portfolio ↗'));
+      : (links.source_url === 'mecha.html' ? '🤖 Enter 3D Tactical Mecha Hangar ↗' : (links.source_url ? 'Open Public Module ↗' : 'Open Public Portfolio ↗'));
     let secondaryUrl = 'constellation.html';
     let secondaryLabel = '🌌 3D Constellation ↗';
     if (links.repo_url) {
@@ -5939,9 +6017,51 @@ class DeskDetailsDrawerController {
     let recentHtml = '';
     if (Array.isArray(worker.recent_items) && worker.recent_items.length > 0) {
       const items = worker.recent_items.slice(0, 5).map((item) => {
-        const title = this.escapeHtml(item.topic || item.title || item.id || '');
-        const sub = this.escapeHtml((item.language ? `[${item.language}] ` : '') + (item.timestamp_wib || item.published_wib || item.repo_name || ''));
-        const url = this.escapeHtml(item.scholar_url || item.source_link || '#');
+        const rawTopic = String(item.topic || item.title || item.id || '');
+        const rawLang = String(item.language || '');
+        const title = this.escapeHtml(rawTopic);
+        const sub = this.escapeHtml((rawLang ? `[${rawLang}] ` : '') + (item.timestamp_wib || item.published_wib || item.repo_name || ''));
+        let rawUrl = String(item.scholar_url || item.source_link || '#');
+        if (rawUrl === 'mecha.html') {
+          const qp = new URLSearchParams();
+          const topicLower = rawTopic.toLowerCase();
+          if (item.unit_id) {
+            qp.set('unit', item.unit_id);
+          } else if (topicLower.includes('Stormblade')) {
+            qp.set('unit', 'enemy_gouf');
+          } else if (topicLower.includes('Sovereign')) {
+            qp.set('unit', 'enemy_sazabi');
+          } else if (topicLower.includes('zaku')) {
+            qp.set('unit', 'enemy_zaku');
+          } else {
+            qp.set('unit', 'vanguard_rx');
+          }
+          if (item.part_id) {
+            qp.set('part', item.part_id);
+          }
+          if (item.serial_number || /^GXM-/i.test(rawLang)) {
+            qp.set('serial', item.serial_number || rawLang);
+          }
+          if (!item.part_id && !item.serial_number && !/^GXM-/i.test(rawLang)) {
+            if (topicLower.includes('beam aim')) {
+              qp.set('part', 'weapon_beam_rifle_rx');
+              qp.set('stance', 'RifleBurst');
+            } else if (topicLower.includes('Stormblade')) {
+              qp.set('stance', 'MeleeSlash');
+            } else if (topicLower.includes('glass cutaway')) {
+              qp.set('unit', 'enemy_sazabi');
+              qp.set('mode', 'glass');
+              qp.set('hatch', 'open');
+            } else if (topicLower.includes('8-zone') || topicLower.includes('adapters')) {
+              qp.set('loadout', 'full');
+            } else if (!topicLower.includes('VX-01-02 Tactical Mecha')) {
+              qp.set('q', rawTopic);
+            }
+          }
+          const qs = qp.toString();
+          if (qs) rawUrl = `mecha.html?${qs}`;
+        }
+        const url = this.escapeHtml(rawUrl);
         return `<a href="${url}" target="_blank" rel="noopener" class="zone-card" style="text-decoration:none;padding:8px 10px;"><div class="zone-card-name" style="font-size:0.75rem;">${title}</div><div class="zone-card-task">${sub}</div></a>`;
       }).join('');
       recentHtml = `<div class="abstract-section-label">RECENT PUBLISHED PORTFOLIO ITEMS</div><div class="zone-list" style="margin-bottom:12px;">${items}</div>`;
@@ -6036,7 +6156,7 @@ class LabBossaAudioEngine {
     this.masterGain = null;
     this.isPlaying = false;
     this.userMuted = false;
-    this.trackIndex = 1;
+    this.trackIndex = 0;
     this.currentSource = null;
     this.cachedBuffers = [];
     this.renderPromises = {};
@@ -6044,76 +6164,53 @@ class LabBossaAudioEngine {
     this.toastTimer = null;
     this._lastToggleTime = 0;
     this._lastTrackTime = 0;
+    this._playEpoch = 0;
 
     this.tracks = [
       {
-        name: 'Studio Lounge (Piano & Vibes)',
-        shortName: 'Studio Piano',
-        bpm: 108,
+        name: 'Bossa Antigua — Warm Nylon Bossa (Kevin MacLeod, CC-BY 4.0)',
+        shortName: 'Bossa Antigua',
+        audioUrl: './assets/audio/office_bossa_antigua.mp3',
+        bpm: 70,
         chords: [
           [60, 64, 67, 71, 74],
           [57, 60, 64, 67, 71],
           [62, 65, 69, 72, 76],
           [55, 62, 65, 69, 71],
-          [64, 67, 71, 74, 78],
-          [57, 62, 64, 69, 74],
-          [53, 57, 60, 64, 67],
-          [55, 59, 62, 64, 69],
         ],
-        bass: [48, 45, 50, 43, 52, 45, 41, 43],
-        melody: [
-          72, 74, 76, 79, 81, 79, 76, 74,
-          72, 76, 79, 84, 83, 79, 76, 72,
-          74, 77, 81, 84, 86, 84, 81, 77,
-          79, 83, 86, 84, 81, 79, 76, 74,
-        ],
-        style: 'build_piano',
+        bass: [48, 45, 50, 43],
+        melody: [72, 74, 76, 79, 81, 79, 76, 74, 72, 76, 79, 84, 83, 79, 76, 72],
+        style: 'bossa_rhodes',
       },
       {
-        name: 'Sunny Bossa Lounge (Rhodes & Bass)',
-        shortName: 'Sunny Bossa',
-        bpm: 116,
+        name: 'Jazz Brunch — Smooth Rhodes Lounge (Kevin MacLeod, CC-BY 4.0)',
+        shortName: 'Jazz Brunch',
+        audioUrl: './assets/audio/office_jazz_brunch.mp3',
+        bpm: 100,
         chords: [
           [53, 57, 60, 64, 67],
           [55, 59, 62, 64, 69],
           [52, 55, 59, 62, 67],
           [57, 60, 64, 67, 71],
-          [50, 53, 57, 60, 64],
-          [55, 59, 62, 65, 69],
-          [60, 64, 67, 71, 74],
-          [60, 64, 67, 69, 74],
         ],
-        bass: [41, 43, 40, 45, 38, 43, 48, 48],
-        melody: [
-          76, 79, 81, 84, 81, 79, 76, 72,
-          74, 76, 79, 83, 79, 76, 74, 71,
-          72, 76, 79, 81, 84, 86, 84, 81,
-          79, 76, 74, 76, 79, 81, 79, 76,
-        ],
+        bass: [41, 43, 40, 45],
+        melody: [76, 79, 81, 84, 81, 79, 76, 72, 74, 76, 79, 83, 79, 76, 74, 71],
         style: 'bossa_rhodes',
       },
       {
-        name: 'Cozy Cafe Marimba & Celesta',
-        shortName: 'Cozy Marimba',
+        name: 'Chill Wave — Studio Synth Study Groove (Kevin MacLeod, CC-BY 4.0)',
+        shortName: 'Chill Wave',
+        audioUrl: './assets/audio/office_chill_wave.mp3',
         bpm: 100,
         chords: [
           [55, 59, 62, 66, 69],
           [52, 55, 59, 62, 66],
           [60, 64, 67, 71, 74],
           [50, 57, 60, 62, 66],
-          [59, 62, 66, 69, 73],
-          [52, 55, 59, 62, 67],
-          [57, 60, 64, 67, 71],
-          [50, 54, 57, 60, 66],
         ],
-        bass: [43, 40, 48, 38, 47, 40, 45, 38],
-        melody: [
-          74, 78, 79, 83, 86, 83, 79, 78,
-          76, 79, 83, 86, 88, 86, 83, 79,
-          74, 78, 81, 86, 83, 79, 78, 74,
-          76, 78, 79, 81, 83, 86, 83, 79,
-        ],
-        style: 'marimba_celesta',
+        bass: [43, 40, 48, 38],
+        melody: [74, 78, 79, 83, 86, 83, 79, 78, 76, 79, 83, 86, 88, 86, 83, 79],
+        style: 'build_piano',
       },
     ];
 
@@ -6179,6 +6276,25 @@ class LabBossaAudioEngine {
 
     const doRender = async () => {
       const track = this.tracks[trackIdx];
+      if (track && track.audioUrl && typeof fetch === 'function') {
+        try {
+          const res = await fetch(track.audioUrl);
+          if (res.ok) {
+            const ab = await res.arrayBuffer();
+            const targetCtx = this.ctx || new (window.AudioContext || window.webkitAudioContext)();
+            if (targetCtx && typeof targetCtx.decodeAudioData === 'function') {
+              const decoded = await targetCtx.decodeAudioData(ab);
+              if (decoded) {
+                this.cachedBuffers[trackIdx] = decoded;
+                delete this.renderPromises[trackIdx];
+                return decoded;
+              }
+            }
+          }
+        } catch (err) {
+          console.warn('Office MP3 track load fallback:', err);
+        }
+      }
     const sampleRate = (this.ctx && this.ctx.sampleRate) ? this.ctx.sampleRate : 44100;
     const totalBars = track.chords.length;
     const totalSteps = totalBars * 16;
@@ -6442,7 +6558,7 @@ class LabBossaAudioEngine {
     osc.stop(when + 0.045);
   }
 
-  async _playCurrentBuffer() {
+  async _playCurrentBuffer(epoch) {
     if (!this.isPlaying || !this.ctx) return;
     let buf = this.cachedBuffers[this.trackIndex];
     if (!buf) {
@@ -6451,7 +6567,7 @@ class LabBossaAudioEngine {
       } catch (err) {
         console.warn('Audio buffer render failed:', err);
       }
-      if (!this.isPlaying || !buf) return;
+      if (!this.isPlaying || !buf || (epoch != null && epoch !== this._playEpoch)) return;
     }
 
     if (this.currentSource) {
@@ -6481,6 +6597,7 @@ class LabBossaAudioEngine {
   }
 
   async start() {
+    const epoch = (this._playEpoch = (this._playEpoch || 0) + 1);
     this._unlockContext();
     if (!this.ctx) return;
     if (this.ctx.state === 'suspended') {
@@ -6490,10 +6607,11 @@ class LabBossaAudioEngine {
     this.userMuted = false;
     this._updateButtons();
     this._showToast(`🎵 Now Playing: <strong>${this.tracks[this.trackIndex].shortName}</strong>`);
-    await this._playCurrentBuffer();
+    await this._playCurrentBuffer(epoch);
   }
 
   stop() {
+    this._playEpoch = (this._playEpoch || 0) + 1;
     this.isPlaying = false;
     if (this.masterGain && this.ctx) {
       try {
@@ -6527,12 +6645,13 @@ class LabBossaAudioEngine {
   }
 
   async nextTrack() {
+    const epoch = (this._playEpoch = (this._playEpoch || 0) + 1);
     this._unlockContext();
     this.trackIndex = (this.trackIndex + 1) % this.tracks.length;
     this._updateButtons();
     this._showToast(`⏭ Soundtrack: <strong>${this.tracks[this.trackIndex].shortName}</strong>`);
     if (this.isPlaying) {
-      await this._playCurrentBuffer();
+      await this._playCurrentBuffer(epoch);
     } else {
       this._renderTrackBuffer(this.trackIndex).catch(() => {});
     }
@@ -6597,6 +6716,559 @@ class LabBossaAudioEngine {
 
 
 
+// =========================================================================
+// PHASE 8B: UNIVERSAL COMPRESSED MPEG-4 (H.264 AVC + AAC) CINEMA RECORDER
+// Records Full Virtual Office (3D + HUD + Audio) or Pure 3D Canvas + Audio.
+// =========================================================================
+const cinemaRecorder = (function createOfficeCinemaRecorder() {
+  let mediaRecorder = null;
+  let chunks = [];
+  let isRecording = false;
+  let isStopping = false;
+  let recMode = 'screen'; // 'screen' | 'canvas'
+  let activeEngine = 'mp4'; // 'webcodecs' | 'mediarecorder'
+  let startMs = 0;
+  let timerId = null;
+  let activeStreams = [];
+  let keepAliveOsc = null;
+  let keepAliveGain = null;
+  let mp4MuxerMod = null;
+  let wcSession = null;
+  let lastBlob = null;
+  let localToastTimer = null;
+
+  const TARGET_FPS = 30;
+  const MAX_ENC_W = 1280;
+  const MAX_ENC_H = 720;
+  const VIDEO_BITRATE_BPS = 1_850_000;
+  const AUDIO_BITRATE_BPS = 96_000;
+
+  function _getAudioEngine() {
+    return window.__OFFICE_TELEMETRY__?.audioEngine || null;
+  }
+
+  function _getCanvas() {
+    return window.__OFFICE_TELEMETRY__?.renderer?.domElement || document.getElementById('office-canvas');
+  }
+
+  function _notify(msg) {
+    const audio = _getAudioEngine();
+    if (audio && typeof audio._showToast === 'function') {
+      audio._showToast(msg);
+      return;
+    }
+    let toast = document.getElementById('office-toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'office-toast';
+      toast.className = 'office-toast';
+      document.body.appendChild(toast);
+    }
+    toast.innerHTML = msg;
+    toast.classList.add('visible');
+    if (localToastTimer) clearTimeout(localToastTimer);
+    localToastTimer = setTimeout(() => toast.classList.remove('visible'), 3000);
+  }
+
+  async function _loadMp4Muxer() {
+    if (mp4MuxerMod) return mp4MuxerMod;
+    const urls = [
+      'https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.mjs',
+      'https://cdn.jsdelivr.net/npm/mp4-muxer@5/+esm'
+    ];
+    for (const u of urls) {
+      try {
+        const mod = await import(u);
+        if (mod && mod.Muxer && mod.ArrayBufferTarget) {
+          mp4MuxerMod = mod;
+          return mod;
+        }
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  function _ensureRecordableAudioStream() {
+    const audio = _getAudioEngine();
+    if (!audio) return null;
+    try {
+      audio._unlockContext?.();
+      audio._initContext?.();
+      const ctx = audio.ctx;
+      if (!ctx) return null;
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      if (!audio._recDest && typeof ctx.createMediaStreamDestination === 'function') {
+        const dest = ctx.createMediaStreamDestination();
+        audio._recDest = dest;
+        try { audio.masterGain?.connect(dest); } catch (_) {}
+      }
+      if (audio._recDest && !keepAliveOsc) {
+        keepAliveOsc = ctx.createOscillator();
+        keepAliveGain = ctx.createGain();
+        keepAliveOsc.frequency.value = 30;
+        keepAliveGain.gain.value = 0.00001;
+        keepAliveOsc.connect(keepAliveGain);
+        keepAliveGain.connect(audio._recDest);
+        keepAliveOsc.start();
+      }
+      return audio._recDest?.stream || null;
+    } catch (err) {
+      console.warn('[OfficeRecorder] Audio tap warning:', err);
+      return null;
+    }
+  }
+
+  function _stopKeepAlive() {
+    if (keepAliveOsc) {
+      try { keepAliveOsc.stop(); keepAliveOsc.disconnect(); } catch (_) {}
+      keepAliveOsc = null;
+    }
+    if (keepAliveGain) {
+      try { keepAliveGain.disconnect(); } catch (_) {}
+      keepAliveGain = null;
+    }
+  }
+
+  function _releaseStreams() {
+    activeStreams.forEach((s) => s.getTracks().forEach((t) => { try { t.stop(); } catch (_) {} }));
+    activeStreams = [];
+    _stopKeepAlive();
+  }
+
+  function _pickBestMimeType(hasAudio = true, mp4Only = false) {
+    if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') return '';
+    const mp4WithAudio = [
+      'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+      'video/mp4;codecs=avc1.4d002a,mp4a.40.2',
+      'video/mp4;codecs=avc1,mp4a.40.2',
+      'video/mp4;codecs=h264,aac',
+      'video/mp4'
+    ];
+    const mp4VideoOnly = [
+      'video/mp4;codecs=avc1.42E01E',
+      'video/mp4;codecs=avc1.4d002a',
+      'video/mp4;codecs=avc1',
+      'video/mp4'
+    ];
+    const webmCandidates = hasAudio
+      ? ['video/webm;codecs=h264,opus', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']
+      : ['video/webm;codecs=h264', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+    const list = hasAudio
+      ? (mp4Only ? mp4WithAudio : [...mp4WithAudio, ...webmCandidates])
+      : (mp4Only ? mp4VideoOnly : [...mp4VideoOnly, ...webmCandidates]);
+    return list.find((t) => {
+      try { return MediaRecorder.isTypeSupported(t); } catch (_) { return false; }
+    }) || '';
+  }
+
+  function _computeEvenTargetDims(srcW, srcH) {
+    const w = Math.max(320, Math.round(srcW || 1280));
+    const h = Math.max(240, Math.round(srcH || 720));
+    const scale = Math.min(1, MAX_ENC_W / w, MAX_ENC_H / h);
+    return {
+      encW: Math.max(320, Math.floor(w * scale) & ~1),
+      encH: Math.max(240, Math.floor(h * scale) & ~1)
+    };
+  }
+
+  function _fmtTime(ms) {
+    const sec = Math.max(0, Math.floor(ms / 1000));
+    return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+  }
+
+  function _syncUi() {
+    const scrBtn = document.getElementById('btn-office-rec');
+    const cnvBtn = document.getElementById('btn-office-rec-3d');
+    const pill = document.getElementById('rec-status-pill');
+    const timerEl = document.getElementById('rec-timer-label');
+    const elapsedStr = isRecording ? _fmtTime(performance.now() - startMs) : '00:00';
+
+    if (scrBtn) {
+      scrBtn.classList.toggle('recording', isRecording && recMode === 'screen');
+      scrBtn.innerHTML = (isRecording && recMode === 'screen')
+        ? `<span class="btn-text-full">⏹ Stop (${elapsedStr})</span><span class="btn-text-short">⏹ ${elapsedStr}</span>`
+        : `<span class="btn-text-full">⏺ Record MP4</span><span class="btn-text-short">⏺ MP4</span>`;
+    }
+    if (cnvBtn) {
+      cnvBtn.classList.toggle('recording', isRecording && recMode === 'canvas');
+      cnvBtn.innerHTML = (isRecording && recMode === 'canvas')
+        ? `<span class="btn-text-full">⏹ Stop 3D (${elapsedStr})</span><span class="btn-text-short">⏹ 3D</span>`
+        : `<span class="btn-text-full">🎬 3D MP4</span><span class="btn-text-short">🎬 3D</span>`;
+    }
+    if (pill) pill.classList.toggle('visible', isRecording);
+    if (timerEl) timerEl.textContent = `MP4 ${recMode === 'screen' ? 'FULL' : '3D'} ${elapsedStr}`;
+  }
+
+  function _saveRecordingBlob(blob) {
+    lastBlob = blob;
+    const isMp4 = (blob.type || '').toLowerCase().includes('mp4');
+    const ext = isMp4 ? 'mp4' : 'webm';
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+    const fname = `office_cinema_${stamp}.${ext}`;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fname;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 1200);
+    const mb = (blob.size / (1024 * 1024)).toFixed(2);
+    const label = isMp4 ? 'MPEG-4 (.mp4)' : 'Video (.webm)';
+    _notify(`💾 Saved <strong>${label}</strong>: ${fname} (${mb} MB)`);
+  }
+
+  async function _tryStartWebCodecsMp4(videoTrack, audioTrack) {
+    if (typeof VideoEncoder === 'undefined' || typeof MediaStreamTrackProcessor === 'undefined') return false;
+    const mod = await _loadMp4Muxer();
+    if (!mod) return false;
+
+    const vSettings = videoTrack.getSettings ? videoTrack.getSettings() : {};
+    const { encW, encH } = _computeEvenTargetDims(vSettings.width || window.innerWidth, vSettings.height || window.innerHeight);
+
+    let chosenVideoCodec = null;
+    for (const codec of ['avc1.4d002a', 'avc1.42001f', 'avc1.640028']) {
+      try {
+        const sup = await VideoEncoder.isConfigSupported({
+          codec, width: encW, height: encH, bitrate: VIDEO_BITRATE_BPS, framerate: TARGET_FPS, bitrateMode: 'variable'
+        });
+        if (sup && sup.supported) { chosenVideoCodec = codec; break; }
+      } catch (_) {}
+    }
+    if (!chosenVideoCodec) return false;
+
+    let useAudio = false;
+    let audioSampleRate = 48000;
+    let audioChannels = 2;
+    if (audioTrack && typeof AudioEncoder !== 'undefined') {
+      const aSet = audioTrack.getSettings ? audioTrack.getSettings() : {};
+      const ctxRate = _getAudioEngine()?.ctx?.sampleRate || 48000;
+      audioSampleRate = aSet.sampleRate || ctxRate || 48000;
+      audioChannels = Math.min(2, Math.max(1, aSet.channelCount || 2));
+      try {
+        const aSup = await AudioEncoder.isConfigSupported({
+          codec: 'mp4a.40.2', sampleRate: audioSampleRate, numberOfChannels: audioChannels, bitrate: AUDIO_BITRATE_BPS
+        });
+        if (aSup && aSup.supported) useAudio = true;
+      } catch (_) {}
+      if (!useAudio) return false;
+    }
+
+    const muxer = new mod.Muxer({
+      target: new mod.ArrayBufferTarget(),
+      video: { codec: 'avc', width: encW, height: encH },
+      audio: useAudio ? { codec: 'aac', sampleRate: audioSampleRate, numberOfChannels: audioChannels } : undefined,
+      fastStart: 'in-memory',
+      firstTimestampBehavior: 'offset'
+    });
+
+    const videoEncoder = new VideoEncoder({
+      output: (chunk, meta) => { try { muxer.addVideoChunk(chunk, meta); } catch (_) {} },
+      error: (e) => console.warn('[OfficeRecorder] VideoEncoder error:', e)
+    });
+    videoEncoder.configure({
+      codec: chosenVideoCodec, width: encW, height: encH, bitrate: VIDEO_BITRATE_BPS,
+      framerate: TARGET_FPS, bitrateMode: 'variable', latencyMode: 'realtime'
+    });
+
+    let audioEncoder = null;
+    if (useAudio) {
+      audioEncoder = new AudioEncoder({
+        output: (chunk, meta) => { try { muxer.addAudioChunk(chunk, meta); } catch (_) {} },
+        error: (e) => console.warn('[OfficeRecorder] AudioEncoder error:', e)
+      });
+      audioEncoder.configure({
+        codec: 'mp4a.40.2', sampleRate: audioSampleRate, numberOfChannels: audioChannels, bitrate: AUDIO_BITRATE_BPS
+      });
+    }
+
+    const scaleCanvas = document.createElement('canvas');
+    scaleCanvas.width = encW;
+    scaleCanvas.height = encH;
+    const scaleCtx = scaleCanvas.getContext('2d', { alpha: false, desynchronized: true });
+
+    const videoReader = new MediaStreamTrackProcessor({ track: videoTrack }).readable.getReader();
+    const audioReader = (useAudio && audioTrack) ? new MediaStreamTrackProcessor({ track: audioTrack }).readable.getReader() : null;
+
+    const session = { stopped: false, muxer, videoEncoder, audioEncoder, videoReader, audioReader, videoPump: null, audioPump: null };
+
+    session.videoPump = (async () => {
+      let frameIdx = 0;
+      let lastWallMs = -1;
+      const t0Ms = performance.now();
+      const minStepMs = 1000 / (TARGET_FPS + 4);
+      try {
+        while (!session.stopped) {
+          const { value: inFrame, done } = await videoReader.read();
+          if (done || !inFrame) break;
+          try {
+            if (session.stopped || videoEncoder.state !== 'configured') continue;
+            const nowMs = performance.now();
+            if (lastWallMs >= 0 && (nowMs - lastWallMs) < minStepMs) continue;
+            if (videoEncoder.encodeQueueSize > 4) continue;
+            lastWallMs = nowMs;
+            const tsUs = Math.max(frameIdx * 1000, Math.round((nowMs - t0Ms) * 1000));
+            scaleCtx.drawImage(inFrame, 0, 0, encW, encH);
+            const scaled = new VideoFrame(scaleCanvas, { timestamp: tsUs, duration: Math.round(1_000_000 / TARGET_FPS) });
+            try {
+              videoEncoder.encode(scaled, { keyFrame: (frameIdx % (TARGET_FPS * 2) === 0) });
+              frameIdx++;
+            } finally {
+              scaled.close();
+            }
+          } finally {
+            inFrame.close();
+          }
+        }
+      } catch (_) {}
+    })();
+
+    if (audioReader && audioEncoder) {
+      session.audioPump = (async () => {
+        try {
+          while (!session.stopped) {
+            const { value: aData, done } = await audioReader.read();
+            if (done || !aData) break;
+            try {
+              if (!session.stopped && audioEncoder.state === 'configured') {
+                if (aData.sampleRate !== audioSampleRate || aData.numberOfChannels !== audioChannels) {
+                  audioSampleRate = aData.sampleRate;
+                  audioChannels = aData.numberOfChannels;
+                  try { audioEncoder.configure({ codec: 'mp4a.40.2', sampleRate: audioSampleRate, numberOfChannels: audioChannels, bitrate: AUDIO_BITRATE_BPS }); } catch (_) {}
+                }
+                audioEncoder.encode(aData);
+              }
+            } finally {
+              aData.close();
+            }
+          }
+        } catch (_) {}
+      })();
+    }
+
+    wcSession = session;
+    activeEngine = 'webcodecs';
+    return true;
+  }
+
+  async function _stopWebCodecsMp4() {
+    const s = wcSession;
+    wcSession = null;
+    if (!s) return;
+    s.stopped = true;
+    try { await s.videoReader?.cancel(); } catch (_) {}
+    try { await s.audioReader?.cancel(); } catch (_) {}
+    await Promise.allSettled([s.videoPump, s.audioPump]);
+    _releaseStreams();
+    try { if (s.videoEncoder?.state === 'configured') await s.videoEncoder.flush(); } catch (_) {}
+    try { if (s.audioEncoder?.state === 'configured') await s.audioEncoder.flush(); } catch (_) {}
+    try { s.videoEncoder?.close(); } catch (_) {}
+    try { s.audioEncoder?.close(); } catch (_) {}
+    let blob = null;
+    try {
+      s.muxer.finalize();
+      const buf = s.muxer.target.buffer;
+      if (buf && buf.byteLength > 1024) blob = new Blob([buf], { type: 'video/mp4' });
+    } catch (err) {
+      console.warn('[OfficeRecorder] MP4 finalize error:', err);
+    }
+    isRecording = false;
+    isStopping = false;
+    if (timerId) { clearInterval(timerId); timerId = null; }
+    _syncUi();
+    if (blob) _saveRecordingBlob(blob);
+  }
+
+  async function start(mode = 'screen') {
+    if (isRecording) { stop(); return; }
+    if (typeof MediaRecorder === 'undefined' && typeof VideoEncoder === 'undefined') {
+      _notify('⚠️ Video recording is not supported in this browser');
+      return;
+    }
+
+    const useScreen = (mode === 'screen' && Boolean(navigator.mediaDevices?.getDisplayMedia));
+    recMode = useScreen ? 'screen' : 'canvas';
+    activeStreams = [];
+    chunks = [];
+
+    try {
+      const audioStream = _ensureRecordableAudioStream();
+      let videoStream = null;
+      let videoTrack = null;
+      let audioTrack = null;
+
+      if (useScreen) {
+        videoStream = await navigator.mediaDevices.getDisplayMedia({
+          video: {
+            frameRate: { ideal: TARGET_FPS, max: TARGET_FPS },
+            width: { ideal: MAX_ENC_W, max: 1920 },
+            height: { ideal: MAX_ENC_H, max: 1080 },
+            displaySurface: 'browser'
+          },
+          audio: true,
+          preferCurrentTab: true,
+          selfBrowserSurface: 'include',
+          surfaceSwitching: 'exclude'
+        });
+        activeStreams.push(videoStream);
+        videoTrack = videoStream.getVideoTracks()[0] || null;
+        const sysAudio = videoStream.getAudioTracks();
+        audioTrack = sysAudio[0] || audioStream?.getAudioTracks()?.[0] || null;
+        videoTrack?.addEventListener('ended', () => { if (isRecording) stop(); });
+      } else {
+        const cEl = _getCanvas();
+        if (!cEl || typeof cEl.captureStream !== 'function') {
+          _notify('⚠️ Video capture unavailable in this browser');
+          return;
+        }
+        videoStream = cEl.captureStream(TARGET_FPS);
+        activeStreams.push(videoStream);
+        videoTrack = videoStream.getVideoTracks()[0] || null;
+        audioTrack = audioStream?.getAudioTracks()?.[0] || null;
+      }
+
+      if (!videoTrack) {
+        _releaseStreams();
+        _notify('⚠️ No video track available to record');
+        return;
+      }
+
+      let usableAudioTrack = null;
+      if (audioTrack && audioTrack.readyState === 'live') {
+        const isWebAudio = audioStream?.getAudioTracks?.().includes(audioTrack);
+        const audio = _getAudioEngine();
+        if (!isWebAudio || audio?.ctx?.state === 'running') {
+          usableAudioTrack = audioTrack;
+        }
+      }
+
+      const nativeMp4Mime = _pickBestMimeType(Boolean(usableAudioTrack), true);
+      let startedWebCodecs = false;
+      if (!nativeMp4Mime) {
+        try {
+          startedWebCodecs = await _tryStartWebCodecsMp4(videoTrack, usableAudioTrack);
+        } catch (_) {
+          startedWebCodecs = false;
+        }
+      }
+
+      if (!startedWebCodecs) {
+        activeEngine = 'mediarecorder';
+        const combinedTracks = [videoTrack];
+        if (usableAudioTrack) combinedTracks.push(usableAudioTrack);
+        const combinedStream = new MediaStream(combinedTracks);
+        const mimeType = nativeMp4Mime || _pickBestMimeType(Boolean(usableAudioTrack), false);
+        try {
+          mediaRecorder = new MediaRecorder(
+            combinedStream,
+            mimeType
+              ? { mimeType, videoBitsPerSecond: VIDEO_BITRATE_BPS, audioBitsPerSecond: AUDIO_BITRATE_BPS }
+              : { videoBitsPerSecond: VIDEO_BITRATE_BPS, audioBitsPerSecond: AUDIO_BITRATE_BPS }
+          );
+        } catch (_) {
+          mediaRecorder = new MediaRecorder(combinedStream);
+        }
+        mediaRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+        };
+        mediaRecorder.onstop = () => {
+          const finalType = mediaRecorder?.mimeType || mimeType || 'video/mp4';
+          const blob = new Blob(chunks, { type: finalType });
+          chunks = [];
+          _releaseStreams();
+          isRecording = false;
+          isStopping = false;
+          if (timerId) { clearInterval(timerId); timerId = null; }
+          _syncUi();
+          if (blob.size > 2048) _saveRecordingBlob(blob);
+          else _notify('⚠️ Recording was too short — record at least 1 second');
+        };
+        mediaRecorder.start(250);
+      }
+
+      isRecording = true;
+      isStopping = false;
+      startMs = performance.now();
+      timerId = setInterval(_syncUi, 500);
+      _syncUi();
+      const codecTag = activeEngine === 'webcodecs' ? 'H.264 MPEG-4' : 'MP4';
+      _notify(recMode === 'screen'
+        ? `🔴 REC <strong>${codecTag}</strong> (Full Virtual Office + HUD + Audio)`
+        : `🔴 REC <strong>${codecTag}</strong> (3D Virtual Office Canvas + Audio)`);
+    } catch (err) {
+      _releaseStreams();
+      isRecording = false;
+      isStopping = false;
+      _syncUi();
+      if (err?.name !== 'NotAllowedError') {
+        console.warn('[OfficeRecorder] Start error:', err);
+        _notify('⚠️ Could not start recording');
+      }
+    }
+  }
+
+  function stop() {
+    if (!isRecording || isStopping) return;
+    isStopping = true;
+    if (activeEngine === 'webcodecs') {
+      _notify('⚙️ Finalizing Virtual Office MPEG-4 (.mp4)...');
+      _stopWebCodecsMp4();
+      return;
+    }
+    if (!mediaRecorder) {
+      isRecording = false;
+      isStopping = false;
+      _releaseStreams();
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      _syncUi();
+      return;
+    }
+    try {
+      if (mediaRecorder.state === 'recording') {
+        try { mediaRecorder.requestData(); } catch (_) {}
+        mediaRecorder.stop();
+      } else if (mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+      }
+    } catch (_) {
+      isRecording = false;
+      isStopping = false;
+      _releaseStreams();
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      _syncUi();
+    }
+  }
+
+  function toggle(mode = 'screen') {
+    if (isRecording) stop();
+    else start(mode);
+  }
+
+  document.getElementById('btn-office-rec')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggle('screen');
+  });
+  document.getElementById('btn-office-rec-3d')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggle('canvas');
+  });
+  document.getElementById('btn-rec-stop-pill')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    stop();
+  });
+  window.addEventListener('keydown', (e) => {
+    if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+    if ((e.key === 'r' || e.key === 'R') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      toggle('screen');
+    }
+  });
+
+  return { start, stop, toggle, get isRecording() { return isRecording; }, get lastBlob() { return lastBlob; } };
+})();
     // =========================================================================
     // PHASE 7.1, 7.2, 7.4: Topbar, Left Panel, Camera Dock & Live Activity Ticker
     // =========================================================================
@@ -7117,7 +7789,7 @@ class LabBossaAudioEngine {
 
         const updateTicker = () => {
           const ev = this.feedEvents[this.tickerIndex % this.feedEvents.length];
-          const badge = ev.kind === 'PAPER' ? '📄 PAPER PUBLISHED' : (ev.kind === 'MECHA' ? '🤖 3D GUNDAM CAD SYNTHESIZED' : '💻 MODULE SYNTHESIZED');
+          const badge = ev.kind === 'PAPER' ? '📄 PAPER PUBLISHED' : (ev.kind === 'MECHA' ? '🤖 3D Tactical Mecha CAD SYNTHESIZED' : '💻 MODULE SYNTHESIZED');
           textEl.innerHTML = `<span class="ticker-tag">${badge} [${ev.language}] • ${ev.timestamp_wib}</span> <span class="ticker-title">${ev.label}</span>`;
           if (tickerEl) {
             tickerEl.dataset.zoneId = ev.kind === 'PAPER' ? 'zone_research' : (ev.kind === 'MECHA' ? 'zone_mecha' : 'zone_kernel');
@@ -7145,9 +7817,46 @@ class LabBossaAudioEngine {
       const bubblesContainer = document.getElementById('worker-bubbles');
       const drawerEl = document.getElementById('desk-drawer');
 
+      const _sanitizeBrandValue = (v) => {
+        if (typeof v === 'string') {
+          if (/\.glb|http:\/\/|https:\/\/|mecha\.html\?unit=/i.test(v)) return v;
+          return v
+            .replace(/\bClassic\s+RX-78-02\s+Gundam\b/gi, 'VX-01 Vanguard')
+            .replace(/\bRX-78-02\s+Gundam\b/gi, 'VX-01 Vanguard')
+            .replace(/\bRX-78\s+Vanguard\b/gi, 'VX-01 Vanguard')
+            .replace(/\bRX-78\b/gi, 'VX-01')
+            .replace(/\bMS-06Z?\s+Zaku-II\b/gi, 'KR-06 Ironclad')
+            .replace(/\bMS-06F?\s+Zaku-II\b/gi, 'KR-06 Ironclad')
+            .replace(/\bZaku-II\b/gi, 'KR-06 Ironclad')
+            .replace(/\bMS-07B?\s+Gouf\b/gi, 'TR-07 Stormblade')
+            .replace(/\bGouf\b/gi, 'TR-07 Stormblade')
+            .replace(/\bMSN-04S?\s+Sazabi\b/gi, 'NX-04 Sovereign')
+            .replace(/\bSazabi\b/gi, 'NX-04 Sovereign')
+            .replace(/\bNeo-Zeon\b/gi, 'Crimson Apex')
+            .replace(/\bZeon\b/gi, 'Helios')
+            .replace(/\bGundam-Like\b/gi, 'Tactical')
+            .replace(/\bGundam\b/gi, 'Tactical Frame')
+            .replace(/\bGunpla\b/gi, 'Modular Frame')
+            .replace(/\bBandai\b/gi, 'Apex Studio')
+            .replace(/\bVer\.Ka\b/gi, 'Mk.II Spec');
+        }
+        if (Array.isArray(v)) {
+          for (let i = 0; i < v.length; i++) v[i] = _sanitizeBrandValue(v[i]);
+          return v;
+        }
+        if (v && typeof v === 'object') {
+          for (const k of Object.keys(v)) {
+            if (k === 'url' || k === 'source_link' || k === 'glbUrl' || k === 'unit_id') continue;
+            v[k] = _sanitizeBrandValue(v[k]);
+          }
+          return v;
+        }
+        return v;
+      };
+
       const fetchOpts = { cache: 'no-store', headers: { 'Pragma': 'no-cache', 'Cache-Control': 'no-cache' } };
       const resp = await fetch('data/office.json?t=' + Date.now(), fetchOpts);
-      const payload = await resp.json();
+      const payload = _sanitizeBrandValue(await resp.json());
 
       const summary = payload.summary || {};
       const modEl = document.getElementById('stat-modules');
@@ -7185,7 +7894,7 @@ class LabBossaAudioEngine {
           worker_hardware: { name: 'Marcus Pratama', role: 'Hardware & Systems Optimization Lead' },
           worker_release: { name: 'Elena Kusuma', role: 'Open-Source Portfolio Lead' },
           worker_lounge: { name: 'Nadia Miller', role: 'Research Strategy & Collaboration Lead' },
-          worker_mecha: { name: 'Kenji Gunawan', role: 'Lead Mecha CAD & Gunpla Hardpoint Architect' },
+          worker_mecha: { name: 'Kenji Gunawan', role: 'Lead Mecha CAD & Modular Frame Hardpoint Architect' },
           worker_mecha_rig: { name: 'Reina Takahashi', role: 'Mecha Kinematics & AMBAC Combat Rig Lead' },
         },
         // Shift 2: Afternoon (12:00 - 18:00 WIB)
@@ -7195,7 +7904,7 @@ class LabBossaAudioEngine {
           worker_hardware: { name: 'Kevin Setiawan', role: 'Algorithmic Quality & Complexity Lead' },
           worker_release: { name: 'Chloe Lestari', role: 'Open-Source Portfolio Lead' },
           worker_lounge: { name: 'Audrey Wibisono', role: 'Research Strategy & Collaboration Lead' },
-          worker_mecha: { name: 'Ryuichi Santoso', role: 'Lead Mecha CAD & Gunpla Hardpoint Architect' },
+          worker_mecha: { name: 'Ryuichi Santoso', role: 'Lead Mecha CAD & Modular Frame Hardpoint Architect' },
           worker_mecha_rig: { name: 'Aiko Kusuma', role: 'Mecha Kinematics & AMBAC Combat Rig Lead' },
         },
         // Shift 3: Evening (18:00 - 00:00 WIB)
@@ -7205,7 +7914,7 @@ class LabBossaAudioEngine {
           worker_hardware: { name: 'David Siregar', role: 'Algorithmic Quality & Complexity Lead' },
           worker_release: { name: 'Grace Pangestu', role: 'Open-Source Portfolio Lead' },
           worker_lounge: { name: 'Stella Gunawan', role: 'Research Strategy & Collaboration Lead' },
-          worker_mecha: { name: 'Takeshi Halim', role: 'Lead Mecha CAD & Gunpla Hardpoint Architect' },
+          worker_mecha: { name: 'Takeshi Halim', role: 'Lead Mecha CAD & Modular Frame Hardpoint Architect' },
           worker_mecha_rig: { name: 'Mei-Ling Wijaya', role: 'Mecha Kinematics & AMBAC Combat Rig Lead' },
         },
         // Shift 4: Overnight (00:00 - 06:00 WIB)
@@ -7215,7 +7924,7 @@ class LabBossaAudioEngine {
           worker_hardware: { name: 'Brandon Prakoso', role: 'Algorithmic Quality & Complexity Lead' },
           worker_release: { name: 'Maya Safitri', role: 'Open-Source Portfolio Lead' },
           worker_lounge: { name: 'Fiona Saputri', role: 'Research Strategy & Collaboration Lead' },
-          worker_mecha: { name: 'Hiroshi Prakoso', role: 'Lead Mecha CAD & Gunpla Hardpoint Architect' },
+          worker_mecha: { name: 'Hiroshi Prakoso', role: 'Lead Mecha CAD & Modular Frame Hardpoint Architect' },
           worker_mecha_rig: { name: 'Yuki Handayani', role: 'Mecha Kinematics & AMBAC Combat Rig Lead' },
         },
       ];
@@ -7437,7 +8146,7 @@ class LabBossaAudioEngine {
           const spots = [
             { name: 'Center War-Room Table', spot_pos: [0, 0, -1.65], pos_a: [0, 0, -2.95], pos_b: [-1.32, 0, -1.65], pos_c: [1.32, 0, -1.65], rot_a: 0.0, rot_b: 1.5708, rot_c: -1.5708, posture: 'seated', speaker_a: 'worker_lounge', speaker_b: 'worker_kernel', speaker_c: 'worker_mecha' },
             { name: 'Executive Lounge Sofa', spot_pos: [0, 0, 2.32], pos_a: [-0.60, 0, 2.32], pos_b: [0, 0, 2.32], pos_c: [0.60, 0, 2.32], rot_a: 3.1416, rot_b: 3.1416, rot_c: 3.1416, posture: 'seated', speaker_a: 'worker_hardware', speaker_b: 'worker_mecha_rig', speaker_c: 'worker_release' },
-            { name: 'Zone 10: Giant RX-78 Gundam Gantry Bay', spot_pos: [12.35, 0, -1.80], pos_a: [11.95, 0, -2.55], pos_b: [11.85, 0, -1.05], rot_a: 1.15, rot_b: 1.85, posture: 'mecha_gantry_calibration', speaker_a: 'worker_mecha', speaker_b: 'worker_research' }
+            { name: 'Zone 10: Giant VX-01 Tactical Mecha Gantry Bay', spot_pos: [12.35, 0, -1.80], pos_a: [11.95, 0, -2.55], pos_b: [11.85, 0, -1.05], rot_a: 1.15, rot_b: 1.85, posture: 'mecha_gantry_calibration', speaker_a: 'worker_mecha', speaker_b: 'worker_research' }
           ];
 
           const liveDiscs = items.map((story, idx) => {
@@ -7522,7 +8231,7 @@ class LabBossaAudioEngine {
         try {
           const r = await fetch('data/office.json?t=' + Date.now(), fetchOpts);
           if (!r.ok) return;
-          const next = await r.json();
+          const next = _sanitizeBrandValue(await r.json());
           const s = next.summary || {};
           if (next.latest_commit) {
             latestGithubCommit = next.latest_commit;
@@ -7677,6 +8386,7 @@ class LabBossaAudioEngine {
         audioEngine,
         animEngine,
         drawerCtrl,
+        cinemaRecorder,
       };
 
       function animate() {
