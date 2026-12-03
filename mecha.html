@@ -531,7 +531,70 @@
       display: none;
     }
 
-    /* Left Drawer: Pure Tactical Mecha-Universe 4-Unit Roster + 8-Zone Full-Body Modular Parts Catalog */
+    /* Dedicated Mecha Unit Selector Menu (Slim Top-Center Glass Bar, Separated from Left Parts Drawer) */
+    #unit-drawer {
+      position: fixed;
+      top: 88px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(610px, calc(100vw - 700px));
+      min-width: 340px;
+      z-index: 41;
+      display: flex;
+      flex-direction: column;
+      padding: 6px 9px;
+      gap: 4px;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    #unit-drawer.hud-hidden-units {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, -18px);
+    }
+
+    #unit-drawer .drawer-title {
+      padding-bottom: 3px;
+      font-size: 9.2px;
+    }
+
+    #unit-drawer .unit-roster {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    #unit-drawer .unit-btn {
+      padding: 4px 6px;
+      font-size: 8.4px;
+    }
+
+    #unit-drawer .unit-btn .u-sub {
+      display: none;
+    }
+
+    #unit-drawer .lineup-btn {
+      padding: 3.5px 8px;
+      flex-direction: row;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    #unit-drawer .lineup-btn .u-sub {
+      display: none;
+    }
+
+    @media (max-width: 1260px) {
+      #unit-drawer {
+        width: min(400px, calc(100vw - 380px));
+        min-width: 260px;
+      }
+      #unit-drawer .unit-roster {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    /* Left Drawer: Dedicated 8-Zone Full-Body Modular Parts Catalog */
     #left-drawer {
       position: fixed;
       top: 62px;
@@ -549,6 +612,12 @@
 
     #left-drawer.expanded {
       width: 520px;
+    }
+
+    @media (max-width: 1520px) and (min-width: 961px) {
+      #left-drawer {
+        top: 88px;
+      }
     }
 
     .drawer-title {
@@ -2487,6 +2556,44 @@ padding: 5px 4px;
 font-size: 9.2px;
 }
 
+#unit-drawer {
+top: 84px;
+left: 8px;
+right: 8px;
+bottom: auto;
+max-height: calc(100vh - 220px);
+width: auto;
+min-width: 0;
+transform: none;
+overflow-y: auto;
+}
+
+#unit-drawer.hud-hidden-units {
+transform: translateY(-16px);
+}
+
+#unit-drawer .unit-roster {
+grid-template-columns: repeat(2, 1fr);
+}
+
+#unit-drawer .unit-btn .u-sub,
+#unit-drawer .lineup-btn .u-sub {
+display: block;
+}
+
+#hud-vis-bar {
+max-width: calc(100vw - 10px);
+gap: 3px;
+padding: 4px 5px;
+}
+
+#hud-vis-bar .vis-pill,
+#hud-vis-bar .vis-master-btn {
+padding: 4px 5px;
+font-size: 8.3px;
+white-space: nowrap;
+}
+
 #left-drawer {
 top: 84px;
 left: 8px;
@@ -2622,6 +2729,7 @@ opacity: 0.92;
 /* Hide Hangar drawers & top nav bar cleanly during live Battle Royale for pure widescreen cinema framing! */
 body.battle-mode-active #nav-header,
 body.battle-mode-active #btn-restore-top,
+body.battle-mode-active #unit-drawer,
 body.battle-mode-active #left-drawer,
 body.battle-mode-active #right-stack,
 body.battle-mode-active #bottom-bar,
@@ -3739,6 +3847,7 @@ grid-template-columns: 1fr;
 
   <!-- Persistent Application Menu Visibility Bar (Show/Hide & Show/Hide All) -->
   <nav id="hud-vis-bar" aria-label="Menu Visibility Controls">
+    <button id="vis-units" class="vis-pill active" title="Show/Hide Mecha Unit Selector">🤖 Units</button>
     <button id="vis-left" class="vis-pill active" title="Show/Hide Modular Parts Catalog">◧ Parts</button>
     <button id="vis-right" class="vis-pill active" title="Show/Hide Diagnostic Telemetry">◨ Specs</button>
     <button id="vis-scene" class="vis-pill active" title="Show/Hide Stances, Shaders &amp; Lighting">🎨 Scene</button>
@@ -3747,17 +3856,15 @@ grid-template-columns: 1fr;
     <button id="btn-toggle-all-hud" class="vis-master-btn" title="Toggle All Menus (Hotkey: H)">👁️ HIDE ALL</button>
   </nav>
 
-  <!-- Left Drawer: Unified 4-Unit Roster + 8-Zone Full-Body Snap-Fit Modular Parts Catalog -->
-  <aside id="left-drawer" class="glass-hud">
+  <!-- Dedicated Mecha Unit Selector Menu (Separated from Modular Parts Catalog) -->
+  <aside id="unit-drawer" class="glass-hud" aria-label="Mecha Unit Selector">
     <div class="drawer-title">
-      <span>MECHA-UNIVERSE ROSTER (4 UNITS)</span>
+      <span>MECHA UNITS (4 FRAMES)</span>
       <div class="title-actions">
-        <button id="btn-toggle-drawer-size" class="icon-toggle-btn" title="Expand / Compact Grid">⛶</button>
-        <button id="btn-hide-left" class="panel-close-x" title="Close Parts Panel">✕</button>
+        <button id="btn-hide-units" class="panel-close-x" title="Close Units Panel">✕</button>
       </div>
     </div>
 
-    <!-- Unified 4-Unit Mecha-Universe Roster (1 Smooth Hero VX-01 Vanguard + 3 Cyclops-Sensor Rivals) -->
     <div id="unit-roster" class="unit-roster">
       <button class="unit-btn active hero" data-unit="vanguard_rx">
         <span>⚔️ VX-01 VANGUARD</span>
@@ -3780,6 +3887,26 @@ grid-template-columns: 1fr;
       <span>ALL MECHA UNITS</span>
       <span class="u-sub">Compare all 4 Tactical Frames side-by-side • true scale</span>
     </button>
+
+    <!-- Dedicated Battle Royale Launch Menu (Appears ONLY AFTER All Mecha Units Is Active!) -->
+    <div id="lineup-battle-menu" class="lineup-battle-menu" aria-label="Battle Royale Launch Menu">
+      <button id="btn-start-battle" class="battle-launch-btn"
+        title="Start 4-Way Free-For-All Battle Royale using every unit's currently mounted parts (Hotkey: B)">
+        <span class="battle-launch-title">⚔️ START BATTLE ROYALE (4-WAY FFA)</span>
+        <span class="battle-launch-sub">Fight with current mounted parts • Random Win / Lose • Last 1 Survivor</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Left Drawer: Dedicated 8-Zone Full-Body Snap-Fit Modular Parts Catalog -->
+  <aside id="left-drawer" class="glass-hud">
+    <div class="drawer-title">
+      <span>8-ZONE MODULAR PARTS CATALOG</span>
+      <div class="title-actions">
+        <button id="btn-toggle-drawer-size" class="icon-toggle-btn" title="Expand / Compact Grid">⛶</button>
+        <button id="btn-hide-left" class="panel-close-x" title="Close Parts Panel">✕</button>
+      </div>
+    </div>
 
     <div class="section-divider-label">
       <span>8-ZONE AGENTIC AUTONOMOUS KITS</span>
@@ -3810,15 +3937,6 @@ grid-template-columns: 1fr;
       <button id="btn-random-all-unique" class="loadout-btn agent-unique"
         title="Equip 4 completely different randomized loadouts — 1 unique build per Mobile Suit">
         🔀 RANDOM (ALL UNIQUE)
-      </button>
-    </div>
-
-    <!-- Dedicated Battle Royale Launch Menu (Appears ONLY AFTER All Mecha Units Is Active!) -->
-    <div id="lineup-battle-menu" class="lineup-battle-menu" aria-label="Battle Royale Launch Menu">
-      <button id="btn-start-battle" class="battle-launch-btn"
-        title="Start 4-Way Free-For-All Battle Royale using every unit's currently mounted parts (Hotkey: B)">
-        <span class="battle-launch-title">⚔️ START BATTLE ROYALE (4-WAY FFA)</span>
-        <span class="battle-launch-sub">Fight with current mounted parts • Random Win / Lose • Last 1 Survivor</span>
       </button>
     </div>
 
@@ -4061,14 +4179,11 @@ grid-template-columns: 1fr;
       </div>
     </div>
 
-    <div id="battle-audio-popover" class="battle-audio-popover glass-hud" aria-label="Battle Audio Mixer">
+    <div id="battle-audio-popover" class="battle-audio-popover glass-hud" aria-label="Battle Volume Mixer">
       <div class="bam-head">
-        <span>AUDIO MIXER</span>
-        <span id="lbl-mixer-track" class="bam-track">Neon Laser</span>
-        <button id="btn-mixer-next-track" class="bam-mini-btn" title="Switch Next Mecha Battle Track">⏭ TRACK</button>
-        <button id="btn-mixer-close" class="panel-close-x" title="Close Audio Mixer" aria-label="Close Audio Mixer">✕</button>
+        <span>VOLUME MIXER</span>
+        <button id="btn-mixer-close" class="panel-close-x" title="Close Volume Mixer" aria-label="Close Volume Mixer">✕</button>
       </div>
-      <div id="bam-track-list" class="bam-track-list" role="group" aria-label="Battle Music Tracks"></div>
       <div class="bam-row">
         <button id="btn-mixer-bgm-toggle" class="bam-toggle active" title="Toggle Background Music">BGM ON</button>
         <input id="slider-battle-bgm" class="bam-slider" type="range" min="0" max="100" value="78" aria-label="BGM Volume" />
@@ -4087,9 +4202,9 @@ grid-template-columns: 1fr;
       <button id="btn-battle-nofly" class="battle-ctrl-btn" title="No-Fly Mode: Force all units to fight strictly on the ground during Battle Royale">🚫 NO FLY</button>
       <button id="btn-battle-slowmo" class="battle-ctrl-btn" title="Toggle 0.25x Bullet-Time Slow Motion (60fps Free Camera)">⏱️ SLOW-MO 0.25×</button>
       <button id="btn-battle-autocam" class="battle-ctrl-btn active" title="Toggle Dynamic Cinematic Action Camera Director">🎥 AUTO-CAM</button>
-      <button id="btn-battle-audio-mixer" class="battle-ctrl-btn" title="Open BGM Track Picker & Volume Mixer Toolbar">🎛️ AUDIO</button>
-      <button id="btn-battle-bgm" class="battle-ctrl-btn active" title="Toggle Battle Background Music ON/OFF">🔊 BGM ON</button>
-      <button id="btn-battle-track" class="battle-ctrl-btn" title="Switch Battle Soundtrack (Default: Neon Laser)">🎶 Neon Laser</button>
+      <button id="btn-battle-bgm" class="battle-ctrl-btn active" title="Toggle Mecha Battle Background Music">🔊 BGM</button>
+      <button id="btn-battle-track" class="battle-ctrl-btn" title="Switch Mecha Battle Track">🎵 Neon Laser</button>
+      <button id="btn-battle-audio-mixer" class="battle-ctrl-btn" title="Adjust BGM &amp; Combat SFX Volume">🎚️ VOL</button>
       <button id="btn-battle-rec" class="battle-ctrl-btn rec" title="Record Compressed MPEG-4 (.mp4) Full Presentation (3D + All HUD Panels + BGM & SFX Audio, Hotkey: R)">⏺ REC MP4</button>
       <button id="btn-battle-rec-screen" class="battle-ctrl-btn" title="Record Compressed MPEG-4 (.mp4) Pure 3D Canvas Only + Audio (No HUD Panels)">🎬 3D MP4</button>
       <button id="btn-battle-hide-hud" class="battle-ctrl-btn" title="Hide All Battle HUD Panels for Pure Cinema View (Hotkey: H)">👁️ HIDE HUD</button>
@@ -4346,7 +4461,7 @@ grid-template-columns: 1fr;
       isDrawerExpanded: false,
       battleMode: false,
       menus: {
-        top: true, left: true, right: true, scene: true, bottom: true,
+        top: true, units: true, left: true, right: true, scene: true, bottom: true,
         allHidden: false, savedBeforeHideAll: null
       }
     };
@@ -4358,12 +4473,14 @@ grid-template-columns: 1fr;
     const navHeader = document.getElementById('nav-header');
     const btnRestoreTop = document.getElementById('btn-restore-top');
     const hudVisBar = document.getElementById('hud-vis-bar');
+    const unitDrawer = document.getElementById('unit-drawer');
     const leftDrawer = document.getElementById('left-drawer');
     const rightStack = document.getElementById('right-stack');
     const rightDrawer = document.getElementById('right-drawer');
     const scenePanel = document.getElementById('scene-panel');
     const bottomBar = document.getElementById('bottom-bar');
 
+    const visUnitsBtn = document.getElementById('vis-units');
     const visLeftBtn = document.getElementById('vis-left');
     const visRightBtn = document.getElementById('vis-right');
     const visSceneBtn = document.getElementById('vis-scene');
@@ -4401,6 +4518,7 @@ grid-template-columns: 1fr;
     function syncMenuVisibility() {
       const m = state.menus;
       const showHeader = !m.allHidden && m.top;
+      const showUnits = !m.allHidden && m.units;
       const showLeft = !m.allHidden && m.left;
       const showRight = !m.allHidden && m.right;
       const showScene = !m.allHidden && m.scene;
@@ -4408,12 +4526,14 @@ grid-template-columns: 1fr;
 
       navHeader.classList.toggle('hud-hidden-top-left', !showHeader);
       btnRestoreTop.classList.toggle('visible', !m.allHidden && !m.top);
+      unitDrawer?.classList.toggle('hud-hidden-units', !showUnits);
       leftDrawer.classList.toggle('hud-hidden-left', !showLeft);
       rightDrawer.classList.toggle('hud-hidden-right', !showRight);
       scenePanel.classList.toggle('hud-hidden-right', !showScene);
       rightStack.classList.toggle('stack-hidden', !showRight && !showScene);
       bottomBar.classList.toggle('hud-hidden-bottom', !showBottom);
 
+      visUnitsBtn?.classList.toggle('active', showUnits);
       visLeftBtn.classList.toggle('active', showLeft);
       visRightBtn.classList.toggle('active', showRight);
       visSceneBtn.classList.toggle('active', showScene);
@@ -4429,10 +4549,11 @@ grid-template-columns: 1fr;
       if (state.menus.allHidden) state.menus.allHidden = false;
       const nextVal = !state.menus[key];
       state.menus[key] = nextVal;
-      // On mobile viewports, opening Left drawer auto-closes Right drawers so they never collide
+      // On mobile viewports, opening any drawer auto-closes competing drawers so they never collide
       if (window.innerWidth <= 960 && nextVal) {
-        if (key === 'left') { state.menus.right = false; state.menus.scene = false; }
-        else if (key === 'right' || key === 'scene') { state.menus.left = false; }
+        if (key === 'units') { state.menus.left = false; state.menus.right = false; state.menus.scene = false; }
+        else if (key === 'left') { state.menus.units = false; state.menus.right = false; state.menus.scene = false; }
+        else if (key === 'right' || key === 'scene') { state.menus.units = false; state.menus.left = false; }
       }
       syncMenuVisibility();
     }
@@ -4440,20 +4561,21 @@ grid-template-columns: 1fr;
     function toggleAllMenus() {
       if (!state.menus.allHidden) {
         state.menus.savedBeforeHideAll = {
-          top: state.menus.top, left: state.menus.left, right: state.menus.right,
+          top: state.menus.top, units: state.menus.units, left: state.menus.left, right: state.menus.right,
           scene: state.menus.scene, bottom: state.menus.bottom
         };
         state.menus.allHidden = true;
       } else {
         state.menus.allHidden = false;
         if (state.menus.savedBeforeHideAll) Object.assign(state.menus, state.menus.savedBeforeHideAll);
-        if (!state.menus.left && !state.menus.right && !state.menus.scene && !state.menus.bottom) {
-          state.menus.top = state.menus.left = state.menus.right = state.menus.scene = state.menus.bottom = true;
+        if (!state.menus.units && !state.menus.left && !state.menus.right && !state.menus.scene && !state.menus.bottom) {
+          state.menus.top = state.menus.units = state.menus.left = state.menus.right = state.menus.scene = state.menus.bottom = true;
         }
       }
       syncMenuVisibility();
     }
 
+    visUnitsBtn?.addEventListener('click', () => toggleSingleMenu('units'));
     visLeftBtn.addEventListener('click', () => toggleSingleMenu('left'));
     visRightBtn.addEventListener('click', () => toggleSingleMenu('right'));
     visSceneBtn.addEventListener('click', () => toggleSingleMenu('scene'));
@@ -4463,6 +4585,7 @@ grid-template-columns: 1fr;
     // Universal '✕' Close Buttons on Every Panel
     document.getElementById('btn-hide-top')?.addEventListener('click', () => { state.menus.top = false; syncMenuVisibility(); });
     btnRestoreTop?.addEventListener('click', () => { state.menus.top = true; syncMenuVisibility(); });
+    document.getElementById('btn-hide-units')?.addEventListener('click', () => { state.menus.units = false; syncMenuVisibility(); });
     document.getElementById('btn-hide-left')?.addEventListener('click', () => { state.menus.left = false; syncMenuVisibility(); });
     document.getElementById('btn-hide-right')?.addEventListener('click', () => { state.menus.right = false; syncMenuVisibility(); });
     document.getElementById('btn-hide-scene')?.addEventListener('click', () => { state.menus.scene = false; syncMenuVisibility(); });
@@ -4474,7 +4597,7 @@ grid-template-columns: 1fr;
     });
 
     if (window.innerWidth <= 960) {
-      state.menus.left = false; state.menus.right = false; state.menus.scene = false;
+      state.menus.units = false; state.menus.left = false; state.menus.right = false; state.menus.scene = false;
     }
     syncMenuVisibility();
 
@@ -7076,7 +7199,7 @@ function buildSocketRigForUnit(model, spec, rig) {
   const chestFrontY = isSazabi ? 161.5 : (isGouf || isZaku ? 149.5 : 149.0);
   const chestPitchX = 0.0;
   const chestScale = isSazabi ? 1.38 : (isGouf ? 1.22 : (isZaku ? 1.24 : 1.09));
-  const dorsalBackZ = isSazabi ? -11.8 : (isGouf ? -11.8 : (isZaku ? -11.6 : -10.8));
+  const dorsalBackZ = isSazabi ? -15.8 : (isGouf ? -13.0 : (isZaku ? -12.6 : -10.8));
   const dorsalHeightY = isSazabi ? 165.0 : (isGouf ? 150.5 : (isZaku ? 149.5 : 148.0));
   const dorsalScale = isSazabi ? 1.48 : (isGouf ? 1.44 : (isZaku ? 1.40 : 1.34));
   const shoulderScale = isSazabi ? 1.52 : (isGouf ? 1.38 : (isZaku ? 1.34 : 1.26));
@@ -9691,81 +9814,39 @@ function _attachLoadedPartToActiveState(part, packModel, slotGroup, silent = fal
       if (Number.isFinite(targetFrontZ) && targetFrontZ < 0.35 && targetFrontZ > -20.0) {
         packModel.position.z += (0.65 - targetFrontZ);
       }
-      // Keep dorsal backpack rigidly intact at canonical spine socket (never detach wings/cannons/pylons!):
-      // lift overhanging center/lower rocket thruster bells (+ their attached gimbal/ring/collar sub-meshes)
-      // cleanly above the waist_ordnance belt across all suits (especially Sovereign's rear belt).
-      const dScaleY = Math.abs((socket.wrapper?.scale?.y || 1.34) * (packModel.scale?.y || 1.0));
-      const torsoOrgY = state.kinematicRig?.torso?.userData?.worldOrigin?.y || 0;
-      const anchorY = torsoOrgY + (socket.wrapper?.position?.y || 148.0);
-      const uid = state.activeUnitId;
-      const minClearWorldY = uid === 'enemy_sazabi' ? 147.2 : (uid === 'enemy_gouf' ? 138.0 : (uid === 'enemy_zaku' ? 138.8 : (uid === 'rival_frame' ? 122.0 : 126.8)));
-      const liftedBells = [];
+      // Keep dorsal backpack and its lower rocket thruster bells 100% intact at canonical full-length CAD coordinates
+      // (NEVER shove thruster bells upward into the backpack chassis/vent; rearward clearance is handled by dorsalBackZ!).
+      // Trim overly long protruding gold funnel tips on llm_dorsal_funnel_containers by 50% along their exact tube axis:
       packMeshes.forEach(m => {
         const nm = (m.name || '').toLowerCase();
-        if (nm.includes('dovetail') || !m.geometry?.boundingBox) return;
-        const isNozzleBell = (nm.includes('bell') || nm.includes('nozzle') || nm.includes('vernier') || nm.includes('thruster')) &&
-          !nm.includes('tank') && !nm.includes('fuel') && !nm.includes('propellant') && !nm.includes('binder') &&
-          !nm.includes('wing') && !nm.includes('fin') && !nm.includes('core') && !nm.includes('hub') &&
-          !nm.includes('housing') && !nm.includes('chassis') && !nm.includes('pod') && !nm.includes('pack') &&
-          !nm.includes('gimbal') && !nm.includes('ring') && !nm.includes('collar') && !nm.includes('socket') &&
-          !nm.includes('shroud') && !nm.includes('manifold') && !nm.includes('vent');
-        if (!isNozzleBell) return;
+        if (!nm.includes('psycommu_funnels_gold') || !m.geometry?.attributes?.position) return;
+        if (m.geometry.userData?._funnelTipTrimmed50) return;
+        m.geometry = m.geometry.clone();
+        const posAttr = m.geometry.attributes.position;
+        if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
         const bb = m.geometry.boundingBox;
-        const cx = (bb.min.x + bb.max.x) * 0.5 + (m.position?.x || 0);
-        const cy = (bb.min.y + bb.max.y) * 0.5 + (m.position?.y || 0);
-        const cz = (bb.min.z + bb.max.z) * 0.5 + (m.position?.z || 0);
-        // Only lift center/inner lower thruster bells sitting over the rear waist-belt corridor
-        // (preserve outboard booster-binder bells like Type-S Space main_vector_bell under outer wings)
-        if (Math.abs(cx) > 18.0) return;
-        const curWorldBotY = anchorY + (bb.min.y + (m.position?.y || 0)) * dScaleY;
-        if (curWorldBotY < minClearWorldY) {
-          const rawLiftY = (minClearWorldY - curWorldBotY) / Math.max(0.5, dScaleY);
-          const maxTopAllow = Math.max(0, 2.5 - (bb.max.y + (m.position?.y || 0)));
-          const liftY = Math.min(8.5, rawLiftY, maxTopAllow);
-          if (liftY > 0.05) {
-            m.position.y += liftY;
-            m.userData.initialPosition = m.position.clone();
-            liftedBells.push({ cx, cy, cz, liftY });
+        const sgn = ((bb.min.x + bb.max.x) * 0.5) >= 0 ? 1.0 : -1.0;
+        // Exact unit cylinder axis of the 3 gold funnel tubes in llm_dorsal_funnel_containers.glb
+        const aLen = Math.hypot(0.382, 0.909, 0.167);
+        const ax = (sgn * 0.382) / aLen;
+        const ay = 0.909 / aLen;
+        const az = 0.167 / aLen;
+        const cx = sgn * 34.03, cy = 24.74, cz = -14.73;
+        const bayCutProj = -2.27; // exact dark funnel bay lip along tube axis
+        for (let i = 0; i < posAttr.count; i++) {
+          const vx = posAttr.getX(i), vy = posAttr.getY(i), vz = posAttr.getZ(i);
+          const p = (vx - cx) * ax + (vy - cy) * ay + (vz - cz) * az;
+          if (p > bayCutProj) {
+            const delta = (p - bayCutProj) * 0.5;
+            posAttr.setXYZ(i, vx - delta * ax, vy - delta * ay, vz - delta * az);
           }
         }
+        posAttr.needsUpdate = true;
+        m.geometry.computeVertexNormals();
+        m.geometry.computeBoundingBox();
+        m.geometry.computeBoundingSphere();
+        m.geometry.userData = { ...(m.geometry.userData || {}), _funnelTipTrimmed50: true };
       });
-      // Co-lift companion gimbal/socket/ring/collar/shroud hardware attached to each lifted bell so zero rings detach
-      if (liftedBells.length > 0) {
-        packMeshes.forEach(m => {
-          const nm = (m.name || '').toLowerCase();
-          if (nm.includes('dovetail') || !m.geometry?.boundingBox) return;
-          const isBellHardware = (nm.includes('gimbal') || nm.includes('ring') || nm.includes('collar') || nm.includes('socket') || nm.includes('shroud') || nm.includes('manifold')) &&
-            !nm.includes('core') && !nm.includes('chassis') && !nm.includes('fuselage') && !nm.includes('tank') &&
-            !nm.includes('spine') && !nm.includes('wing') && !nm.includes('fin') && !nm.includes('binder') &&
-            !nm.includes('rotodome') && !nm.includes('dish') && !nm.includes('trunnion') && !nm.includes('yoke') &&
-            !nm.includes('axle') && !nm.includes('root') && !nm.includes('elbow') && !nm.includes('tip') &&
-            !nm.includes('hinge') && !nm.includes('clamp') && !nm.includes('barrel') && !nm.includes('muzzle') &&
-            !nm.includes('cannon') && !nm.includes('optic') && !nm.includes('beacon');
-          if (!isBellHardware) return;
-          const bb = m.geometry.boundingBox;
-          const cx = (bb.min.x + bb.max.x) * 0.5 + (m.position?.x || 0);
-          const cy = (bb.min.y + bb.max.y) * 0.5 + (m.position?.y || 0);
-          const cz = (bb.min.z + bb.max.z) * 0.5 + (m.position?.z || 0);
-          let best = null;
-          let bestD2 = Infinity;
-          for (const b of liftedBells) {
-            const dx = cx - b.cx;
-            const dy = cy - b.cy;
-            const dz = cz - b.cz;
-            if (Math.abs(dx) < 6.5 && Math.abs(dy) < 12.5 && Math.abs(dz) < 10.5) {
-              const d2 = dx * dx + dy * dy + dz * dz;
-              if (d2 < bestD2) {
-                bestD2 = d2;
-                best = b;
-              }
-            }
-          }
-          if (best) {
-            m.position.y += best.liftY;
-            m.userData.initialPosition = m.position.clone();
-          }
-        });
-      }
     }
     // Exact Right-Fist Grip Auto-Centering & Kinetic Lance Tonfa-Grip Hardware (aux_weapon):
     // Locks pistol grips, saber hilts, polearms & tonfa handles dead-center inside closed manipulator fingers!
@@ -13272,7 +13353,7 @@ function applyExplodedDisplacement(factor) {
         _syncMixerUi();
       };
 
-      // Sync Battle Cinema Bar BGM/Track buttons & Mixer Popover with battleAudio UI state
+      // Sync Battle Cinema Bar BGM/Track buttons & Volume Mixer with battleAudio UI state (consistent with Hangar/Office/Constellation)
       const origUpdateUi = battleAudio._updateUi.bind(battleAudio);
       battleAudio._updateUi = function () {
         origUpdateUi();
@@ -13280,13 +13361,13 @@ function applyExplodedDisplacement(factor) {
         const btn = document.getElementById('btn-battle-bgm');
         if (btn) {
           btn.classList.toggle('active', this.isPlaying);
-          btn.textContent = this.isPlaying ? '🔊 BGM ON' : '🔇 BGM OFF';
+          btn.textContent = this.isPlaying ? '🔊 BGM' : '🔇 BGM';
         }
         const trBtn = document.getElementById('btn-battle-track');
         if (trBtn && tr) {
           trBtn.classList.toggle('active', this.isPlaying);
-          trBtn.textContent = `🎶 ${tr.shortName}`;
-          trBtn.title = `Switch Music (${this.trackIndex + 1}/${this.tracks.length}: ${tr.name})`;
+          trBtn.textContent = `🎵 ${tr.shortName}`;
+          trBtn.title = `Switch Mecha Battle Track (Current: ${tr.name})`;
         }
         _syncMixerUi();
       };
@@ -13577,7 +13658,7 @@ function applyExplodedDisplacement(factor) {
       // 4. DORSAL BACKPACK / STRIKER PACK (HP-00) — 5 Distinct Active Archetypes
       // =======================================================================
       if (sg === 'dorsal_pack') {
-        const hasSalvoName = /(missile|rocket|salvo|barrage|bombard|launcher|tube|pod)/.test(nmTxt);
+        const hasSalvoName = /(missile|rocket|salvo|barrage|bombard|launcher|tube|pod|container)/.test(txt);
         const hasFunnelName = /(funnel|bit|dragoon|halo|psycho|fin)/.test(nmTxt);
         const hasArtilleryName = /(artillery|cannon|rail|hyper|twin_beam|mega|bazooka|buster)/.test(txt);
         if (hasFunnelName) {
@@ -13588,10 +13669,10 @@ function applyExplodedDisplacement(factor) {
             slotGroup: sg,
             roleBadge: hasSalvoName ? 'FUNNEL & SALVO ROCKET PACK' : 'PSYCHO-BIT FUNNEL PACK',
             hudTag: hasSalvoName ? 'BITS + ROCKETS' : 'ORBIT BITS',
-            pros: hasSalvoName ? ['4-6 Autonomous Bits', '8-Missile Salvo Bay'] : ['+10% Firepower', '4-6 Autonomous Flanking Bits'],
+            pros: hasSalvoName ? ['4-6 Autonomous Bits', '6-Tube Rocket Salvo'] : ['+10% Firepower', '4-6 Autonomous Flanking Bits'],
             cons: ['-5% Evade', '-3% Speed'],
             effect: hasSalvoName
-              ? 'Deploys autonomous flanking funnels AND fires 8-missile curving dorsal rocket barrages.'
+              ? 'Launches 6 homing rockets directly from the twin gold funnel tubes AND deploys autonomous flanking bits.'
               : 'Launches autonomous remote funnels that orbit targets & bypass frontal shields from 360 deg.',
             flags: { hasDorsalFunnels: true, hasDorsalMissiles: hasSalvoName },
             stats
@@ -16384,17 +16465,50 @@ function _getZoneMountPos(c, zoneKey, sideSign, outVec, tubeIdx = 0, totalTubes 
           _tipInvMat.copy(cont.matrixWorld).invert();
           _tipLocalFwd.copy(forward).transformDirection(_tipInvMat).normalize();
           const tubeRx = /(tube|warhead|missile|rocket|cell|nozzle|cone|cap|bore|barrel|pod_cap|launcher_tube)/i;
+          const funnelTubeRx = /psycommu_funnels_gold/i;
           const explicitTubes = [], frontPts = [];
+          const funnelTipsPos = [], funnelTipsNeg = [];
           let maxP = -Infinity, minP = Infinity;
           cont.traverse(node => {
             if (!node.isMesh || !node.visible || !node.geometry?.attributes?.position) return;
             _tipRelMat.multiplyMatrices(_tipInvMat, node.matrixWorld);
             if (!node.geometry.boundingBox) node.geometry.computeBoundingBox();
             const bb = node.geometry.boundingBox;
-            if (bb && !bb.isEmpty() && tubeRx.test(node.name || '')) {
+            const posAttr = node.geometry.attributes.position;
+            if (funnelTubeRx.test(node.name || '') && bb && !bb.isEmpty()) {
+              // Extract the 3 exact top tips of the 3 gold launch tubes on this container pod!
+              const pts = [];
+              let maxY = -Infinity, minZ = Infinity, maxZ = -Infinity, sumX = 0;
+              for (let i = 0; i < posAttr.count; i++) {
+                _tipV.fromBufferAttribute(posAttr, i).applyMatrix4(_tipRelMat);
+                if (_tipV.y > maxY) maxY = _tipV.y;
+                sumX += _tipV.x;
+                pts.push(_tipV.x, _tipV.y, _tipV.z);
+              }
+              const topPts = [];
+              for (let j = 0; j < pts.length; j += 3) {
+                if (pts[j + 1] >= maxY - 2.0) {
+                  topPts.push(pts[j], pts[j + 1], pts[j + 2]);
+                  if (pts[j + 2] < minZ) minZ = pts[j + 2];
+                  if (pts[j + 2] > maxZ) maxZ = pts[j + 2];
+                }
+              }
+              const targetArr = (sumX / Math.max(1, posAttr.count)) >= 0 ? funnelTipsPos : funnelTipsNeg;
+              const zSpan = Math.max(0.5, maxZ - minZ);
+              for (let b = 0; b < 3; b++) {
+                const zLo = minZ + (b / 3) * zSpan - 0.05;
+                const zHi = minZ + ((b + 1) / 3) * zSpan + 0.05;
+                let bx = 0, by = 0, bz = 0, bc = 0;
+                for (let j = 0; j < topPts.length; j += 3) {
+                  if (topPts[j + 2] >= zLo && topPts[j + 2] <= zHi) {
+                    bx += topPts[j]; by += topPts[j + 1]; bz += topPts[j + 2]; bc++;
+                  }
+                }
+                if (bc > 0) targetArr.push(new THREE.Vector3(bx / bc, by / bc + 0.9, bz / bc));
+              }
+            } else if (bb && !bb.isEmpty() && tubeRx.test(node.name || '')) {
               explicitTubes.push(bb.getCenter(new THREE.Vector3()).applyMatrix4(_tipRelMat));
             }
-            const posAttr = node.geometry.attributes.position;
             const step = Math.max(1, Math.floor(posAttr.count / 320));
             for (let i = 0; i < posAttr.count; i += step) {
               _tipV.fromBufferAttribute(posAttr, i).applyMatrix4(_tipRelMat);
@@ -16404,8 +16518,12 @@ function _getZoneMountPos(c, zoneKey, sideSign, outVec, tubeIdx = 0, totalTubes 
               frontPts.push(_tipV.x, _tipV.y, _tipV.z, proj);
             }
           });
+          cont.userData._funnelTipsPos = funnelTipsPos;
+          cont.userData._funnelTipsNeg = funnelTipsNeg;
           let locals = [];
-          if (explicitTubes.length >= 2) {
+          if (funnelTipsPos.length > 0 || funnelTipsNeg.length > 0) {
+            locals = [...funnelTipsPos, ...funnelTipsNeg];
+          } else if (explicitTubes.length >= 2) {
             locals = explicitTubes.map(v => v.addScaledVector(_tipLocalFwd, 1.5));
           } else if (Number.isFinite(maxP) && frontPts.length > 0) {
             const tol = Math.max(2.0, Math.max(1.0, maxP - minP) * 0.11);
@@ -16438,6 +16556,11 @@ function _getZoneMountPos(c, zoneKey, sideSign, outVec, tubeIdx = 0, totalTubes 
           cont.userData._tubeLocals = locals;
           cont.userData._tubeGridKey = key;
           cont.userData._tubeGridValid = true;
+        }
+        const fTips = sideSign > 0 ? cont.userData._funnelTipsPos : (sideSign < 0 ? cont.userData._funnelTipsNeg : null);
+        if (fTips && fTips.length > 0) {
+          outVec.copy(fTips[Math.floor(Math.abs(tubeIdx) / 2) % fTips.length]).applyMatrix4(cont.matrixWorld);
+          if (_isAnchorNearCombatant(c, outVec)) return outVec;
         }
         const tList = cont.userData._tubeLocals;
         if (tList && tList.length > 0) {
@@ -18035,7 +18158,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
 
       // 1. Hand Weapon Special (strictly obeys equipped hand weapon: melee NEVER shoots phantom beams/bullets!)
       if (isHandMelee) {
-        if (c.mods?.hasThrowableHandRocket && !c.handRocketThrown && typeof _throwHandheldRocket === 'function') {
+        if (typeof _canThrowHandheldRocketNow === 'function' && _canThrowHandheldRocketNow(c) && typeof _throwHandheldRocket === 'function') {
           _throwHandheldRocket(c, target);
         }
         _startOverchargedMelee('HYPER SABER OVERDRIVE');
@@ -18094,13 +18217,13 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       } else {
         if (c.mods.hasShoulderMissiles) _queueItanoSalvo(c.idx, target.idx, 'shoulder_pods', 5, false);
         if (c.mods.hasDorsalFunnels) _launchOrbitFunnels(c, target.idx, 3, 'cyan');
-        else if (c.mods.hasDorsalMissiles) _queueItanoSalvo(c.idx, target.idx, 'dorsal_pack', 6, false);
+        if (c.mods.hasDorsalMissiles) _queueItanoSalvo(c.idx, target.idx, 'dorsal_pack', 6, false);
       }
       _addTrauma(0.24);
     }
 
     function _firePrimaryWeapon(c, target) {
-      if (c.mods?.hasThrowableHandRocket && !c.handRocketThrown && battleEngine.roundTime > 0.9 && typeof _throwHandheldRocket === 'function') {
+      if (typeof _canThrowHandheldRocketNow === 'function' && _canThrowHandheldRocketNow(c) && typeof _throwHandheldRocket === 'function') {
         if (_throwHandheldRocket(c, target)) { c.fireCooldown = 1.25; return; }
       }
       const muz = _getMuzzleWorldPos(c, _bV1).clone();
@@ -23646,6 +23769,15 @@ window.__mixamoCatalog = {
       if (c.alive) {
         _spawnCombatCallout(_bV4.set(c.x, c.y + 168 * (u.heightScale || 1), c.z), '↩ DEFAULT WEAPON!', 'special');
       }
+    }
+
+    function _canThrowHandheldRocketNow(c) {
+      if (!c || !c.alive || !c.mods?.hasThrowableHandRocket || c.handRocketThrown) return false;
+      const hpFrac = (c.hp || 0) / Math.max(1, c.maxHp || 1);
+      const rt = (typeof battleEngine !== 'undefined' && battleEngine?.roundTime) ? battleEngine.roundTime : 0;
+      // Use the rocket melee weapon to slash & fight first; only hurl it as a desperation rocket
+      // after own HP has dropped significantly (<= 45% after fighting >= 6s, or <= 30% critical after 3s).
+      return (hpFrac <= 0.45 && rt >= 6.0) || (hpFrac <= 0.30 && rt >= 3.0);
     }
 
     function _throwHandheldRocket(c, target) {
