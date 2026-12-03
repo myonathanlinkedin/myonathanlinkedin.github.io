@@ -6295,8 +6295,16 @@ function buildProceduralUnitPBRMaterial(node, spec) {
   if (n.includes('_secondary') || n.includes('chest_armor_secondary')) {
     return getSharedMechaMaterial({ color: pc.secondary || 0x19243a, roughness: 0.28, metalness: 0.26, useDetail: true, materialClass: 'armor_gloss' });
   }
-  if (n.includes('_primary')) {
-    return getSharedMechaMaterial({ color: pc.primary || 0xc7d1dc, roughness: 0.36, metalness: 0.10, useDetail: true, materialClass: 'armor_white' });
+  if (
+    n.includes('_primary') ||
+    n.includes('thigh_armor') || n.includes('shin_flared_calf') ||
+    n.includes('upper_arm_armor') || n.includes('head_cranium') ||
+    n.includes('head_faceplate') || n.includes('foot_instep_armor') ||
+    ((n.startsWith('skirt_front_') || n.startsWith('skirt_side_') || n.startsWith('skirt_rear_')) && !n.includes('panel') && !n.includes('vent') && !n.includes('hinge') && !n.includes('frame'))
+  ) {
+    const colHex = pc.primary || 0xc7d1dc;
+    const isLight = ((colHex >> 16) & 255) * 0.2126 + ((colHex >> 8) & 255) * 0.7152 + (colHex & 255) * 0.0722 > 140;
+    return getSharedMechaMaterial({ color: colHex, roughness: isLight ? 0.36 : 0.32, metalness: isLight ? 0.10 : 0.20, useDetail: true, materialClass: isLight ? 'armor_white' : 'armor_painted' });
   }
   if (n.includes('thruster_bell') || n.includes('vernier_bell') || n.includes('gimbal_')) {
     return getSharedMechaMaterial({ color: 0x151c26, roughness: 0.22, metalness: 0.88, useDetail: false, materialClass: 'metal_gunmetal' });
@@ -7225,6 +7233,15 @@ function buildProceduralKinematicRig(model, spec, opts = null) {
   const monoEyeTarget = opts?.monoEyeList || (state.monoEyeNodes = []);
   rig.monoEyeNodes = monoEyeTarget;
 
+  // Manifest-first detachable weapon / hold / backpack / chest-vent lookup sets.
+  // Ensures ANY pure-Python procedural unit (greatsword, halberd, bazooka, sniper, railgun, etc.)
+  // automatically parents weapons to handR/forearmL and populates native* arrays with 0 per-unit JS edits!
+  const dg = manifest?.detach_groups || null;
+  const manifestRightWepSet = new Set((dg?.native_right_weapon || []).map(s => String(s).toLowerCase()));
+  const manifestLeftHoldSet = new Set((dg?.native_left_hold || []).map(s => String(s).toLowerCase()));
+  const manifestBackpackSet = new Set((dg?.native_backpack || []).map(s => String(s).toLowerCase()));
+  const manifestChestVentSet = new Set((dg?.native_chest_vents || []).map(s => String(s).toLowerCase()));
+
   meshes.forEach(mesh => {
     const n = (mesh.name || '').toLowerCase();
     const gc = mesh.userData.rootGeomCenter || mesh.userData.geomCenter || new THREE.Vector3();
@@ -7232,10 +7249,35 @@ function buildProceduralKinematicRig(model, spec, opts = null) {
     const isLeft = (gc.x * lSign) > 1.5;
 
     let targetGroup = torso;
+    const isManifestRightWep = manifestRightWepSet.has(n);
+    const isManifestLeftHold = manifestLeftHoldSet.has(n);
+    const isManifestBackpack = manifestBackpackSet.has(n);
+    const isManifestChestVent = manifestChestVentSet.has(n);
     const isHeatHawk = n.includes('zaku_hawk') || n.includes('heat_hawk');
-    const isForearmShieldPart = n.includes('rx78_stock_shield') || n.includes('vx02_stock_shield') || n.includes('gouf_knight_shield') || n.includes('gouf_shield_') || n.includes('sazabi_shield_');
-    const isHandWeapon = !isForearmShieldPart && (n.includes('mg_') || isHeatHawk || (!n.includes('backpack') && n.includes('saber')) || n.includes('rifle'));
-    if (n.includes('manipulator_fist') || n.includes('_fist_') || n.includes('fist_') || n.includes('hand') || isHandWeapon) {
+    const isForearmShieldPart = (
+      isManifestLeftHold ||
+      n.includes('rx78_stock_shield') ||
+      n.includes('vx02_stock_shield') ||
+      n.includes('vx_stock_shield') ||
+      n.includes('gouf_knight_shield') ||
+      n.includes('gouf_shield_') ||
+      n.includes('sazabi_shield_')
+    );
+    const isHandWeapon = !isForearmShieldPart && (
+      isManifestRightWep ||
+      n.includes('mg_') ||
+      isHeatHawk ||
+      (!n.includes('backpack') && n.includes('saber')) ||
+      n.includes('rifle') ||
+      n.includes('greatsword') ||
+      n.includes('halberd') ||
+      n.includes('bazooka')
+    );
+    if (isManifestRightWep) {
+      targetGroup = handR;
+    } else if (isManifestLeftHold) {
+      targetGroup = forearmL;
+    } else if (n.includes('manipulator_fist') || n.includes('_fist_') || n.includes('fist_') || n.includes('hand') || isHandWeapon) {
       targetGroup = isRight ? handR : (isLeft ? handL : torso);
     } else if (isForearmShieldPart || n.includes('forearm') || n.includes('gauntlet') || n.includes('rg_cuff') || n.includes('wrist') || n.includes('elbow') || (n.includes('shield') && !n.includes('shoulder') && gc.y < 125.0)) {
       targetGroup = isRight ? forearmR : (isLeft ? forearmL : torso);
@@ -7281,19 +7323,43 @@ function buildProceduralKinematicRig(model, spec, opts = null) {
     if (n.includes('mono_eye_glow') || n.includes('mono_eye_bezel') || n.includes('mono_eye_ir_rim') || (n.includes('mono_eye') && !n.includes('track'))) {
       monoEyeTarget.push(mesh);
     }
-    if (n.includes('rx78_stock_saber_') || n.includes('rx78_stock_rifle_') || n.includes('vx02_stock_rifle_') || n.includes('zaku_mg_') || n.includes('gouf_saber_') || n.includes('gouf_heat_saber') || n.includes('gouf_forearm_heat_rod') || n.includes('sazabi_rifle_')) {
+    if (
+      isManifestRightWep ||
+      n.includes('rx78_stock_saber_') ||
+      n.includes('rx78_stock_rifle_') ||
+      n.includes('vx02_stock_rifle_') ||
+      n.includes('vx_stock_rifle_') ||
+      n.includes('vx_stock_greatsword_') ||
+      n.includes('vx_stock_halberd_') ||
+      n.includes('vx_stock_bazooka_') ||
+      n.includes('zaku_mg_') ||
+      n.includes('gouf_saber_') ||
+      n.includes('gouf_heat_saber') ||
+      n.includes('gouf_forearm_heat_rod') ||
+      n.includes('sazabi_rifle_')
+    ) {
       if (n.includes('heat_rod') && !n.includes('emitter')) {
         mesh.userData.isStaticHeatRodCable = true;
         mesh.visible = false;
       }
       rig.nativeRightWeaponMeshes.push(mesh);
     }
-    if (n.includes('rx78_stock_shield_') || n.includes('vx02_stock_shield_') || n.includes('zaku_hawk_') || n.includes('gouf_knight_shield') || n.includes('gouf_shield_') || n.includes('sazabi_shield_')) {
+    if (
+      isManifestLeftHold ||
+      n.includes('rx78_stock_shield_') ||
+      n.includes('vx02_stock_shield_') ||
+      n.includes('vx_stock_shield_') ||
+      n.includes('zaku_hawk_') ||
+      n.includes('gouf_knight_shield') ||
+      n.includes('gouf_shield_') ||
+      n.includes('sazabi_shield_')
+    ) {
       rig.nativeLeftHoldMeshes.push(mesh);
     }
     // Detachable stock Mobile Suit backpack (automatically hidden when equipping a custom dorsal_pack
     // so custom Striker/mission backpacks replace the stock backpack cleanly instead of double-stacking!)
     if (
+      isManifestBackpack ||
       n.includes('backpack') ||
       n.includes('hp00_dorsal_socket') ||
       n.includes('zaku_thruster_') ||
@@ -7325,9 +7391,10 @@ function buildProceduralKinematicRig(model, spec, opts = null) {
     // Vanguard-ONLY stock chest intake vents (`chest_vent_duct_r/l` & `chest_vent_louvers_r/l`):
     // automatically detached whenever custom `chest_armor` is equipped, and restored immediately on unequip!
     if (
-      !spec?.isZeonEnemy &&
-      spec?.id !== 'rival_frame' &&
-      (n.includes('chest_vent_duct') || n.includes('chest_vent_louvers'))
+      isManifestChestVent ||
+      (!spec?.isZeonEnemy &&
+        spec?.id !== 'rival_frame' &&
+        (n.includes('chest_vent_duct') || n.includes('chest_vent_louvers')))
     ) {
       rig.nativeChestVentMeshes.push(mesh);
     }
@@ -7478,11 +7545,31 @@ function classifyExplodeRole(meshName, rootX = 0) {
   const mk = (group, s, drawTrail) => ({ group, side: s, drawTrail, batchKey: `${group}_${s}` });
 
   // 1. Handheld weapons & forearm/shoulder shields FIRST (prevents zaku_hawk_head matching 'head'!)
-  if (n.includes('rx78_stock_rifle_') || n.includes('zaku_mg_') || n.includes('zaku_hawk_') || n.includes('gouf_saber_') || n.includes('gouf_heat_saber') || n.includes('sazabi_rifle_')) {
-    return mk('weapon_fwd', side, n.includes('mg_') || n.includes('haft') || n.includes('hilt') || n.includes('rifle_receiver') || n.includes('sazabi_rifle'));
+  if (
+    n.includes('rx78_stock_rifle_') ||
+    n.includes('vx02_stock_rifle_') ||
+    n.includes('vx_stock_rifle_') ||
+    n.includes('vx_stock_greatsword_') ||
+    n.includes('vx_stock_halberd_') ||
+    n.includes('vx_stock_bazooka_') ||
+    n.includes('zaku_mg_') ||
+    n.includes('zaku_hawk_') ||
+    n.includes('gouf_saber_') ||
+    n.includes('gouf_heat_saber') ||
+    n.includes('sazabi_rifle_')
+  ) {
+    return mk('weapon_fwd', side, n.includes('mg_') || n.includes('haft') || n.includes('hilt') || n.includes('rifle_receiver') || n.includes('sazabi_rifle') || n.includes('greatsword_dark') || n.includes('halberd_dark') || n.includes('bazooka_dark'));
   }
-  if (n.includes('rx78_stock_shield_') || n.includes('gouf_knight_shield') || n.includes('gouf_shield_') || n.includes('gouf_forearm_heat_rod') || n.includes('sazabi_shield_')) {
-    return mk('forearm_shield_out', side, n.includes('frame_white') || n.includes('knight_shield') || n.includes('sazabi_shield_maroon') || n.includes('links_dark'));
+  if (
+    n.includes('rx78_stock_shield_') ||
+    n.includes('vx02_stock_shield_') ||
+    n.includes('vx_stock_shield_') ||
+    n.includes('gouf_knight_shield') ||
+    n.includes('gouf_shield_') ||
+    n.includes('gouf_forearm_heat_rod') ||
+    n.includes('sazabi_shield_')
+  ) {
+    return mk('forearm_shield_out', side, n.includes('frame_white') || n.includes('frame_primary') || n.includes('knight_shield') || n.includes('sazabi_shield_maroon') || n.includes('links_dark'));
   }
   if (n.includes('zaku_shoulder_shield') || n.includes('zaku_shield_hinge')) {
     return mk('shoulder_shield_out', side, n.includes('shoulder_shield'));
