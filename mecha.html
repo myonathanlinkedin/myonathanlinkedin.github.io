@@ -7077,8 +7077,8 @@ function buildSocketRigForUnit(model, spec, rig) {
   const chestPitchX = 0.0;
   const chestScale = isSazabi ? 1.38 : (isGouf ? 1.22 : (isZaku ? 1.24 : 1.09));
   const dorsalBackZ = isSazabi ? -11.8 : (isGouf ? -11.8 : (isZaku ? -11.6 : -10.8));
-  const dorsalHeightY = isSazabi ? 163.0 : (isGouf ? 150.5 : (isZaku ? 149.5 : 148.0));
-  const dorsalScale = isSazabi ? 1.64 : (isGouf ? 1.44 : (isZaku ? 1.40 : 1.34));
+  const dorsalHeightY = isSazabi ? 165.0 : (isGouf ? 150.5 : (isZaku ? 149.5 : 148.0));
+  const dorsalScale = isSazabi ? 1.48 : (isGouf ? 1.44 : (isZaku ? 1.40 : 1.34));
   const shoulderScale = isSazabi ? 1.52 : (isGouf ? 1.38 : (isZaku ? 1.34 : 1.26));
   const weaponScale = isSazabi ? 1.34 : (isGouf ? 1.19 : (isZaku ? 1.14 : 1.07));
   const shieldScale = isSazabi ? 1.64 : (isGouf ? 1.48 : (isZaku ? 1.44 : 1.36));
@@ -9691,29 +9691,81 @@ function _attachLoadedPartToActiveState(part, packModel, slotGroup, silent = fal
       if (Number.isFinite(targetFrontZ) && targetFrontZ < 0.35 && targetFrontZ > -20.0) {
         packModel.position.z += (0.65 - targetFrontZ);
       }
-      // Keep dorsal backpack rigidly intact at canonical spine socket (never detach sub-meshes from pylons!):
-      // gently tuck ONLY overhanging bottom thruster bells slightly up (+Y <= 1.8mm) & back (-Z <= 0.8mm) inside their sockets.
+      // Keep dorsal backpack rigidly intact at canonical spine socket (never detach wings/cannons/pylons!):
+      // lift overhanging center/lower rocket thruster bells (+ their attached gimbal/ring/collar sub-meshes)
+      // cleanly above the waist_ordnance belt across all suits (especially Sovereign's rear belt).
       const dScaleY = Math.abs((socket.wrapper?.scale?.y || 1.34) * (packModel.scale?.y || 1.0));
-      const dScaleZ = Math.abs((socket.wrapper?.scale?.z || 1.34) * (packModel.scale?.z || 1.0));
-      const anchorY = socket.worldPos ? socket.worldPos[1] : 148.0;
+      const torsoOrgY = state.kinematicRig?.torso?.userData?.worldOrigin?.y || 0;
+      const anchorY = torsoOrgY + (socket.wrapper?.position?.y || 148.0);
       const uid = state.activeUnitId;
-      const minClearWorldY = uid === 'enemy_sazabi' ? 146.5 : (uid === 'enemy_gouf' ? 136.0 : (uid === 'enemy_zaku' ? 136.8 : 125.0));
+      const minClearWorldY = uid === 'enemy_sazabi' ? 147.2 : (uid === 'enemy_gouf' ? 138.0 : (uid === 'enemy_zaku' ? 138.8 : (uid === 'rival_frame' ? 122.0 : 126.8)));
+      const liftedBells = [];
       packMeshes.forEach(m => {
         const nm = (m.name || '').toLowerCase();
         if (nm.includes('dovetail') || !m.geometry?.boundingBox) return;
         const isNozzleBell = (nm.includes('bell') || nm.includes('nozzle') || nm.includes('vernier') || nm.includes('thruster')) &&
           !nm.includes('tank') && !nm.includes('fuel') && !nm.includes('propellant') && !nm.includes('binder') &&
           !nm.includes('wing') && !nm.includes('fin') && !nm.includes('core') && !nm.includes('hub') &&
-          !nm.includes('housing') && !nm.includes('chassis') && !nm.includes('pod') && !nm.includes('pack');
+          !nm.includes('housing') && !nm.includes('chassis') && !nm.includes('pod') && !nm.includes('pack') &&
+          !nm.includes('gimbal') && !nm.includes('ring') && !nm.includes('collar') && !nm.includes('socket') &&
+          !nm.includes('shroud') && !nm.includes('manifold') && !nm.includes('vent');
         if (!isNozzleBell) return;
-        const curWorldBotY = anchorY + (m.geometry.boundingBox.min.y + (m.position?.y || 0)) * dScaleY;
+        const bb = m.geometry.boundingBox;
+        const cx = (bb.min.x + bb.max.x) * 0.5 + (m.position?.x || 0);
+        const cy = (bb.min.y + bb.max.y) * 0.5 + (m.position?.y || 0);
+        const cz = (bb.min.z + bb.max.z) * 0.5 + (m.position?.z || 0);
+        // Only lift center/inner lower thruster bells sitting over the rear waist-belt corridor
+        // (preserve outboard booster-binder bells like Type-S Space main_vector_bell under outer wings)
+        if (Math.abs(cx) > 18.0) return;
+        const curWorldBotY = anchorY + (bb.min.y + (m.position?.y || 0)) * dScaleY;
         if (curWorldBotY < minClearWorldY) {
-          const liftY = Math.min(1.8, (minClearWorldY - curWorldBotY) / Math.max(0.5, dScaleY));
-          m.position.y += liftY;
-          m.position.z -= Math.min(0.8, liftY * 0.4) / Math.max(0.5, dScaleZ * 0.72);
-          m.userData.initialPosition = m.position.clone();
+          const rawLiftY = (minClearWorldY - curWorldBotY) / Math.max(0.5, dScaleY);
+          const maxTopAllow = Math.max(0, 2.5 - (bb.max.y + (m.position?.y || 0)));
+          const liftY = Math.min(8.5, rawLiftY, maxTopAllow);
+          if (liftY > 0.05) {
+            m.position.y += liftY;
+            m.userData.initialPosition = m.position.clone();
+            liftedBells.push({ cx, cy, cz, liftY });
+          }
         }
       });
+      // Co-lift companion gimbal/socket/ring/collar/shroud hardware attached to each lifted bell so zero rings detach
+      if (liftedBells.length > 0) {
+        packMeshes.forEach(m => {
+          const nm = (m.name || '').toLowerCase();
+          if (nm.includes('dovetail') || !m.geometry?.boundingBox) return;
+          const isBellHardware = (nm.includes('gimbal') || nm.includes('ring') || nm.includes('collar') || nm.includes('socket') || nm.includes('shroud') || nm.includes('manifold')) &&
+            !nm.includes('core') && !nm.includes('chassis') && !nm.includes('fuselage') && !nm.includes('tank') &&
+            !nm.includes('spine') && !nm.includes('wing') && !nm.includes('fin') && !nm.includes('binder') &&
+            !nm.includes('rotodome') && !nm.includes('dish') && !nm.includes('trunnion') && !nm.includes('yoke') &&
+            !nm.includes('axle') && !nm.includes('root') && !nm.includes('elbow') && !nm.includes('tip') &&
+            !nm.includes('hinge') && !nm.includes('clamp') && !nm.includes('barrel') && !nm.includes('muzzle') &&
+            !nm.includes('cannon') && !nm.includes('optic') && !nm.includes('beacon');
+          if (!isBellHardware) return;
+          const bb = m.geometry.boundingBox;
+          const cx = (bb.min.x + bb.max.x) * 0.5 + (m.position?.x || 0);
+          const cy = (bb.min.y + bb.max.y) * 0.5 + (m.position?.y || 0);
+          const cz = (bb.min.z + bb.max.z) * 0.5 + (m.position?.z || 0);
+          let best = null;
+          let bestD2 = Infinity;
+          for (const b of liftedBells) {
+            const dx = cx - b.cx;
+            const dy = cy - b.cy;
+            const dz = cz - b.cz;
+            if (Math.abs(dx) < 6.5 && Math.abs(dy) < 12.5 && Math.abs(dz) < 10.5) {
+              const d2 = dx * dx + dy * dy + dz * dz;
+              if (d2 < bestD2) {
+                bestD2 = d2;
+                best = b;
+              }
+            }
+          }
+          if (best) {
+            m.position.y += best.liftY;
+            m.userData.initialPosition = m.position.clone();
+          }
+        });
+      }
     }
     // Exact Right-Fist Grip Auto-Centering & Kinetic Lance Tonfa-Grip Hardware (aux_weapon):
     // Locks pistol grips, saber hilts, polearms & tonfa handles dead-center inside closed manipulator fingers!
