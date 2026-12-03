@@ -10412,11 +10412,49 @@ function _attachLoadedPartToActiveState(part, packModel, slotGroup, silent = fal
           addWorldAngledHinge(bridgeR, ancR, rSign * 35.5, 155.0, tpZ, fx, fy - 0.8, fz, 'r');
         }
       } else if (state.activeUnitId === 'vanguard_rx' || state.activeUnitId === 'gundam_rx78' || UNIT_REGISTRY[state.activeUnitId]?.baseFamily === 'vanguard_rx') {
-        // Vanguard family (VX-01 & pure Vanguard derivatives): mount shoulder pods & wing mantles LATERALLY on outer shoulder walls!
+        // Universal Auto-Surface Adapter Snapper for Vanguard family (VX-01 + ALL pure Vanguard derivatives):
+        // Live-probes the actual solid outer shoulder pauldron wall in rest-pose world space (ignoring thin outward
+        // wingtips/flanges) so modular L-brackets & mechanical hinge arms bolt 100% flush with ZERO floating air gap!
         const shCal = UNIT_REGISTRY[state.activeUnitId]?.rigManifest?.socket_calibration?.shoulder_pods;
         const shS = shCal?.scale ? (shCal.scale / 1.26) : 1.0;
-        const domeOutX = shCal?.shoulderDome ? (shCal.shoulderDome.tpX + shCal.shoulderDome.rX) : 45.8;
-        const minInX = Math.max(39.5 * shS, (shCal?.minInnerAbsX || 30.0) + 10.0);
+        const probeSolidShoulderWall = (sgn, targetY, fallbackOutX) => {
+          const xs = [];
+          const ys = [];
+          const vTmp = new THREE.Vector3();
+          const partsList = state.chassisParts || [];
+          const scanPass = (primaryOnly) => {
+            xs.length = 0; ys.length = 0;
+            for (const mesh of partsList) {
+              if (!mesh || !mesh.isMesh || !mesh.visible || !mesh.geometry?.attributes?.position) continue;
+              const nl = (mesh.name || '').toLowerCase();
+              if (!/(shoulder_pauldron|shoulder_armor|pauldron)/.test(nl)) continue;
+              if (primaryOnly && !nl.includes('primary') && !nl.includes('shoulder_armor')) continue;
+              const gc = mesh.userData.rootGeomCenter || mesh.userData.geomCenter;
+              if (gc && (gc.x * sgn) <= 1.0) continue;
+              const pos = mesh.geometry.attributes.position;
+              const step = Math.max(1, Math.floor(pos.count / 240));
+              for (let i = 0; i < pos.count; i += step) {
+                vTmp.fromBufferAttribute(pos, i);
+                if ((vTmp.x * sgn) < 24.0 * shS) continue;
+                if (Math.abs(vTmp.z) > 9.5 * shS) continue;
+                if (Math.abs(vTmp.y - targetY) > 7.5 * shS) continue;
+                xs.push(Math.abs(vTmp.x));
+                ys.push(vTmp.y);
+              }
+            }
+          };
+          scanPass(true);
+          if (xs.length < 12) scanPass(false);
+          if (xs.length >= 8) {
+            xs.sort((a, b) => a - b);
+            ys.sort((a, b) => a - b);
+            const wallX = xs[Math.min(xs.length - 1, Math.floor(xs.length * 0.80))];
+            const midY = ys[Math.floor(ys.length * 0.52)];
+            return { wallX, midY };
+          }
+          return { wallX: fallbackOutX, midY: targetY };
+        };
+        const fallbackWallX = shCal?.solidWallX || (shCal?.shoulderDome ? Math.min(44.5 * shS, shCal.shoulderDome.tpX + shCal.shoulderDome.rX - 3.5 * shS) : 43.2 * shS);
         for (const [grp, bGrp, anc, m, sgn, sfx] of [
           [rightGrp, bridgeR, ancR, mR, rSign, 'r'],
           [leftGrp, bridgeL, ancL, mL, lSign, 'l'],
@@ -10426,15 +10464,21 @@ function _attachLoadedPartToActiveState(part, packModel, slotGroup, silent = fal
           const rollDeg = isWM ? (sgn * (m.isHanging ? 46.0 : 42.0)) : 0.0;
           const lpX = sgn * m.hubInnerAbsX;
           const lpY = isWM ? (m.pMinY + (m.isHanging ? 14.5 : 9.0)) : (0.5 * (m.pMinY + m.pMaxY));
-          const tpX = sgn * Math.max(isWM ? 44.0 * shS : 43.2 * shS, domeOutX - 1.5);
-          const tpY = shCal?.shoulderDome ? (shCal.shoulderDome.tpY + (isWM ? 1.0 : 2.5)) : (isWM ? 154.5 : 156.5);
+          const baseTpY = shCal?.shoulderDome ? (shCal.shoulderDome.tpY + (isWM ? 0.5 : 1.5)) : (isWM ? 154.5 : 156.0);
+          const probed = probeSolidShoulderWall(sgn, baseTpY, fallbackWallX);
+          const solidWallX = probed.wallX;
+          const tpY = probed.midY + (isWM ? 0.5 : 1.0);
+          const tpX = sgn * (solidWallX + (isWM ? 0.8 : -0.6));
           const tpZ = isWM ? 1.5 : 0.0;
+          const minInX = Math.max(33.5 * shS, solidWallX - 4.0 * shS);
           const [fx, fy, fz] = applyMekarTransform(
             grp, anc, m, sgn, rollDeg, lpX, lpY, -0.6,
             tpX, tpY, tpZ, null, 0,
             0, minInX
           );
-          addWorldAngledHinge(bGrp, anc, sgn * (domeOutX - 6.5), tpY, tpZ, fx, fy + (isWM ? -0.5 : 0.0), fz, sfx);
+          // Bolt the steel hinge bridge deep INSIDE the solid shoulder armor core (solidWallX - 10.5mm) -> ZERO floating!
+          const rootAnchorX = sgn * Math.max(28.0 * shS, solidWallX - 10.5 * shS);
+          addWorldAngledHinge(bGrp, anc, rootAnchorX, tpY - 0.6, tpZ, fx, fy + (isWM ? -0.5 : 0.0), fz, sfx);
         }
       }
       socket.bilateralRightContainer.add(bridgeR);
@@ -16167,7 +16211,20 @@ function _createJetPlumeAssembly(colRgb, seedBase = 1.0) {
     grp.visible = false;
     return grp;
   };
-  return { left: buildNozzle(), right: buildNozzle(), outerMat, coreMat, throatMat };
+  const nozzles = [buildNozzle(), buildNozzle()];
+  const ensureNozzles = (count, parentGroup = null) => {
+    const target = Math.max(2, Math.min(12, count | 0));
+    while (nozzles.length < target) {
+      const g = buildNozzle();
+      nozzles.push(g);
+      if (parentGroup) parentGroup.add(g);
+    }
+    return nozzles;
+  };
+  const hideAll = () => {
+    for (let i = 0; i < nozzles.length; i++) nozzles[i].visible = false;
+  };
+  return { left: nozzles[0], right: nozzles[1], nozzles, ensureNozzles, hideAll, outerMat, coreMat, throatMat };
 }
 window.__createMechaJetPlumeAssembly = _createJetPlumeAssembly;
 
@@ -16793,6 +16850,9 @@ function _initBattleVFXPool() {
     vfxGroup.add(asm.left, asm.right);
     jetPlumes.push({
       left: asm.left, right: asm.right,
+      nozzles: asm.nozzles,
+      ensureNozzles: (n) => asm.ensureNozzles(n, vfxGroup),
+      hideAll: asm.hideAll,
       outerMat: asm.outerMat, coreMat: asm.coreMat, throatMat: asm.throatMat,
       ribbonL: makeContrailRibbon(col),
       ribbonR: makeContrailRibbon(col)
@@ -22983,7 +23043,8 @@ window.__mixamoCatalog = {
 
         const pl = battleEngine.vfx?.jetPlumes[c.idx];
         if (pl) {
-          pl.left.visible = false; pl.right.visible = false;
+          if (pl.hideAll) pl.hideAll();
+          else { pl.left.visible = false; pl.right.visible = false; }
           _updateContrailRibbon(pl.ribbonL, _bV1, false, dt);
           _updateContrailRibbon(pl.ribbonR, _bV1, false, dt);
         }
@@ -23014,7 +23075,8 @@ window.__mixamoCatalog = {
         if (u.kinematicRig) updateKinematicRigPose(u.kinematicRig, 'Sentinel', elapsed, dt);
         const pl = battleEngine.vfx?.jetPlumes[c.idx];
         if (pl) {
-          pl.left.visible = false; pl.right.visible = false;
+          if (pl.hideAll) pl.hideAll();
+          else { pl.left.visible = false; pl.right.visible = false; }
           _updateContrailRibbon(pl.ribbonL, _bV1, false, dt);
           _updateContrailRibbon(pl.ribbonR, _bV1, false, dt);
         }
@@ -23440,24 +23502,19 @@ window.__mixamoCatalog = {
       if (typeof _enforceFootGroundFloorClamp === 'function') _enforceFootGroundFloorClamp(c);
       _animate8ZoneModularHardware(c, target, dt, elapsed);
 
-      // Update AMBAC Boost Jet Plumes, Exhaust Smoke & Contrails STRICTLY from ACTUAL 3D Booster Nozzle Bells ("corong roket")!
+      // Update AMBAC Boost Jet Plumes, Exhaust Smoke & Contrails STRICTLY from ALL ACTUAL 3D Booster Nozzle Bells ("corong roket")!
       const plume = battleEngine.vfx.jetPlumes[c.idx];
       if (plume) {
         const showPlume = !battleEngine.noFlyMode && (isAirOrBoost || c.y > 14);
-        plume.left.visible = showPlume;
-        plume.right.visible = showPlume;
-        const leftNozzle = _bV4.set(0, 0, 0), rightNozzle = _bV5.set(0, 0, 0);
-        const lDirW = _nozDirL.set(0, -0.78, -0.62).normalize(), rDirW = _nozDirR.set(0, -0.78, -0.62).normalize();
-        _getExactBoosterNozzles(c, leftNozzle, rightNozzle, lDirW, rDirW);
-        const nozLCopy = leftNozzle.clone(), nozRCopy = rightNozzle.clone();
+        const nozzleList = _getAllExactBoosterNozzles(c);
+        const nCount = nozzleList.length;
+        const plumeNodes = plume.ensureNozzles ? plume.ensureNozzles(Math.max(2, nCount)) : [plume.left, plume.right];
+        const throttle = (c.aiState === 'AERIAL_SOAR' ? 1.42 : 1.05) + (c.mods.hasDorsalAero || c.mods.hasLegThrusters ? 0.28 : 0);
+        const pulseLenBase = (0.98 + throttle * 0.34) + Math.sin(elapsed * 32.0 + c.idx * 2.1) * 0.14 + Math.cos(elapsed * 51.0 + c.idx) * 0.08;
+        const pulseRadBase = (0.92 + throttle * 0.12 + Math.sin(elapsed * 42.0 + c.idx) * 0.05) * (u.heightScale || 1.0);
+        const hs = u.heightScale || 1.0;
+
         if (showPlume) {
-          plume.left.position.copy(nozLCopy);
-          plume.right.position.copy(nozRCopy);
-          const throttle = (c.aiState === 'AERIAL_SOAR' ? 1.42 : 1.05) + (c.mods.hasDorsalAero || c.mods.hasLegThrusters ? 0.28 : 0);
-          const pulseLen = (0.98 + throttle * 0.34) + Math.sin(elapsed * 32.0 + c.idx * 2.1) * 0.14 + Math.cos(elapsed * 51.0 + c.idx) * 0.08;
-          const pulseRad = (0.92 + throttle * 0.12 + Math.sin(elapsed * 42.0 + c.idx) * 0.05) * (u.heightScale || 1.0);
-          plume.left.scale.set(pulseRad, pulseLen * (u.heightScale || 1.0), pulseRad);
-          plume.right.scale.set(pulseRad, pulseLen * (u.heightScale || 1.0), pulseRad);
           if (plume.outerMat?.uniforms) {
             plume.outerMat.uniforms.uTime.value = elapsed;
             plume.outerMat.uniforms.uThrottle.value = throttle;
@@ -23470,30 +23527,46 @@ window.__mixamoCatalog = {
             plume.throatMat.uniforms.uTime.value = elapsed;
             plume.throatMat.uniforms.uThrottle.value = throttle;
           }
-          if (lDirW.lengthSq() > 0.2 && rDirW.lengthSq() > 0.2) {
-            plume.left.quaternion.setFromUnitVectors(_nozDownVec, lDirW);
-            plume.right.quaternion.setFromUnitVectors(_nozDownVec, rDirW);
-          } else {
-            const torsoPitch = (u.kinematicRig?.pelvis?.rotation?.x || 0) + (u.kinematicRig?.torso?.rotation?.x || 0);
-            plume.left.rotation.order = 'YXZ';
-            plume.right.rotation.order = 'YXZ';
-            plume.left.rotation.set(0.68 + c.bodyPitch + torsoPitch, c.yaw, c.bodyRoll);
-            plume.right.rotation.set(0.68 + c.bodyPitch + torsoPitch, c.yaw, c.bodyRoll);
+          const torsoPitch = (u.kinematicRig?.pelvis?.rotation?.x || 0) + (u.kinematicRig?.torso?.rotation?.x || 0);
+          for (let ni = 0; ni < plumeNodes.length; ni++) {
+            const pNode = plumeNodes[ni];
+            if (ni < nCount) {
+              const nz = nozzleList[ni];
+              const rs = nz.radScale || 1.0;
+              pNode.visible = true;
+              pNode.position.copy(nz.pos);
+              pNode.scale.set(pulseRadBase * rs, pulseLenBase * hs * (0.76 + 0.24 * rs), pulseRadBase * rs);
+              if (nz.dir && nz.dir.lengthSq() > 0.2) {
+                pNode.quaternion.setFromUnitVectors(_nozDownVec, nz.dir);
+              } else {
+                pNode.rotation.order = 'YXZ';
+                pNode.rotation.set(0.68 + c.bodyPitch + torsoPitch, c.yaw, c.bodyRoll);
+              }
+            } else {
+              pNode.visible = false;
+            }
           }
-          // Rocket booster exhaust smoke + incandescent micro embers strictly out of booster nozzles
+          // Rocket booster exhaust smoke + incandescent micro embers strictly out of ALL active booster nozzles
           c._boosterSmokeAcc = (c._boosterSmokeAcc || 0) + dt;
           if (c._boosterSmokeAcc >= 0.14) {
             c._boosterSmokeAcc = 0;
-            _spawnSmoke(nozLCopy, 1, 0.52, 0.25);
-            _spawnSmoke(nozRCopy, 1, 0.52, 0.25);
-            if (c.aiState === 'AERIAL_SOAR' && typeof _spawnSparks === 'function') {
-              _spawnSparks(nozLCopy, 2, _bUp, 0.45);
-              _spawnSparks(nozRCopy, 2, _bUp, 0.45);
+            const smokeStep = nCount > 4 ? 2 : 1;
+            for (let ni = 0; ni < nCount; ni += smokeStep) {
+              _spawnSmoke(nozzleList[ni].pos, 1, 0.48 * (nozzleList[ni].radScale || 1.0), 0.24);
+              if (c.aiState === 'AERIAL_SOAR' && typeof _spawnSparks === 'function' && ni < 4) {
+                _spawnSparks(nozzleList[ni].pos, 1, _bUp, 0.42);
+              }
             }
           }
+        } else {
+          if (plume.hideAll) plume.hideAll();
+          else { plume.left.visible = false; plume.right.visible = false; }
         }
-        _updateContrailRibbon(plume.ribbonL, nozLCopy, showPlume, dt);
-        _updateContrailRibbon(plume.ribbonR, nozRCopy, showPlume, dt);
+        // Anchor dual contrail ribbons cleanly on outermost left/right active nozzles
+        const ribLPos = nCount > 0 ? nozzleList[0].pos : _bV4.set(c.x, c.y + 114 * hs, c.z);
+        const ribRPos = nCount > 1 ? nozzleList[nCount - 1].pos : ribLPos;
+        _updateContrailRibbon(plume.ribbonL, ribLPos, showPlume, dt);
+        _updateContrailRibbon(plume.ribbonR, ribRPos, showPlume && nCount > 1, dt);
       }
 
       // Battle-Damaged Hull Ember Smoke & Arcing Sparks when HP drops below 55%
@@ -23549,8 +23622,8 @@ window.__mixamoCatalog = {
     }
 
     function _extractBellMouthLocal(m) {
-      if (m.userData.bellMouthLocal && m.userData.bellMouthDirLocal) {
-        return { pos: m.userData.bellMouthLocal, dir: m.userData.bellMouthDirLocal };
+      if (m.userData.bellMouthLocal && m.userData.bellMouthDirLocal && Number.isFinite(m.userData.bellMouthRadius)) {
+        return { pos: m.userData.bellMouthLocal, dir: m.userData.bellMouthDirLocal, radius: m.userData.bellMouthRadius };
       }
       const posAttr = m.geometry?.attributes?.position;
       const defaultDir = new THREE.Vector3(0, -0.78, -0.62).normalize();
@@ -23570,14 +23643,25 @@ window.__mixamoCatalog = {
         }
       }
       const center = cnt > 0 ? new THREE.Vector3(sx / cnt, sy / cnt, sz / cnt) : new THREE.Vector3();
+      let rSum = 0, rCnt = 0;
+      for (let i = 0; i < posAttr.count; i++) {
+        const x = posAttr.getX(i), y = posAttr.getY(i), z = posAttr.getZ(i);
+        const d = y * defaultDir.y + z * defaultDir.z;
+        if (d >= maxD - rimEps) {
+          rSum += Math.hypot(x - center.x, y - center.y, z - center.z);
+          rCnt++;
+        }
+      }
+      const radius = rCnt > 0 ? Math.max(1.8, Math.min(8.5, rSum / rCnt)) : 3.8;
       m.userData.bellMouthLocal = center.clone();
       m.userData.bellMouthDirLocal = defaultDir.clone();
-      return { pos: m.userData.bellMouthLocal, dir: m.userData.bellMouthDirLocal };
+      m.userData.bellMouthRadius = radius;
+      return { pos: m.userData.bellMouthLocal, dir: m.userData.bellMouthDirLocal, radius };
     }
 
-    // Extracts the EXACT Left & Right 3D booster nozzle rims ("corong roket") from mounted dorsal_pack or native backpack!
-    // Cached per dorsal child UUID for O(1) zero-stutter per-frame projection + exact L/R bilateral symmetry.
-    function _getExactBoosterNozzles(c, leftOut, rightOut, leftDirOut = null, rightDirOut = null) {
+    // Extracts ALL exact 3D booster nozzle rims ("corong roket" — 1, 2, 3, 4, 6+ nozzles dynamically!)
+    // from mounted dorsal_pack or native backpack, cached per dorsal child UUID for O(1) zero-GC per-frame projection.
+    function _getAllExactBoosterNozzles(c) {
       const u = c.unitCtx;
       if (u?.holder) u.holder.updateMatrixWorld(true);
       const dorsalCont = u.socketRig?.dorsal_pack?.payloadContainer;
@@ -23593,8 +23677,8 @@ window.__mixamoCatalog = {
         const invMat = new THREE.Matrix4().copy(anchorRoot.matrixWorld).invert();
         const relMat = new THREE.Matrix4();
         const relNrm = new THREE.Matrix3();
-        const bellRx = /(vernier|thruster|nozzle|exhaust|booster|jet|bell|cone|afterburner|uvern|cvern)/i;
-        const rejectRx = /(glow|collar|socket|gimbal|mount|tank_obsidian|tank_band|funnel_)/i;
+        const bellRx = /(thruster_bell|vernier_bell|vernier|thruster|nozzle|exhaust|booster|jet|bell|cone|afterburner|uvern|cvern)/i;
+        const rejectRx = /(glow|collar|socket|gimbal|mount|tank_obsidian|tank_band|funnel_|wing|pod|radiator|vent|core_housing|saber|hilt|cannon|rail|armor|frame|shroud|fin|cowl|blade|plate|spine|clamp|adapter)/i;
 
         let meshPool = [];
         if (hasModularDorsal) {
@@ -23607,13 +23691,24 @@ window.__mixamoCatalog = {
         }
 
         const sovBells = meshPool.filter(m => /sazabi_tank_thruster_bell_gold_/i.test(m.name || ''));
-        let scanPool = sovBells.length >= 2
-          ? sovBells
-          : meshPool.filter(m => (m.userData?.hasBellGlow || bellRx.test(m.name || '')) && !rejectRx.test(m.name || ''));
-        if (scanPool.length < 2) scanPool = meshPool.filter(m => !rejectRx.test(m.name || ''));
-        if (scanPool.length < 2) scanPool = meshPool;
+        let scanPool = [];
+        if (sovBells.length >= 2) {
+          // Include Sovereign's twin gold propellant tank bells PLUS any other genuine dorsal glow-tagged thruster bells
+          const seen = new Set(sovBells);
+          scanPool = [...sovBells];
+          for (const m of meshPool) {
+            if (!seen.has(m) && m.userData?.hasBellGlow && !rejectRx.test(m.name || '')) {
+              seen.add(m);
+              scanPool.push(m);
+            }
+          }
+        } else {
+          scanPool = meshPool.filter(m => (m.userData?.hasBellGlow || bellRx.test(m.name || '')) && !rejectRx.test(m.name || ''));
+        }
+        if (scanPool.length === 0) scanPool = meshPool.filter(m => !rejectRx.test(m.name || ''));
+        if (scanPool.length === 0) scanPool = meshPool;
 
-        const leftPts = [], rightPts = [];
+        const rawEntries = [];
         for (const m of scanPool) {
           relMat.multiplyMatrices(invMat, m.matrixWorld);
           relNrm.getNormalMatrix(relMat);
@@ -23621,70 +23716,73 @@ window.__mixamoCatalog = {
           if (!mouth) continue;
           const pt = mouth.pos.clone().applyMatrix4(relMat);
           const dir = mouth.dir.clone().applyMatrix3(relNrm).normalize();
-          const entry = { pt, dir };
-          if (pt.x >= 0) leftPts.push(entry);
-          else rightPts.push(entry);
+          const radScale = Math.max(0.54, Math.min(1.18, (mouth.radius || 3.8) / 4.2));
+          // Deduplicate split concentric inner/outer bell shells sharing the same 3D mouth (< 2.8mm apart)
+          const dup = rawEntries.find(e => e.pt.distanceTo(pt) < 2.8);
+          if (dup) {
+            if (radScale > dup.radScale) {
+              dup.pt.copy(pt);
+              dup.dir.copy(dir);
+              dup.radScale = radScale;
+            }
+            continue;
+          }
+          rawEntries.push({ pt, dir, radScale });
         }
 
-        const pickBestExhaust = (pts) => {
-          if (pts.length === 0) return null;
-          pts.sort((a, b) => (a.pt.y + a.pt.z * 0.65) - (b.pt.y + b.pt.z * 0.65));
-          return pts[0];
-        };
-
-        const lBest = pickBestExhaust(leftPts);
-        const rBest = pickBestExhaust(rightPts);
-        let lLoc = lBest ? lBest.pt.clone() : null;
-        let rLoc = rBest ? rBest.pt.clone() : null;
-        let lDirLoc = lBest ? lBest.dir.clone() : null;
-        let rDirLoc = rBest ? rBest.dir.clone() : null;
-
-        if (lLoc && rLoc && Math.abs(Math.abs(lLoc.x) - Math.abs(rLoc.x)) < 12.0 && Math.abs(lLoc.y - rLoc.y) < 12.0) {
-          const symX = 0.5 * (Math.abs(lLoc.x) + Math.abs(rLoc.x));
-          const symY = 0.5 * (lLoc.y + rLoc.y);
-          const symZ = 0.5 * (lLoc.z + rLoc.z);
-          lLoc.set(symX, symY, symZ);
-          rLoc.set(-symX, symY, symZ);
-          if (lDirLoc && rDirLoc) {
-            const symDx = 0.5 * (Math.abs(lDirLoc.x) + Math.abs(rDirLoc.x));
-            const symDy = 0.5 * (lDirLoc.y + rDirLoc.y);
-            const symDz = 0.5 * (lDirLoc.z + rDirLoc.z);
-            const sgnL = (lDirLoc.x >= 0 ? 1 : -1);
-            lDirLoc.set(sgnL * symDx, symDy, symDz).normalize();
-            rDirLoc.set(-sgnL * symDx, symDy, symDz).normalize();
-          }
-        } else {
-          if (lLoc && !rLoc) {
-            rLoc = new THREE.Vector3(-Math.abs(lLoc.x || 10), lLoc.y, lLoc.z);
-            rDirLoc = lDirLoc ? new THREE.Vector3(-lDirLoc.x, lDirLoc.y, lDirLoc.z).normalize() : null;
-          }
-          if (rLoc && !lLoc) {
-            lLoc = new THREE.Vector3(Math.abs(rLoc.x || 10), rLoc.y, rLoc.z);
-            lDirLoc = rDirLoc ? new THREE.Vector3(-rDirLoc.x, rDirLoc.y, rDirLoc.z).normalize() : null;
-          }
-        }
-        c._boosterCache = { key: cacheKey, root: anchorRoot, lLoc, rLoc, lDirLoc, rDirLoc };
+        // Sort deterministically from outermost +X (left) to outermost -X (right) so contrail ribbons bind to outer flanks
+        rawEntries.sort((a, b) => (b.pt.x - a.pt.x) || (a.pt.y - b.pt.y));
+        const capped = rawEntries.slice(0, 12);
+        c._boosterCache = { key: cacheKey, root: anchorRoot, nozzles: capped };
       }
 
       const bc = c._boosterCache;
-      if (bc && bc.root && bc.lLoc && bc.rLoc) {
-        leftOut.copy(bc.lLoc).applyMatrix4(bc.root.matrixWorld);
-        rightOut.copy(bc.rLoc).applyMatrix4(bc.root.matrixWorld);
-        if (_isAnchorNearCombatant(c, leftOut) && _isAnchorNearCombatant(c, rightOut)) {
-          _nozNrmMat.getNormalMatrix(bc.root.matrixWorld);
-          if (leftDirOut && bc.lDirLoc) leftDirOut.copy(bc.lDirLoc).applyMatrix3(_nozNrmMat).normalize();
-          if (rightDirOut && bc.rDirLoc) rightDirOut.copy(bc.rDirLoc).applyMatrix3(_nozNrmMat).normalize();
-          return;
+      const out = c._boosterWorldOut || (c._boosterWorldOut = []);
+      if (bc && bc.root && Array.isArray(bc.nozzles) && bc.nozzles.length > 0) {
+        _nozNrmMat.getNormalMatrix(bc.root.matrixWorld);
+        let validCount = 0;
+        for (let i = 0; i < bc.nozzles.length; i++) {
+          const src = bc.nozzles[i];
+          const slot = out[validCount] || (out[validCount] = { pos: new THREE.Vector3(), dir: new THREE.Vector3(), radScale: 1.0 });
+          slot.pos.copy(src.pt).applyMatrix4(bc.root.matrixWorld);
+          if (!_isAnchorNearCombatant(c, slot.pos)) continue;
+          slot.dir.copy(src.dir).applyMatrix3(_nozNrmMat).normalize();
+          slot.radScale = src.radScale;
+          validCount++;
+        }
+        if (validCount > 0) {
+          out.length = validCount;
+          return out;
         }
       }
-      // Safe fallback anchored tightly to torso rear
+
+      // Safe 2-nozzle fallback anchored tightly to torso rear
+      const hs = u.heightScale || 1.0;
       const fwd = _bV1.set(Math.sin(c.yaw), 0, Math.cos(c.yaw));
       const right = _bV2.crossVectors(_bUp, fwd).normalize();
-      const backPos = _bV3.set(c.x, c.y + 114 * u.heightScale, c.z).addScaledVector(fwd, -19 * u.heightScale);
-      leftOut.copy(backPos).addScaledVector(right, 11 * u.heightScale);
-      rightOut.copy(backPos).addScaledVector(right, -11 * u.heightScale);
-      if (leftDirOut) leftDirOut.copy(_bUp).multiplyScalar(-0.78).addScaledVector(fwd, -0.62).normalize();
-      if (rightDirOut) rightDirOut.copy(_bUp).multiplyScalar(-0.78).addScaledVector(fwd, -0.62).normalize();
+      const backPos = _bV3.set(c.x, c.y + 114 * hs, c.z).addScaledVector(fwd, -19 * hs);
+      const fbDir = _nozDirL.copy(_bUp).multiplyScalar(-0.78).addScaledVector(fwd, -0.62).normalize();
+      const s0 = out[0] || (out[0] = { pos: new THREE.Vector3(), dir: new THREE.Vector3(), radScale: 1.0 });
+      const s1 = out[1] || (out[1] = { pos: new THREE.Vector3(), dir: new THREE.Vector3(), radScale: 1.0 });
+      s0.pos.copy(backPos).addScaledVector(right, 11 * hs); s0.dir.copy(fbDir); s0.radScale = 1.0;
+      s1.pos.copy(backPos).addScaledVector(right, -11 * hs); s1.dir.copy(fbDir); s1.radScale = 1.0;
+      out.length = 2;
+      return out;
+    }
+
+    // Backward-compatible 2-endpoint wrapper returning outermost Left & Right booster nozzles.
+    function _getExactBoosterNozzles(c, leftOut, rightOut, leftDirOut = null, rightDirOut = null) {
+      const list = _getAllExactBoosterNozzles(c);
+      const first = list[0];
+      const last = list[list.length - 1] || first;
+      if (first) {
+        leftOut.copy(first.pos);
+        if (leftDirOut) leftDirOut.copy(first.dir);
+      }
+      if (last) {
+        rightOut.copy(last.pos);
+        if (rightDirOut) rightDirOut.copy(last.dir);
+      }
     }
 
     function _applyUnitSeparation(dt) {
@@ -24934,7 +25032,8 @@ window.__mixamoCatalog = {
       vfx.fireballs.forEach(f => { f.active = false; f.mesh.visible = false; });
       vfx.shockRings.forEach(r => { r.active = false; r.mesh.visible = false; });
       vfx.jetPlumes.forEach(p => {
-        p.left.visible = false; p.right.visible = false;
+        if (p.hideAll) p.hideAll();
+        else { p.left.visible = false; p.right.visible = false; }
         if (p.ribbonL) { p.ribbonL.mesh.visible = false; p.ribbonL.count = 0; p.ribbonL.mat.uniforms.uOpacity.value = 0; }
         if (p.ribbonR) { p.ribbonR.mesh.visible = false; p.ribbonR.count = 0; p.ribbonR.mat.uniforms.uOpacity.value = 0; }
       });
@@ -27568,98 +27667,88 @@ function animate() {
     updateUniversalGoufHeatRod(delta, elapsed);
   }
   // 1c. Volumetric Animated Rocket Thruster Plumes during Hangar / Lineup AMBAC (BoostJump) Stance!
-  if (typeof window.__createMechaJetPlumeAssembly === 'function' && typeof _getExactBoosterNozzles === 'function') {
+  // Dynamically fires from ALL 3D backpack rocket nozzles (1, 2, 3, 4, 6+ nozzles — never capped at 2!).
+  if (typeof window.__createMechaJetPlumeAssembly === 'function' && typeof _getAllExactBoosterNozzles === 'function') {
+    const _hangarPals = [[0.15, 0.88, 1.0], [0.98, 0.72, 0.16], [0.24, 0.74, 1.0], [1.0, 0.28, 0.52], [0.08, 0.96, 0.78], [0.68, 0.48, 1.0]];
     if (!window._hangarBoostPlumes) {
-      const pals = [[0.15, 0.88, 1.0], [0.98, 0.72, 0.16], [0.24, 0.74, 1.0], [1.0, 0.28, 0.52]];
-      window._hangarBoostPlumes = pals.map((rgb, i) => {
+      window._hangarBoostPlumes = _hangarPals.slice(0, 4).map((rgb, i) => {
         const asm = window.__createMechaJetPlumeAssembly(rgb, (i + 1) * 5.1);
         scene.add(asm.left, asm.right);
         return asm;
       });
       window._hangarBoostProxies = [];
-      window._hangarBoostVecL = new THREE.Vector3();
-      window._hangarBoostVecR = new THREE.Vector3();
-      window._hangarBoostDirL = new THREE.Vector3();
-      window._hangarBoostDirR = new THREE.Vector3();
       window._hangarBoostDown = new THREE.Vector3(0, -1, 0);
     }
+    const ensureHangarPlumeCount = (n) => {
+      while (window._hangarBoostPlumes.length < n) {
+        const i = window._hangarBoostPlumes.length;
+        const asm = window.__createMechaJetPlumeAssembly(_hangarPals[i % _hangarPals.length], (i + 1) * 5.1);
+        scene.add(asm.left, asm.right);
+        window._hangarBoostPlumes.push(asm);
+      }
+    };
+    const applyPlumesToProxy = (p, px, sc, pulse, fallbackPitch, fallbackYaw, fallbackRoll) => {
+      const nozzleList = _getAllExactBoosterNozzles(px);
+      const nCount = nozzleList.length;
+      const pNodes = p.ensureNozzles ? p.ensureNozzles(Math.max(2, nCount), scene) : [p.left, p.right];
+      for (let ni = 0; ni < pNodes.length; ni++) {
+        const node = pNodes[ni];
+        if (ni < nCount) {
+          const nz = nozzleList[ni];
+          const rs = nz.radScale || 1.0;
+          node.position.copy(nz.pos);
+          node.scale.set(0.95 * sc * rs, pulse * sc * (0.76 + 0.24 * rs), 0.95 * sc * rs);
+          if (nz.dir && nz.dir.lengthSq() > 0.2) {
+            node.quaternion.setFromUnitVectors(window._hangarBoostDown, nz.dir);
+          } else {
+            node.rotation.order = 'YXZ';
+            node.rotation.set(0.68 + fallbackPitch, fallbackYaw, fallbackRoll);
+          }
+          node.visible = true;
+        } else {
+          node.visible = false;
+        }
+      }
+      p.outerMat.uniforms.uTime.value = elapsed;
+      p.coreMat.uniforms.uTime.value = elapsed;
+      p.outerMat.uniforms.uThrottle.value = 1.25;
+      p.coreMat.uniforms.uThrottle.value = 1.25;
+      if (p.throatMat?.uniforms) {
+        p.throatMat.uniforms.uTime.value = elapsed;
+        p.throatMat.uniforms.uThrottle.value = 1.25;
+      }
+    };
     const showHangarBoost = !state.battleMode && state.activeStance === 'BoostJump' && state.explodedFactor < 0.05;
     if (!showHangarBoost) {
-      window._hangarBoostPlumes.forEach(p => { p.left.visible = false; p.right.visible = false; });
+      window._hangarBoostPlumes.forEach(p => { if (p.hideAll) p.hideAll(); else { p.left.visible = false; p.right.visible = false; } });
     } else if (state.lineupMode && Array.isArray(state.lineupUnits) && state.lineupUnits.length > 0) {
+      ensureHangarPlumeCount(state.lineupUnits.length);
       window._hangarBoostPlumes.forEach((p, i) => {
         const u = state.lineupUnits[i];
-        if (!u || !u.holder?.visible) { p.left.visible = false; p.right.visible = false; return; }
+        if (!u || !u.holder?.visible) { if (p.hideAll) p.hideAll(); else { p.left.visible = false; p.right.visible = false; } return; }
         const px = window._hangarBoostProxies[i] || (window._hangarBoostProxies[i] = { id: u.id, x: 0, y: 0, z: 0, yaw: 0, unitCtx: u });
+        px.id = u.id;
         px.unitCtx = u;
         px.x = u.holder.position.x; px.y = u.holder.position.y; px.z = u.holder.position.z;
         px.yaw = u.holder.rotation.y || 0;
-        window._hangarBoostDirL.set(0, -0.78, -0.62);
-        window._hangarBoostDirR.set(0, -0.78, -0.62);
-        _getExactBoosterNozzles(px, window._hangarBoostVecL, window._hangarBoostVecR, window._hangarBoostDirL, window._hangarBoostDirR);
-        p.left.position.copy(window._hangarBoostVecL);
-        p.right.position.copy(window._hangarBoostVecR);
         const pulse = 0.94 + Math.sin(elapsed * 28.0 + i * 1.9) * 0.11;
         const sc = (u.heightScale || 1.0);
-        p.left.scale.set(0.95 * sc, pulse * sc, 0.95 * sc);
-        p.right.scale.set(0.95 * sc, pulse * sc, 0.95 * sc);
-        if (window._hangarBoostDirL.lengthSq() > 0.2 && window._hangarBoostDirR.lengthSq() > 0.2) {
-          p.left.quaternion.setFromUnitVectors(window._hangarBoostDown, window._hangarBoostDirL);
-          p.right.quaternion.setFromUnitVectors(window._hangarBoostDown, window._hangarBoostDirR);
-        } else {
-          const pitch = (u.kinematicRig?.pelvis?.rotation?.x || 0) + (u.kinematicRig?.torso?.rotation?.x || 0);
-          p.left.rotation.order = 'YXZ';
-          p.right.rotation.order = 'YXZ';
-          p.left.rotation.set(0.68 + pitch, px.yaw, u.holder.rotation.z || 0);
-          p.right.rotation.set(0.68 + pitch, px.yaw, u.holder.rotation.z || 0);
-        }
-        p.outerMat.uniforms.uTime.value = elapsed;
-        p.coreMat.uniforms.uTime.value = elapsed;
-        p.outerMat.uniforms.uThrottle.value = 1.25;
-        p.coreMat.uniforms.uThrottle.value = 1.25;
-        if (p.throatMat?.uniforms) {
-          p.throatMat.uniforms.uTime.value = elapsed;
-          p.throatMat.uniforms.uThrottle.value = 1.25;
-        }
-        p.left.visible = true; p.right.visible = true;
+        const pitch = (u.kinematicRig?.pelvis?.rotation?.x || 0) + (u.kinematicRig?.torso?.rotation?.x || 0);
+        applyPlumesToProxy(p, px, sc, pulse, pitch, px.yaw, u.holder.rotation.z || 0);
       });
     } else if (state.chassisModel && state.kinematicRig) {
       const idxMap = { vanguard_rx: 0, enemy_zaku: 1, enemy_gouf: 2, enemy_sazabi: 3 };
       const pid = idxMap[state.activeUnitId] ?? 0;
       window._hangarBoostPlumes.forEach((p, i) => {
-        if (i !== pid) { p.left.visible = false; p.right.visible = false; return; }
+        if (i !== pid) { if (p.hideAll) p.hideAll(); else { p.left.visible = false; p.right.visible = false; } return; }
         const px = window._hangarBoostProxies[9] || (window._hangarBoostProxies[9] = { id: state.activeUnitId, x: 0, y: 0, z: 0, yaw: 0, unitCtx: null });
         px.id = state.activeUnitId;
         px.x = mechaRoot.position.x; px.y = mechaRoot.position.y; px.z = mechaRoot.position.z;
         px.yaw = mechaRoot.rotation.y || 0;
         px.unitCtx = { id: state.activeUnitId, holder: mechaRoot, heightScale: 1.0, kinematicRig: state.kinematicRig, socketRig: state.socketRig, chassisParts: state.chassisParts };
-        window._hangarBoostDirL.set(0, -0.78, -0.62);
-        window._hangarBoostDirR.set(0, -0.78, -0.62);
-        _getExactBoosterNozzles(px, window._hangarBoostVecL, window._hangarBoostVecR, window._hangarBoostDirL, window._hangarBoostDirR);
-        p.left.position.copy(window._hangarBoostVecL);
-        p.right.position.copy(window._hangarBoostVecR);
         const pulse = 0.96 + Math.sin(elapsed * 28.0) * 0.11;
-        p.left.scale.set(0.96, pulse, 0.96);
-        p.right.scale.set(0.96, pulse, 0.96);
-        if (window._hangarBoostDirL.lengthSq() > 0.2 && window._hangarBoostDirR.lengthSq() > 0.2) {
-          p.left.quaternion.setFromUnitVectors(window._hangarBoostDown, window._hangarBoostDirL);
-          p.right.quaternion.setFromUnitVectors(window._hangarBoostDown, window._hangarBoostDirR);
-        } else {
-          const pitch = (state.kinematicRig?.pelvis?.rotation?.x || 0) + (state.kinematicRig?.torso?.rotation?.x || 0);
-          p.left.rotation.order = 'YXZ';
-          p.right.rotation.order = 'YXZ';
-          p.left.rotation.set(0.68 + pitch, px.yaw, 0);
-          p.right.rotation.set(0.68 + pitch, px.yaw, 0);
-        }
-        p.outerMat.uniforms.uTime.value = elapsed;
-        p.coreMat.uniforms.uTime.value = elapsed;
-        p.outerMat.uniforms.uThrottle.value = 1.25;
-        p.coreMat.uniforms.uThrottle.value = 1.25;
-        if (p.throatMat?.uniforms) {
-          p.throatMat.uniforms.uTime.value = elapsed;
-          p.throatMat.uniforms.uThrottle.value = 1.25;
-        }
-        p.left.visible = true; p.right.visible = true;
+        const pitch = (state.kinematicRig?.pelvis?.rotation?.x || 0) + (state.kinematicRig?.torso?.rotation?.x || 0);
+        applyPlumesToProxy(p, px, 1.0, pulse, pitch, px.yaw, 0);
       });
     }
   }
