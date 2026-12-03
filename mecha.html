@@ -6279,11 +6279,11 @@ function buildProceduralUnitPBRMaterial(node, spec) {
   if (n.includes('_glass')) {
     return getSharedMechaMaterial({ color: 0xcbe8ff, roughness: 0.08, metalness: 0.10, transparent: true, opacity: 0.30, envMapIntensity: 1.38, materialClass: 'glass_optic' });
   }
-  if (n.includes('twin_eyes') || n.includes('_optic') || n.includes('sensor_front')) {
+  if (n.includes('twin_eyes') || n.includes('_optic') || n.includes('sensor_front') || n.includes('sensor_rear')) {
     const oc = pc.optic || 0x10f5c8;
-    return getSharedMechaMaterial({ color: oc, emissive: oc, emissiveIntensity: 2.3, roughness: 0.14, metalness: 0.08, useDetail: false, isEmissive: true, materialClass: 'emissive' });
+    return getSharedMechaMaterial({ color: oc, emissive: oc, emissiveIntensity: 3.1, roughness: 0.12, metalness: 0.06, useDetail: false, isEmissive: true, materialClass: 'emissive' });
   }
-  if (n.includes('sensor_rear') || n.includes('thruster_glow')) {
+  if (n.includes('thruster_glow')) {
     return getSharedMechaMaterial({ color: 0x38f8ff, emissive: 0x00e5ff, emissiveIntensity: 4.4, roughness: 0.12, metalness: 0.10, useDetail: false, isEmissive: true, materialClass: 'emissive' });
   }
   if (n.includes('_gold') || n.includes('v_fin_antenna') || n.includes('vulcan_gold') || n.includes('v_emblem')) {
