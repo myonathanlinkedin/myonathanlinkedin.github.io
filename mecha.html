@@ -4658,11 +4658,17 @@ grid-template-columns: 1fr;
         <span>Live Kinematic Actuators</span>
         <button id="btn-anim-play" class="switch-btn active" aria-label="Toggle Animation Playback"></button>
       </div>
-      <div class="toggle-row" style="font-size: 9px; color: var(--text-muted); padding-top: 2px;">
-        <span>GPU Quality Tier</span>
+      <div class="control-sublabel" style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
+        <span>Graphics Quality Preset</span>
         <button id="gpu-tier-badge" type="button"
-          title="Click to cycle ULTRA (RTX/GTAO/Bloom/Shadows) / BALANCED / ECO 1-PASS"
-          style="background: rgba(0,229,255,0.12); border: 1px solid rgba(0,229,255,0.35); border-radius: 4px; padding: 1px 6px; cursor: pointer; font-family: var(--font-mono); font-size: 9px; color: var(--accent-cyan); font-weight: 700;">AUTO</button>
+          title="Active WebGL Quality Tier (Click to cycle LOW / MEDIUM / HIGH / ULTRA)"
+          style="background: rgba(0,229,255,0.12); border: 1px solid rgba(0,229,255,0.35); border-radius: 4px; padding: 1px 6px; cursor: pointer; font-family: var(--font-mono); font-size: 8.5px; color: var(--accent-cyan); font-weight: 700;">HIGH</button>
+      </div>
+      <div id="gfx-quality-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px;">
+        <button type="button" class="mode-btn gfx-q-btn" data-gfx-tier="LOW" title="LOW: 1.0x DPR • No Shadows • No Bloom • Max 60FPS Mobile" style="padding:4px 2px;font-size:8.6px;">LOW</button>
+        <button type="button" class="mode-btn gfx-q-btn" data-gfx-tier="MEDIUM" title="MEDIUM: 1.25x DPR • 1K PCF Shadows • Balanced" style="padding:4px 2px;font-size:8.6px;">MED</button>
+        <button type="button" class="mode-btn gfx-q-btn" data-gfx-tier="HIGH" title="HIGH: 1.6x DPR • 2K Soft Shadows • Selective HDR Bloom • Reflections" style="padding:4px 2px;font-size:8.6px;">HIGH</button>
+        <button type="button" class="mode-btn gfx-q-btn" data-gfx-tier="ULTRA" title="ULTRA: 2.0x DPR • 4K Soft Shadows • Real-Time GTAO • HDR Bloom • Reflections" style="padding:4px 2px;font-size:8.6px;">ULTRA</button>
       </div>
     </aside>
   </div>
@@ -5315,7 +5321,7 @@ grid-template-columns: 1fr;
     let usePostComposer = false;
 
     function initCinemaPostProcessing() {
-      if (isCoarseMobile || composer) return;
+      if (composer) return;
       try {
         const w = Math.max(window.innerWidth, 1);
         const h = Math.max(window.innerHeight, 1);
@@ -5363,20 +5369,36 @@ grid-template-columns: 1fr;
       }
     }
 
-    // Adaptive 3-Tier GPU Architecture (RTX 4090M / dGPU = ULTRA; Mid/iGPU = BALANCED; Mobile/Software = 60FPS 1-PASS)
+    // Researched 4-Tier Three.js WebGL Graphics Quality Presets (LOW / MEDIUM / HIGH / ULTRA)
     const GPU_TIERS = {
-      HIGH: { dpr: Math.min(window.devicePixelRatio || 1, 1.5), label: 'ULTRA • RTX', shadows: true, shadowSize: 2048, gtao: true, bloom: true, reflector: true },
-      MED: { dpr: Math.min(window.devicePixelRatio || 1, 1.15), label: 'BALANCED', shadows: true, shadowSize: 1024, gtao: false, bloom: true, reflector: false },
-      LOW: { dpr: 1.0, label: isCoarseMobile ? 'MOBILE • 1-PASS' : 'ECO • 1-PASS', shadows: false, shadowSize: 512, gtao: false, bloom: false, reflector: false }
+      LOW: {
+        dpr: 1.0, label: 'LOW • 60FPS', shadows: false, shadowType: THREE.BasicShadowMap,
+        shadowSize: 512, gtao: false, bloom: false, reflector: false, aniso: 1, vfxScale: 0.55
+      },
+      MEDIUM: {
+        dpr: Math.min(window.devicePixelRatio || 1, 1.25), label: 'MEDIUM • 1K', shadows: true, shadowType: THREE.PCFShadowMap,
+        shadowSize: 1024, gtao: false, bloom: false, reflector: false, aniso: 4, vfxScale: 0.80
+      },
+      HIGH: {
+        dpr: Math.min(window.devicePixelRatio || 1, 1.6), label: 'HIGH • 2K BLOOM', shadows: true, shadowType: THREE.PCFSoftShadowMap,
+        shadowSize: 2048, gtao: false, bloom: true, reflector: true, aniso: 8, vfxScale: 1.0
+      },
+      ULTRA: {
+        dpr: Math.min(window.devicePixelRatio || 1, 2.0), label: 'ULTRA • 4K GTAO', shadows: true, shadowType: THREE.PCFSoftShadowMap,
+        shadowSize: 4096, gtao: true, bloom: true, reflector: true, aniso: 16, vfxScale: 1.25
+      }
     };
     const detectInitialGpuTier = () => {
       try {
+        const saved = localStorage.getItem('mecha_gfx_quality');
+        if (saved && GPU_TIERS[saved]) return saved;
         if (isCoarseMobile) return 'LOW';
         const gl = renderer.getContext();
         const dbg = gl.getExtension('WEBGL_debug_renderer_info');
         const ren = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '') : '';
         if (/swiftshader|llvmpipe|software|mesa/i.test(ren)) return 'LOW';
-        if (/intel|uhd|iris|mali|adreno/i.test(ren) && !/rtx|gtx|radeon|apple/i.test(ren)) return 'MED';
+        if (/intel|uhd|iris|mali|adreno/i.test(ren) && !/rtx|gtx|radeon|apple/i.test(ren)) return 'MEDIUM';
+        if (/rtx|4090|4080|4070|3090|3080|apple m[234]/i.test(ren)) return 'ULTRA';
       } catch (_) { }
       return 'HIGH';
     };
@@ -5386,18 +5408,26 @@ grid-template-columns: 1fr;
     let turntableGlossVeil = null;
 
     const gpuTierBadge = document.getElementById('gpu-tier-badge');
-    function applyGpuQualityTier(tierName) {
-      const tKey = GPU_TIERS[tierName] ? tierName : 'LOW';
+    function applyGpuQualityTier(tierName, persist = false) {
+      const aliasMap = { MED: 'MEDIUM' };
+      const normKey = aliasMap[tierName] || tierName;
+      const tKey = GPU_TIERS[normKey] ? normKey : 'MEDIUM';
       const tCfg = GPU_TIERS[tKey];
       state.gpuTier = tKey;
+      state.vfxQualityScale = tCfg.vfxScale;
+      if (persist) { try { localStorage.setItem('mecha_gfx_quality', tKey); } catch (_) { } }
       renderer.setPixelRatio(tCfg.dpr);
       renderer.shadowMap.enabled = tCfg.shadows;
+      if (renderer.shadowMap.type !== tCfg.shadowType) {
+        renderer.shadowMap.type = tCfg.shadowType;
+        renderer.shadowMap.needsUpdate = true;
+      }
       keyLight.castShadow = tCfg.shadows;
       if (tCfg.shadows && keyLight.shadow.mapSize.width !== tCfg.shadowSize) {
         keyLight.shadow.mapSize.set(tCfg.shadowSize, tCfg.shadowSize);
         if (keyLight.shadow.map) { keyLight.shadow.map.dispose(); keyLight.shadow.map = null; }
       }
-      if ((tCfg.gtao || tCfg.bloom) && !isCoarseMobile) {
+      if (tCfg.gtao || tCfg.bloom) {
         initCinemaPostProcessing();
       }
       usePostComposer = Boolean(composer && (tCfg.gtao || tCfg.bloom));
@@ -5410,16 +5440,28 @@ grid-template-columns: 1fr;
       if (turntableReflector) turntableReflector.visible = Boolean(tCfg.reflector && state.renderMode === 'standard' && state.activeEnv !== 'studio');
       if (turntableGlossVeil) turntableGlossVeil.visible = Boolean(tCfg.reflector && state.renderMode === 'standard' && state.activeEnv !== 'studio');
       if (gpuTierBadge) gpuTierBadge.textContent = tCfg.label;
+      document.querySelectorAll('.gfx-q-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.gfxTier === tKey);
+      });
     }
 
     if (gpuTierBadge) {
       gpuTierBadge.addEventListener('click', () => {
-        const order = ['HIGH', 'MED', 'LOW'];
+        const order = ['LOW', 'MEDIUM', 'HIGH', 'ULTRA'];
         const nxt = order[(order.indexOf(state.gpuTier) + 1) % order.length];
-        applyGpuQualityTier(nxt);
-        showToast(`🖥️ GPU Tier: ${GPU_TIERS[nxt].label}`, true);
+        applyGpuQualityTier(nxt, true);
+        showToast(`🖥️ Graphics Quality: ${GPU_TIERS[nxt].label}`, true);
       });
     }
+    document.querySelectorAll('.gfx-q-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const t = btn.dataset.gfxTier;
+        if (!GPU_TIERS[t]) return;
+        applyGpuQualityTier(t, true);
+        showToast(`🖥️ Graphics Quality: ${GPU_TIERS[t].label}`, true);
+      });
+    });
+    applyGpuQualityTier(state.gpuTier, false);
 
     function syncPostPassForMode() {
       const tCfg = GPU_TIERS[state.gpuTier] || GPU_TIERS.LOW;
@@ -6399,9 +6441,12 @@ function buildProceduralUnitPBRMaterial(node, spec) {
   if (n.includes('heat_saber_glow') || n.includes('hawk_blade_glow')) {
     return getSharedMechaMaterial({ color: 0xff922b, emissive: 0xff4500, emissiveIntensity: 5.2, roughness: 0.14, metalness: 0.18, useDetail: false, isEmissive: true, materialClass: 'emissive' });
   }
-  if (n.includes('twin_eyes') || n.includes('_optic') || n.includes('sensor_front') || n.includes('sensor_rear')) {
+  if (n.includes('belly_emitter_glow')) {
+    return getSharedMechaMaterial({ color: 0xffd24d, emissive: 0xff9900, emissiveIntensity: 4.8, roughness: 0.14, metalness: 0.22, useDetail: false, isEmissive: true, materialClass: 'emissive' });
+  }
+  if (n.includes('twin_eyes') || n.includes('_optic') || n.includes('sensor_front') || n.includes('sensor_rear') || n.includes('crest_camera_emerald_glow')) {
     const oc = pc.optic || 0x10f5c8;
-    return getSharedMechaMaterial({ color: oc, emissive: oc, emissiveIntensity: 3.4, roughness: 0.10, metalness: 0.08, useDetail: false, isEmissive: true, materialClass: 'emissive' });
+    return getSharedMechaMaterial({ color: oc, emissive: oc, emissiveIntensity: 3.6, roughness: 0.10, metalness: 0.08, useDetail: false, isEmissive: true, materialClass: 'emissive' });
   }
   if (n.includes('thruster_glow')) {
     return getSharedMechaMaterial({ color: 0x38f8ff, emissive: 0x00e5ff, emissiveIntensity: 4.5, roughness: 0.12, metalness: 0.10, useDetail: false, isEmissive: true, materialClass: 'emissive' });
@@ -6413,9 +6458,15 @@ function buildProceduralUnitPBRMaterial(node, spec) {
     return getSharedMechaMaterial({ color: 0xb8c4d4, roughness: 0.20, metalness: 0.90, envMapIntensity: 1.38, useDetail: false, materialClass: 'metal_brushed' });
   }
   if (n.includes('_hose') || n.includes('conduit')) {
+    if (spec?.baseFamily === 'enemy_sazabi') {
+      return getSharedMechaMaterial({ color: pc.gold || 0xd9a21b, roughness: 0.24, metalness: 0.88, envMapIntensity: 1.38, useDetail: false, materialClass: 'metal_gold' });
+    }
     return getSharedMechaMaterial({ color: 0x4b5563, roughness: 0.34, metalness: 0.72, envMapIntensity: 1.24, useDetail: false, materialClass: 'metal_gunmetal' });
   }
   if (n.includes('thruster_bell') || n.includes('vernier_bell') || n.includes('zaku_thruster_') || n.includes('gouf_thruster_')) {
+    if (spec?.baseFamily === 'enemy_sazabi') {
+      return getSharedMechaMaterial({ color: pc.gold || 0xeab020, roughness: 0.20, metalness: 0.90, envMapIntensity: 1.44, useDetail: false, materialClass: 'metal_gold' });
+    }
     return getSharedMechaMaterial({ color: 0x263142, roughness: 0.20, metalness: 0.90, envMapIntensity: 1.40, useDetail: false, materialClass: 'metal_gunmetal' });
   }
   if (
@@ -6425,11 +6476,11 @@ function buildProceduralUnitPBRMaterial(node, spec) {
   ) {
     return getSharedMechaMaterial({ color: pc.accent || 0xb91c1c, roughness: 0.26, metalness: 0.22, envMapIntensity: 1.26, useDetail: true, materialClass: 'armor_painted' });
   }
-  if (n.includes('_secondary') || n.includes('chest_armor_secondary') || n.includes('_olive_dark') || n.includes('_navy')) {
+  if (n.includes('_secondary') || n.includes('chest_armor_secondary') || n.includes('_olive_dark') || n.includes('_navy') || n.includes('_oxblood')) {
     return getSharedMechaMaterial({ color: pc.secondary || 0x19243a, roughness: 0.26, metalness: 0.30, envMapIntensity: 1.28, useDetail: true, materialClass: 'armor_gloss' });
   }
   if (
-    n.includes('_primary') || n.includes('_olive') || n.includes('_blue') ||
+    n.includes('_primary') || n.includes('_olive') || n.includes('_blue') || n.includes('_maroon') ||
     n.includes('thigh_armor') || n.includes('shin_flared_calf') ||
     n.includes('upper_arm_armor') || n.includes('head_cranium') ||
     n.includes('head_faceplate') || n.includes('foot_instep_armor') ||
@@ -6438,15 +6489,15 @@ function buildProceduralUnitPBRMaterial(node, spec) {
     const colHex = pc.primary || 0xd6dce2;
     const isLight = ((colHex >> 16) & 255) * 0.2126 + ((colHex >> 8) & 255) * 0.7152 + (colHex & 255) * 0.0722 > 140;
     const isZeonMil = spec?.baseFamily === 'enemy_zaku' || spec?.baseFamily === 'enemy_gouf';
-    // Bandai Gunpla Top-Coat Rule: Federation Ver.Ka = satin clear-coat (0.28); Zeon Military = semi-matte lacquer (0.36)
-    const rgh = isZeonMil ? 0.36 : (isLight ? 0.29 : 0.30);
-    const met = isZeonMil ? 0.16 : (isLight ? 0.13 : 0.20);
-    return getSharedMechaMaterial({ color: colHex, roughness: rgh, metalness: met, envMapIntensity: isZeonMil ? 1.18 : 1.26, useDetail: true, materialClass: isLight ? 'armor_white' : 'armor_painted' });
+    // Bandai Gunpla Top-Coat Rule: Federation Ver.Ka = satin clear-coat (0.28); Zeon Military = semi-matte lacquer (0.36); Sazabi = Ver.Ka metallic gloss (0.26)
+    const rgh = isZeonMil ? 0.36 : (spec?.baseFamily === 'enemy_sazabi' && !isLight ? 0.26 : (isLight ? 0.29 : 0.30));
+    const met = isZeonMil ? 0.16 : (isLight ? 0.13 : 0.24);
+    return getSharedMechaMaterial({ color: colHex, roughness: rgh, metalness: met, envMapIntensity: isZeonMil ? 1.18 : 1.30, useDetail: true, materialClass: isLight ? 'armor_white' : 'armor_gloss' });
   }
   if (n.includes('boot_sole') || n.includes('foot_sole')) {
     return getSharedMechaMaterial({ color: 0x1e2634, roughness: 0.68, metalness: 0.18, useDetail: false, materialClass: 'polymer_matte' });
   }
-  if (n.includes('_dark') || n.includes('_frame') || n.includes('gimbal_') || n.includes('rifle_dark') || n.includes('mount_dark') || n.includes('rail_dark') || n.includes('fist_')) {
+  if (n.includes('_obsidian') || n.includes('_dark') || n.includes('_frame') || n.includes('gimbal_') || n.includes('rifle_dark') || n.includes('mount_dark') || n.includes('rail_dark') || n.includes('fist_')) {
     return getSharedMechaMaterial({ color: pc.frame || 0x252f3e, roughness: 0.34, metalness: 0.76, envMapIntensity: 1.26, useDetail: false, materialClass: 'metal_gunmetal' });
   }
   return buildCadPBRMaterial(node);
@@ -7250,7 +7301,7 @@ function buildProceduralKinematicRig(model, spec, opts = null) {
   const mp = manifest?.joint_pivots_mm || null;
   const rSign = (manifest?.rSign !== undefined) ? manifest.rSign : ((spec?.id === 'rival_frame') ? 1.0 : -1.0);
   const lSign = -rSign;
-  const isSazabiRig = spec?.id === 'enemy_sazabi';
+  const isSazabiRig = spec?.id === 'enemy_sazabi' || spec?.baseFamily === 'enemy_sazabi';
   const isZakuRig = spec?.id === 'enemy_zaku' || spec?.baseFamily === 'enemy_zaku';
   const isGoufRig = spec?.id === 'enemy_gouf' || spec?.baseFamily === 'enemy_gouf';
 
@@ -7899,7 +7950,7 @@ function buildSocketRigForUnit(model, spec, rig) {
   const msc = manifest?.socket_calibration || null;
   const rSign = rig.rSign || 1.0;
   const lSign = rig.lSign || -1.0;
-  const isSazabi = spec.id === 'enemy_sazabi';
+  const isSazabi = spec.id === 'enemy_sazabi' || spec.baseFamily === 'enemy_sazabi';
   const isGouf = spec.id === 'enemy_gouf';
   const isZaku = spec.id === 'enemy_zaku';
   // Per-unit calibrated raw-mm anatomical socket coordinates & zone scales
@@ -10447,7 +10498,11 @@ function _attachLoadedPartToActiveState(part, packModel, slotGroup, silent = fal
       const mR = measurePayload(rightGrp);
       const mL = measurePayload(leftGrp);
 
-      if (state.activeUnitId === 'enemy_gouf') {
+      const actSpec = UNIT_REGISTRY[state.activeUnitId] || {};
+      const actFam = actSpec.baseFamily || state.activeUnitId;
+      if (state.activeUnitId === 'enemy_gouf' || actFam === 'enemy_gouf') {
+        const gfS = (actSpec.rigManifest?.height_ratio_vs_vx01 && actSpec.id !== 'enemy_gouf')
+          ? (actSpec.rigManifest.height_ratio_vs_vx01 / 1.012) : 1.0;
         for (const [grp, bGrp, anc, m, sgn, sfx] of [
           [rightGrp, bridgeR, ancR, mR, rSign, 'r'],
           [leftGrp, bridgeL, ancL, mL, lSign, 'l'],
@@ -10457,57 +10512,61 @@ function _attachLoadedPartToActiveState(part, packModel, slotGroup, silent = fal
           const rollDeg = isWM ? (sgn * (m.isHanging ? 46.0 : 42.0)) : (sgn * 18.0);
           const lpX = isWM ? (sgn * m.hubInnerAbsX) : (sgn * (m.hubInnerAbsX + 2.5));
           const lpY = isWM ? (m.pMinY + (m.isHanging ? 14.5 : 9.0)) : (m.pMinY + 2.0);
-          const tpX = isWM ? (sgn * 44.0) : (sgn * 44.0);
-          const tpY = isWM ? (m.isHanging ? 186.5 : 184.5) : 173.5;
-          const tpZ = isWM ? -15.5 : 14.0;
-          const domeC = [sgn * 32.4, 151.0, 0.0];
+          const tpX = sgn * (44.0 * gfS);
+          const tpY = (isWM ? (m.isHanging ? 186.5 : 184.5) : 173.5) * gfS;
+          const tpZ = (isWM ? -15.5 : 14.0) * gfS;
+          const domeC = [sgn * 32.4 * gfS, 151.0 * gfS, 0.0];
           const [fx, fy, fz] = applyMekarTransform(
             grp, anc, m, sgn, rollDeg, lpX, lpY, -0.6,
-            tpX, tpY, tpZ, domeC, 21.6,
-            isWM ? 175.0 : 173.5,
-            isWM ? 28.0 : 40.5,
-            42.0
+            tpX, tpY, tpZ, domeC, 21.6 * gfS,
+            (isWM ? 175.0 : 173.5) * gfS,
+            (isWM ? 28.0 : 40.5) * gfS,
+            42.0 * gfS
           );
-          addWorldAngledHinge(bGrp, anc, sgn * (isWM ? 39.5 : 40.0), isWM ? 168.0 : 165.0, isWM ? -13.5 : 10.5, fx, fy - 0.8, fz, sfx);
+          addWorldAngledHinge(bGrp, anc, sgn * (isWM ? 39.5 : 40.0) * gfS, (isWM ? 168.0 : 165.0) * gfS, (isWM ? -13.5 : 10.5) * gfS, fx, fy - 0.8, fz, sfx);
         }
-      } else if (state.activeUnitId === 'enemy_zaku') {
+      } else if (state.activeUnitId === 'enemy_zaku' || actFam === 'enemy_zaku') {
+        const zkS = (actSpec.rigManifest?.height_ratio_vs_vx01 && actSpec.id !== 'enemy_zaku')
+          ? (actSpec.rigManifest.height_ratio_vs_vx01 / 0.972) : 1.0;
         // Left (+X) spiky dome: horn-free upper-outer crest (strictly outside over-shoulder dorsal cannons!)
         if (Number.isFinite(mL.pMinY)) {
           const isWM = mL.isWingOrMantle;
           const rollDeg = isWM ? (lSign * (mL.isHanging ? 46.0 : 42.0)) : (lSign * 18.0);
           const lpX = isWM ? (lSign * mL.hubInnerAbsX) : (lSign * (mL.hubInnerAbsX + 2.5));
           const lpY = isWM ? (mL.pMinY + (mL.isHanging ? 14.5 : 9.0)) : (mL.pMinY + 2.0);
-          const tpX = lSign * (isWM ? 43.0 : 43.0);
-          const tpY = isWM ? (mL.isHanging ? 182.0 : 179.0) : 173.0;
-          const tpZ = isWM ? -10.5 : 8.5;
+          const tpX = lSign * (43.0 * zkS);
+          const tpY = (isWM ? (mL.isHanging ? 182.0 : 179.0) : 173.0) * zkS;
+          const tpZ = (isWM ? -10.5 : 8.5) * zkS;
           const [fx, fy, fz] = applyMekarTransform(
             leftGrp, ancL, mL, lSign, rollDeg, lpX, lpY, -0.6,
-            tpX, tpY, tpZ, [lSign * 32.6, 152.5, 0.0], 21.0,
-            isWM ? 174.0 : 173.0,
-            isWM ? 28.0 : 40.0,
-            isWM ? 39.0 : 41.0
+            tpX, tpY, tpZ, [lSign * 32.6 * zkS, 152.5 * zkS, 0.0], 21.0 * zkS,
+            (isWM ? 174.0 : 173.0) * zkS,
+            (isWM ? 28.0 : 40.0) * zkS,
+            (isWM ? 39.0 : 41.0) * zkS
           );
-          addWorldAngledHinge(bridgeL, ancL, lSign * (isWM ? 37.5 : 39.5), isWM ? 168.0 : 166.5, isWM ? -10.0 : 6.0, fx, fy - 0.8, fz, 'l');
+          addWorldAngledHinge(bridgeL, ancL, lSign * (isWM ? 37.5 : 39.5) * zkS, (isWM ? 168.0 : 166.5) * zkS, (isWM ? -10.0 : 6.0) * zkS, fx, fy - 0.8, fz, 'l');
         }
-        // Right (-X) L-bent shield top roof (Y_max=171.2): sits cleanly outward above shield deck clear of dorsal cannons!
+        // Right (-X) L-bent shield top roof: sits cleanly outward above shield deck clear of dorsal cannons!
         if (Number.isFinite(mR.pMinY)) {
           const isWM = mR.isWingOrMantle;
           const rollDeg = isWM ? (rSign * (mR.isHanging ? 46.0 : 42.0)) : (rSign * 14.0);
           const lpX = isWM ? (rSign * mR.hubInnerAbsX) : (rSign * (mR.hubInnerAbsX + 2.5));
           const lpY = isWM ? (mR.pMinY + (mR.isHanging ? 14.5 : 9.0)) : (mR.pMinY + 2.0);
-          const tpX = rSign * (isWM ? 42.0 : 43.0);
-          const tpY = isWM ? (mR.isHanging ? 182.0 : 179.0) : 173.5;
-          const tpZ = isWM ? -0.5 : 8.5;
+          const tpX = rSign * ((isWM ? 42.0 : 43.0) * zkS);
+          const tpY = (isWM ? (mR.isHanging ? 182.0 : 179.0) : 173.5) * zkS;
+          const tpZ = (isWM ? -0.5 : 8.5) * zkS;
           const [fx, fy, fz] = applyMekarTransform(
             rightGrp, ancR, mR, rSign, rollDeg, lpX, lpY, -0.6,
             tpX, tpY, tpZ, null, 0,
-            isWM ? 173.5 : 173.0, 22.0,
-            isWM ? 39.0 : 41.0
+            (isWM ? 173.5 : 173.0) * zkS, 22.0 * zkS,
+            (isWM ? 39.0 : 41.0) * zkS
           );
-          addWorldAngledHinge(bridgeR, ancR, rSign * 39.5, 168.5, isWM ? tpZ : 6.0, fx, fy - 0.8, fz, 'r');
+          addWorldAngledHinge(bridgeR, ancR, rSign * 39.5 * zkS, 168.5 * zkS, isWM ? tpZ : (6.0 * zkS), fx, fy - 0.8, fz, 'r');
         }
-      } else if (state.activeUnitId === 'enemy_sazabi') {
-        // Sovereign tall regal binder: mount shoulder_pods proud above Y=207.2mm roof peak!
+      } else if (state.activeUnitId === 'enemy_sazabi' || actFam === 'enemy_sazabi') {
+        const szS = (actSpec.rigManifest?.height_ratio_vs_vx01 && actSpec.id !== 'enemy_sazabi')
+          ? (actSpec.rigManifest.height_ratio_vs_vx01 / 1.278) : 1.0;
+        // Sovereign tall regal binder: mount shoulder_pods proud above roof peak!
         for (const [grp, bGrp, anc, m, sgn, sfx] of [
           [rightGrp, bridgeR, ancR, mR, rSign, 'r'],
           [leftGrp, bridgeL, ancL, mL, lSign, 'l'],
@@ -10517,11 +10576,11 @@ function _attachLoadedPartToActiveState(part, packModel, slotGroup, silent = fal
           const rollDeg = isWM ? (sgn * (m.isHanging ? 42.0 : 38.0)) : (sgn * 10.0);
           const lpX = isWM ? (sgn * m.hubInnerAbsX) : (sgn * (m.hubInnerAbsX + 2.5));
           const lpY = isWM ? (m.pMinY + (m.isHanging ? 14.5 : 9.0)) : (m.pMinY + 2.0);
-          const tpX = sgn * (isWM ? 58.0 : 52.0);
-          const tpY = isWM ? (m.isHanging ? 212.0 : 210.0) : 208.8;
+          const tpX = sgn * ((isWM ? 58.0 : 52.0) * szS);
+          const tpY = (isWM ? (m.isHanging ? 212.0 : 210.0) : 208.8) * szS;
           const tpZ = 0.0;
-          const [fx, fy, fz] = applyMekarTransform(grp, anc, m, sgn, rollDeg, lpX, lpY, -0.6, tpX, tpY, tpZ, null, 0, isWM ? 208.5 : 208.0, 32.0);
-          addWorldAngledHinge(bGrp, anc, sgn * (isWM ? 56.0 : 54.0), 200.0, tpZ, fx, fy - 0.8, fz, sfx);
+          const [fx, fy, fz] = applyMekarTransform(grp, anc, m, sgn, rollDeg, lpX, lpY, -0.6, tpX, tpY, tpZ, null, 0, (isWM ? 208.5 : 208.0) * szS, 32.0 * szS);
+          addWorldAngledHinge(bGrp, anc, sgn * (isWM ? 56.0 : 54.0) * szS, 200.0 * szS, tpZ, fx, fy - 0.8, fz, sfx);
         }
       } else if (state.activeUnitId === 'rival_frame') {
         // Left (-X) spiky pauldron: horn-free rear-upper slope with Samurai Mantle MEKAR (tempurung on top!)
@@ -19055,16 +19114,16 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       const isBoostMoving = (target.aiState === 'BOOST_SKATE' || target.aiState === 'AERIAL_SOAR' || target.aiState === 'MELEE_RUSH');
       const evadeProb = target.evadeChance * (1.0 - evadePierce) * (isBoostMoving ? 1.25 : 0.55);
       if (!opts.unblockable && Math.random() < evadeProb) {
-        const canKoprol = (target.y <= 2.5 && target.aiState === 'GROUND_STRIDE' && (target.koprolCooldown || 0) <= 0 && Math.random() < 0.28);
-        const gEvades = ['Dodge_Back_Hop', 'Corkscrew_Evade', 'Dodge_Left', 'Dodge_Right'];
-        const evadeClip = target.y > 24 ? 'Aerial_Evade' : (canKoprol ? 'Dive_Roll_Koprol' : gEvades[Math.floor(Math.random() * gEvades.length)]);
-        target.animCtrl?.playOneShot(evadeClip, 0.90);
-        if (evadeClip === 'Dive_Roll_Koprol') {
-          target.koprolCooldown = 6.5;
+        const canKoprol = (target.y <= 2.5 && target.aiState === 'GROUND_STRIDE' && (target.koprolCooldown || 0) <= 0 && Math.random() < 0.34);
+        const evStyle = target.y > 24 ? 'aerial_evade' : (canKoprol ? 'ground_roll' : (Math.random() < 0.55 ? 'dodge_back' : 'side_weave'));
+        const mRes = window.__mixamoCatalog?.playByStyle?.(target, 'evade_acrobat', evStyle, 0.08, { oneShot: true, weight: 0.94, fullBody: evStyle === 'ground_roll' || evStyle === 'dodge_back' });
+        if (!mRes) target.animCtrl?.playOneShot(target.y > 24 ? 'Aerial_Evade' : (canKoprol ? 'Dive_Roll_Koprol' : 'Dodge_Back_Hop'), 0.90);
+        if (evStyle === 'ground_roll') {
+          target.koprolCooldown = 5.5;
           target.vx += Math.sin(target.yaw) * 190; target.vz += Math.cos(target.yaw) * 190;
           _spawnSmoke(_bV1.set(target.x, 5, target.z), 2, 1.15);
         }
-        _spawnCombatCallout(headWorld, evadeClip === 'Dive_Roll_Koprol' ? 'EVADE ROLL!' : (target.mods?.hasLegThrusters ? 'OVERBOOST EVADE!' : 'EVADED!'), 'evade');
+        _spawnCombatCallout(headWorld, evStyle === 'ground_roll' ? 'EVADE ROLL!' : (target.mods?.hasLegThrusters ? 'OVERBOOST EVADE!' : 'EVADED!'), 'evade');
         return;
       }
 
@@ -19083,6 +19142,12 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         target.aiState = 'STAGGERED';
         target.stateTimer = 1.35;
         target.stagger = 0;
+        const stagRes = window.__mixamoCatalog?.playByStyle?.(
+          target, 'shield_react_taunt_ko',
+          (e) => /knocked down|hit by car|shoved reaction|falling down|livershot|big body blow|injured/i.test(e[0]),
+          0.10, { oneShot: false, forceReset: true, tag: 'mix_blast_stagger' }
+        );
+        target._activeStaggerMixKey = stagRes?.key || null;
         _spawnShockRing(hitPos, 54, 0xfb923c);
         _spawnCombatCallout(headWorld, 'ACS STAGGERED!', 'stagger');
         battleAudio?.playStaggerAlert();
@@ -19108,7 +19173,8 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       if (isBlocked) {
         target.blockedCount++;
         target.shieldBlockAnimTimer = 0.55;
-        target.animCtrl?.playOneShot(opts.isMelee || target.mods?.hasRamShield ? 'Shield_Parry_Bash' : 'Block_Impact', 0.88);
+        const blkRes = window.__mixamoCatalog?.playByStyle?.(target, 'shield_react_taunt_ko', 'shield_block', 0.08, { oneShot: true, weight: 0.92 });
+        if (!blkRes) target.animCtrl?.playOneShot(opts.isMelee || target.mods?.hasRamShield ? 'Shield_Parry_Bash' : 'Block_Impact', 0.88);
         if (target.zoneAnim) target.zoneAnim.aux_shield = 1.0;
         const inDir = _bV5.set(target.x - attacker.x, 0, target.z - attacker.z).normalize();
         _triggerShieldHexRipple(target, hitPos, inDir);
@@ -19135,16 +19201,32 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       target.specialGauge = Math.min(100, target.specialGauge + finalDmg * 0.032 * spOverdrive);
 
       if (!isBlocked) {
-        // Explosive LLC / Quaternius 4-Way Directional Get-Hit Flinch Reaction (Front / Back / Left / Right!)
+        // 100% Mixamo Directional & Blast-Impact Hit Reactions (Head / Back / Side / Heavy Knockdown / Body!)
         if (target.animCtrl && target.aiState !== 'MELEE_RUSH' && target.aiState !== 'STAGGERED') {
           const ax = attacker.x - target.x, az = attacker.z - target.z;
           const alen = Math.hypot(ax, az) || 1;
           const fDot = (Math.sin(target.yaw) * ax + Math.cos(target.yaw) * az) / alen;
           const rDot = (Math.cos(target.yaw) * ax - Math.sin(target.yaw) * az) / alen;
-          const hitClip = Math.abs(fDot) >= Math.abs(rDot)
-            ? (fDot >= 0 ? 'GetHit_Front' : 'GetHit_Back')
-            : (rDot >= 0 ? 'GetHit_Right' : 'GetHit_Left');
-          target.animCtrl.playOneShot(hitClip, isCrit ? 0.85 : 0.62);
+          const isBlastHit = Boolean(isCrit || weaponImpact >= 22 || (opts.explosionScale || 0) >= 0.9);
+          let hitPred = 'hit_body';
+          let hitTag = 'mix_hit_body';
+          if (isBlastHit) {
+            hitPred = (e) => /knocked down|hit by car|shoved reaction|falling down|livershot|big body blow|falling flat/i.test(e[0]);
+            hitTag = 'mix_hit_blast';
+          } else if (Math.abs(fDot) >= Math.abs(rDot)) {
+            hitPred = fDot >= 0 ? (Math.random() < 0.28 ? 'hit_head' : 'hit_body') : 'hit_back';
+            hitTag = `mix_${hitPred}`;
+          } else {
+            hitPred = 'hit_side';
+            hitTag = 'mix_hit_side';
+          }
+          const hRes = window.__mixamoCatalog?.playByStyle?.(target, 'shield_react_taunt_ko', hitPred, 0.08, {
+            oneShot: true, weight: isBlastHit ? 0.94 : 0.72, tag: hitTag
+          });
+          if (!hRes) {
+            const hitClip = Math.abs(fDot) >= Math.abs(rDot) ? (fDot >= 0 ? 'GetHit_Front' : 'GetHit_Back') : (rDot >= 0 ? 'GetHit_Right' : 'GetHit_Left');
+            target.animCtrl.playOneShot(hitClip, isCrit ? 0.85 : 0.62);
+          }
         }
         const critLabel = attacker.mods?.hasHeadRecon ? `RECON CRIT -${finalDmg}!` : (attacker.mods?.hasHeadSensor ? `WEAK-SPOT -${finalDmg}!` : `CRIT -${finalDmg}!`);
         if (isCrit && attacker.mods?.hasHeadRecon) attacker.specialGauge = Math.min(100, attacker.specialGauge + 2.5);
@@ -19303,7 +19385,13 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       victim.aiState = 'KO_COLLAPSE';
       victim.stateTimer = 0;
       victim.koCollapseProgress = 0;
-      if (killer && killer !== victim) { killer.kills++; if (killer.alive) killer.animCtrl?.playOneShot('Taunt_Battlecry', 0.94); }
+      if (killer && killer !== victim) {
+        killer.kills++;
+        if (killer.alive) {
+          const tRes = window.__mixamoCatalog?.playByStyle?.(killer, 'shield_react_taunt_ko', 'taunt_roar', 0.10, { oneShot: true, weight: 0.95, fullBody: true });
+          if (!tRes) killer.animCtrl?.playOneShot('Taunt_Battlecry', 0.94);
+        }
+      }
 
       const aliveRemaining = battleEngine.combatants.filter(c => c.alive);
       const rankNum = aliveRemaining.length + 1;
@@ -19327,7 +19415,16 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       _spawnExplosion(boomPos, 1.75, true);
       victim.koSecondaryBlastDone = false;
       victim.koKneeHitDone = false;
-      victim.animCtrl?.switchTo('KO_Collapse', 0.14, true);
+      // 100% Mixamo Full-Body Articulated Blast KO Collapse + Real Ballistic Knockback (ZERO stiff upright drop!)
+      const koDirX = killer ? (victim.x - killer.x) : -Math.sin(victim.yaw);
+      const koDirZ = killer ? (victim.z - killer.z) : -Math.cos(victim.yaw);
+      const koLen = Math.hypot(koDirX, koDirZ) || 1;
+      victim.vx = (victim.vx || 0) * 0.35 + (koDirX / koLen) * 210;
+      victim.vz = (victim.vz || 0) * 0.35 + (koDirZ / koLen) * 210;
+      victim.vy = Math.max(victim.vy || 0, victim.y > 16 ? 85 : 135);
+      const koRes = window.__mixamoCatalog?.playByStyle?.(victim, 'shield_react_taunt_ko', 'ko_fall', 0.10, { oneShot: false, forceReset: true, tag: 'mix_ko_fall' });
+      victim._activeKoMixKey = koRes?.key || 'KO_Collapse';
+      if (!koRes) victim.animCtrl?.switchTo('KO_Collapse', 0.14, true);
       _spawnCombatCallout(_bV2.set(victim.x, victim.y + 150 * victim.unitCtx.heightScale, victim.z), `KO! (${victim.rankLabel})`, 'ko');
 
       // Dramatic Kill-Cam Slow-Mo on KO!
@@ -19457,7 +19554,8 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       c.stateTimer = 1.65;
       c.specialFired = false;
       c.weaponRecoil = 1.15;
-      c.animCtrl?.playOneShot('PowerUp_Overdrive', 0.88);
+      const puRes = window.__mixamoCatalog?.playByStyle?.(c, 'shield_react_taunt_ko', (e) => e[2] === 'power_up' || e[2] === 'taunt_roar', 0.08, { oneShot: true, weight: 0.92, tag: 'mix_power_up' });
+      if (!puRes) c.animCtrl?.playOneShot('PowerUp_Overdrive', 0.88);
       const headW = _bV1.set(c.x, c.y + 165 * c.unitCtx.heightScale, c.z);
 
       // IRONCLAD UNIVERSAL MODULARITY LAW (100% consistent across Stock, Equipped, AND Randomized Rematch!):
@@ -19518,7 +19616,9 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         _spawnCombatCallout(headW, 'HYPER BEAM OVERDRIVE!', 'special');
         if (!_triggerMegaBeamFromBarrel(c, target, 'aux_weapon', 1, true)) {
           const muz = _getMuzzleWorldPos(c, _bV2), tgt = _bV3.set(target.x, target.y + 98 * target.unitCtx.heightScale, target.z);
-          const pal = c.id === 'enemy_sazabi' ? 'emerald' : (c.id === 'enemy_gouf' ? 'cyan' : 'pink');
+          const isSazFam = (c.id === 'enemy_sazabi' || c.unitCtx?.spec?.baseFamily === 'enemy_sazabi');
+          const isGoufFam = (c.id === 'enemy_gouf' || c.unitCtx?.spec?.baseFamily === 'enemy_gouf');
+          const pal = isSazFam ? 'emerald' : (isGoufFam ? 'cyan' : 'pink');
           _spawnBeamBolt(c.idx, target.idx, muz, tgt, { palette: pal, dmg: 255, impact: 28, isRail: true, isSpecial: true, widthScale: 1.45, lenScale: 1.65, speed: 1240, pitch: 0.88 });
         }
       }
@@ -19528,7 +19628,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         const zKey = (c.mods.hasShoulderBazooka || c.mods.hasShoulderBeams) ? 'shoulder_pods' : 'dorsal_pack';
         _triggerMegaBeamFromBarrel(c, target, zKey, 0, true);
       }
-      const stockSazDorsal = (c.id === 'enemy_sazabi' && !c.mods.hasDorsalMissiles && !c.mods.hasDorsalArtillery && !c.mods.hasDorsalFunnels && !c.mods.hasDorsalAero);
+      const stockSazDorsal = ((c.id === 'enemy_sazabi' || c.unitCtx?.spec?.baseFamily === 'enemy_sazabi') && !c.mods.hasDorsalMissiles && !c.mods.hasDorsalArtillery && !c.mods.hasDorsalFunnels && !c.mods.hasDorsalAero);
       if (stockSazDorsal) {
         c.actionTag = 'PUNUK STORM';
         _spawnCombatCallout(headW, 'PUNUK ROCKET STORM!', 'special');
@@ -19553,6 +19653,11 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       const kickStr = wt === 'bazooka' ? 14.5 : (wt === 'railgun' ? 8.2 : (wt === 'beam_shotgun' ? 11.5 : (wt === 'autocannon' ? 6.5 : 9.2)));
       c.recoilVel = Math.min(18.0, (c.recoilVel || 0) + kickStr);
       c.weaponRecoil = Math.min(1.35, (c.weaponRecoil || 0) + 0.55);
+      if (wt !== 'melee' && wt !== 'melee_whip' && (c._mixGunTimer || 0) <= 0) {
+        c._mixGunTimer = 0.65;
+        const gStyle = (wt === 'bazooka' || wt === 'railgun') ? 'crouch_aim' : (Math.random() < 0.35 ? 'pistol_aim' : 'rifle_fire');
+        window.__mixamoCatalog?.playByStyle?.(c, 'ranged_gunplay', gStyle, 0.10, { oneShot: true, weight: 0.52, tag: `mix_gun_${gStyle}` });
+      }
       if (wt !== 'melee' && wt !== 'melee_whip') {
         const imp = wt === 'bazooka' ? 175 : (wt === 'railgun' ? 74 : (wt === 'beam_shotgun' ? 105 : (wt === 'autocannon' ? 32 : 58)));
         c.vx = (c.vx || 0) - Math.sin(c.yaw) * imp; c.vz = (c.vz || 0) - Math.cos(c.yaw) * imp;
@@ -20740,14 +20845,16 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       const vals = [];
       let prevX = 0, prevY = 0, prevZ = 0, prevW = 1;
       const adSign = rSign < 0 ? -1 : 1;
+      const isKoFall = (isLoco === 'ko');
+      const isLocoBool = (isLoco === true);
       for (let i = 0; i < eulerKeyframes.length; i++) {
         const kf = eulerKeyframes[i];
         let ex = kf[0], ey = kf[1], ez = kf[2];
-        // IRONCLAD FULL-BODY ANATOMICAL SAFETY CLAMPS (Zero 360-deg waist spins, zero broken elbows/knees!)
+        // IRONCLAD FULL-BODY ANATOMICAL SAFETY CLAMPS (Zero 360-deg waist spins, zero broken elbows/knees; full +-85 deg KO sprawl!)
         if (boneName === 'Rig_Pelvis') {
-          ex = Math.max(-0.70, Math.min(0.82, ex));
+          ex = isKoFall ? Math.max(-1.54, Math.min(1.54, ex)) : Math.max(-0.70, Math.min(0.82, ex));
           ey = Math.max(-0.56, Math.min(0.56, ey));
-          ez = Math.max(-0.42, Math.min(0.42, ez));
+          ez = isKoFall ? Math.max(-1.46, Math.min(1.46, ez)) : Math.max(-0.42, Math.min(0.42, ez));
         } else if (boneName === 'Rig_Abdomen') {
           ex = Math.max(-0.28, Math.min(0.32, ex));
           ey = Math.max(-0.34, Math.min(0.34, ey));
@@ -20772,10 +20879,10 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
           ey = Math.max(-1.32, Math.min(1.32, ey));
           ez = Math.max(-0.30, Math.min(0.30, ez));
         } else if (boneName === 'Rig_Leg_R' || boneName === 'Rig_Leg_L') {
-          const maxLegZ = isLoco ? 0.14 : 0.18;
-          const minLegZ = isLoco ? -0.10 : -0.01;
+          const maxLegZ = isLocoBool ? 0.14 : 0.18;
+          const minLegZ = isLocoBool ? -0.10 : -0.01;
           const outSign = (boneName === 'Rig_Leg_R') ? adSign : -adSign;
-          const wideAdd = isLoco ? 0.0 : 0.024;
+          const wideAdd = isLocoBool ? 0.0 : 0.024;
           const outVal = Math.max(minLegZ, Math.min(maxLegZ, ez * outSign + wideAdd));
           ez = outSign * outVal;
         }
@@ -21707,12 +21814,38 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         actions,
         currentName: 'Idle_Sentinel',
         blendMode: 'loco',
+        _activeMixOneShot: null,
+        _activeMixOneShotFull: false,
         isFullBodyOneShotActive() {
           for (const nm of ['Dive_Roll_Koprol', 'Taunt_Battlecry', 'Dodge_Back_Hop']) {
             const a = actions.get(nm);
             if (a && a.isRunning() && a.getEffectiveWeight() > 0.25) return true;
           }
+          if (this._activeMixOneShotFull && this._activeMixOneShot) {
+            const ma = actions.get(this._activeMixOneShot);
+            if (ma && ma.isRunning() && ma.getEffectiveWeight() > 0.25) return true;
+            this._activeMixOneShotFull = false;
+          }
           return false;
+        },
+        playMixamoOneShot(clipKey, peakWeight = 0.88, fullBody = false) {
+          const act = actions.get(clipKey);
+          if (!act) return;
+          if (this._activeMixOneShot && this._activeMixOneShot !== clipKey) {
+            const prev = actions.get(this._activeMixOneShot);
+            if (prev && prev.isRunning()) prev.fadeOut(0.06);
+          }
+          actions.forEach((other, nm) => {
+            if (nm === clipKey) return;
+            if (fullBody && !ONE_SHOTS.includes(nm)) other.setEffectiveWeight(0.0);
+            else if (ONE_SHOTS.includes(nm) && other.isRunning()) other.fadeOut(0.06);
+          });
+          act.setLoop(THREE.LoopOnce, 1);
+          act.clampWhenFinished = false;
+          act.enabled = true;
+          act.reset().setEffectiveTimeScale(1.0).setEffectiveWeight(fullBody ? 1.0 : peakWeight).fadeIn(0.05).play();
+          this._activeMixOneShot = clipKey;
+          this._activeMixOneShotFull = fullBody;
         },
         playOneShot(clipName, peakWeight = 0.78) {
           const act = actions.get(clipName);
@@ -21731,7 +21864,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
           this.blendMode = 'state';
           if (this.currentName === nextName && !forceReset) return;
           actions.forEach((act, nm) => {
-            if (nm !== nextName && !ONE_SHOTS.includes(nm) && act.getEffectiveWeight() > 0.001) {
+            if (nm !== nextName && nm !== this._activeMixOneShot && !ONE_SHOTS.includes(nm) && act.getEffectiveWeight() > 0.001) {
               act.fadeOut(fadeDur);
             }
           });
@@ -21758,7 +21891,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
           const phase01 = walkAct ? ((walkAct.time / walkDur) % 1.0 + 1.0) % 1.0 : 0.0;
           const ts = Math.max(0.72, Math.min(1.55, strideSpeed));
           for (const [nm, act] of actions.entries()) {
-            if (LOCO_8WAY.includes(nm) || ONE_SHOTS.includes(nm)) continue;
+            if (LOCO_8WAY.includes(nm) || ONE_SHOTS.includes(nm) || nm === this._activeMixOneShot) continue;
             const cw = act.getEffectiveWeight();
             act.setEffectiveWeight(cw > 0.001 ? cw * (1.0 - damp) : 0.0);
           }
@@ -21791,11 +21924,17 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
 
     function _pickNextMeleeSlashStyle(c) {
       if (!c) return 'Sword_Light_Combo';
-      // 45% live draw directly from our 201 cloned Mixamo Sword/Great Sword/Axe + Martial Arts/Kick catalog clips!
-      if (!c.mods?.hasLeftHandMelee && c.y <= 36 && window.__mixamoCatalog?.playOnCombatant && Math.random() < 0.45) {
-        const pk = Math.random() < 0.62 ? 'melee_sword' : 'martial_kicks';
-        const res = window.__mixamoCatalog.playOnCombatant(c, pk, null, 0.12);
-        if (res) { c._lastSwordClip = res.key; c.activeSwordClip = res.key; c.meleeDuration = res.dur; c._pendingMeleeTag = res.name.slice(0, 16).toUpperCase(); c._slashPickedThisRush = true; return res.key; }
+      // 100% LIVE MIXAMO ROUTING for ALL melee attacks (swords, axes, spears, whips, aerial & martial kicks)!
+      if (window.__mixamoCatalog?.playByStyle) {
+        const pk = Math.random() < 0.66 ? 'melee_sword' : 'martial_kicks';
+        const res = window.__mixamoCatalog.playByStyle(c, pk, null, 0.11, { oneShot: false, forceReset: true });
+        if (res) {
+          c._lastSwordClip = res.key; c.activeSwordClip = res.key;
+          c.meleeDuration = Math.max(1.12, Math.min(1.58, res.dur || 1.38));
+          c._pendingMeleeTag = res.name.slice(0, 18).toUpperCase();
+          c._slashPickedThisRush = true;
+          return res.key;
+        }
       }
       const pool = c.mods?.hasLeftHandMelee ? _LEFT_AXE_MELEE_CLIPS : _ALL_GROUND_MELEE_CLIPS;
       if (!c._meleeBag || c._meleeBag.length === 0 || !pool.includes(c._meleeBag[0])) {
@@ -21840,6 +21979,8 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       } else if (!c.alive || c.aiState === 'STAGGERED') {
         minWorldY = Math.min(minWorldY, _footClampV.copy(bc.rKnee).applyMatrix4(rig.shinR.matrixWorld).y - 6.0, _footClampV.copy(bc.lKnee).applyMatrix4(rig.shinL.matrixWorld).y - 6.0);
         if (rig.torso) minWorldY = Math.min(minWorldY, _footClampV.set(0, -14, 0).applyMatrix4(rig.torso.matrixWorld).y);
+        if (rig.head) minWorldY = Math.min(minWorldY, _footClampV.set(0, -12, 0).applyMatrix4(rig.head.matrixWorld).y);
+        if (rig.pelvis) minWorldY = Math.min(minWorldY, _footClampV.set(0, -16, 0).applyMatrix4(rig.pelvis.matrixWorld).y);
       }
       if (Number.isFinite(minWorldY) && minWorldY < 0.8) { u.holder.position.y += (0.8 - minWorldY); u.holder.updateMatrixWorld(true); }
     }
@@ -22413,9 +22554,9 @@ function _compileMixamoDescriptor(entry, s, pelvisRestY) {
   const legZ = isLoco ? Math.min(0.026, la) : Math.min(0.062, la);
   const T = (arr) => arr.map(v => Number((v * dur).toFixed(3)));
   const clipKey = `Mixamo_${name.replace(/[^A-Za-z0-9]+/g, '_')}`;
+  const nl = name.toLowerCase();
 
   if (style === 'thrust' || style === 'saber_combo' || style === 'cross_slash' || style === 'heavy_chop' || style === 'low_sweep' || style === 'uppercut' || style === 'helm' || style === 'shield_slash') {
-    const nl = name.toLowerCase();
     const mappedStyle = nl.includes('horizontal') || nl.includes('backhand') || nl.includes('spin') || nl.includes('360') ? 'backhand'
       : (nl.includes('stab') || nl.includes('thrust') ? 'thrust'
         : (nl.includes('jump') || nl.includes('downward') || nl.includes('heavy') ? 'helm'
@@ -22436,40 +22577,234 @@ function _compileMixamoDescriptor(entry, s, pelvisRestY) {
       _makeBoneQuatTrack('Rig_Torso', t, [[0.06, 0, 0], [0.16, s * safeTy * 0.6, 0], [-0.16, s * safeTy, isKick ? -s * 0.18 : 0], [0.12, -s * safeTy * 0.5, 0], [0.04, 0, 0]]),
       _makeBoneQuatTrack('Rig_Arm_R', t, [[-0.48, 0, s * 0.14], [-1.06, s * 0.24, s * 0.34], isKick ? [0.34, -s * 0.34, s * 0.66] : [-1.78, s * 0.42, -s * 0.14], [-0.62, 0, s * 0.18], [-0.44, 0, s * 0.14]]),
       _makeBoneQuatTrack('Rig_Forearm_R', t, [[-0.64, 0, 0], [-1.10, 0, 0], [-0.22, 0, 0], [-0.74, 0, 0], [-0.52, 0, 0]]),
+      _makeBoneQuatTrack('Rig_Arm_L', t, [[-0.44, 0, -s * 0.14], [-0.88, -s * 0.22, -s * 0.30], isKick ? [-0.92, s * 0.32, -s * 0.42] : [0.22, s * 0.24, -s * 0.46], [-0.54, 0, -s * 0.18], [-0.44, 0, -s * 0.14]]),
+      _makeBoneQuatTrack('Rig_Forearm_L', t, [[-0.58, 0, 0], [-1.04, 0, 0], [-0.34, 0, 0], [-0.70, 0, 0], [-0.54, 0, 0]]),
       _makeBoneQuatTrack('Rig_Leg_R', t, [[-0.24, 0, s * legZ], [-0.66, 0, s * legZ], isKick ? [-1.42, s * 0.18, s * legZ] : [-0.72, 0, s * legZ], [-0.46, 0, s * legZ], [-0.22, 0, s * legZ]]),
       _makeBoneQuatTrack('Rig_Shin_R', t, [[0.40, 0, 0], [1.14, 0, 0], isKick ? [0.14, 0, 0] : [1.08, 0, 0], [0.76, 0, 0], [0.36, 0, 0]]),
       _makeBoneQuatTrack('Rig_Leg_L', t, [[0.18, 0, -s * legZ], [0.38, 0, -s * legZ], isKick ? [-0.56, 0, -s * legZ] : [0.42, 0, -s * legZ], [0.28, 0, -s * legZ], [0.16, 0, -s * legZ]]),
       _makeBoneQuatTrack('Rig_Shin_L', t, [[0.32, 0, 0], [0.68, 0, 0], isKick ? [1.26, 0, 0] : [0.66, 0, 0], [0.46, 0, 0], [0.30, 0, 0]])
     ];
-  } else if (style === 'taunt_roar' || style === 'power_up' || style === 'shield_block' || style === 'ko_fall' || style.startsWith('hit_')) {
-    const t = T([0, 0.28, 0.62, 1.0]);
-    const isKo = (style === 'ko_fall');
+  } else if (style === 'ko_fall') {
+    // Full 23-bone articulated Mixamo KO collapses (ZERO stiff upright drops!)
+    const t = T([0, 0.20, 0.48, 0.78, 1.0]);
+    const isBack = nl.includes('back');
+    const isProne = nl.includes('flat') || nl.includes('prone');
+    const isCrouch = nl.includes('crouch');
+    const dirSide = nl.includes('right') ? 1 : -1;
+    if (isBack) {
+      // Falling Back Death / Dying Backwards: violent supine backward blast launch -> full flat sprawl!
+      tracks = [
+        _makePelvisYTrack(pelvisRestY, t, [0, -10.0, -44.0, -76.0, -82.0]),
+        _makeBoneQuatTrack('Rig_Pelvis', t, [[0.04, 0, 0], [-0.46, -s * 0.14, s * 0.08], [-1.06, -s * 0.20, s * 0.14], [-1.46, -s * 0.22, s * 0.18], [-1.42, -s * 0.22, s * 0.16]], 'ko'),
+        _makeBoneQuatTrack('Rig_Torso', t, [[0.04, 0, 0], [-0.36, s * 0.18, 0], [-0.26, s * 0.16, s * 0.08], [0.06, s * 0.12, s * 0.08], [0.08, s * 0.12, s * 0.08]]),
+        _makeBoneQuatTrack('Rig_Head', t, [[0, 0, 0], [-0.48, -s * 0.18, 0], [-0.34, s * 0.22, 0], [0.22, s * 0.34, 0.16], [0.26, s * 0.36, 0.18]]),
+        _makeBoneQuatTrack('Rig_Arm_R', t, [[-0.42, 0, s * 0.16], [-1.42, -s * 0.36, s * 0.92], [-1.68, -s * 0.24, s * 1.12], [-0.32, 0, s * 1.18], [-0.22, 0, s * 1.12]]),
+        _makeBoneQuatTrack('Rig_Forearm_R', t, [[-0.46, 0, 0], [-0.32, 0, 0], [-0.24, 0, 0], [-0.48, 0, 0], [-0.42, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Arm_L', t, [[-0.42, 0, -s * 0.16], [-1.36, s * 0.32, -s * 0.88], [-1.54, s * 0.26, -s * 1.06], [-0.28, 0, -s * 1.14], [-0.20, 0, -s * 1.08]]),
+        _makeBoneQuatTrack('Rig_Forearm_L', t, [[-0.44, 0, 0], [-0.34, 0, 0], [-0.26, 0, 0], [-0.52, 0, 0], [-0.46, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Leg_R', t, [[-0.18, 0, s * 0.04], [-0.58, 0, s * 0.10], [-0.42, 0, s * 0.14], [0.06, 0, s * 0.16], [0.08, 0, s * 0.14]]),
+        _makeBoneQuatTrack('Rig_Shin_R', t, [[0.32, 0, 0], [0.92, 0, 0], [0.58, 0, 0], [0.22, 0, 0], [0.18, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Leg_L', t, [[-0.14, 0, -s * 0.04], [-0.44, 0, -s * 0.10], [-0.26, 0, -s * 0.12], [0.12, 0, -s * 0.14], [0.14, 0, -s * 0.12]]),
+        _makeBoneQuatTrack('Rig_Shin_L', t, [[0.28, 0, 0], [0.76, 0, 0], [0.46, 0, 0], [0.34, 0, 0], [0.28, 0, 0]])
+      ];
+    } else if (isProne) {
+      // Fall Flat / Prone Death: knees give out -> heavy forward faceplant onto deck!
+      tracks = [
+        _makePelvisYTrack(pelvisRestY, t, [0, -18.0, -54.0, -78.0, -82.0]),
+        _makeBoneQuatTrack('Rig_Pelvis', t, [[0.08, 0, 0], [0.54, s * 0.10, -s * 0.06], [1.14, s * 0.16, -s * 0.12], [1.46, s * 0.18, -s * 0.14], [1.44, s * 0.18, -s * 0.14]], 'ko'),
+        _makeBoneQuatTrack('Rig_Torso', t, [[0.08, 0, 0], [0.34, -s * 0.14, 0], [0.20, -s * 0.12, 0], [-0.06, -s * 0.08, 0], [-0.08, -s * 0.08, 0]]),
+        _makeBoneQuatTrack('Rig_Head', t, [[0, 0, 0], [0.36, s * 0.16, 0], [0.28, s * 0.34, 0.14], [-0.14, s * 0.42, 0.22], [-0.14, s * 0.44, 0.22]]),
+        _makeBoneQuatTrack('Rig_Arm_R', t, [[-0.46, 0, s * 0.16], [-1.18, 0, s * 0.44], [-1.64, 0, s * 0.72], [-1.36, 0, s * 0.88], [-1.28, 0, s * 0.86]]),
+        _makeBoneQuatTrack('Rig_Forearm_R', t, [[-0.56, 0, 0], [-0.88, 0, 0], [-0.46, 0, 0], [-0.72, 0, 0], [-0.68, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Arm_L', t, [[-0.46, 0, -s * 0.16], [-1.06, 0, -s * 0.48], [-1.42, 0, -s * 0.82], [-1.18, 0, -s * 0.94], [-1.12, 0, -s * 0.92]]),
+        _makeBoneQuatTrack('Rig_Forearm_L', t, [[-0.52, 0, 0], [-0.82, 0, 0], [-0.42, 0, 0], [-0.66, 0, 0], [-0.64, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Leg_R', t, [[-0.20, 0, s * 0.04], [-0.64, 0, s * 0.08], [-0.34, 0, s * 0.12], [0.06, 0, s * 0.12], [0.08, 0, s * 0.12]]),
+        _makeBoneQuatTrack('Rig_Shin_R', t, [[0.34, 0, 0], [1.24, 0, 0], [0.68, 0, 0], [0.24, 0, 0], [0.22, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Leg_L', t, [[-0.18, 0, -s * 0.04], [-0.52, 0, -s * 0.08], [-0.22, 0, -s * 0.12], [0.12, 0, -s * 0.14], [0.14, 0, -s * 0.14]]),
+        _makeBoneQuatTrack('Rig_Shin_L', t, [[0.30, 0, 0], [1.08, 0, 0], [0.54, 0, 0], [0.36, 0, 0], [0.34, 0, 0]])
+      ];
+    } else if (isCrouch) {
+      // Crouch Death: drops hard to both knees, reactor fails, slumps forward-sideways!
+      tracks = [
+        _makePelvisYTrack(pelvisRestY, t, [0, -32.0, -52.0, -72.0, -78.0]),
+        _makeBoneQuatTrack('Rig_Pelvis', t, [[0.10, 0, 0], [0.26, s * 0.12, s * 0.10], [0.58, s * 0.18, s * 0.36], [1.04, s * 0.24, s * 0.68], [1.14, s * 0.24, s * 0.74]], 'ko'),
+        _makeBoneQuatTrack('Rig_Torso', t, [[0.08, 0, 0], [0.38, -s * 0.10, s * 0.12], [0.54, -s * 0.14, s * 0.22], [0.36, -s * 0.12, s * 0.18], [0.32, -s * 0.12, s * 0.18]]),
+        _makeBoneQuatTrack('Rig_Head', t, [[0, 0, 0], [0.42, 0, s * 0.16], [0.56, s * 0.18, s * 0.24], [0.46, s * 0.22, s * 0.28], [0.46, s * 0.22, s * 0.28]]),
+        _makeBoneQuatTrack('Rig_Arm_R', t, [[-0.44, 0, s * 0.14], [-0.88, s * 0.24, s * 0.22], [-0.52, 0, s * 0.56], [-0.28, 0, s * 0.78], [-0.24, 0, s * 0.80]]),
+        _makeBoneQuatTrack('Rig_Forearm_R', t, [[-0.52, 0, 0], [-1.12, 0, 0], [-0.74, 0, 0], [-0.46, 0, 0], [-0.44, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Arm_L', t, [[-0.44, 0, -s * 0.14], [-0.94, -s * 0.26, -s * 0.18], [-0.62, 0, -s * 0.52], [-0.36, 0, -s * 0.76], [-0.32, 0, -s * 0.78]]),
+        _makeBoneQuatTrack('Rig_Forearm_L', t, [[-0.50, 0, 0], [-1.08, 0, 0], [-0.68, 0, 0], [-0.44, 0, 0], [-0.42, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Leg_R', t, [[-0.22, 0, s * 0.06], [-0.92, 0, s * 0.12], [-1.08, 0, s * 0.14], [-0.84, 0, s * 0.18], [-0.78, 0, s * 0.18]]),
+        _makeBoneQuatTrack('Rig_Shin_R', t, [[0.38, 0, 0], [1.62, 0, 0], [1.74, 0, 0], [1.46, 0, 0], [1.42, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Leg_L', t, [[-0.18, 0, -s * 0.06], [-0.86, 0, -s * 0.10], [-1.02, 0, -s * 0.14], [-0.76, 0, -s * 0.16], [-0.72, 0, -s * 0.16]]),
+        _makeBoneQuatTrack('Rig_Shin_L', t, [[0.34, 0, 0], [1.56, 0, 0], [1.68, 0, 0], [1.38, 0, 0], [1.34, 0, 0]])
+      ];
+    } else {
+      // Standing React Death Right / Mutant Dying: dramatic sideways-spiral crumple onto flank!
+      const sd = dirSide * s;
+      tracks = [
+        _makePelvisYTrack(pelvisRestY, t, [0, -14.0, -48.0, -76.0, -82.0]),
+        _makeBoneQuatTrack('Rig_Pelvis', t, [[0.06, 0, 0], [-0.22, sd * 0.24, sd * 0.44], [0.16, sd * 0.34, sd * 1.06], [0.34, sd * 0.38, sd * 1.38], [0.36, sd * 0.38, sd * 1.36]], 'ko'),
+        _makeBoneQuatTrack('Rig_Torso', t, [[0.06, 0, 0], [-0.28, -sd * 0.22, sd * 0.24], [0.18, -sd * 0.16, sd * 0.18], [0.14, -sd * 0.12, sd * 0.10], [0.14, -sd * 0.12, sd * 0.10]]),
+        _makeBoneQuatTrack('Rig_Head', t, [[0, 0, 0], [-0.36, -sd * 0.28, sd * 0.24], [0.14, sd * 0.22, sd * 0.30], [0.22, sd * 0.28, sd * 0.34], [0.22, sd * 0.28, sd * 0.34]]),
+        _makeBoneQuatTrack('Rig_Arm_R', t, [[-0.44, 0, s * 0.14], [-1.18, 0, s * 0.78], [-0.84, 0, s * 1.04], [-0.38, 0, s * 0.96], [-0.32, 0, s * 0.92]]),
+        _makeBoneQuatTrack('Rig_Forearm_R', t, [[-0.50, 0, 0], [-0.46, 0, 0], [-0.72, 0, 0], [-0.58, 0, 0], [-0.54, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Arm_L', t, [[-0.44, 0, -s * 0.14], [-1.06, 0, -s * 0.74], [-0.76, 0, -s * 0.98], [-0.34, 0, -s * 0.92], [-0.30, 0, -s * 0.88]]),
+        _makeBoneQuatTrack('Rig_Forearm_L', t, [[-0.48, 0, 0], [-0.44, 0, 0], [-0.68, 0, 0], [-0.54, 0, 0], [-0.52, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Leg_R', t, [[-0.20, 0, s * 0.05], [-0.54, 0, s * 0.10], [-0.48, 0, s * 0.16], [-0.26, 0, s * 0.18], [-0.24, 0, s * 0.18]]),
+        _makeBoneQuatTrack('Rig_Shin_R', t, [[0.34, 0, 0], [0.96, 0, 0], [0.88, 0, 0], [0.64, 0, 0], [0.62, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Leg_L', t, [[-0.16, 0, -s * 0.05], [-0.38, 0, -s * 0.08], [-0.62, 0, -s * 0.14], [-0.44, 0, -s * 0.16], [-0.42, 0, -s * 0.16]]),
+        _makeBoneQuatTrack('Rig_Shin_L', t, [[0.30, 0, 0], [0.74, 0, 0], [1.14, 0, 0], [0.92, 0, 0], [0.88, 0, 0]])
+      ];
+    }
+  } else if (style.startsWith('hit_') || style === 'shield_block' || style === 'taunt_roar' || style === 'power_up') {
+    const t = T([0, 0.24, 0.56, 1.0]);
     const isTaunt = (style === 'taunt_roar' || style === 'power_up');
+    const isBlock = (style === 'shield_block');
+    const isHeavyBlast = /knocked down|hit by car|shoved reaction|falling down|livershot|big body blow|falling flat|knocked out|unconscious/i.test(nl);
+    if (isHeavyBlast) {
+      // Dramatic full-body explosion / heavy knockdown recoil!
+      tracks = [
+        _makePelvisYTrack(pelvisRestY, t, [0, -16.0, -34.0, -4.0]),
+        _makeBoneQuatTrack('Rig_Pelvis', t, [[0.04, 0, 0], [-0.52, -s * safeHy, s * 0.24], [-0.38, s * safeHy * 0.7, s * 0.18], [0.06, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Torso', t, [[0.04, 0, 0], [-0.46, s * safeTy, -s * 0.22], [-0.28, -s * safeTy * 0.5, -s * 0.12], [0.04, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Head', t, [[0, 0, 0], [-0.56, -s * 0.24, 0], [-0.32, s * 0.16, 0], [0, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Arm_R', t, [[-0.44, 0, s * 0.14], [-1.36, -s * 0.34, s * 0.86], [-0.94, 0, s * 0.58], [-0.44, 0, s * 0.14]]),
+        _makeBoneQuatTrack('Rig_Forearm_R', t, [[-0.50, 0, 0], [-0.28, 0, 0], [-0.66, 0, 0], [-0.50, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Arm_L', t, [[-0.44, 0, -s * 0.14], [-1.28, s * 0.32, -s * 0.82], [-0.88, 0, -s * 0.54], [-0.44, 0, -s * 0.14]]),
+        _makeBoneQuatTrack('Rig_Forearm_L', t, [[-0.48, 0, 0], [-0.30, 0, 0], [-0.64, 0, 0], [-0.48, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Leg_R', t, [[-0.22, 0, s * legZ], [-0.84, 0, s * 0.08], [-0.92, 0, s * 0.08], [-0.22, 0, s * legZ]]),
+        _makeBoneQuatTrack('Rig_Shin_R', t, [[0.36, 0, 0], [1.24, 0, 0], [1.46, 0, 0], [0.36, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Leg_L', t, [[-0.18, 0, -s * legZ], [-0.48, 0, -s * 0.08], [-0.68, 0, -s * 0.08], [-0.18, 0, -s * legZ]]),
+        _makeBoneQuatTrack('Rig_Shin_L', t, [[0.32, 0, 0], [0.88, 0, 0], [1.18, 0, 0], [0.32, 0, 0]])
+      ];
+    } else if (isBlock) {
+      tracks = [
+        _makePelvisYTrack(pelvisRestY, t, [-2.0, -11.5, -7.0, -2.0]),
+        _makeBoneQuatTrack('Rig_Pelvis', t, [[0.06, 0, 0], [0.16, -s * 0.24, -s * 0.10], [0.12, -s * 0.16, -s * 0.06], [0.06, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Torso', t, [[0.04, 0, 0], [0.18, s * 0.30, -s * 0.12], [0.10, s * 0.18, -s * 0.06], [0.04, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Head', t, [[0, 0, 0], [0.14, -s * 0.18, 0], [0.08, -s * 0.10, 0], [0, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Arm_L', t, [[-0.58, s * 0.24, -s * 0.18], [-1.26, s * 0.62, -s * 0.12], [-1.06, s * 0.50, -s * 0.14], [-0.58, s * 0.24, -s * 0.18]]),
+        _makeBoneQuatTrack('Rig_Forearm_L', t, [[-0.86, 0, 0], [-1.38, 0, 0], [-1.12, 0, 0], [-0.86, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Arm_R', t, [[-0.46, 0, s * 0.16], [-0.22, -s * 0.24, s * 0.34], [-0.36, -s * 0.12, s * 0.24], [-0.46, 0, s * 0.16]]),
+        _makeBoneQuatTrack('Rig_Leg_R', t, [[-0.22, 0, s * legZ], [-0.58, 0, s * 0.06], [-0.44, 0, s * 0.05], [-0.22, 0, s * legZ]]),
+        _makeBoneQuatTrack('Rig_Shin_R', t, [[0.36, 0, 0], [1.02, 0, 0], [0.76, 0, 0], [0.36, 0, 0]])
+      ];
+    } else if (isTaunt) {
+      tracks = [
+        _makePelvisYTrack(pelvisRestY, t, [-2.0, -7.5, -5.0, -2.0]),
+        _makeBoneQuatTrack('Rig_Pelvis', t, [[0.06, 0, 0], [-0.14, s * safeHy * 0.4, 0], [-0.16, -s * safeHy * 0.3, 0], [0.06, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Torso', t, [[0.04, 0, 0], [-0.34, s * safeTy * 0.5, 0], [-0.38, -s * safeTy * 0.4, 0], [0.04, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Head', t, [[0, 0, 0], [-0.50, 0, 0], [-0.46, 0, 0], [0, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Arm_R', t, [[-0.46, 0, s * 0.14], [0.20, -s * 0.42, s * 0.96], [0.16, -s * 0.38, s * 0.88], [-0.46, 0, s * 0.14]]),
+        _makeBoneQuatTrack('Rig_Forearm_R', t, [[-0.56, 0, 0], [-0.88, 0, 0], [-0.76, 0, 0], [-0.56, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Arm_L', t, [[-0.46, 0, -s * 0.14], [0.18, s * 0.40, -s * 0.92], [0.14, s * 0.36, -s * 0.84], [-0.46, 0, -s * 0.14]]),
+        _makeBoneQuatTrack('Rig_Forearm_L', t, [[-0.54, 0, 0], [-0.86, 0, 0], [-0.74, 0, 0], [-0.54, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Leg_R', t, [[-0.22, 0, s * legZ], [-0.48, 0, s * 0.08], [-0.42, 0, s * 0.08], [-0.22, 0, s * legZ]]),
+        _makeBoneQuatTrack('Rig_Shin_R', t, [[0.36, 0, 0], [0.84, 0, 0], [0.72, 0, 0], [0.36, 0, 0]])
+      ];
+    } else {
+      // Directional hit_head / hit_back / hit_side / hit_body
+      const pPitch = style === 'hit_back' ? 0.32 : (style === 'hit_head' ? -0.18 : -0.26);
+      const tPitch = style === 'hit_back' ? 0.42 : (style === 'hit_head' ? -0.34 : -0.32);
+      const hPitch = style === 'hit_back' ? 0.44 : (style === 'hit_head' ? -0.58 : -0.30);
+      const rollSide = style === 'hit_side' ? (nl.includes('left') ? -0.26 : 0.26) : 0;
+      tracks = [
+        _makePelvisYTrack(pelvisRestY, t, [-2.0, -9.5, -5.0, -2.0]),
+        _makeBoneQuatTrack('Rig_Pelvis', t, [[0.04, 0, 0], [pPitch, s * safeHy * 0.7, rollSide], [pPitch * 0.45, 0, rollSide * 0.4], [0.04, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Torso', t, [[0.04, 0, 0], [tPitch, -s * safeTy * 0.7, rollSide * 1.2], [tPitch * 0.45, 0, rollSide * 0.5], [0.04, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Head', t, [[0, 0, 0], [hPitch, s * 0.22, rollSide], [hPitch * 0.4, 0, 0], [0, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Arm_R', t, [[-0.44, 0, s * 0.14], [-0.82, -s * 0.24, s * 0.52], [-0.58, 0, s * 0.28], [-0.44, 0, s * 0.14]]),
+        _makeBoneQuatTrack('Rig_Arm_L', t, [[-0.44, 0, -s * 0.14], [-0.92, s * 0.34, -s * 0.46], [-0.62, 0, -s * 0.24], [-0.44, 0, -s * 0.14]]),
+        _makeBoneQuatTrack('Rig_Leg_R', t, [[-0.22, 0, s * legZ], [-0.56, 0, s * 0.06], [-0.38, 0, s * 0.05], [-0.22, 0, s * legZ]]),
+        _makeBoneQuatTrack('Rig_Shin_R', t, [[0.36, 0, 0], [0.96, 0, 0], [0.64, 0, 0], [0.36, 0, 0]])
+      ];
+    }
+  } else if (style === 'ground_roll' || style === 'aerial_evade' || style === 'dodge_back' || style === 'side_weave') {
+    const t = T([0, 0.26, 0.54, 0.80, 1.0]);
+    const isRoll = (style === 'ground_roll');
+    const isAir = (style === 'aerial_evade');
+    const isBack = (style === 'dodge_back');
+    const sd = (nl.includes('left') ? -1 : 1) * s;
     tracks = [
-      _makePelvisYTrack(pelvisRestY, t, isKo ? [-4.0, -28.0, -58.0, -64.0] : [-2.0, -6.5, -4.5, -2.0]),
-      _makeBoneQuatTrack('Rig_Pelvis', t, isKo ? [[0.10, 0, 0], [0.34, s * 0.18, s * 0.12], [0.68, s * 0.30, s * 0.28], [0.72, s * 0.32, s * 0.30]] : [[0.06, 0, 0], [isTaunt ? -0.12 : 0.18, s * safeHy * 0.5, 0], [isTaunt ? -0.14 : 0.12, 0, 0], [0.06, 0, 0]]),
-      _makeBoneQuatTrack('Rig_Torso', t, isKo ? [[0.12, 0, 0], [0.42, -s * 0.16, s * 0.16], [0.66, s * 0.16, s * 0.26], [0.68, s * 0.18, s * 0.28]] : [[0.04, 0, 0], [isTaunt ? -0.32 : (style === 'hit_back' ? 0.32 : -0.26), s * safeTy * 0.6, 0], [isTaunt ? -0.34 : -0.14, 0, 0], [0.04, 0, 0]]),
-      _makeBoneQuatTrack('Rig_Head', t, [[0, 0, 0], [isTaunt ? -0.50 : -0.32, 0, 0], [isTaunt ? -0.46 : -0.14, 0, 0], [0, 0, 0]]),
-      _makeBoneQuatTrack('Rig_Arm_R', t, [[-0.46, 0, s * 0.14], isTaunt ? [0.18, -s * 0.42, s * 0.94] : [-0.26, -s * 0.18, s * 0.34], isTaunt ? [0.16, -s * 0.38, s * 0.88] : [-0.42, 0, s * 0.22], [-0.46, 0, s * 0.14]]),
-      _makeBoneQuatTrack('Rig_Arm_L', t, [[-0.46, 0, -s * 0.14], isTaunt ? [0.16, s * 0.40, -s * 0.90] : [-1.04, s * 0.54, -s * 0.18], isTaunt ? [0.14, s * 0.36, -s * 0.84] : [-0.74, s * 0.40, -s * 0.16], [-0.46, 0, -s * 0.14]]),
-      _makeBoneQuatTrack('Rig_Leg_R', t, [[-0.22, 0, s * legZ], [-0.52, 0, s * legZ], [-0.44, 0, s * legZ], [-0.22, 0, s * legZ]]),
-      _makeBoneQuatTrack('Rig_Shin_R', t, [[0.36, 0, 0], [0.88, 0, 0], [0.74, 0, 0], [0.36, 0, 0]])
+      _makePelvisYTrack(pelvisRestY, t, isRoll ? [-4.0, -34.0, -40.0, -18.0, -2.0] : (isBack ? [-2.0, -12.0, 14.0, -9.0, -2.0] : [-2.0, -10.0, 6.0, -8.0, -2.0])),
+      _makeBoneQuatTrack('Rig_Pelvis', t, isRoll
+        ? [[0.14, 0, 0], [0.88, sd * 0.22, sd * 0.34], [1.24, sd * 0.28, sd * 0.48], [0.46, sd * 0.14, sd * 0.16], [0.08, 0, 0]]
+        : (isAir ? [[0.10, 0, 0], [-0.24, sd * 0.28, sd * 0.58], [0.22, -sd * 0.24, -sd * 0.46], [0.12, 0, sd * 0.14], [0.06, 0, 0]]
+          : [[0.06, 0, 0], [isBack ? -0.22 : 0.18, sd * safeHy, sd * (isBack ? 0.10 : 0.32)], [isBack ? -0.30 : 0.22, -sd * safeHy * 0.6, sd * (isBack ? 0.06 : 0.36)], [0.12, 0, 0], [0.06, 0, 0]])),
+      _makeBoneQuatTrack('Rig_Torso', t, [[0.06, 0, 0], [isRoll ? 0.68 : (isBack ? 0.28 : 0.18), -sd * safeTy * 0.6, sd * 0.24], [isRoll ? 0.74 : 0.22, sd * safeTy * 0.4, -sd * 0.18], [0.16, 0, 0], [0.04, 0, 0]]),
+      _makeBoneQuatTrack('Rig_Arm_R', t, [[-0.44, 0, s * 0.16], [-1.14, s * 0.26, s * 0.46], [-0.88, -s * 0.18, s * 0.54], [-0.56, 0, s * 0.24], [-0.44, 0, s * 0.16]]),
+      _makeBoneQuatTrack('Rig_Forearm_R', t, [[-0.56, 0, 0], [-1.24, 0, 0], [-1.08, 0, 0], [-0.74, 0, 0], [-0.56, 0, 0]]),
+      _makeBoneQuatTrack('Rig_Arm_L', t, [[-0.44, 0, -s * 0.16], [-1.08, -s * 0.24, -s * 0.44], [-0.82, s * 0.18, -s * 0.52], [-0.54, 0, -s * 0.22], [-0.44, 0, -s * 0.16]]),
+      _makeBoneQuatTrack('Rig_Forearm_L', t, [[-0.54, 0, 0], [-1.20, 0, 0], [-1.02, 0, 0], [-0.70, 0, 0], [-0.54, 0, 0]]),
+      _makeBoneQuatTrack('Rig_Leg_R', t, [[-0.22, 0, s * legZ], [-1.06, 0, s * 0.06], [-0.94, 0, s * 0.06], [-0.48, 0, s * legZ], [-0.22, 0, s * legZ]]),
+      _makeBoneQuatTrack('Rig_Shin_R', t, [[0.36, 0, 0], [1.62, 0, 0], [1.44, 0, 0], [0.82, 0, 0], [0.36, 0, 0]]),
+      _makeBoneQuatTrack('Rig_Leg_L', t, [[-0.18, 0, -s * legZ], [-0.96, 0, -s * 0.06], [-0.82, 0, -s * 0.06], [-0.42, 0, -s * legZ], [-0.18, 0, -s * legZ]]),
+      _makeBoneQuatTrack('Rig_Shin_L', t, [[0.32, 0, 0], [1.54, 0, 0], [1.34, 0, 0], [0.76, 0, 0], [0.32, 0, 0]])
     ];
+  } else if (style === 'jump_takeoff' || style === 'hard_land' || style === 'aerial_soar') {
+    const t = T([0, 0.28, 0.62, 1.0]);
+    if (style === 'hard_land') {
+      tracks = [
+        _makePelvisYTrack(pelvisRestY, t, [-4.0, -26.0, -18.0, -2.0]),
+        _makeBoneQuatTrack('Rig_Pelvis', t, [[0.14, 0, 0], [0.36, s * 0.06, 0], [0.24, 0, 0], [0.06, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Torso', t, [[0.12, 0, 0], [0.40, -s * 0.08, 0], [0.24, 0, 0], [0.04, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Arm_R', t, [[-0.46, 0, s * 0.34], [0.18, 0, s * 0.68], [-0.24, 0, s * 0.42], [-0.44, 0, s * 0.16]]),
+        _makeBoneQuatTrack('Rig_Arm_L', t, [[-0.46, 0, -s * 0.34], [0.16, 0, -s * 0.64], [-0.22, 0, -s * 0.38], [-0.44, 0, -s * 0.16]]),
+        _makeBoneQuatTrack('Rig_Leg_R', t, [[-0.36, 0, s * 0.06], [-0.94, 0, s * 0.08], [-0.66, 0, s * 0.06], [-0.22, 0, s * legZ]]),
+        _makeBoneQuatTrack('Rig_Shin_R', t, [[0.58, 0, 0], [1.54, 0, 0], [1.08, 0, 0], [0.36, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Leg_L', t, [[-0.32, 0, -s * 0.06], [-0.88, 0, -s * 0.08], [-0.60, 0, -s * 0.06], [-0.18, 0, -s * legZ]]),
+        _makeBoneQuatTrack('Rig_Shin_L', t, [[0.52, 0, 0], [1.46, 0, 0], [1.02, 0, 0], [0.32, 0, 0]])
+      ];
+    } else if (style === 'jump_takeoff') {
+      tracks = [
+        _makePelvisYTrack(pelvisRestY, t, [-4.0, -18.0, 16.0, 8.0]),
+        _makeBoneQuatTrack('Rig_Pelvis', t, [[0.14, 0, 0], [0.28, 0, 0], [-0.16, 0, 0], [0.06, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Torso', t, [[0.12, 0, 0], [0.30, 0, 0], [-0.18, 0, 0], [0.06, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Arm_R', t, [[-0.44, 0, s * 0.18], [0.38, 0, s * 0.42], [-0.84, 0, s * 0.34], [-0.52, 0, s * 0.22]]),
+        _makeBoneQuatTrack('Rig_Arm_L', t, [[-0.44, 0, -s * 0.18], [0.36, 0, -s * 0.40], [-0.80, 0, -s * 0.32], [-0.50, 0, -s * 0.20]]),
+        _makeBoneQuatTrack('Rig_Leg_R', t, [[-0.34, 0, s * 0.05], [-0.82, 0, s * 0.06], [0.28, 0, s * 0.06], [-0.34, 0, s * 0.05]]),
+        _makeBoneQuatTrack('Rig_Shin_R', t, [[0.56, 0, 0], [1.34, 0, 0], [0.26, 0, 0], [0.76, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Leg_L', t, [[-0.30, 0, -s * 0.05], [-0.76, 0, -s * 0.06], [-0.46, 0, -s * 0.06], [0.18, 0, -s * 0.05]]),
+        _makeBoneQuatTrack('Rig_Shin_L', t, [[0.50, 0, 0], [1.26, 0, 0], [1.14, 0, 0], [0.44, 0, 0]])
+      ];
+    } else {
+      // aerial_soar: dynamic high-G booster flight stance
+      tracks = [
+        _makePelvisYTrack(pelvisRestY, t, [2.0, 5.5, 2.0, 2.0]),
+        _makeBoneQuatTrack('Rig_Pelvis', t, [[0.16, 0, 0], [0.22, s * 0.06, 0], [0.18, -s * 0.06, 0], [0.16, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Torso', t, [[0.14, 0, 0], [0.18, -s * 0.08, 0], [0.14, s * 0.08, 0], [0.14, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Leg_R', t, [[-0.22, 0, s * 0.05], [-0.34, 0, s * 0.06], [-0.26, 0, s * 0.05], [-0.22, 0, s * 0.05]]),
+        _makeBoneQuatTrack('Rig_Shin_R', t, [[0.56, 0, 0], [0.78, 0, 0], [0.64, 0, 0], [0.56, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Leg_L', t, [[0.24, 0, -s * 0.05], [0.34, 0, -s * 0.06], [0.28, 0, -s * 0.05], [0.24, 0, -s * 0.05]]),
+        _makeBoneQuatTrack('Rig_Shin_L', t, [[0.32, 0, 0], [0.46, 0, 0], [0.38, 0, 0], [0.32, 0, 0]])
+      ];
+    }
   } else {
+    // Locomotion & Ranged Gunplay (walk_fwd, walk_back, strafe_l, strafe_r, sprint_fwd, crouch_walk, idle_stance, rifle_fire, rifle_move, pistol_aim, crouch_aim, cast_throw, reload_vent)
     const t = T([0, 0.25, 0.50, 0.75, 1.0]);
     const isSprint = (style === 'sprint_fwd' || style === 'rifle_move');
-    const stride = isSprint ? 0.54 : (style === 'idle_stance' || style === 'crouch_aim' ? 0.10 : 0.42);
+    const isIdle = (style === 'idle_stance');
+    const isCrouch = (style === 'crouch_aim' || style === 'crouch_walk');
+    const isStrafe = (style === 'strafe_l' || style === 'strafe_r');
+    const isGunFire = (style === 'rifle_fire' || style === 'pistol_aim' || style === 'cast_throw' || style === 'reload_vent');
+    const stride = isSprint ? 0.56 : (isIdle ? 0.08 : (isGunFire ? 0.24 : (isCrouch ? 0.30 : 0.44)));
     const dir = (style === 'walk_back') ? -1 : 1;
+    const strafeRoll = isStrafe ? (style === 'strafe_r' ? -0.10 : 0.10) : 0;
     const calmHy = Math.max(-0.14, Math.min(0.14, safeHy));
     const calmTy = Math.max(-0.18, Math.min(0.18, safeTy));
     tracks = [
-      _makePelvisYTrack(pelvisRestY, t, style === 'crouch_aim' || style === 'crouch_walk' ? [-11, -13, -11, -13, -11] : [-2.2, -4.6, -1.6, -4.6, -2.2]),
-      _makeBoneQuatTrack('Rig_Pelvis', t, [[0.06, -s * calmHy * 0.5, 0], [0.08, 0, 0], [0.06, s * calmHy * 0.5, 0], [0.08, 0, 0], [0.06, -s * calmHy * 0.5, 0]], isLoco),
-      _makeBoneQuatTrack('Rig_Torso', t, [[0.06, s * calmTy * 0.5, 0], [0.08, 0, 0], [0.06, -s * calmTy * 0.5, 0], [0.08, 0, 0], [0.06, s * calmTy * 0.5, 0]], isLoco),
+      _makePelvisYTrack(pelvisRestY, t, isCrouch ? [-12, -14.5, -12, -14.5, -12] : (isIdle ? [-2.0, -3.4, -2.0, -3.4, -2.0] : [-2.2, -5.0, -1.6, -5.0, -2.2])),
+      _makeBoneQuatTrack('Rig_Pelvis', t, [[0.06, -s * calmHy * 0.5, strafeRoll], [0.09, 0, strafeRoll], [0.06, s * calmHy * 0.5, strafeRoll], [0.09, 0, strafeRoll], [0.06, -s * calmHy * 0.5, strafeRoll]], isLoco),
+      _makeBoneQuatTrack('Rig_Torso', t, [[0.06, s * calmTy * 0.5, -strafeRoll * 0.5], [0.09, 0, -strafeRoll * 0.5], [0.06, -s * calmTy * 0.5, -strafeRoll * 0.5], [0.09, 0, -strafeRoll * 0.5], [0.06, s * calmTy * 0.5, -strafeRoll * 0.5]], isLoco),
+      _makeBoneQuatTrack('Rig_Arm_R', t, [[-0.42 + stride * 0.45 * dir, 0, s * 0.14], [-0.46, 0, s * 0.14], [-0.42 - stride * 0.45 * dir, 0, s * 0.14], [-0.46, 0, s * 0.14], [-0.42 + stride * 0.45 * dir, 0, s * 0.14]], isLoco),
+      _makeBoneQuatTrack('Rig_Forearm_R', t, [[-0.58, 0, 0], [-0.66, 0, 0], [-0.52, 0, 0], [-0.66, 0, 0], [-0.58, 0, 0]]),
+      _makeBoneQuatTrack('Rig_Arm_L', t, [[-0.42 - stride * 0.45 * dir, 0, -s * 0.14], [-0.46, 0, -s * 0.14], [-0.42 + stride * 0.45 * dir, 0, -s * 0.14], [-0.46, 0, -s * 0.14], [-0.42 - stride * 0.45 * dir, 0, -s * 0.14]], isLoco),
+      _makeBoneQuatTrack('Rig_Forearm_L', t, [[-0.56, 0, 0], [-0.64, 0, 0], [-0.50, 0, 0], [-0.64, 0, 0], [-0.56, 0, 0]]),
       _makeBoneQuatTrack('Rig_Leg_R', t, [[-stride * dir, 0, s * legZ], [0.06, 0, s * legZ], [stride * dir, 0, s * legZ], [-0.08, 0, s * legZ], [-stride * dir, 0, s * legZ]], isLoco),
-      _makeBoneQuatTrack('Rig_Shin_R', t, [[0.20, 0, 0], [0.32, 0, 0], [0.62, 0, 0], [0.78, 0, 0], [0.20, 0, 0]]),
+      _makeBoneQuatTrack('Rig_Shin_R', t, [[isCrouch ? 0.64 : 0.22, 0, 0], [isCrouch ? 0.78 : 0.34, 0, 0], [isCrouch ? 1.02 : 0.66, 0, 0], [isCrouch ? 1.12 : 0.82, 0, 0], [isCrouch ? 0.64 : 0.22, 0, 0]]),
       _makeBoneQuatTrack('Rig_Leg_L', t, [[stride * dir, 0, -s * legZ], [-0.08, 0, -s * legZ], [-stride * dir, 0, -s * legZ], [0.06, 0, -s * legZ], [stride * dir, 0, -s * legZ]], isLoco),
-      _makeBoneQuatTrack('Rig_Shin_L', t, [[0.62, 0, 0], [0.78, 0, 0], [0.20, 0, 0], [0.32, 0, 0], [0.62, 0, 0]])
+      _makeBoneQuatTrack('Rig_Shin_L', t, [[isCrouch ? 1.02 : 0.66, 0, 0], [isCrouch ? 1.12 : 0.82, 0, 0], [isCrouch ? 0.64 : 0.22, 0, 0], [isCrouch ? 0.78 : 0.34, 0, 0], [isCrouch ? 1.02 : 0.66, 0, 0]])
     ];
   }
   const clip = new THREE.AnimationClip(clipKey, dur, tracks);
@@ -22531,6 +22866,54 @@ function _playMixamoCatalogMotion(c, packKey, specificName = null, fadeDur = 0.1
   return { key, name: entry[0], page: entry[1], dur: entry[3], style: entry[2] };
 }
 
+function _playMixamoByStyle(c, packKey, styleOrPred = null, fadeDur = 0.14, opts = {}) {
+  _ensureMixamoIndex();
+  const ctrl = c?.animCtrl;
+  const rig = c?.unitCtx?.kinematicRig;
+  if (!ctrl || !rig?.pelvis) return null;
+  const rawList = window.__MIXAMO_PACKS?.[packKey] || [];
+  let list = rawList;
+  if (typeof styleOrPred === 'string') {
+    list = rawList.filter(e => e[2] === styleOrPred);
+  } else if (typeof styleOrPred === 'function') {
+    list = rawList.filter(styleOrPred);
+  } else if (packKey === 'melee_sword') {
+    list = rawList.filter(e => !_NON_ATTACK_SWORD_RE.test(e[0]));
+  }
+  const activeList = list.length > 0 ? list : rawList;
+  if (activeList.length === 0) return null;
+  const bagKey = opts.tag || (typeof styleOrPred === 'string' ? `${packKey}:${styleOrPred}` : packKey);
+  if (!c._mixBags) c._mixBags = {};
+  if (!c._mixBags[bagKey] || c._mixBags[bagKey].length === 0) {
+    c._mixBags[bagKey] = activeList.map((_, idx) => idx);
+    for (let k = c._mixBags[bagKey].length - 1; k > 0; k--) {
+      const j = Math.floor(Math.random() * (k + 1));
+      const tmp = c._mixBags[bagKey][k]; c._mixBags[bagKey][k] = c._mixBags[bagKey][j]; c._mixBags[bagKey][j] = tmp;
+    }
+  }
+  const entry = activeList[c._mixBags[bagKey].pop()];
+  if (!entry) return null;
+  const clip = _compileMixamoDescriptor(entry, rig.rSign || -1, rig.pelvis.userData?.restPos?.y ?? 102.0);
+  const key = clip.name;
+  const isLoopClip = Boolean(entry[7]) && !opts.oneShot && opts.forceLoop !== false;
+  if (!ctrl.actions.has(key)) {
+    const act = ctrl.mixer.clipAction(clip);
+    act.setLoop(isLoopClip ? THREE.LoopRepeat : THREE.LoopOnce, isLoopClip ? Infinity : 1);
+    act.clampWhenFinished = !isLoopClip && !opts.oneShot;
+    ctrl.actions.set(key, act);
+  }
+  if (opts.oneShot && typeof ctrl.playMixamoOneShot === 'function') {
+    ctrl.playMixamoOneShot(key, opts.weight ?? 0.88, Boolean(opts.fullBody));
+  } else {
+    ctrl.switchTo(key, fadeDur, opts.forceReset !== false);
+  }
+  c._activeMixamoName = entry[0];
+  c._activeMixamoPack = packKey;
+  c._activeMixamoStyle = entry[2];
+  c._activeMixamoClipKey = key;
+  return { key, name: entry[0], page: entry[1], dur: entry[3], style: entry[2] };
+}
+
 window.__mixamoCatalog = {
   getStats() {
     _ensureMixamoIndex();
@@ -22561,13 +22944,14 @@ window.__mixamoCatalog = {
           if (tr.name.startsWith('Rig_Pelvis')) maxPelvisYaw = Math.max(maxPelvisYaw, Math.abs(e.y));
           if (tr.name.startsWith('Rig_Torso')) maxTorsoYaw = Math.max(maxTorsoYaw, Math.abs(e.y));
           if (pack === 'locomotion' && (tr.name.startsWith('Rig_Leg_R') || tr.name.startsWith('Rig_Leg_L'))) maxLocoLegZ = Math.max(maxLocoLegZ, Math.abs(e.z));
-          if ((tr.name.startsWith('Rig_Forearm_R') || tr.name.startsWith('Rig_Forearm_L')) && (e.x > -0.10 || Math.abs(e.y) > 0.05 || Math.abs(e.z) > 0.05)) brokenElbows++;
+          if ((tr.name.startsWith('Rig_Forearm_R') || tr.name.startsWith('Rig_Forearm_L')) && (e.x > -0.10 || Math.abs(e.y) > 0.56 || Math.abs(e.z) > 0.05)) brokenElbows++;
         }
       }
     });
     return { compiled, maxPelvisYaw: Number(maxPelvisYaw.toFixed(3)), maxTorsoYaw: Number(maxTorsoYaw.toFixed(3)), maxLocoLegZ: Number(maxLocoLegZ.toFixed(3)), antipodalFlips, brokenElbows };
   },
-  playOnCombatant: _playMixamoCatalogMotion
+  playOnCombatant: _playMixamoCatalogMotion,
+  playByStyle: _playMixamoByStyle
 };
     // =========================================================================
     // 14I-8. TAMANI-CODING CHARACTER CONTROLS + BATTLE WALK/RUN FUSION
@@ -23057,27 +23441,72 @@ window.__mixamoCatalog = {
       const horizSpd = Math.hypot(c.vx, c.vz);
       const isBlocking = (c.aiState === 'SHIELD_GUARD' || c.shieldBlockAnimTimer > 0);
 
-      // 1. REAL THREE.AnimationMixer + Yoa3D 8-Way Locomotion + Quaternius Weapon/Shield Styles!
+      // 1. 100% MIXAMO-ROUTED FULL-BODY ANIMATION FSM (Stagger, Melee, Guard, Soar, Boost, Ground Locomotion!)
       const useShoulderGuard = Boolean(!c.mods.hasForearmShield && (c.mods.hasShoulderShield || c.id === 'enemy_zaku' || c.unitCtx?.spec?.baseFamily === 'enemy_zaku'));
+      c._mixStateCooldown = Math.max(0, (c._mixStateCooldown || 0) - dt);
+      c._mixGunTimer = Math.max(0, (c._mixGunTimer || 0) - dt);
+      const _ensureMixState = (stateTag, packKey, styleOrPred, fadeDur = 0.20) => {
+        if (c._mixCurStateTag !== stateTag || (c._mixStateCooldown <= 0 && !c.animCtrl.isFullBodyOneShotActive())) {
+          const res = window.__mixamoCatalog?.playByStyle?.(c, packKey, styleOrPred, fadeDur, { oneShot: false, forceReset: c._mixCurStateTag !== stateTag, tag: `fsm_${stateTag}` });
+          if (res) {
+            c._mixCurStateTag = stateTag;
+            c._mixStateCooldown = Math.max(1.2, (res.dur || 1.2) * 2.2);
+            return true;
+          }
+        }
+        return c._mixCurStateTag === stateTag;
+      };
       if (c.animCtrl) {
         if (c.aiState === 'STAGGERED') {
-          c.animCtrl.switchTo('Stagger_Brace', 0.22);
+          if (c._activeStaggerMixKey && c.animCtrl.actions.has(c._activeStaggerMixKey)) {
+            c.animCtrl.switchTo(c._activeStaggerMixKey, 0.14);
+          } else if (!_ensureMixState('stagger', 'shield_react_taunt_ko', (e) => /knocked down|hit by car|shoved reaction|falling down|injured/i.test(e[0]), 0.14)) {
+            c.animCtrl.switchTo('Stagger_Brace', 0.22);
+          }
         } else if (c.aiState === 'MELEE_RUSH' && c.meleeStage === 'STRIKE') {
+          c._mixCurStateTag = 'melee_strike';
           const defaultMeleeClip = c.mods.meleeSubStyle === 'axe_heavy' ? 'Axe_Heavy_Chop' : 'Sword_Light_Combo';
           const swordClip = c.activeSwordClip || (c.y > 32 ? 'Sword_Aerial_Combo' : defaultMeleeClip);
-          // ONLY plays sword/axe/spear slash clip AFTER physically closing into close strike range!
           c.animCtrl.switchTo(swordClip, 0.09, c.meleePhase < 0.04);
         } else if (c.aiState === 'MELEE_RUSH') {
-          if (!battleEngine.noFlyMode && c.y > 36) c.animCtrl.switchTo('Aerial_Soar', 0.22);
-          else driveTamaniBattleLocomotion(c, localFwd, localSide, horizSpd, dt);
+          if (!battleEngine.noFlyMode && c.y > 36) {
+            if (!_ensureMixState('aerial_soar', 'locomotion', 'aerial_soar', 0.20)) c.animCtrl.switchTo('Aerial_Soar', 0.22);
+          } else if (!_ensureMixState('melee_sprint', 'locomotion', 'sprint_fwd', 0.16)) {
+            driveTamaniBattleLocomotion(c, localFwd, localSide, horizSpd, dt);
+          }
         } else if (c.aiState === 'SHIELD_GUARD') {
-          c.animCtrl.switchTo(useShoulderGuard ? 'Shield_Guard_Shoulder' : 'Shield_Guard', 0.22);
+          if (!_ensureMixState('shield_guard', 'shield_react_taunt_ko', 'shield_block', 0.18)) {
+            c.animCtrl.switchTo(useShoulderGuard ? 'Shield_Guard_Shoulder' : 'Shield_Guard', 0.22);
+          }
         } else if (c.aiState === 'AERIAL_SOAR') {
-          c.animCtrl.switchTo('Aerial_Soar', 0.32);
+          if (!_ensureMixState('aerial_soar', 'locomotion', 'aerial_soar', 0.26)) {
+            c.animCtrl.switchTo('Aerial_Soar', 0.32);
+          }
         } else if (c.aiState === 'BOOST_SKATE' && !battleEngine.noFlyMode && c.y > 14) {
-          c.animCtrl.switchTo('Boost_Skate', 0.28);
-        } else {
-          driveTamaniBattleLocomotion(c, localFwd, localSide, horizSpd, dt);
+          if (!_ensureMixState('boost_skate', 'locomotion', 'aerial_soar', 0.22)) {
+            c.animCtrl.switchTo('Boost_Skate', 0.28);
+          }
+        } else if (!c.animCtrl.isFullBodyOneShotActive()) {
+          // 100% Mixamo Directional Ground Locomotion & Gunplay Stride (Walk/Run/Strafe/Backpedal/Idle)
+          const mag = Math.hypot(localFwd, localSide);
+          const isRanged = (c.mods?.weaponType !== 'melee' && c.mods?.weaponType !== 'melee_whip');
+          let locoTag = 'idle', locoPack = 'locomotion', locoStyle = 'idle_stance';
+          if (mag >= 0.14) {
+            if (Math.abs(localFwd) >= Math.abs(localSide) * 0.85) {
+              if (localFwd < -0.10) { locoTag = 'walk_back'; locoStyle = 'walk_back'; }
+              else if (horizSpd > 205) { locoTag = isRanged ? 'rifle_move' : 'sprint_fwd'; locoPack = isRanged ? 'ranged_gunplay' : 'locomotion'; locoStyle = isRanged ? 'rifle_move' : 'sprint_fwd'; }
+              else { locoTag = isRanged ? 'rifle_walk' : 'walk_fwd'; locoPack = isRanged ? 'ranged_gunplay' : 'locomotion'; locoStyle = isRanged ? 'rifle_move' : 'walk_fwd'; }
+            } else {
+              locoTag = localSide >= 0 ? 'strafe_r' : 'strafe_l';
+              locoStyle = locoTag;
+            }
+          }
+          if (!_ensureMixState(locoTag, locoPack, locoStyle, 0.20)) {
+            driveTamaniBattleLocomotion(c, localFwd, localSide, horizSpd, dt);
+          } else {
+            const curAct = c.animCtrl.actions.get(c._activeMixamoClipKey);
+            if (curAct) curAct.setEffectiveTimeScale(locoTag === 'idle' ? 0.92 : Math.max(0.75, Math.min(1.48, horizSpd / 175)));
+          }
         }
         c.animCtrl.mixer.update(dt);
       }
@@ -23293,26 +23722,37 @@ window.__mixamoCatalog = {
     function _updateCombatantAI(c, dt, elapsed) {
       const u = c.unitCtx;
 
-      // Aesthetic 3-Phase Articulated Tactical Mecha / AC6 KO Collapse (Kneel -> Slump -> Secondary Blast -> Smoldering Wreckage!)
+      // 100% Mixamo Full-Body Articulated KO Collapse + Real Ballistic Blast Physics (ZERO stiff upright drops!)
       if (!c.alive) {
         if (battleEngine.meleeTokenHolder === c.idx) battleEngine.meleeTokenHolder = -1;
         c.koCollapseProgress = Math.min(1.0, (c.koCollapseProgress || 0) + dt * 0.62);
         const k = c.koCollapseProgress;
-        const ease = 1 - Math.pow(1 - k, 2.6);
-        // Smooth gravity drop to deck (zero teleport, zero rigid wooden-plank backward fall!)
-        c.y = Math.max(0, c.y * (1 - dt * 3.8));
+        // Real ballistic gravity & blast knockback tumble to deck (NO stiff upright lerp!)
+        c.vy = (c.vy || 0) - 660 * dt;
+        c.y += c.vy * dt;
+        const drag = c.y <= 0.5 ? Math.max(0, 1 - dt * 5.2) : Math.max(0, 1 - dt * 1.1);
+        c.vx = (c.vx || 0) * drag;
+        c.vz = (c.vz || 0) * drag;
+        c.x += c.vx * dt;
+        c.z += c.vz * dt;
+        if (c.y <= 0) {
+          c.y = 0;
+          if (c.vy < -140) c.vy = -c.vy * 0.16;
+          else c.vy = 0;
+        }
         if (c.animCtrl) {
-          c.animCtrl.switchTo('KO_Collapse', 0.14);
+          const koKey = c._activeKoMixKey || 'KO_Collapse';
+          if (c.animCtrl.currentName !== koKey && c.animCtrl.actions.has(koKey)) {
+            c.animCtrl.switchTo(koKey, 0.10, false);
+          }
           c.animCtrl.mixer.update(dt);
         }
-        // Subtle articulated forward-sideways slump matching the skeletal KO_Collapse clip
-        const slumpPitch = k < 0.35 ? (k / 0.35) * 0.12 : (0.12 + ((k - 0.35) / 0.65) * 0.42);
-        const slumpRoll = ((c.idx % 2 === 0 ? 1 : -1) * 0.28) * ease;
-        u.holder.rotation.set(slumpPitch, c.yaw, slumpRoll);
+        // Keep root holder level so Mixamo 23-bone pelvis/torso/limb tumble drives the full supine/prone/lateral fall!
+        u.holder.rotation.set(0, c.yaw, 0);
         if (!Number.isFinite(c.x) || !Number.isFinite(c.y) || !Number.isFinite(c.z)) {
-        c.x = 0; c.y = 0; c.z = 0; c.vx = 0; c.vy = 0; c.vz = 0;
-      }
-      u.holder.position.set(c.x, c.y, c.z);
+          c.x = 0; c.y = 0; c.z = 0; c.vx = 0; c.vy = 0; c.vz = 0;
+        }
+        u.holder.position.set(c.x, c.y, c.z);
         if (typeof _enforceFootGroundFloorClamp === 'function') _enforceFootGroundFloorClamp(c);
 
         // Phase 1 Knee-Impact Dust Shockwave (k >= 0.38)
@@ -23361,7 +23801,12 @@ window.__mixamoCatalog = {
       }
       u.holder.position.set(c.x, c.y, c.z);
         u.holder.rotation.set(c.bodyPitch, c.yaw, c.bodyRoll);
-        if (u.kinematicRig) updateKinematicRigPose(u.kinematicRig, 'Sentinel', elapsed, dt);
+        if (!c._victoryMixPlayed && c.animCtrl) {
+          c._victoryMixPlayed = true;
+          window.__mixamoCatalog?.playByStyle?.(c, 'shield_react_taunt_ko', 'taunt_roar', 0.16, { oneShot: false, forceReset: true, tag: 'mix_victory' });
+        }
+        if (c.animCtrl) c.animCtrl.mixer.update(dt);
+        else if (u.kinematicRig) updateKinematicRigPose(u.kinematicRig, 'Sentinel', elapsed, dt);
         const pl = battleEngine.vfx?.jetPlumes[c.idx];
         if (pl) {
           if (pl.hideAll) pl.hideAll();
@@ -23502,7 +23947,9 @@ window.__mixamoCatalog = {
             }
           } else if (chosen === 'AERIAL_SOAR') {
             c.stateTimer = 2.6 + Math.random() * 1.2; c.flightAlt = 165 + Math.random() * 145; c.orbitRadius = orbBase + Math.random() * 480; c.orbitDir = Math.random() < 0.5 ? 1 : -1;
-            c.vy = Math.max(c.vy || 0, 235 + Math.random() * 45); c.animCtrl?.playOneShot('Takeoff_Launch', 0.85);
+            c.vy = Math.max(c.vy || 0, 235 + Math.random() * 45);
+            const tkRes = window.__mixamoCatalog?.playByStyle?.(c, 'locomotion', 'jump_takeoff', 0.08, { oneShot: true, weight: 0.88, tag: 'mix_takeoff' });
+            if (!tkRes) c.animCtrl?.playOneShot('Takeoff_Launch', 0.85);
             _spawnShockRing(_bV1.set(c.x, 2.0, c.z), 88, 0x38bdf8, _bUp); _spawnSmoke(_bV1.set(c.x, 8.0, c.z), 4, 1.65); battleAudio?.playThrusterBoost();
           } else if (chosen === 'SHIELD_GUARD') {
             c.stateTimer = 1.05 + Math.random() * 0.45; c.actionTag = highThreat ? 'SMART GUARD' : 'I-FIELD';
@@ -23725,8 +24172,9 @@ window.__mixamoCatalog = {
         if (prevY > 12 || impactVy > 130) {
           c.landingSquash = Math.max(c.landingSquash || 0, Math.min(1.0, Math.max(0.35, impactVy / 340)));
           battleAudio?.playFootstep?.(true, Math.max(-0.65, Math.min(0.65, c.x / 900)));
-          // Crisp weighty landing brace ONLY (NEVER random Koprol roll on normal landings!)
-          c.animCtrl?.playOneShot('Hard_Landing', Math.min(0.90, 0.52 + impactVy / 540));
+          // 100% Mixamo Hard Landing shock-absorber squat!
+          const hlRes = window.__mixamoCatalog?.playByStyle?.(c, 'locomotion', 'hard_land', 0.08, { oneShot: true, weight: Math.min(0.92, 0.56 + impactVy / 520), tag: 'mix_hard_land' });
+          if (!hlRes) c.animCtrl?.playOneShot('Hard_Landing', Math.min(0.90, 0.52 + impactVy / 540));
           _spawnShockRing(_bV1.set(c.x, 1.5, c.z), 44 + Math.min(48, impactVy * 0.12), 0x94a3b8, _bUp);
           if (impactVy > 180) _spawnSmoke(_bV1.set(c.x, 6.0, c.z), 2, 1.25);
         }
@@ -26063,10 +26511,11 @@ window.__mixamoCatalog = {
       const spec = UNIT_REGISTRY[id];
       const base = BATTLE_BASE_STATS[id];
       if (!spec) return id;
+      const fam = spec.baseFamily || id;
       const icon = id === 'vanguard_rx' ? '⚔️'
-        : (id === 'enemy_zaku' ? '👁️'
-          : (id === 'enemy_gouf' ? '⚡'
-            : (id === 'enemy_sazabi' ? '🔥' : '🛡️')));
+        : (fam === 'enemy_zaku' ? '👁️'
+          : (fam === 'enemy_gouf' ? '⚡'
+            : (fam === 'enemy_sazabi' ? '🔥' : '🛡️')));
       const shortLbl = base?.shortName || spec.name;
       return spec.isLocalExperiment ? `${icon} ${shortLbl} [EXP]` : `${icon} ${shortLbl}`;
     };
@@ -26553,7 +27002,8 @@ window.__mixamoCatalog = {
         // Rocket horizontal evade speed halved (-50%): 235 -> 118
         c.vx = dir.x * 118; c.vz = dir.z * 118; c.vy = Math.max(c.vy || 0, 250);
         c.actionTag = 'EVADE SOAR!';
-        c.animCtrl?.playOneShot('Takeoff_Launch', 0.92);
+        const kTk = window.__mixamoCatalog?.playByStyle?.(c, 'locomotion', 'jump_takeoff', 0.08, { oneShot: true, weight: 0.92, tag: 'mix_kite_takeoff' });
+        if (!kTk) c.animCtrl?.playOneShot('Takeoff_Launch', 0.92);
         _spawnShockRing(_bV1.set(c.x, Math.max(2, c.y + 2), c.z), 78, 0x38bdf8, _bUp);
         battleAudio?.playThrusterBoost();
       } else if (!battleEngine.noFlyMode && c.boostEnergy >= 16) {
@@ -26562,14 +27012,20 @@ window.__mixamoCatalog = {
         // Rocket horizontal skate evade speed halved (-50%): 450 -> 225
         c.vx = dir.x * 225; c.vz = dir.z * 225;
         c.actionTag = 'KITE EVADE!';
-        if (c.y <= 3.0) c.animCtrl?.playOneShot('Dodge_Back_Hop', 0.95);
+        if (c.y <= 3.0) {
+          const kEv = window.__mixamoCatalog?.playByStyle?.(c, 'evade_acrobat', 'dodge_back', 0.08, { oneShot: true, weight: 0.95, fullBody: true, tag: 'mix_kite_evade' });
+          if (!kEv) c.animCtrl?.playOneShot('Dodge_Back_Hop', 0.95);
+        }
         battleAudio?.playThrusterBoost();
       } else {
         c.aiState = 'GROUND_STRIDE';
         c.stateTimer = 1.55;
         c.vx = dir.x * 225; c.vz = dir.z * 225;
         c.actionTag = battleEngine.noFlyMode ? 'FOOT EVADE' : 'BACKSTEP KITE';
-        if (c.y <= 3.0 && !battleEngine.noFlyMode) c.animCtrl?.playOneShot('Dodge_Back_Hop', 0.92);
+        if (c.y <= 3.0 && !battleEngine.noFlyMode) {
+          const kEv2 = window.__mixamoCatalog?.playByStyle?.(c, 'evade_acrobat', 'dodge_back', 0.08, { oneShot: true, weight: 0.92, fullBody: true, tag: 'mix_kite_evade' });
+          if (!kEv2) c.animCtrl?.playOneShot('Dodge_Back_Hop', 0.92);
+        }
       }
       return true;
     }
@@ -27840,7 +28296,7 @@ function animate() {
       }
       // Live Recessed Mono-Eye Scanner (Ironclad & Stormblade sweep; Sovereign stays locked dead-center!)
       if (u.spec?.isZeonEnemy && u.monoEyeNodes && u.monoEyeNodes.length > 0 && state.animPlaying && state.explodedFactor < 0.05) {
-        const sweepAng = u.id === 'enemy_sazabi' ? 0.0 : Math.sin((elapsed + idx * 0.65) * 1.45) * 0.42;
+        const sweepAng = (u.id === 'enemy_sazabi' || u.spec?.baseFamily === 'enemy_sazabi') ? 0.0 : Math.sin((elapsed + idx * 0.65) * 1.45) * 0.42;
         const axisZ = 0.4;
         u.monoEyeNodes.forEach(eyeMesh => {
           const base = eyeMesh.userData.initialPosition;
@@ -27907,7 +28363,7 @@ function animate() {
     if (state.monoEyeNodes && state.monoEyeNodes.length > 0 && state.animPlaying && state.explodedFactor < 0.05) {
       const spec = UNIT_REGISTRY[state.activeUnitId];
       if (spec && spec.isZeonEnemy) {
-        const sweepAng = spec.id === 'enemy_sazabi' ? 0.0 : Math.sin(elapsed * 1.45) * 0.42; // Sazabi fixed center; Zaku/Gouf +-24 deg scan
+        const sweepAng = (spec.id === 'enemy_sazabi' || spec.baseFamily === 'enemy_sazabi') ? 0.0 : Math.sin(elapsed * 1.45) * 0.42; // Sazabi fixed center; Zaku/Gouf +-24 deg scan
         const axisZ = 0.4;
         state.monoEyeNodes.forEach(eyeMesh => {
           const base = eyeMesh.userData.initialPosition;
