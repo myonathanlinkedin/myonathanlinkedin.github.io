@@ -3091,17 +3091,59 @@ max-width: calc(100vw - 24px);
 }
 
 .battle-top-strip.multi-unit {
-display: flex;
-flex-wrap: nowrap;
-overflow-x: auto;
-gap: 7px;
-padding-bottom: 4px;
-scrollbar-width: thin;
+top: 8px;
+display: grid;
+grid-template-columns: repeat(var(--bu-cols, 7), minmax(108px, 160px));
+gap: 5px 6px;
+justify-content: center;
+width: auto;
+max-width: calc(100vw - 18px);
+overflow: visible;
+padding-bottom: 0;
 }
 
 .battle-top-strip.multi-unit .battle-unit-card {
-flex: 0 0 154px;
-padding: 6px 8px 6px;
+padding: 4px 6px 4px;
+clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+}
+
+.battle-top-strip.multi-unit .bu-head {
+margin-bottom: 2.5px;
+padding-bottom: 2px;
+gap: 4px;
+}
+
+.battle-top-strip.multi-unit .bu-name {
+font-size: 7.4px;
+}
+
+.battle-top-strip.multi-unit .bu-mods {
+font-size: 6.0px;
+padding: 0 3px;
+}
+
+.battle-top-strip.multi-unit .bu-bar-row {
+gap: 4px;
+margin-bottom: 2px;
+}
+
+.battle-top-strip.multi-unit .bu-bar-track {
+height: 5.5px;
+}
+
+.battle-top-strip.multi-unit .bu-hp-num,
+.battle-top-strip.multi-unit .bu-sp-num {
+font-size: 7.0px;
+min-width: 24px;
+}
+
+.battle-top-strip.multi-unit .bu-foot {
+font-size: 6.6px;
+margin-top: 1px;
+}
+
+.battle-top-strip.multi-unit .bu-tags {
+display: none;
 }
 
 .battle-unit-card {
@@ -3907,6 +3949,11 @@ top: 6px;
 grid-template-columns: repeat(2, minmax(136px, 1fr));
 gap: 4px;
 width: calc(100vw - 12px);
+}
+.battle-top-strip.multi-unit {
+grid-template-columns: repeat(3, minmax(96px, 1fr));
+gap: 3px;
+width: calc(100vw - 10px);
 }
 
 .battle-unit-card {
@@ -17123,6 +17170,8 @@ function _inspectMountedLoadoutForCombat(unitCtx, base) {
     hasLeftHandMelee: unitCtx?.id === 'enemy_zaku',
     hasGatlingShield: false,
     hasRotaryShield: false,
+    hasForearmRailgun: false,
+    hasNativeDorsalCannons: false,
     hasShoulderMissiles: false,
     hasShoulderBeams: false,
     hasShoulderBazooka: false,
@@ -17154,6 +17203,16 @@ function _inspectMountedLoadoutForCombat(unitCtx, base) {
     shoulderBeamPowerScale: 1.35,
     dorsalBeamPowerScale: 1.55
   };
+
+  // Auto-detect native forearm twin railgun & native dorsal over-shoulder rail cannons straight from 3D GLB meshes!
+  const leftNative = unitCtx?.kinematicRig?.nativeLeftHoldMeshes || [];
+  if (leftNative.some(m => m.visible && /(railbarrels|shield_rail_optic)/i.test(m.name || ''))) {
+    mods.hasForearmRailgun = true;
+  }
+  const bpNative = unitCtx?.kinematicRig?.nativeBackpackMeshes || [];
+  if (bpNative.some(m => m.visible && /(backpack_rail_cannons|cannon_muzzle_optic)/i.test(m.name || ''))) {
+    mods.hasNativeDorsalCannons = true;
+  }
 
   const packs = unitCtx?.equippedPacks;
   if (!packs || packs.size === 0) return mods;
@@ -17420,6 +17479,103 @@ function _getShieldAnchor(c, posOut, nrmOut) {
   posOut.addScaledVector(forward, 22 * u.heightScale);
   nrmOut.copy(forward);
   return true;
+}
+
+function _getForearmRailgunMuzzles(c) {
+  const u = c.unitCtx;
+  if (u?.holder) u.holder.updateMatrixWorld(true);
+  const leftHolds = u.kinematicRig?.nativeLeftHoldMeshes || [];
+  const barrelMesh = leftHolds.find(m => m.visible && /railbarrels/i.test(m.name || ''))
+    || leftHolds.find(m => m.visible && /shield_rail_optic/i.test(m.name || ''));
+  if (!barrelMesh || !barrelMesh.geometry?.attributes?.position) {
+    const sp = new THREE.Vector3(), sn = _bV3;
+    _getShieldAnchor(c, sp, sn);
+    return [sp];
+  }
+  if (!barrelMesh.userData._railgunTwinLocal) {
+    const pos = barrelMesh.geometry.attributes.position;
+    let minY = Infinity, maxY = -Infinity;
+    for (let i = 0; i < pos.count; i++) {
+      const py = pos.getY(i);
+      if (py < minY) minY = py;
+      if (py > maxY) maxY = py;
+    }
+    // Forearm twin barrels point downward/forward toward minY tip; split the two parallel barrels by local Z!
+    const tipBand = minY + Math.max(1.2, (maxY - minY) * 0.08);
+    const tipPts = [];
+    let meanZ = 0;
+    for (let i = 0; i < pos.count; i++) {
+      if (pos.getY(i) <= tipBand) {
+        const pt = new THREE.Vector3(pos.getX(i), pos.getY(i), pos.getZ(i));
+        tipPts.push(pt);
+        meanZ += pt.z;
+      }
+    }
+    if (tipPts.length >= 2) {
+      meanZ /= tipPts.length;
+      const a = new THREE.Vector3(), b = new THREE.Vector3();
+      let na = 0, nb = 0;
+      for (const p of tipPts) {
+        if (p.z >= meanZ) { a.add(p); na++; } else { b.add(p); nb++; }
+      }
+      const locals = [];
+      if (na > 0) locals.push(a.divideScalar(na));
+      if (nb > 0) locals.push(b.divideScalar(nb));
+      barrelMesh.userData._railgunTwinLocal = locals;
+    } else {
+      barrelMesh.userData._railgunTwinLocal = [new THREE.Vector3(0, minY, 0)];
+    }
+  }
+  const out = [];
+  for (const loc of barrelMesh.userData._railgunTwinLocal) {
+    const wp = loc.clone().applyMatrix4(barrelMesh.matrixWorld);
+    if (_isAnchorNearCombatant(c, wp)) out.push(wp);
+  }
+  if (out.length === 0) {
+    const sp = new THREE.Vector3(), sn = _bV3;
+    _getShieldAnchor(c, sp, sn);
+    out.push(sp);
+  }
+  return out;
+}
+
+function _getNativeDorsalCannonMuzzles(c) {
+  const u = c.unitCtx;
+  if (u?.holder) u.holder.updateMatrixWorld(true);
+  const bpMeshes = u.kinematicRig?.nativeBackpackMeshes || [];
+  const optMesh = bpMeshes.find(m => m.visible && /cannon_muzzle_optic/i.test(m.name || ''))
+    || bpMeshes.find(m => m.visible && /backpack_rail_cannons/i.test(m.name || ''));
+  if (!optMesh || !optMesh.geometry?.attributes?.position) return [];
+  if (!optMesh.userData._dorsalCannonTwinLocal) {
+    const pos = optMesh.geometry.attributes.position;
+    let maxZ = -Infinity, minZ = Infinity;
+    for (let i = 0; i < pos.count; i++) {
+      const pz = pos.getZ(i);
+      if (pz > maxZ) maxZ = pz;
+      if (pz < minZ) minZ = pz;
+    }
+    const zBand = maxZ - Math.max(1.5, (maxZ - minZ) * 0.14);
+    const lSum = new THREE.Vector3(), rSum = new THREE.Vector3();
+    let nl = 0, nr = 0;
+    for (let i = 0; i < pos.count; i++) {
+      const pz = pos.getZ(i);
+      if (pz >= zBand) {
+        const px = pos.getX(i), py = pos.getY(i);
+        if (px >= 0) { rSum.x += px; rSum.y += py; rSum.z += pz; nr++; }
+        else { lSum.x += px; lSum.y += py; lSum.z += pz; nl++; }
+      }
+    }
+    const locals = [];
+    if (nr > 0) locals.push(rSum.divideScalar(nr));
+    if (nl > 0) locals.push(lSum.divideScalar(nl));
+    optMesh.userData._dorsalCannonTwinLocal = locals;
+  }
+  const out = [];
+  for (const loc of optMesh.userData._dorsalCannonTwinLocal) {
+    const wp = loc.clone().applyMatrix4(optMesh.matrixWorld);
+    if (_isAnchorNearCombatant(c, wp)) out.push(wp);
+  }
+  return out;
 }
 
 function _getNamedBoneAnchor(c, keyword, fallbackY, fallbackFwd, outVec) {
@@ -18672,7 +18828,14 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       const strip = document.getElementById('battle-top-strip');
       if (!strip) return;
       strip.innerHTML = '';
-      strip.classList.toggle('multi-unit', battleEngine.combatants.length > 4);
+      const nUnits = battleEngine.combatants.length;
+      strip.classList.toggle('multi-unit', nUnits > 4);
+      if (nUnits > 4) {
+        const cols = nUnits <= 6 ? nUnits : Math.ceil(nUnits / 2);
+        strip.style.setProperty('--bu-cols', String(cols));
+      } else {
+        strip.style.removeProperty('--bu-cols');
+      }
       battleEngine.combatants.forEach((c) => {
         const card = document.createElement('div');
         card.className = 'battle-unit-card';
@@ -19466,6 +19629,23 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       if (c.mods.hasShieldMissiles) actions.push(() => { c.actionTag = 'SHLD ROCKETS'; if (c.zoneAnim) c.zoneAnim.aux_shield = 1.0; _queueItanoSalvo(c.idx, target.idx, 'aux_shield', 4, false); });
       if (c.mods.hasGatlingShield || c.mods.hasRotaryShield) {
         actions.push(() => { c.actionTag = c.mods.hasRotaryShield ? 'ROTARY SHLD' : 'SHIELD GUN'; if (c.zoneAnim) c.zoneAnim.aux_shield = 1.0; const sp = new THREE.Vector3(), sn = _bV3; _getShieldAnchor(c, sp, sn); for (let v = 0; v < (c.mods.hasRotaryShield ? 6 : 4); v++) _spawnBallisticTracer(c.idx, target.idx, sp, tgt, 38); });
+      }
+      if (c.mods.hasForearmRailgun && c.hasShield) {
+        actions.push(() => {
+          c.actionTag = 'FOREARM RAILGUN';
+          if (c.zoneAnim) c.zoneAnim.aux_shield = 1.0;
+          const muzzles = (typeof _getForearmRailgunMuzzles === 'function') ? _getForearmRailgunMuzzles(c) : [];
+          const pal = c.id === 'enemy_sazabi' ? 'emerald' : 'cyan';
+          muzzles.forEach(mp => _spawnBeamBolt(c.idx, target.idx, mp, tgt, { palette: pal, dmg: 76, impact: 8, isRail: true, widthScale: 0.72, lenScale: 1.25, speed: 1220, pitch: 1.18 }));
+        });
+      }
+      if (c.mods.hasNativeDorsalCannons) {
+        actions.push(() => {
+          c.actionTag = 'DORSAL RAILGUN';
+          if (c.zoneAnim) c.zoneAnim.dorsal_pack = 1.0;
+          const muzzles = (typeof _getNativeDorsalCannonMuzzles === 'function') ? _getNativeDorsalCannonMuzzles(c) : [];
+          muzzles.forEach(mp => _spawnBeamBolt(c.idx, target.idx, mp, tgt, { palette: 'gold', dmg: 108, impact: 12, isRail: true, widthScale: 0.92, lenScale: 1.45, speed: 1280, pitch: 0.94 }));
+        });
       }
       if (actions.length === 0) return;
       c.shoulderRecoil = 0.9;
@@ -26322,6 +26502,14 @@ window.__mixamoCatalog = {
         if (c.zoneAnim) c.zoneAnim.aux_shield = 0.55;
         const sp = new THREE.Vector3(), sn = _bV3; _getShieldAnchor(c, sp, sn);
         for (let v = 0; v < (c.mods.hasRotaryShield ? 4 : 3); v++) _spawnBallisticTracer(c.idx, target.idx, sp, tgt, 34);
+      }
+      if (c.mods.hasForearmRailgun && c.hasShield) {
+        c._fgPulse = ((c._fgPulse || 0) + 1) % 3;
+        if (c._fgPulse === 0 && typeof _getForearmRailgunMuzzles === 'function') {
+          if (c.zoneAnim) c.zoneAnim.aux_shield = 0.65;
+          const muzzles = _getForearmRailgunMuzzles(c);
+          muzzles.forEach(mp => _spawnBeamBolt(c.idx, target.idx, mp, tgt, { palette: 'cyan', dmg: 52, impact: 5.5, isRail: true, widthScale: 0.64, lenScale: 1.15, speed: 1220, pitch: 1.24 }));
+        }
       }
       if (!c.mods.hasChestBeam && c.mods.hasChestVulcan) {
         if (c.zoneAnim) c.zoneAnim.chest_armor = 0.5;
