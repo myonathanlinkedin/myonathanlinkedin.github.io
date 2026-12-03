@@ -2807,8 +2807,13 @@ align-items: center;
 justify-content: center;
 }
 
-.ffa-stepper-btn:hover {
+.ffa-stepper-btn:hover:not(:disabled) {
 background: rgba(0, 229, 255, 0.28);
+}
+
+.ffa-stepper-btn:disabled {
+opacity: 0.35;
+cursor: not-allowed;
 }
 
 .ffa-count-input {
@@ -4256,13 +4261,10 @@ grid-template-columns: 1fr;
         <div class="ffa-count-bar">
           <span class="bmatch-team-tag ffa">UNITS</span>
           <button type="button" id="btn-ffa-dec" class="ffa-stepper-btn" title="Decrease fighter count">−</button>
-          <input type="number" id="inp-ffa-count" class="ffa-count-input" min="2" step="1" value="5" aria-label="Battle Royale Unit Count" />
+          <input type="number" id="inp-ffa-count" class="ffa-count-input" min="2" max="5" step="1" value="5" aria-label="Battle Royale Unit Count" />
           <button type="button" id="btn-ffa-inc" class="ffa-stepper-btn" title="Increase fighter count">+</button>
-          <button type="button" class="ffa-preset-chip" data-ffacount="all" title="Use all unique registered units">ALL</button>
-          <button type="button" class="ffa-preset-chip" data-ffacount="4">4</button>
-          <button type="button" class="ffa-preset-chip" data-ffacount="8">8</button>
-          <button type="button" class="ffa-preset-chip" data-ffacount="12">12</button>
-          <button type="button" id="btn-ffa-shuffle" class="bmatch-shuffle-btn" title="Randomize all Battle Royale fighters">🎲</button>
+          <span id="ffa-preset-chips" style="display:contents;"></span>
+          <button type="button" id="btn-ffa-shuffle" class="bmatch-shuffle-btn" title="Randomize distinct Battle Royale fighters">🎲</button>
         </div>
         <div id="ffa-roster-list" class="ffa-roster-scroll" aria-label="Battle Royale Fighter Roster"></div>
         <div id="ffa-perf-hint" class="ffa-perf-hint" style="display:none;"></div>
@@ -25170,11 +25172,9 @@ window.__mixamoCatalog = {
           desiredIds.push(allRegIds[desiredIds.length % allRegIds.length]);
         }
       } else {
-        const nTarget = Math.max(2, Math.floor(Number(battleEngine.ffaCount) || allRegIds.length || 4));
-        desiredIds = (battleEngine.ffaRoster || []).slice(0, nTarget).filter(id => id && UNIT_REGISTRY[id]);
-        while (desiredIds.length < nTarget && allRegIds.length > 0) {
-          desiredIds.push(allRegIds[desiredIds.length % allRegIds.length]);
-        }
+        const maxAvailable = Math.max(2, Math.min(20, allRegIds.length));
+        const nTarget = Math.max(2, Math.min(maxAvailable, Math.floor(Number(battleEngine.ffaCount) || maxAvailable)));
+        desiredIds = _ensureDistinctIds(battleEngine.ffaRoster || [], nTarget, allRegIds);
       }
 
       // Clean up any previous temporary clones/off-page holders before rebuilding match roster
@@ -25620,26 +25620,54 @@ window.__mixamoCatalog = {
       if (selectedVal && allIds.includes(selectedVal)) sel.value = selectedVal;
     };
 
+    const BATTLE_ROYALE_MAX_UNITS = 20;
+
     function _renderFfaRosterSlots(allIds) {
       const listEl = document.getElementById('ffa-roster-list');
       const countInp = document.getElementById('inp-ffa-count');
+      const decBtn = document.getElementById('btn-ffa-dec');
+      const incBtn = document.getElementById('btn-ffa-inc');
+      const chipsEl = document.getElementById('ffa-preset-chips');
       const perfEl = document.getElementById('ffa-perf-hint');
-      const targetN = Math.max(2, Math.floor(Number(battleEngine.ffaCount) || allIds.length || 4));
-      battleEngine.ffaCount = targetN;
-      if (countInp && document.activeElement !== countInp) countInp.value = String(targetN);
 
-      // Grow or trim battleEngine.ffaRoster to exact targetN (round-robin default fill from allIds!)
-      const nextRoster = [];
-      for (let i = 0; i < targetN; i++) {
-        const cur = battleEngine.ffaRoster?.[i];
-        nextRoster.push((cur && allIds.includes(cur)) ? cur : allIds[i % allIds.length]);
+      const maxN = Math.max(2, Math.min(BATTLE_ROYALE_MAX_UNITS, allIds.length));
+      const targetN = Math.max(2, Math.min(maxN, Math.floor(Number(battleEngine.ffaCount) || maxN)));
+      battleEngine.ffaCount = targetN;
+      if (countInp) {
+        countInp.min = '2';
+        countInp.max = String(maxN);
+        if (document.activeElement !== countInp) countInp.value = String(targetN);
       }
-      battleEngine.ffaRoster = nextRoster;
+      if (decBtn) decBtn.disabled = targetN <= 2;
+      if (incBtn) incBtn.disabled = targetN >= maxN;
+
+      // Render ONLY valid preset chips within min(20, real registered units) (never show 8/12 when < 8/12 units!)
+      if (chipsEl) {
+        chipsEl.innerHTML = '';
+        const makeChip = (label, val, title) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'ffa-preset-chip';
+          b.textContent = label;
+          if (title) b.title = title;
+          if (val === targetN) {
+            b.style.borderColor = 'var(--accent-cyan)';
+            b.style.color = '#ffffff';
+          }
+          b.addEventListener('click', () => setBattleFfaCount(val, true));
+          chipsEl.appendChild(b);
+        };
+        const topLabel = allIds.length > BATTLE_ROYALE_MAX_UNITS ? `MAX (${maxN})` : `ALL (${maxN})`;
+        makeChip(topLabel, maxN, `Deploy ${maxN} distinct units (max 20)`);
+      }
+
+      // Strictly enforce distinct unique units (ZERO duplicate clones!)
+      battleEngine.ffaRoster = _ensureDistinctIds(battleEngine.ffaRoster || [], targetN, allIds);
 
       if (perfEl) {
         if (targetN > 12) {
           perfEl.style.display = 'block';
-          perfEl.textContent = `⚡ Large-Scale Arena (${targetN} units): heavy GPU load — clones share cached PBR materials.`;
+          perfEl.textContent = `⚡ Large-Scale Arena (${targetN} units): heavy GPU load.`;
         } else {
           perfEl.style.display = 'none';
         }
@@ -25658,7 +25686,14 @@ window.__mixamoCatalog = {
         sel.setAttribute('aria-label', `Battle Royale Fighter ${i + 1}`);
         _populateBattleSelect(sel, allIds, battleEngine.ffaRoster[i]);
         sel.addEventListener('change', (e) => {
-          battleEngine.ffaRoster[i] = e.target.value;
+          const nextId = e.target.value;
+          const prevId = battleEngine.ffaRoster[i];
+          const dupIdx = battleEngine.ffaRoster.indexOf(nextId);
+          if (dupIdx >= 0 && dupIdx !== i) {
+            battleEngine.ffaRoster[dupIdx] = prevId;
+          }
+          battleEngine.ffaRoster[i] = nextId;
+          _renderFfaRosterSlots(allIds);
           _syncBattleModeMenuUi();
         });
         wrap.appendChild(idxSpan);
@@ -25669,7 +25704,8 @@ window.__mixamoCatalog = {
 
     function setBattleFfaCount(newCount, markUserEdited = true) {
       const allIds = typeof getAllLineupUnitIds === 'function' ? getAllLineupUnitIds() : Object.keys(UNIT_REGISTRY);
-      const parsed = Math.max(2, Math.floor(Number(newCount) || 2));
+      const maxN = Math.max(2, Math.min(BATTLE_ROYALE_MAX_UNITS, allIds.length));
+      const parsed = Math.max(2, Math.min(maxN, Math.floor(Number(newCount) || 2)));
       battleEngine.ffaCount = parsed;
       if (markUserEdited) battleEngine.ffaCountUserEdited = true;
       _renderFfaRosterSlots(allIds);
@@ -25680,9 +25716,12 @@ window.__mixamoCatalog = {
       const allIds = typeof getAllLineupUnitIds === 'function' ? getAllLineupUnitIds() : Object.keys(UNIT_REGISTRY);
       if (allIds.length < 2) return;
 
-      // Default FFA count matches all unique registered units until user customizes it!
+      const maxN = Math.max(2, Math.min(BATTLE_ROYALE_MAX_UNITS, allIds.length));
+      // Default FFA count matches min(20, real registered units) until user customizes it!
       if (!battleEngine.ffaCountUserEdited) {
-        battleEngine.ffaCount = Math.max(4, allIds.length);
+        battleEngine.ffaCount = maxN;
+      } else {
+        battleEngine.ffaCount = Math.max(2, Math.min(maxN, battleEngine.ffaCount || maxN));
       }
 
       // Normalize 1v1 and 2v2 (2 + 2) rosters against live UNIT_REGISTRY
@@ -25731,11 +25770,12 @@ window.__mixamoCatalog = {
           : (m === '2v2' ? '🛡️ START 2 VS 2 TEAM BATTLE' : `⚔️ START BATTLE ROYALE (${ffaN}-UNIT FFA)`);
       }
       if (subEl) {
+        const totalAvail = (typeof getAllLineupUnitIds === 'function' ? getAllLineupUnitIds() : Object.keys(UNIT_REGISTRY)).length;
         subEl.textContent = m === '1v1'
           ? 'Head-to-head duel with mounted parts • Last fighter standing wins'
           : (m === '2v2'
             ? `A: ${tANames}  vs  B: ${tBNames}`
-            : `Unlimited N-Unit Arena (${ffaN} Fighters) • Mounted parts active • Last 1 Survivor`);
+            : `${ffaN} of ${totalAvail} Unique Units • Mounted parts active • Last 1 Survivor`);
       }
       const modeBtn = document.getElementById('btn-battle-mode-cycle');
       if (modeBtn) {
@@ -25771,7 +25811,7 @@ window.__mixamoCatalog = {
       _syncBattleModeMenuUi();
     });
 
-    // Unlimited Battle Royale Count Stepper, Free Numeric Input, Quick Presets & Randomizer!
+    // Dynamic Battle Royale Count Stepper, Bounded Input (2..availableUnits) & Distinct Randomizer!
     document.getElementById('btn-ffa-dec')?.addEventListener('click', () => {
       setBattleFfaCount((battleEngine.ffaCount || 4) - 1, true);
     });
@@ -25781,23 +25821,12 @@ window.__mixamoCatalog = {
     document.getElementById('inp-ffa-count')?.addEventListener('change', (e) => {
       setBattleFfaCount(e.target.value, true);
     });
-    document.querySelectorAll('#battle-ffa-config .ffa-preset-chip').forEach(chip => {
-      chip.addEventListener('click', () => {
-        const allIds = typeof getAllLineupUnitIds === 'function' ? getAllLineupUnitIds() : Object.keys(UNIT_REGISTRY);
-        const val = chip.dataset.ffacount === 'all' ? Math.max(2, allIds.length) : Number(chip.dataset.ffacount);
-        setBattleFfaCount(val, true);
-      });
-    });
     document.getElementById('btn-ffa-shuffle')?.addEventListener('click', () => {
       const allIds = typeof getAllLineupUnitIds === 'function' ? getAllLineupUnitIds() : Object.keys(UNIT_REGISTRY);
-      const targetN = Math.max(2, Math.floor(Number(battleEngine.ffaCount) || allIds.length));
-      const randomized = [];
-      let bag = [];
-      while (randomized.length < targetN) {
-        if (bag.length === 0) bag = [...allIds].sort(() => Math.random() - 0.5);
-        randomized.push(bag.pop());
-      }
-      battleEngine.ffaRoster = randomized;
+      const maxN = Math.max(2, Math.min(BATTLE_ROYALE_MAX_UNITS, allIds.length));
+      const targetN = Math.max(2, Math.min(maxN, Math.floor(Number(battleEngine.ffaCount) || maxN)));
+      const shuffled = [...allIds].sort(() => Math.random() - 0.5);
+      battleEngine.ffaRoster = shuffled.slice(0, targetN);
       _renderFfaRosterSlots(allIds);
       _syncBattleModeMenuUi();
     });
