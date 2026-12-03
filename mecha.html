@@ -3075,6 +3075,16 @@ pointer-events: auto;
 max-width: calc(100vw - 20px);
 }
 
+.battle-brand-tag {
+flex: 1 0 100%;
+justify-content: center;
+padding-top: 5px;
+margin-top: 2px;
+border-top: 1px solid rgba(0, 229, 255, 0.18);
+font-size: 9.4px;
+letter-spacing: 0.9px;
+}
+
 .battle-ctrl-btn {
 font-family: var(--font-mono);
 font-size: 9.6px;
@@ -3596,6 +3606,15 @@ grid-column: span 2;
 
 .battle-ctrl-btn.exit {
 grid-column: 1 / -1;
+}
+
+.battle-brand-tag {
+grid-column: 1 / -1;
+justify-content: center;
+font-size: 8.0px;
+letter-spacing: 0.5px;
+padding-top: 4px;
+margin-top: 1px;
 }
 
 /* Position Audio Mixer & Battle Toasts cleanly ABOVE the mobile dock with ZERO overlap! */
@@ -4212,6 +4231,11 @@ grid-template-columns: 1fr;
       <button id="btn-battle-rematch" class="battle-ctrl-btn primary" title="Restart Battle Royale keeping all current mounted parts">🔄 REMATCH</button>
       <button id="btn-battle-rematch-unique" class="battle-ctrl-btn unique" title="Randomize unique loadouts for all 4 units and restart Battle Royale">🔀 REMATCH UNIQUE</button>
       <button id="btn-battle-exit" class="battle-ctrl-btn exit" title="Return to All Mecha Units Lineup with all equipped parts intact (Hotkey: B / Esc)">↩ BACK TO ALL UNITS</button>
+      <a href="https://github.com/myonathanlinkedin" target="_blank" rel="noopener noreferrer" class="brand-title battle-brand-tag"
+        title="Mateus Yonathan — Agentic Autonomous Mecha Kits &amp; 3D Engineering Lab">
+        <span class="status-orb"></span>
+        <span>MATEUS YONATHAN <span class="sep-slash">//</span> <span class="accent">AGENTIC AUTONOMOUS KITS</span></span>
+      </a>
     </div>
 
     <button id="btn-battle-show-bar" class="battle-show-hud-pill battle-show-bar-pill" title="Restore Bottom Control Bar (Hotkey: C)">▴ SHOW BAR</button>
