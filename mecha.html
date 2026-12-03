@@ -327,7 +327,7 @@
       align-items: center;
       gap: 6px;
       padding: 6px 10px;
-      max-width: calc(100vw - 400px);
+      max-width: calc(100vw - 470px);
       flex-wrap: wrap;
       box-sizing: border-box;
     }
@@ -453,8 +453,8 @@
       z-index: 100;
       display: flex;
       align-items: center;
-      gap: 5px;
-      padding: 6px 8px;
+      gap: 4px;
+      padding: 5px 7px;
       border-radius: 10px;
       background: rgba(8, 13, 25, 0.86);
       backdrop-filter: blur(18px);
@@ -465,9 +465,9 @@
 
     .vis-pill {
       font-family: var(--font-mono);
-      font-size: 10px;
+      font-size: 9.4px;
       font-weight: 600;
-      padding: 5px 8px;
+      padding: 4.5px 7px;
       border-radius: 6px;
       border: 1px solid rgba(255, 255, 255, 0.12);
       background: rgba(255, 255, 255, 0.04);
@@ -475,7 +475,7 @@
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       white-space: nowrap;
       transition: all 0.18s ease;
     }
@@ -4543,6 +4543,35 @@ grid-template-columns: 1fr;
       hudVisBar.classList.toggle('dock-hidden-mobile', !showBottom);
       btnToggleAllHud.classList.toggle('all-hidden', m.allHidden);
       btnToggleAllHud.innerText = m.allHidden ? '👁️ SHOW ALL (H)' : '👁️ HIDE ALL';
+      syncTopBarClearance();
+    }
+
+    function syncTopBarClearance() {
+      if (!navHeader || !hudVisBar) return;
+      if (window.innerWidth <= 960) {
+        navHeader.style.maxWidth = '';
+        if (leftDrawer) leftDrawer.style.top = '';
+        if (unitDrawer) unitDrawer.style.top = '';
+        return;
+      }
+      const visRect = hudVisBar.getBoundingClientRect();
+      if (visRect.width > 0) {
+        const navLeft = navHeader.getBoundingClientRect().left || 14;
+        const maxNavW = Math.max(320, Math.floor(visRect.left - navLeft - 12));
+        navHeader.style.maxWidth = `${maxNavW}px`;
+      }
+      const showHeader = !state.menus.allHidden && state.menus.top;
+      const navBottom = showHeader ? Math.ceil(navHeader.getBoundingClientRect().bottom) : 12;
+      const safeTop = `${Math.max(62, navBottom + 10)}px`;
+      if (leftDrawer) leftDrawer.style.top = safeTop;
+      if (unitDrawer) unitDrawer.style.top = safeTop;
+    }
+
+    window.addEventListener('resize', () => requestAnimationFrame(syncTopBarClearance));
+    if (typeof ResizeObserver !== 'undefined') {
+      const _topBarRo = new ResizeObserver(() => requestAnimationFrame(syncTopBarClearance));
+      if (navHeader) _topBarRo.observe(navHeader);
+      if (hudVisBar) _topBarRo.observe(hudVisBar);
     }
 
     function toggleSingleMenu(key) {
