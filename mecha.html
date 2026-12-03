@@ -7228,9 +7228,9 @@ function buildSocketRigForUnit(model, spec, rig) {
   const chestFrontY = isSazabi ? 161.5 : (isGouf || isZaku ? 149.5 : 149.0);
   const chestPitchX = 0.0;
   const chestScale = isSazabi ? 1.38 : (isGouf ? 1.22 : (isZaku ? 1.24 : 1.09));
-  const dorsalBackZ = isSazabi ? -15.8 : (isGouf ? -13.0 : (isZaku ? -12.6 : -10.8));
-  const dorsalHeightY = isSazabi ? 165.0 : (isGouf ? 150.5 : (isZaku ? 149.5 : 148.0));
-  const dorsalScale = isSazabi ? 1.48 : (isGouf ? 1.44 : (isZaku ? 1.40 : 1.34));
+  const dorsalBackZ = isSazabi ? -14.4 : (isGouf ? -14.4 : (isZaku ? -14.0 : -11.6));
+  const dorsalHeightY = isSazabi ? 165.0 : (isGouf ? 151.5 : (isZaku ? 151.0 : 149.0));
+  const dorsalScale = isSazabi ? 1.48 : (isGouf ? 1.40 : (isZaku ? 1.36 : 1.30));
   const shoulderScale = isSazabi ? 1.52 : (isGouf ? 1.38 : (isZaku ? 1.34 : 1.26));
   const weaponScale = isSazabi ? 1.34 : (isGouf ? 1.19 : (isZaku ? 1.14 : 1.07));
   const shieldScale = isSazabi ? 1.64 : (isGouf ? 1.48 : (isZaku ? 1.44 : 1.36));
@@ -9843,8 +9843,6 @@ function _attachLoadedPartToActiveState(part, packModel, slotGroup, silent = fal
       if (Number.isFinite(targetFrontZ) && targetFrontZ < 0.35 && targetFrontZ > -20.0) {
         packModel.position.z += (0.65 - targetFrontZ);
       }
-      // Keep dorsal backpack and its lower rocket thruster bells 100% intact at canonical full-length CAD coordinates
-      // (NEVER shove thruster bells upward into the backpack chassis/vent; rearward clearance is handled by dorsalBackZ!).
       // Trim overly long protruding gold funnel tips on llm_dorsal_funnel_containers by 50% along their exact tube axis:
       packMeshes.forEach(m => {
         const nm = (m.name || '').toLowerCase();
@@ -9875,6 +9873,89 @@ function _attachLoadedPartToActiveState(part, packModel, slotGroup, silent = fal
         m.geometry.computeBoundingBox();
         m.geometry.computeBoundingSphere();
         m.geometry.userData = { ...(m.geometry.userData || {}), _funnelTipTrimmed50: true };
+      });
+
+      // Exact Gimbal-Pivot Rearward Pitch for Lower Dorsal Thruster Bells (ALL backpacks, ALL 4 units):
+      // Instead of shoving bells upward into the backpack box (which causes nyungsep/clipping!),
+      // pivot any waist-belt-colliding thruster bell cleanly backward (+rotation.x) around its exact top-neck gimbal joint
+      // so the full-length bell stays 100% seated in its gimbal collar and clears the waist belt & gold buckle cleanly!
+      const dScaleY = Math.abs((socket.wrapper?.scale?.y || 1.30) * (packModel.scale?.y || 1.0));
+      const dScaleZ = Math.abs((socket.wrapper?.scale?.z || 1.30) * (packModel.scale?.z || 1.0));
+      const torsoOrg = state.kinematicRig?.torso?.userData?.worldOrigin;
+      const anchorY = (torsoOrg?.y || 0) + (socket.wrapper?.position?.y || 149.0);
+      const anchorZ = (torsoOrg?.z || 0) + (socket.wrapper?.position?.z || -11.6) + (packModel.position?.z || 0) * dScaleZ;
+      const uid = state.activeUnitId;
+      // Exact world waist_ordnance belt top Y and gold-buckle rear Z envelope per Mobile Suit
+      const beltTopY = uid === 'enemy_sazabi' ? 147.6 : (uid === 'enemy_gouf' ? 138.2 : (uid === 'enemy_zaku' ? 139.0 : (uid === 'rival_frame' ? 122.0 : 127.0)));
+      const buckleBackZ = uid === 'enemy_sazabi' ? -24.8 : (uid === 'enemy_gouf' ? -26.4 : (uid === 'enemy_zaku' ? -25.4 : -21.8));
+      packMeshes.forEach(m => {
+        const nm = (m.name || '').toLowerCase();
+        if (nm.includes('dovetail') || !m.geometry?.boundingBox || !m.geometry?.attributes?.position) return;
+        const isNozzleBell = (nm.includes('bell') || nm.includes('nozzle') || nm.includes('vernier') || nm.includes('thruster')) &&
+          !nm.includes('tank') && !nm.includes('fuel') && !nm.includes('propellant') && !nm.includes('binder') &&
+          !nm.includes('wing') && !nm.includes('fin') && !nm.includes('core') && !nm.includes('hub') &&
+          !nm.includes('housing') && !nm.includes('chassis') && !nm.includes('pod') && !nm.includes('pack') &&
+          !nm.includes('gimbal') && !nm.includes('ring') && !nm.includes('collar') && !nm.includes('socket') &&
+          !nm.includes('shroud') && !nm.includes('manifold') && !nm.includes('vent');
+        if (!isNozzleBell) return;
+        const bb = m.geometry.boundingBox;
+        const cx = (bb.min.x + bb.max.x) * 0.5 + (m.position?.x || 0);
+        // Only angle bells sitting inside the rear waist-belt corridor (keep outboard wing/binder bells untouched)
+        if (Math.abs(cx) > 20.0) return;
+        const h = bb.max.y - bb.min.y;
+        if (h < 2.0) return;
+        const curBotY = anchorY + (bb.min.y + (m.position?.y || 0)) * dScaleY;
+        const curFrontZ = anchorZ + (bb.max.z + (m.position?.z || 0)) * dScaleZ;
+        // Skip bells already cleanly above the belt OR already cleanly behind the gold buckle
+        if (curBotY >= beltTopY || curFrontZ <= buckleBackZ) return;
+
+        // Compute exact top-neck gimbal pivot P from top 18% vertices of the bell cone
+        const posAttr = m.geometry.attributes.position;
+        const topCutY = bb.max.y - h * 0.18;
+        let px = 0, py = 0, pz = 0, pCnt = 0;
+        const sampleVerts = [];
+        const step = Math.max(1, Math.floor(posAttr.count / 96));
+        for (let i = 0; i < posAttr.count; i++) {
+          const vx = posAttr.getX(i), vy = posAttr.getY(i), vz = posAttr.getZ(i);
+          if (vy >= topCutY) { px += vx; py += vy; pz += vz; pCnt++; }
+          if (i % step === 0) sampleVerts.push(vx, vy, vz);
+        }
+        if (pCnt === 0) return;
+        px /= pCnt; py /= pCnt; pz /= pCnt;
+
+        // Find smallest clean rearward gimbal pitch (+rotation.x) in [0.22..0.72 rad] (13..41 deg)
+        // where EVERY bell vertex clears either above beltTopY OR behind buckleBackZ!
+        let chosenTilt = 0.72;
+        const ox = m.position?.x || 0, oy = m.position?.y || 0, oz = m.position?.z || 0;
+        for (let deg = 14; deg <= 42; deg += 2) {
+          const rad = deg * Math.PI / 180;
+          const cs = Math.cos(rad), sn = Math.sin(rad);
+          let clear = true;
+          for (let j = 0; j < sampleVerts.length; j += 3) {
+            const dy = sampleVerts[j + 1] - py;
+            const dz = sampleVerts[j + 2] - pz;
+            const ry = py + dy * cs - dz * sn + oy;
+            const rz = pz + dy * sn + dz * cs + oz;
+            const wy = anchorY + ry * dScaleY;
+            const wz = anchorZ + rz * dScaleZ;
+            if (wy < beltTopY && wz > buckleBackZ) {
+              clear = false;
+              break;
+            }
+          }
+          if (clear) {
+            chosenTilt = rad;
+            break;
+          }
+        }
+        // Apply exact gimbal rotation around top-neck pivot P (keeps neck 100% locked inside gimbal ring, child glow rotates coaxially!)
+        const cs = Math.cos(chosenTilt), sn = Math.sin(chosenTilt);
+        const rxY = py * cs - pz * sn;
+        const rxZ = py * sn + pz * cs;
+        m.rotation.x += chosenTilt;
+        m.position.y += (py - rxY);
+        m.position.z += (pz - rxZ);
+        m.userData.initialPosition = m.position.clone();
       });
     }
     // Exact Right-Fist Grip Auto-Centering & Kinetic Lance Tonfa-Grip Hardware (aux_weapon):
