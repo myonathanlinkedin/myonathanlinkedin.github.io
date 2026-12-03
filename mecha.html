@@ -2882,23 +2882,27 @@ line-height: 1.25;
 .lineup-carousel-bar {
 position: fixed;
 left: 50%;
-bottom: 92px;
+top: 66px;
+bottom: auto;
 transform: translateX(-50%);
-z-index: 32;
+z-index: 65;
 display: none;
 align-items: center;
 gap: 10px;
 padding: 6px 12px;
 border-radius: 999px;
-background: rgba(8, 14, 26, 0.88);
-border: 1px solid rgba(0, 229, 255, 0.42);
+background: rgba(8, 14, 26, 0.90);
+border: 1px solid rgba(0, 229, 255, 0.48);
 backdrop-filter: blur(12px);
-box-shadow: 0 8px 28px rgba(0, 0, 0, 0.48), 0 0 18px rgba(0, 229, 255, 0.16);
+box-shadow: 0 8px 28px rgba(0, 0, 0, 0.52), 0 0 18px rgba(0, 229, 255, 0.18);
 pointer-events: auto;
 }
 
 .lineup-carousel-bar.visible {
 display: flex;
+}
+body:has(#lineup-carousel-bar.visible) #unit-drawer {
+top: 112px !important;
 }
 
 body.battle-mode-active .lineup-carousel-bar,
@@ -3944,6 +3948,60 @@ body.battle-mode-active .mecha-toast {
 }
 
 @media (max-width: 960px) {
+#nav-header {
+top: 6px;
+left: 6px;
+right: 6px;
+padding: 5px 7px;
+gap: 4px;
+row-gap: 4px;
+flex-wrap: wrap;
+max-width: calc(100vw - 12px);
+}
+#nav-header .nav-action-pill,
+#nav-header .nav-select {
+padding: 3.5px 6px;
+font-size: 8.2px;
+}
+#btn-wallpaper-shot,
+#btn-open-guide,
+#btn-bgm-track {
+display: none;
+}
+#unit-drawer {
+top: 86px !important;
+left: 8px !important;
+right: 8px !important;
+width: auto !important;
+max-width: calc(100vw - 16px) !important;
+max-height: calc(100dvh - 210px) !important;
+overflow-y: auto !important;
+transform: none !important;
+padding: 8px !important;
+z-index: 75 !important;
+}
+body:has(#lineup-carousel-bar.visible) #unit-drawer {
+top: 126px !important;
+max-height: calc(100dvh - 250px) !important;
+}
+#unit-drawer #unit-roster {
+grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+gap: 5px !important;
+max-height: 150px;
+overflow-y: auto;
+padding-right: 2px;
+}
+.lineup-carousel-bar {
+top: 86px;
+bottom: auto;
+padding: 4px 9px;
+gap: 6px;
+z-index: 65;
+}
+.lineup-carousel-btn {
+font-size: 8.5px;
+padding: 4px 8px;
+}
 .battle-top-strip {
 top: 6px;
 grid-template-columns: repeat(2, minmax(136px, 1fr));
@@ -4079,6 +4137,9 @@ grid-template-columns: 1fr;
       style="border-color:rgba(234,179,8,0.52);color:#fde68a;"
       title="Display All Mecha Units in 4x2 Hangar Deck at True Scale (Hotkey: L)"><span class="pill-full">All Mecha
         Units</span><span class="pill-short">All Units</span></button>
+    <button id="btn-nav-battle" class="nav-action-pill"
+      style="border-color:rgba(244,63,94,0.62);color:#fda4af;background:rgba(244,63,94,0.14);"
+      title="Open Battle Royale / 1v1 / 2v2 Arena Launcher (1-Tap Mobile & Desktop)">⚔️ <span class="pill-full">Battle Arena</span><span class="pill-short">Battle</span></button>
     <button id="btn-open-loadouts" class="nav-action-pill"
       title="Hangar Custom Kit Presets (Save &amp; Load in Browser LocalStorage)">💾 <span class="pill-full">Kit
         Loadouts</span><span class="pill-short">Loadouts</span></button>
@@ -4659,7 +4720,6 @@ grid-template-columns: 1fr;
 
     <div id="battle-cinema-bar" class="battle-cinema-bar glass-hud">
       <button id="btn-battle-hide-bar" class="battle-hide-bar-tab" title="Hide Bottom Control Bar Only (Keep Top Unit HUD Visible, Hotkey: C)">▾ HIDE BAR</button>
-      <button id="btn-battle-mode-cycle" class="battle-ctrl-btn mode-pill" title="Switch Arena Format (4-Way FFA / 1 vs 1 / 2 vs 2)">⚔️ 4-WAY FFA</button>
       <button id="btn-battle-special" class="battle-ctrl-btn special" title="Overcharge all living units to unleash Special Ultimates">⚡ SPECIAL BARRAGE</button>
       <button id="btn-battle-nofly" class="battle-ctrl-btn" title="No-Fly Mode: Force all units to fight strictly on the ground during Battle Royale">🚫 NO FLY</button>
       <button id="btn-battle-slowmo" class="battle-ctrl-btn" title="Toggle 0.25x Bullet-Time Slow Motion (60fps Free Camera)">⏱️ SLOW-MO 0.25×</button>
@@ -6324,40 +6384,70 @@ function buildProceduralUnitPBRMaterial(node, spec) {
   if (n.includes('mid_laser')) return beamSaberMidMat;
   if (n.includes('halo_laser')) return beamSaberHaloMat;
   if (n.includes('_glass')) {
-    return getSharedMechaMaterial({ color: 0xcbe8ff, roughness: 0.08, metalness: 0.10, transparent: true, opacity: 0.30, envMapIntensity: 1.38, materialClass: 'glass_optic' });
+    return getSharedMechaMaterial({ color: 0xcbe8ff, roughness: 0.08, metalness: 0.12, transparent: true, opacity: 0.30, envMapIntensity: 1.42, materialClass: 'glass_optic' });
+  }
+  if (n.includes('mono_eye_glow')) {
+    const oc = pc.optic || 0xff2e88;
+    return getSharedMechaMaterial({ color: oc, emissive: oc, emissiveIntensity: 5.2, roughness: 0.10, metalness: 0.05, useDetail: false, isEmissive: true, materialClass: 'emissive' });
+  }
+  if (n.includes('mono_eye_bezel')) {
+    return getSharedMechaMaterial({ color: 0x94a3b8, roughness: 0.20, metalness: 0.92, envMapIntensity: 1.38, useDetail: false, materialClass: 'metal_brushed' });
+  }
+  if (n.includes('mono_eye_track') || n.includes('face_slit_dark') || n.includes('visor_recess') || n.includes('vent_bay_dark') || n.includes('vent_duct')) {
+    return getSharedMechaMaterial({ color: 0x0d131d, roughness: 0.78, metalness: 0.12, useDetail: false, materialClass: 'polymer_matte' });
+  }
+  if (n.includes('heat_saber_glow') || n.includes('hawk_blade_glow')) {
+    return getSharedMechaMaterial({ color: 0xff922b, emissive: 0xff4500, emissiveIntensity: 5.2, roughness: 0.14, metalness: 0.18, useDetail: false, isEmissive: true, materialClass: 'emissive' });
   }
   if (n.includes('twin_eyes') || n.includes('_optic') || n.includes('sensor_front') || n.includes('sensor_rear')) {
     const oc = pc.optic || 0x10f5c8;
-    return getSharedMechaMaterial({ color: oc, emissive: oc, emissiveIntensity: 3.1, roughness: 0.12, metalness: 0.06, useDetail: false, isEmissive: true, materialClass: 'emissive' });
+    return getSharedMechaMaterial({ color: oc, emissive: oc, emissiveIntensity: 3.4, roughness: 0.10, metalness: 0.08, useDetail: false, isEmissive: true, materialClass: 'emissive' });
   }
   if (n.includes('thruster_glow')) {
-    return getSharedMechaMaterial({ color: 0x38f8ff, emissive: 0x00e5ff, emissiveIntensity: 4.4, roughness: 0.12, metalness: 0.10, useDetail: false, isEmissive: true, materialClass: 'emissive' });
+    return getSharedMechaMaterial({ color: 0x38f8ff, emissive: 0x00e5ff, emissiveIntensity: 4.5, roughness: 0.12, metalness: 0.10, useDetail: false, isEmissive: true, materialClass: 'emissive' });
   }
   if (n.includes('_gold') || n.includes('v_fin_antenna') || n.includes('vulcan_gold') || n.includes('v_emblem')) {
-    return getSharedMechaMaterial({ color: pc.gold || 0xd99b16, roughness: 0.22, metalness: 0.88, useDetail: false, materialClass: 'metal_gold' });
+    return getSharedMechaMaterial({ color: pc.gold || 0xd99b16, roughness: 0.19, metalness: 0.92, envMapIntensity: 1.46, useDetail: false, materialClass: 'metal_gold' });
   }
-  if (n.includes('_accent') || n.includes('crest_gem') || n.includes('chin_guard') || n.includes('cheek_red_trim') || n.includes('abdomen_core') || n.includes('plaque_red') || n.includes('toe_plate') || n.includes('heel_block')) {
-    return getSharedMechaMaterial({ color: pc.accent || 0xb91c1c, roughness: 0.30, metalness: 0.18, useDetail: true, materialClass: 'armor_painted' });
+  if (n.includes('_servo_accent') || n.includes('hydraulic') || n.includes('piston') || n.includes('cable_steel')) {
+    return getSharedMechaMaterial({ color: 0xb8c4d4, roughness: 0.20, metalness: 0.90, envMapIntensity: 1.38, useDetail: false, materialClass: 'metal_brushed' });
   }
-  if (n.includes('_secondary') || n.includes('chest_armor_secondary')) {
-    return getSharedMechaMaterial({ color: pc.secondary || 0x19243a, roughness: 0.28, metalness: 0.26, useDetail: true, materialClass: 'armor_gloss' });
+  if (n.includes('_hose') || n.includes('conduit')) {
+    return getSharedMechaMaterial({ color: 0x4b5563, roughness: 0.34, metalness: 0.72, envMapIntensity: 1.24, useDetail: false, materialClass: 'metal_gunmetal' });
+  }
+  if (n.includes('thruster_bell') || n.includes('vernier_bell') || n.includes('zaku_thruster_') || n.includes('gouf_thruster_')) {
+    return getSharedMechaMaterial({ color: 0x263142, roughness: 0.20, metalness: 0.90, envMapIntensity: 1.40, useDetail: false, materialClass: 'metal_gunmetal' });
   }
   if (
-    n.includes('_primary') ||
+    n.includes('_accent') || n.includes('_purple') || n.includes('_amber') ||
+    n.includes('crest_gem') || n.includes('chin_guard') || n.includes('cheek_red_trim') ||
+    n.includes('abdomen_core') || n.includes('plaque_red') || n.includes('toe_plate') || n.includes('heel_block')
+  ) {
+    return getSharedMechaMaterial({ color: pc.accent || 0xb91c1c, roughness: 0.26, metalness: 0.22, envMapIntensity: 1.26, useDetail: true, materialClass: 'armor_painted' });
+  }
+  if (n.includes('_secondary') || n.includes('chest_armor_secondary') || n.includes('_olive_dark') || n.includes('_navy')) {
+    return getSharedMechaMaterial({ color: pc.secondary || 0x19243a, roughness: 0.26, metalness: 0.30, envMapIntensity: 1.28, useDetail: true, materialClass: 'armor_gloss' });
+  }
+  if (
+    n.includes('_primary') || n.includes('_olive') || n.includes('_blue') ||
     n.includes('thigh_armor') || n.includes('shin_flared_calf') ||
     n.includes('upper_arm_armor') || n.includes('head_cranium') ||
     n.includes('head_faceplate') || n.includes('foot_instep_armor') ||
     ((n.startsWith('skirt_front_') || n.startsWith('skirt_side_') || n.startsWith('skirt_rear_')) && !n.includes('panel') && !n.includes('vent') && !n.includes('hinge') && !n.includes('frame'))
   ) {
-    const colHex = pc.primary || 0xc7d1dc;
+    const colHex = pc.primary || 0xd6dce2;
     const isLight = ((colHex >> 16) & 255) * 0.2126 + ((colHex >> 8) & 255) * 0.7152 + (colHex & 255) * 0.0722 > 140;
-    return getSharedMechaMaterial({ color: colHex, roughness: isLight ? 0.36 : 0.32, metalness: isLight ? 0.10 : 0.20, useDetail: true, materialClass: isLight ? 'armor_white' : 'armor_painted' });
+    const isZeonMil = spec?.baseFamily === 'enemy_zaku' || spec?.baseFamily === 'enemy_gouf';
+    // Bandai Gunpla Top-Coat Rule: Federation Ver.Ka = satin clear-coat (0.28); Zeon Military = semi-matte lacquer (0.36)
+    const rgh = isZeonMil ? 0.36 : (isLight ? 0.29 : 0.30);
+    const met = isZeonMil ? 0.16 : (isLight ? 0.13 : 0.20);
+    return getSharedMechaMaterial({ color: colHex, roughness: rgh, metalness: met, envMapIntensity: isZeonMil ? 1.18 : 1.26, useDetail: true, materialClass: isLight ? 'armor_white' : 'armor_painted' });
   }
-  if (n.includes('thruster_bell') || n.includes('vernier_bell') || n.includes('gimbal_')) {
-    return getSharedMechaMaterial({ color: 0x151c26, roughness: 0.22, metalness: 0.88, useDetail: false, materialClass: 'metal_gunmetal' });
+  if (n.includes('boot_sole') || n.includes('foot_sole')) {
+    return getSharedMechaMaterial({ color: 0x1e2634, roughness: 0.68, metalness: 0.18, useDetail: false, materialClass: 'polymer_matte' });
   }
-  if (n.includes('_dark') || n.includes('_frame') || n.includes('rifle_dark') || n.includes('mount_dark') || n.includes('rail_dark')) {
-    return getSharedMechaMaterial({ color: pc.frame || 0x252f3e, roughness: 0.38, metalness: 0.72, useDetail: false, materialClass: 'metal_gunmetal' });
+  if (n.includes('_dark') || n.includes('_frame') || n.includes('gimbal_') || n.includes('rifle_dark') || n.includes('mount_dark') || n.includes('rail_dark') || n.includes('fist_')) {
+    return getSharedMechaMaterial({ color: pc.frame || 0x252f3e, roughness: 0.34, metalness: 0.76, envMapIntensity: 1.26, useDetail: false, materialClass: 'metal_gunmetal' });
   }
   return buildCadPBRMaterial(node);
 }
@@ -7161,8 +7251,8 @@ function buildProceduralKinematicRig(model, spec, opts = null) {
   const rSign = (manifest?.rSign !== undefined) ? manifest.rSign : ((spec?.id === 'rival_frame') ? 1.0 : -1.0);
   const lSign = -rSign;
   const isSazabiRig = spec?.id === 'enemy_sazabi';
-  const isZakuRig = spec?.id === 'enemy_zaku';
-  const isGoufRig = spec?.id === 'enemy_gouf';
+  const isZakuRig = spec?.id === 'enemy_zaku' || spec?.baseFamily === 'enemy_zaku';
+  const isGoufRig = spec?.id === 'enemy_gouf' || spec?.baseFamily === 'enemy_gouf';
 
   const meshes = [];
   model.traverse(n => {
@@ -7323,7 +7413,7 @@ function buildProceduralKinematicRig(model, spec, opts = null) {
     if (isManifestRightWep) {
       targetGroup = handR;
     } else if (isManifestLeftHold) {
-      targetGroup = forearmL;
+      targetGroup = isHeatHawk ? handL : forearmL;
     } else if (n.includes('manipulator_fist') || n.includes('_fist_') || n.includes('fist_') || n.includes('hand') || isHandWeapon) {
       targetGroup = isRight ? handR : (isLeft ? handL : torso);
     } else if (isForearmShieldPart || n.includes('forearm') || n.includes('gauntlet') || n.includes('rg_cuff') || n.includes('wrist') || n.includes('elbow') || (n.includes('shield') && !n.includes('shoulder') && gc.y < 125.0)) {
@@ -7432,7 +7522,7 @@ function buildProceduralKinematicRig(model, spec, opts = null) {
     // automatically hidden when equipping shoulder_pods (restored immediately on unequip!).
     // Zaku-II's iconic default right olive shoulder shield (`zaku_shoulder_shield_olive_r` + hinge)
     // and ALL default head & shoulder horns/spikes remain 100% preserved!
-    if (n.includes('right_curved_tower_shield')) {
+    if (n.includes('right_curved_tower_shield') || (isZakuRig && n.includes('shoulder_shield'))) {
       rig.nativeShoulderShieldMeshes.push(mesh);
     }
     // Vanguard-ONLY stock chest intake vents (`chest_vent_duct_r/l` & `chest_vent_louvers_r/l`):
@@ -12047,6 +12137,24 @@ function applyExplodedDisplacement(factor) {
     };
     document.getElementById('btn-lineup')?.addEventListener('click', toggleLineupMode);
     document.getElementById('btn-nav-lineup')?.addEventListener('click', toggleLineupMode);
+    document.getElementById('btn-nav-battle')?.addEventListener('click', async () => {
+      if (typeof battleEngine !== 'undefined' && battleEngine.active) return;
+      if (!state.lineupMode && typeof enterLineup === 'function') {
+        await enterLineup();
+      }
+      state.menus.allHidden = false;
+      state.menus.units = true;
+      if (window.innerWidth <= 960) {
+        state.menus.left = false;
+        state.menus.right = false;
+        state.menus.scene = false;
+      }
+      if (typeof syncMenuVisibility === 'function') syncMenuVisibility();
+      setTimeout(() => {
+        const bm = document.getElementById('lineup-battle-menu');
+        if (bm) bm.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 60);
+    });
 
     window.addEventListener('keydown', (e) => {
       if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
@@ -17166,8 +17274,8 @@ function _inspectMountedLoadoutForCombat(unitCtx, base) {
     hasHandMegaBeam: false,
     hasThrowableHandRocket: false,
     hasShield: base.stockHasShield,
-    hasForearmShield: base.stockHasShield && unitCtx?.id !== 'enemy_zaku',
-    hasLeftHandMelee: unitCtx?.id === 'enemy_zaku',
+    hasForearmShield: base.stockHasShield && unitCtx?.id !== 'enemy_zaku' && unitCtx?.spec?.baseFamily !== 'enemy_zaku',
+    hasLeftHandMelee: unitCtx?.id === 'enemy_zaku' || (unitCtx?.spec?.baseFamily === 'enemy_zaku' && (unitCtx?.kinematicRig?.nativeLeftHoldMeshes || []).some(m => /hawk/i.test(m.name || ''))),
     hasGatlingShield: false,
     hasRotaryShield: false,
     hasForearmRailgun: false,
@@ -22693,7 +22801,8 @@ window.__mixamoCatalog = {
         this.mixer.update(dt);
 
         // Preserve Soldier.glb ankle feel while keeping skirts, bell-skirt thigh clearance & abdomen containment valid
-        const isBellUnit = (state.activeUnitId === 'enemy_zaku' || state.activeUnitId === 'enemy_gouf');
+        const activeSpec = UNIT_REGISTRY[state.activeUnitId];
+        const isBellUnit = (state.activeUnitId === 'enemy_zaku' || state.activeUnitId === 'enemy_gouf' || activeSpec?.baseFamily === 'enemy_zaku' || activeSpec?.baseFamily === 'enemy_gouf');
         if (rig.abdomen) {
           rig.abdomen.rotation.set(0, Math.max(-0.16, Math.min(0.16, rig.abdomen.rotation.y * 0.72)), 0, 'XYZ');
         }
@@ -22949,7 +23058,7 @@ window.__mixamoCatalog = {
       const isBlocking = (c.aiState === 'SHIELD_GUARD' || c.shieldBlockAnimTimer > 0);
 
       // 1. REAL THREE.AnimationMixer + Yoa3D 8-Way Locomotion + Quaternius Weapon/Shield Styles!
-      const useShoulderGuard = Boolean(!c.mods.hasForearmShield && (c.mods.hasShoulderShield || c.id === 'enemy_zaku'));
+      const useShoulderGuard = Boolean(!c.mods.hasForearmShield && (c.mods.hasShoulderShield || c.id === 'enemy_zaku' || c.unitCtx?.spec?.baseFamily === 'enemy_zaku'));
       if (c.animCtrl) {
         if (c.aiState === 'STAGGERED') {
           c.animCtrl.switchTo('Stagger_Brace', 0.22);
@@ -23166,7 +23275,7 @@ window.__mixamoCatalog = {
       if (rig.abdomen) {
         rig.abdomen.rotation.set(0, Math.max(-0.16, Math.min(0.16, rig.abdomen.rotation.y * 0.72)), 0, 'XYZ');
       }
-      const isBellSkirtSuits = (c.id === 'enemy_zaku' || c.id === 'enemy_gouf');
+      const isBellSkirtSuits = (c.id === 'enemy_zaku' || c.id === 'enemy_gouf' || c.unitCtx?.spec?.baseFamily === 'enemy_zaku' || c.unitCtx?.spec?.baseFamily === 'enemy_gouf');
       if (isBellSkirtSuits && rig.legR && rig.legL && c.aiState !== 'KO_COLLAPSE') {
         rig.legR.rotation.x = Math.max(-0.58, rig.legR.rotation.x);
         rig.legL.rotation.x = Math.max(-0.58, rig.legL.rotation.x);
@@ -26477,7 +26586,7 @@ window.__mixamoCatalog = {
         if (ct.visible && ct.children.length > 0) { ct.visible = false; hiddenNow.push(ct); }
       });
       if (hiddenNow.length === 0) {
-        const nKey = target.id === 'enemy_zaku' ? 'nativeShoulderShieldMeshes' : 'nativeLeftHoldMeshes';
+        const nKey = (target.id === 'enemy_zaku' || target.unitCtx?.spec?.baseFamily === 'enemy_zaku') ? 'nativeShoulderShieldMeshes' : 'nativeLeftHoldMeshes';
         (u.kinematicRig?.[nKey] || []).forEach(m => {
           const ln = (m?.name || '').toLowerCase();
           if (m && m.visible && ln.includes('shield') && !ln.includes('hawk')) { m.visible = false; hiddenNow.push(m); }
@@ -27517,14 +27626,19 @@ async function loadLocalExperimentUnits() {
       }
       if (rosterEl && !rosterEl.querySelector(`.unit-btn[data-unit="${u.id}"]`)) {
         const btn = document.createElement('button');
-        btn.className = 'unit-btn vanguard';
+        const fam = u.baseFamily || 'vanguard_rx';
+        const isZk = fam === 'enemy_zaku';
+        const isGf = fam === 'enemy_gouf';
+        btn.className = isZk ? 'unit-btn zeon' : (isGf ? 'unit-btn titans' : 'unit-btn vanguard');
         btn.dataset.unit = u.id;
-        btn.style.borderColor = 'rgba(16, 245, 200, 0.55)';
+        btn.style.borderColor = isZk ? 'rgba(110, 231, 183, 0.55)' : (isGf ? 'rgba(147, 197, 253, 0.55)' : 'rgba(16, 245, 200, 0.55)');
+        const icon = isZk ? '👁️' : (isGf ? '⚡' : '🛡️');
+        const famLabel = isZk ? 'Pure Zaku Lineage' : (isGf ? 'Pure Gouf Lineage' : 'Pure Vanguard Lineage');
         const badgeHtml = u.isLocalExperiment
           ? ` <em style="font-style:normal;font-size:8px;color:#10f5c8;margin-left:4px;">[LOCAL EXP]</em>`
           : '';
-        btn.innerHTML = `<span>🛡️ ${u.name}${badgeHtml}</span>` +
-          `<span class="u-sub">Pure Vanguard Lineage • ${u.heightStr?.split(' ')[0] || '18.8'}m • High-Mobility</span>`;
+        btn.innerHTML = `<span>${icon} ${u.name}${badgeHtml}</span>` +
+          `<span class="u-sub">${famLabel} • ${u.heightStr?.split(' ')[0] || '18.6'}m</span>`;
         btn.addEventListener('click', () => {
           if (state.lineupMode) {
             if (btn.dataset.unit === state.activeUnitId) exitLineup(true);
