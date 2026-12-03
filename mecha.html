@@ -2682,6 +2682,115 @@ display: block;
 animation: battleMenuPop 0.22s ease-out;
 }
 
+.battle-mode-tabs {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 4px;
+margin-bottom: 5px;
+}
+
+.bmode-tab {
+font-family: var(--font-display);
+font-size: 8.6px;
+font-weight: 800;
+letter-spacing: 0.5px;
+padding: 5px 6px;
+border-radius: 7px;
+border: 1px solid rgba(255, 255, 255, 0.16);
+background: rgba(15, 23, 42, 0.72);
+color: #cbd5e1;
+cursor: pointer;
+transition: all 0.16s ease;
+white-space: nowrap;
+}
+
+.bmode-tab:hover {
+border-color: rgba(0, 229, 255, 0.55);
+color: #ffffff;
+}
+
+.bmode-tab.active {
+border-color: var(--accent-cyan);
+background: linear-gradient(135deg, rgba(0, 229, 255, 0.24), rgba(56, 189, 248, 0.14));
+color: #ffffff;
+box-shadow: 0 0 10px rgba(0, 229, 255, 0.3);
+}
+
+.battle-match-config {
+display: flex;
+align-items: center;
+gap: 5px;
+margin-bottom: 5px;
+}
+
+.bmatch-select {
+flex: 1 1 0;
+min-width: 0;
+font-family: var(--font-mono);
+font-size: 8.4px;
+font-weight: 700;
+padding: 4.5px 6px;
+border-radius: 6px;
+border: 1px solid rgba(255, 255, 255, 0.2);
+background: rgba(9, 15, 28, 0.92);
+color: #f1f5f9;
+outline: none;
+cursor: pointer;
+}
+
+.bmatch-select.team-a {
+border-color: rgba(56, 189, 248, 0.55);
+color: #bae6fd;
+}
+
+.bmatch-select.team-b {
+border-color: rgba(251, 113, 133, 0.55);
+color: #fecdd3;
+}
+
+.bmatch-select.full {
+border-color: rgba(0, 229, 255, 0.45);
+color: #e0f2fe;
+}
+
+.bmatch-vs {
+font-family: var(--font-display);
+font-size: 9px;
+font-weight: 900;
+color: #fbbf24;
+letter-spacing: 0.6px;
+flex: 0 0 auto;
+}
+
+.bu-team-badge {
+font-family: var(--font-display);
+font-size: 7.5px;
+font-weight: 800;
+letter-spacing: 0.6px;
+padding: 1.5px 5px;
+border-radius: 4px;
+margin-right: 4px;
+vertical-align: middle;
+}
+
+.bu-team-badge.team-a {
+background: rgba(14, 165, 233, 0.24);
+border: 1px solid rgba(56, 189, 248, 0.65);
+color: #7dd3fc;
+}
+
+.bu-team-badge.team-b {
+background: rgba(244, 63, 94, 0.24);
+border: 1px solid rgba(251, 113, 133, 0.65);
+color: #fda4af;
+}
+
+.battle-ctrl-btn.mode-pill {
+border-color: rgba(56, 189, 248, 0.55);
+background: rgba(14, 165, 233, 0.18);
+color: #bae6fd;
+}
+
 @keyframes battleMenuPop {
 from { opacity: 0; transform: translateY(-4px); }
 to { opacity: 1; transform: translateY(0); }
@@ -3598,7 +3707,10 @@ overflow: hidden;
 text-overflow: ellipsis;
 }
 
+.battle-ctrl-btn#btn-battle-mode-cycle,
+.battle-ctrl-btn#btn-battle-special,
 .battle-ctrl-btn#btn-battle-track,
+.battle-ctrl-btn#btn-battle-fullscreen,
 .battle-ctrl-btn#btn-battle-rematch,
 .battle-ctrl-btn#btn-battle-rematch-unique {
 grid-column: span 2;
@@ -3907,12 +4019,39 @@ grid-template-columns: 1fr;
       <span class="u-sub">Compare all 4 Tactical Frames side-by-side • true scale</span>
     </button>
 
-    <!-- Dedicated Battle Royale Launch Menu (Appears ONLY AFTER All Mecha Units Is Active!) -->
-    <div id="lineup-battle-menu" class="lineup-battle-menu" aria-label="Battle Royale Launch Menu">
+    <!-- Dedicated Battle Mode Launch Menu (Appears ONLY AFTER All Mecha Units Is Active!) -->
+    <div id="lineup-battle-menu" class="lineup-battle-menu" aria-label="Battle Mode Launch Menu">
+      <div class="battle-mode-tabs" role="tablist" aria-label="Battle Match Format">
+        <button type="button" class="bmode-tab active" data-bmode="ffa" title="4-Way Free-For-All Battle Royale">⚔️ 4-WAY FFA</button>
+        <button type="button" class="bmode-tab" data-bmode="1v1" title="1 vs 1 Head-to-Head Duel">🥊 1 VS 1</button>
+        <button type="button" class="bmode-tab" data-bmode="2v2" title="2 vs 2 Team Battle (Team Alpha vs Team Omega)">🛡️ 2 VS 2</button>
+      </div>
+      <div id="battle-1v1-config" class="battle-match-config" style="display:none;">
+        <select id="sel-1v1-p1" class="bmatch-select team-a" aria-label="1v1 Fighter 1">
+          <option value="vanguard_rx" selected>⚔️ VX-01 VANGUARD</option>
+          <option value="enemy_zaku">👁️ KR-06 IRONCLAD</option>
+          <option value="enemy_gouf">⚡ TR-07 STORMBLADE</option>
+          <option value="enemy_sazabi">🔥 NX-04 SOVEREIGN</option>
+        </select>
+        <span class="bmatch-vs">VS</span>
+        <select id="sel-1v1-p2" class="bmatch-select team-b" aria-label="1v1 Fighter 2">
+          <option value="vanguard_rx">⚔️ VX-01 VANGUARD</option>
+          <option value="enemy_zaku">👁️ KR-06 IRONCLAD</option>
+          <option value="enemy_gouf">⚡ TR-07 STORMBLADE</option>
+          <option value="enemy_sazabi" selected>🔥 NX-04 SOVEREIGN</option>
+        </select>
+      </div>
+      <div id="battle-2v2-config" class="battle-match-config" style="display:none;">
+        <select id="sel-2v2-pairing" class="bmatch-select full" aria-label="2v2 Team Pairing">
+          <option value="vg_zk" selected>TEAM A: VX-01 + IRONCLAD  vs  TEAM B: STORMBLADE + SOVEREIGN</option>
+          <option value="vg_gf">TEAM A: VX-01 + STORMBLADE  vs  TEAM B: IRONCLAD + SOVEREIGN</option>
+          <option value="vg_sz">TEAM A: VX-01 + SOVEREIGN  vs  TEAM B: IRONCLAD + STORMBLADE</option>
+        </select>
+      </div>
       <button id="btn-start-battle" class="battle-launch-btn"
-        title="Start 4-Way Free-For-All Battle Royale using every unit's currently mounted parts (Hotkey: B)">
-        <span class="battle-launch-title">⚔️ START BATTLE ROYALE (4-WAY FFA)</span>
-        <span class="battle-launch-sub">Fight with current mounted parts • Random Win / Lose • Last 1 Survivor</span>
+        title="Start Combat Arena using mounted parts (Hotkey: B)">
+        <span id="lbl-battle-launch-title" class="battle-launch-title">⚔️ START BATTLE ROYALE (4-WAY FFA)</span>
+        <span id="lbl-battle-launch-sub" class="battle-launch-sub">Fight with current mounted parts • Random Win / Lose • Last 1 Survivor</span>
       </button>
     </div>
   </aside>
@@ -4217,6 +4356,7 @@ grid-template-columns: 1fr;
 
     <div id="battle-cinema-bar" class="battle-cinema-bar glass-hud">
       <button id="btn-battle-hide-bar" class="battle-hide-bar-tab" title="Hide Bottom Control Bar Only (Keep Top Unit HUD Visible, Hotkey: C)">▾ HIDE BAR</button>
+      <button id="btn-battle-mode-cycle" class="battle-ctrl-btn mode-pill" title="Switch Arena Format (4-Way FFA / 1 vs 1 / 2 vs 2)">⚔️ 4-WAY FFA</button>
       <button id="btn-battle-special" class="battle-ctrl-btn special" title="Overcharge all living units to unleash Special Ultimates">⚡ SPECIAL BARRAGE</button>
       <button id="btn-battle-nofly" class="battle-ctrl-btn" title="No-Fly Mode: Force all units to fight strictly on the ground during Battle Royale">🚫 NO FLY</button>
       <button id="btn-battle-slowmo" class="battle-ctrl-btn" title="Toggle 0.25x Bullet-Time Slow Motion (60fps Free Camera)">⏱️ SLOW-MO 0.25×</button>
@@ -14434,6 +14574,10 @@ const BATTLE_SPAWN_SLOTS = [
 
 const battleEngine = {
   initialized: false,
+  matchMode: 'ffa',          // 'ffa' (4-Way FFA) | '1v1' (Duel) | '2v2' (Team Alpha vs Team Omega)
+  duelP1: 'vanguard_rx',
+  duelP2: 'enemy_sazabi',
+  teamPairing: 'vg_zk',      // 'vg_zk' | 'vg_gf' | 'vg_sz'
   root: null,
   arenaGroup: null,
   vfxGroup: null,
@@ -14470,6 +14614,14 @@ const battleEngine = {
   hudSyncAcc: 0,
   vfx: null
 };
+
+function _isHostileCombatant(a, b) {
+  if (!a || !b || a === b || a.idx === b.idx) return false;
+  if (battleEngine.matchMode === '2v2' && a.team && b.team) {
+    return a.team !== b.team;
+  }
+  return true;
+}
 
 // Exact Analytical Critically-Damped Spring (Unity Mathf.SmoothDamp formulation: zeta = 1.0, ZERO oscillation/jitter!)
 // Produces buttery-smooth, heavy 60-ton hydraulic mecha articulation with natural acceleration & zero wobble!
@@ -17817,14 +17969,22 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       battleEngine.combatants.forEach((c) => {
         const card = document.createElement('div');
         card.className = 'battle-unit-card';
-        card.style.setProperty('--bu-accent', c.base.accent);
+        const teamAccent = (battleEngine.matchMode === '2v2' || battleEngine.matchMode === '1v1')
+          ? (c.team === 'A' ? '#38bdf8' : (c.team === 'B' ? '#fb7185' : c.base.accent))
+          : c.base.accent;
+        card.style.setProperty('--bu-accent', teamAccent);
+        const teamBadge = battleEngine.matchMode === '2v2'
+          ? `<span class="bu-team-badge ${c.team === 'A' ? 'team-a' : 'team-b'}">${c.team === 'A' ? 'TEAM A' : 'TEAM B'}</span>`
+          : (battleEngine.matchMode === '1v1'
+            ? `<span class="bu-team-badge ${c.team === 'A' ? 'team-a' : 'team-b'}">${c.team === 'A' ? 'P1' : 'P2'}</span>`
+            : '');
         const modBadge = c.mods.mountedCount > 0 ? `${c.mods.mountedCount} MODS` : 'STOCK';
         const tagsHtml = (c.mods.hudTags && c.mods.hudTags.length > 0)
           ? `<div class="bu-tags">${c.mods.hudTags.slice(0, 2).map(t => `<span class="bu-tag">${t}</span>`).join('')}</div>`
           : '';
         card.innerHTML = `
           <div class="bu-head">
-            <span class="bu-name">${c.base.name}</span>
+            <span class="bu-name">${teamBadge}${c.base.name}</span>
             <span class="bu-mods">${modBadge}</span>
           </div>
           <div class="bu-bar-row">
@@ -17906,6 +18066,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
     // =========================================================================
     function _applyCombatHit(attacker, target, rawBaseDmg, weaponImpact, hitPos, opts = {}) {
       if (!target || !target.alive || battleEngine.roundOver) return;
+      if (attacker && !_isHostileCombatant(attacker, target)) return;
       const headWorld = _bV4.set(target.x, target.y + (target.unitCtx.scaledHeight || 180) * 0.72, target.z);
 
       // Record live threat timestamp so Utility AI intelligently reacts with SHIELD_GUARD / evasion!
@@ -18193,65 +18354,102 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       _spawnCombatCallout(_bV2.set(victim.x, victim.y + 150 * victim.unitCtx.heightScale, victim.z), `KO! (${victim.rankLabel})`, 'ko');
 
       // Dramatic Kill-Cam Slow-Mo on KO!
-      battleEngine.killCamTimer = aliveRemaining.length === 1 ? 1.55 : 0.85;
+      const isTeamMode = battleEngine.matchMode === '2v2';
+      const aliveTeams = isTeamMode ? new Set(aliveRemaining.map(c => c.team)) : null;
+      const matchEnded = isTeamMode ? (aliveTeams.size <= 1) : (aliveRemaining.length <= 1);
+      battleEngine.killCamTimer = matchEnded ? 1.55 : 0.85;
       battleEngine.killCamVictim = victim;
       battleEngine.killCamKiller = killer || null;
 
-      if (aliveRemaining.length === 1) {
+      if (isTeamMode && aliveTeams.size === 1) {
+        const winTeam = [...aliveTeams][0];
+        const winners = battleEngine.combatants.filter(c => c.team === winTeam);
+        winners.forEach(w => { w.rank = 1; w.rankLabel = 'WIN'; });
+        const mvp = [...winners].sort((a, b) => b.damageDealt - a.damageDealt)[0] || aliveRemaining[0];
+        battleEngine.roundOver = true;
+        battleEngine.winnerId = mvp.id;
+        _showBattleVictoryBanner(mvp, winTeam);
+      } else if (aliveRemaining.length === 1) {
         const champ = aliveRemaining[0];
         champ.rank = 1;
         champ.rankLabel = '1ST';
         battleEngine.eliminationOrder.push(champ);
         battleEngine.roundOver = true;
         battleEngine.winnerId = champ.id;
-        _showBattleVictoryBanner(champ);
+        _showBattleVictoryBanner(champ, null);
       } else if (aliveRemaining.length === 0 && !battleEngine.roundOver) {
         // Simultaneous-frame KO tie-breaker: highest damageDealt is strictly single champion
         const sorted = [...battleEngine.combatants].sort((a, b) => b.damageDealt - a.damageDealt);
         const champ = sorted[0];
         champ.rank = 1;
-        champ.rankLabel = '1ST';
+        champ.rankLabel = isTeamMode ? 'WIN' : '1ST';
         battleEngine.roundOver = true;
         battleEngine.winnerId = champ.id;
-        _showBattleVictoryBanner(champ);
+        _showBattleVictoryBanner(champ, isTeamMode ? champ.team : null);
       }
       _syncBattleHudVisuals();
     }
 
-    function _showBattleVictoryBanner(champ) {
+    function _showBattleVictoryBanner(champ, winTeam = null) {
       const banner = document.getElementById('battle-victory-banner');
+      const crownEl = banner?.querySelector('.bv-crown');
       const nameEl = document.getElementById('bv-winner-name');
       const subEl = document.getElementById('bv-winner-sub');
       const rankEl = document.getElementById('bv-rankings');
       if (!banner) return;
 
+      const is2v2 = battleEngine.matchMode === '2v2' && winTeam;
+      const is1v1 = battleEngine.matchMode === '1v1';
+      if (crownEl) {
+        crownEl.textContent = is2v2
+          ? '🏆 COMBAT DEBRIEF // 2 VS 2 TEAM VICTORY'
+          : (is1v1 ? '🏆 COMBAT DEBRIEF // 1 VS 1 DUEL CHAMPION' : '🏆 COMBAT DEBRIEF // LAST FRAME OPERATIONAL');
+      }
       const modNote = champ.mods.mountedCount > 0 ? `${champ.mods.mountedCount} Mounted Modular Parts` : 'Stock Factory Loadout';
       if (nameEl) {
-        nameEl.textContent = champ.base.name;
-        nameEl.style.color = champ.base.accent;
-      }
-      if (subEl) {
-        subEl.textContent = `${modNote} • ${champ.kills} KOs • ${champ.damageDealt.toLocaleString()} DMG • ${Math.round(battleEngine.roundTime)}s`;
+        if (is2v2) {
+          const teamMembers = battleEngine.combatants.filter(c => c.team === winTeam);
+          nameEl.textContent = winTeam === 'A' ? 'TEAM ALPHA WINS!' : 'TEAM OMEGA WINS!';
+          nameEl.style.color = winTeam === 'A' ? '#38bdf8' : '#fb7185';
+          if (subEl) {
+            const names = teamMembers.map(m => m.base.shortName).join(' + ');
+            const totDmg = teamMembers.reduce((s, m) => s + m.damageDealt, 0);
+            const totKo = teamMembers.reduce((s, m) => s + m.kills, 0);
+            subEl.textContent = `${names} • ${totKo} KOs • ${totDmg.toLocaleString()} Team DMG • ${Math.round(battleEngine.roundTime)}s`;
+          }
+        } else {
+          nameEl.textContent = champ.base.name;
+          nameEl.style.color = champ.base.accent;
+          if (subEl) {
+            subEl.textContent = `${modNote} • ${champ.kills} KOs • ${champ.damageDealt.toLocaleString()} DMG • ${Math.round(battleEngine.roundTime)}s`;
+          }
+        }
       }
       if (rankEl) {
-        const ranked = [...battleEngine.combatants].sort((a, b) => (a.rank || 4) - (b.rank || 4));
-        rankEl.innerHTML = ranked.map(c => `
+        const ranked = [...battleEngine.combatants].sort((a, b) => (a.rank || 4) - (b.rank || 4) || b.damageDealt - a.damageDealt);
+        rankEl.innerHTML = ranked.map(c => {
+          const tTag = battleEngine.matchMode === '2v2' ? `[${c.team === 'A' ? 'TEAM A' : 'TEAM B'}] ` : '';
+          return `
           <div class="bv-rank-row ${c.rank === 1 ? 'rk-1st' : ''}" style="--rk-accent:${c.base.accent};">
-            <strong>${c.rankLabel || '4TH'} • ${c.base.name}</strong><br>
+            <strong>${c.rankLabel || '4TH'} • ${tTag}${c.base.name}</strong><br>
             <span style="color:#94a3b8;">${c.kills} KOs • ${c.damageDealt.toLocaleString()} DMG • ${c.blockedCount} BLK • ${c.mods.mountedCount > 0 ? `${c.mods.mountedCount} Mods` : 'Stock'}</span>
           </div>
-        `).join('');
+        `;
+        }).join('');
       }
       banner.classList.add('visible');
       battleAudio?.playVictoryFanfare();
-      showToast(`🏆 LAST SUIT STANDING: ${champ.base.name} WINS!`, true);
+      const winToast = is2v2
+        ? `🏆 ${winTeam === 'A' ? 'TEAM ALPHA' : 'TEAM OMEGA'} WINS 2 VS 2!`
+        : (is1v1 ? `🏆 1 VS 1 DUEL WINNER: ${champ.base.name}!` : `🏆 LAST SUIT STANDING: ${champ.base.name} WINS!`);
+      showToast(winToast, true);
     }
 
     // =========================================================================
-    // G. UTILITY-BASED 4-WAY TARGETING & 8-STATE COMBAT AI FSM
+    // G. UTILITY-BASED TARGETING & 8-STATE COMBAT AI FSM (FFA / 1v1 / 2v2)
     // =========================================================================
     function _pickUtilityTarget(c) {
-      const aliveEnemies = battleEngine.combatants.filter(o => o.alive && o !== c);
+      const aliveEnemies = battleEngine.combatants.filter(o => o.alive && _isHostileCombatant(c, o));
       if (aliveEnemies.length === 0) return -1;
       let maxHpAlive = 1;
       for (const o of aliveEnemies) if (o.hp > maxHpAlive) maxHpAlive = o.hp;
@@ -22911,9 +23109,10 @@ window.__mixamoCatalog = {
         if (b.age >= b.maxAge || b.pos.lengthSq() > 3400 * 3400) {
           b.active = false; b.mesh.visible = false; continue;
         }
-        // Check hit against any living enemy combatant
+        // Check hit against any living hostile combatant
+        const bAtt = battleEngine.combatants[b.attackerIdx];
         for (const t of battleEngine.combatants) {
-          if (!t.alive || t.idx === b.attackerIdx) continue;
+          if (!t.alive || !_isHostileCombatant(bAtt, t)) continue;
           const dx = b.pos.x - t.x;
           const dy = b.pos.y - (t.y + 92 * t.unitCtx.heightScale);
           const dz = b.pos.z - t.z;
@@ -22945,8 +23144,9 @@ window.__mixamoCatalog = {
         tr.age += dt;
         tr.pos.addScaledVector(tr.vel, dt);
         let hit = false;
+        const trAtt = battleEngine.combatants[tr.attackerIdx];
         for (const t of battleEngine.combatants) {
-          if (!t.alive || t.idx === tr.attackerIdx) continue;
+          if (!t.alive || !_isHostileCombatant(trAtt, t)) continue;
           const dx = tr.pos.x - t.x, dz = tr.pos.z - t.z;
           const dy = tr.pos.y - (t.y + 92 * t.unitCtx.heightScale);
           if (dx * dx + dz * dz < (t.hitboxRadius + 5) ** 2 && Math.abs(dy) < 75 * t.unitCtx.heightScale) {
@@ -22977,9 +23177,10 @@ window.__mixamoCatalog = {
         if (!m.active) continue;
         missileDirty = true;
         m.age += dt;
+        const mAtt = battleEngine.combatants[m.attackerIdx];
         let tgt = battleEngine.combatants[m.targetIdx];
-        if (!tgt || !tgt.alive) {
-          tgt = battleEngine.combatants.find(c => c.alive && c.idx !== m.attackerIdx) || null;
+        if (!tgt || !tgt.alive || !_isHostileCombatant(mAtt, tgt)) {
+          tgt = battleEngine.combatants.find(c => c.alive && _isHostileCombatant(mAtt, c)) || null;
           if (tgt) m.targetIdx = tgt.idx;
         }
         const tgtPos = tgt
@@ -23239,7 +23440,7 @@ window.__mixamoCatalog = {
           let beamLen = MAX_BEAM_LEN, hitUnit = null;
           const hitRadBase = Math.max(3.5, 11.5 * widSc);
           for (const e of battleEngine.combatants) {
-            if (!e.alive || e.idx === att.idx) continue;
+            if (!e.alive || !_isHostileCombatant(att, e)) continue;
             const ex = e.x - beamOrigin.x, ey = (e.y + 92 * e.unitCtx.heightScale) - beamOrigin.y, ez = e.z - beamOrigin.z;
             const proj = ex * dir.x + ey * dir.y + ez * dir.z;
             if (proj <= 20 || proj >= beamLen) continue;
@@ -23303,7 +23504,7 @@ window.__mixamoCatalog = {
         f.age += dt;
         const att = battleEngine.combatants[f.attackerIdx];
         let tgt = battleEngine.combatants[f.targetIdx];
-        if (!tgt || !tgt.alive) tgt = battleEngine.combatants.find(c => c.alive && c.idx !== f.attackerIdx);
+        if (!tgt || !tgt.alive || !_isHostileCombatant(att, tgt)) tgt = battleEngine.combatants.find(c => c.alive && _isHostileCombatant(att, c));
 
         if (!att || !att.alive || f.age >= f.maxAge) {
           f.active = false;
@@ -24044,9 +24245,10 @@ window.__mixamoCatalog = {
         const hitFloor = (r.pos.y <= 8);
         if (hitTarget || hitFloor || r.age >= r.maxAge) {
           if (!hitTarget) {
+            const rAtt = battleEngine.combatants?.[r.attackerIdx];
             let bestD = 240;
             for (const o of (battleEngine.combatants || [])) {
-              if (!o.alive || o.idx === r.attackerIdx) continue;
+              if (!o.alive || !_isHostileCombatant(rAtt, o)) continue;
               const d = Math.hypot(o.x - r.pos.x, o.z - r.pos.z);
               if (d < bestD) { bestD = d; hitTarget = o; }
             }
@@ -24141,6 +24343,8 @@ window.__mixamoCatalog = {
         u.holder.position.y = 0;
         if (!Number.isFinite(u.holder.scale.x) || u.holder.scale.x <= 0) u.holder.scale.set(1, 1, 1);
       }
+      if (u.holder) u.holder.visible = true;
+      if (u.badgeEl) u.badgeEl.style.display = '';
       if (u.model) u.model.visible = true;
       _resetRigToRestPose(u.kinematicRig);
       if (Array.isArray(u._battleBrokenMeshes)) {
@@ -24204,12 +24408,59 @@ window.__mixamoCatalog = {
       // Dispose any prior AnimationMixer instances cleanly before starting a fresh round
       battleEngine.combatants?.forEach(c => { c.animCtrl?.dispose(); });
 
-      // Snapshot EVERY unit's exact mounted parts without touching/resetting them!
-      battleEngine.combatants = state.lineupUnits.map((u, idx) => {
+      const mode = battleEngine.matchMode || 'ffa';
+      const PAIR_MAP = {
+        vg_zk: ['vanguard_rx', 'enemy_zaku'],
+        vg_gf: ['vanguard_rx', 'enemy_gouf'],
+        vg_sz: ['vanguard_rx', 'enemy_sazabi']
+      };
+      const teamASet = new Set(PAIR_MAP[battleEngine.teamPairing] || PAIR_MAP.vg_zk);
+
+      let participating = state.lineupUnits;
+      if (mode === '1v1') {
+        const u1 = state.lineupUnits.find(u => u.id === battleEngine.duelP1) || state.lineupUnits[0];
+        const u2 = state.lineupUnits.find(u => u.id === battleEngine.duelP2 && u !== u1) || state.lineupUnits.find(u => u !== u1) || state.lineupUnits[1];
+        participating = [u1, u2].filter(Boolean);
+        state.lineupUnits.forEach(u => {
+          const inDuel = participating.includes(u);
+          if (u.holder) u.holder.visible = inDuel;
+          if (u.badgeEl) u.badgeEl.style.display = inDuel ? '' : 'none';
+        });
+      } else {
+        state.lineupUnits.forEach(u => {
+          if (u.holder) u.holder.visible = true;
+          if (u.badgeEl) u.badgeEl.style.display = '';
+        });
+      }
+
+      const DUEL_SLOTS = [
+        { x: -720, z: 0, yaw: Math.PI * 0.5 },
+        { x: 720, z: 0, yaw: -Math.PI * 0.5 }
+      ];
+      const TEAM_A_SLOTS = [
+        { x: -820, z: -380, yaw: Math.PI * 0.5 },
+        { x: -820, z: 380, yaw: Math.PI * 0.5 }
+      ];
+      const TEAM_B_SLOTS = [
+        { x: 820, z: -380, yaw: -Math.PI * 0.5 },
+        { x: 820, z: 380, yaw: -Math.PI * 0.5 }
+      ];
+      let aSlotIdx = 0, bSlotIdx = 0;
+
+      // Snapshot EVERY participating unit's exact mounted parts without touching/resetting them!
+      battleEngine.combatants = participating.map((u, idx) => {
         _restoreUnitOpticsAndPose(u);
         const base = BATTLE_BASE_STATS[u.id] || BATTLE_BASE_STATS.vanguard_rx;
         const mods = _inspectMountedLoadoutForCombat(u, base);
-        const slot = shuffledSlots[idx % shuffledSlots.length];
+        let team = null;
+        let slot = shuffledSlots[idx % shuffledSlots.length];
+        if (mode === '1v1') {
+          team = idx === 0 ? 'A' : 'B';
+          slot = DUEL_SLOTS[idx % 2];
+        } else if (mode === '2v2') {
+          team = teamASet.has(u.id) ? 'A' : 'B';
+          slot = team === 'A' ? TEAM_A_SLOTS[(aSlotIdx++) % 2] : TEAM_B_SLOTS[(bSlotIdx++) % 2];
+        }
 
         // Per-round stochastic initiative / aggression / reflex seed (guarantees fair random win/lose!)
         const randInit = 0.88 + Math.random() * 0.24;   // +-12%
@@ -24218,7 +24469,7 @@ window.__mixamoCatalog = {
 
         const maxHp = Math.round((base.hp + mods.hpBonus) * (0.96 + Math.random() * 0.08));
         const maxShieldHp = mods.hasShield ? Math.round((22000 + (mods.hpBonus || 0) * 0.85) * (1.0 + (mods.blockBonus || 0) * 1.5)) : 0;
-        // Ground-first proportional tactical opening: 3 units on deck (Walk / Skate), 0 forced flyers at bell!
+        // Ground-first proportional tactical opening: units start on deck (Walk / Skate), 0 forced flyers at bell!
         const startY = 0;
         const initOrbitAngle = Math.atan2(slot.z, slot.x);
         u.holder.position.set(slot.x, startY, slot.z);
@@ -24227,6 +24478,7 @@ window.__mixamoCatalog = {
         const cObj = {
           idx,
           id: u.id,
+          team,
           unitCtx: u,
           base,
           mods,
@@ -24278,7 +24530,7 @@ window.__mixamoCatalog = {
           aiState: idx === 1 ? 'BOOST_SKATE' : 'GROUND_STRIDE',
           stateTimer: 1.8 + Math.random() * 1.5,
           retargetTimer: 0.4 + idx * 0.25,
-          targetIdx: (idx + 1) % state.lineupUnits.length,
+          targetIdx: (idx + 1) % participating.length,
           lastAttackerIdx: -1,
           fireCooldown: 0.55 + idx * 0.22,
           ballisticCooldown: 0.42 + idx * 0.16,
@@ -24298,9 +24550,24 @@ window.__mixamoCatalog = {
         return cObj;
       });
 
+      // Guarantee every combatant's initial target is strictly hostile (crucial in 2v2!)
+      battleEngine.combatants.forEach(c => {
+        const foe = battleEngine.combatants.find(o => _isHostileCombatant(c, o));
+        if (foe) c.targetIdx = foe.idx;
+      });
+
       _rebuildBattleTopHud();
       _syncBattleHudVisuals();
-      showToast('⚔️ BATTLE ROYALE STARTED — 4-Way Free-For-All (Last Suit Standing)!', true);
+      const modeBtn = document.getElementById('btn-battle-mode-cycle');
+      if (modeBtn) {
+        modeBtn.textContent = mode === '1v1' ? '🥊 1 VS 1' : (mode === '2v2' ? '🛡️ 2 VS 2' : '⚔️ 4-WAY FFA');
+      }
+      const modeToast = mode === '1v1'
+        ? `🥊 1 VS 1 DUEL — ${battleEngine.combatants.map(c => c.base.shortName).join(' vs ')}!`
+        : (mode === '2v2'
+          ? '🛡️ 2 VS 2 TEAM BATTLE — TEAM ALPHA vs TEAM OMEGA!'
+          : '⚔️ BATTLE ROYALE STARTED — 4-Way Free-For-All (Last Suit Standing)!');
+      showToast(modeToast, true);
     }
 
     async function enterBattleRoyale() {
@@ -24624,8 +24891,78 @@ window.__mixamoCatalog = {
     }
 
     // =========================================================================
-    // L. DOM BUTTON BINDINGS & MANUAL CAMERA HANDOFF
+    // L. DOM BUTTON BINDINGS & MANUAL CAMERA HANDOFF (FFA / 1v1 / 2v2)
     // =========================================================================
+    const _syncBattleModeMenuUi = () => {
+      const m = battleEngine.matchMode || 'ffa';
+      document.querySelectorAll('#lineup-battle-menu .bmode-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.bmode === m);
+      });
+      const cfg1 = document.getElementById('battle-1v1-config');
+      const cfg2 = document.getElementById('battle-2v2-config');
+      if (cfg1) cfg1.style.display = m === '1v1' ? 'flex' : 'none';
+      if (cfg2) cfg2.style.display = m === '2v2' ? 'flex' : 'none';
+      const titleEl = document.getElementById('lbl-battle-launch-title');
+      const subEl = document.getElementById('lbl-battle-launch-sub');
+      const p1Name = BATTLE_BASE_STATS[battleEngine.duelP1]?.shortName || 'VX-01';
+      const p2Name = BATTLE_BASE_STATS[battleEngine.duelP2]?.shortName || 'SOVEREIGN';
+      if (titleEl) {
+        titleEl.textContent = m === '1v1'
+          ? `🥊 START 1 VS 1 DUEL (${p1Name} vs ${p2Name})`
+          : (m === '2v2' ? '🛡️ START 2 VS 2 TEAM BATTLE' : '⚔️ START BATTLE ROYALE (4-WAY FFA)');
+      }
+      if (subEl) {
+        subEl.textContent = m === '1v1'
+          ? 'Head-to-head duel with mounted parts • Last fighter standing wins'
+          : (m === '2v2'
+            ? 'Team Alpha (Cyan) vs Team Omega (Crimson) • Zero friendly fire'
+            : 'Fight with current mounted parts • Random Win / Lose • Last 1 Survivor');
+      }
+      const modeBtn = document.getElementById('btn-battle-mode-cycle');
+      if (modeBtn) {
+        modeBtn.textContent = m === '1v1' ? '🥊 1 VS 1' : (m === '2v2' ? '🛡️ 2 VS 2' : '⚔️ 4-WAY FFA');
+      }
+    };
+
+    document.querySelectorAll('#lineup-battle-menu .bmode-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        battleEngine.matchMode = btn.dataset.bmode || 'ffa';
+        _syncBattleModeMenuUi();
+      });
+    });
+    const _sel1v1P1 = document.getElementById('sel-1v1-p1');
+    const _sel1v1P2 = document.getElementById('sel-1v1-p2');
+    _sel1v1P1?.addEventListener('change', () => {
+      const prev = battleEngine.duelP1;
+      battleEngine.duelP1 = _sel1v1P1.value;
+      if (battleEngine.duelP1 === battleEngine.duelP2) {
+        battleEngine.duelP2 = prev;
+        if (_sel1v1P2) _sel1v1P2.value = prev;
+      }
+      _syncBattleModeMenuUi();
+    });
+    _sel1v1P2?.addEventListener('change', () => {
+      const prev = battleEngine.duelP2;
+      battleEngine.duelP2 = _sel1v1P2.value;
+      if (battleEngine.duelP2 === battleEngine.duelP1) {
+        battleEngine.duelP1 = prev;
+        if (_sel1v1P1) _sel1v1P1.value = prev;
+      }
+      _syncBattleModeMenuUi();
+    });
+    document.getElementById('sel-2v2-pairing')?.addEventListener('change', (e) => {
+      battleEngine.teamPairing = e.target.value || 'vg_zk';
+      _syncBattleModeMenuUi();
+    });
+    document.getElementById('btn-battle-mode-cycle')?.addEventListener('click', () => {
+      const order = ['ffa', '1v1', '2v2'];
+      const curIdx = order.indexOf(battleEngine.matchMode || 'ffa');
+      battleEngine.matchMode = order[(curIdx + 1) % order.length];
+      _syncBattleModeMenuUi();
+      if (state.battleMode) _startNewBattleRound();
+    });
+    _syncBattleModeMenuUi();
+
     document.getElementById('btn-start-battle')?.addEventListener('click', () => enterBattleRoyale());
     document.getElementById('btn-nav-battle')?.addEventListener('click', () => {
       if (state.battleMode) exitBattleRoyale(true);
