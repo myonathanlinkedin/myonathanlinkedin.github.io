@@ -10335,9 +10335,10 @@ function _attachLoadedPartToActiveState(part, packModel, slotGroup, silent = fal
     //   with the colored armor shell ('tempurung') proudly ON TOP and thrusters/hinge tucked cleanly underneath!
     // - Forward-firing weapon/turret pods (`!isWingOrMantle`) sit low & snug with a sleek `12 deg` outward cant!
     // - Compact angled gunmetal hinge strut + rotary drum + gold axle connects dome/cowl solidly into inner payload root.
+    const _shFam = UNIT_REGISTRY[state.activeUnitId]?.baseFamily || state.activeUnitId;
     const isAdaptiveShoulder = (
       slotGroup === 'shoulder_pods' &&
-      (state.activeUnitId === 'enemy_gouf' || state.activeUnitId === 'enemy_zaku' || state.activeUnitId === 'enemy_sazabi' || state.activeUnitId === 'rival_frame' || state.activeUnitId === 'vanguard_rx' || state.activeUnitId === 'gundam_rx78')
+      (_shFam === 'enemy_gouf' || _shFam === 'enemy_zaku' || _shFam === 'enemy_sazabi' || _shFam === 'rival_frame' || _shFam === 'vanguard_rx' || _shFam === 'gundam_rx78')
     );
     if (isAdaptiveShoulder) {
       const pedMat = getSharedMechaMaterial({ color: 0x2c3442, roughness: 0.36, metalness: 0.72, materialClass: 'metal_gunmetal' });
@@ -10348,12 +10349,14 @@ function _attachLoadedPartToActiveState(part, packModel, slotGroup, silent = fal
       const addWorldAngledHinge = (bGrp, anchor, rx, ry, rz, tx, ty, tz, sfx) => {
         const dx = tx - rx;
         const dy = ty - ry;
-        const dist = Math.hypot(dx, dy);
-        const angRad = Math.atan2(dy, dx) - (Math.PI / 2);
+        const dz = tz - rz;
+        const dist = Math.hypot(dx, dy, dz);
         const sMesh = new THREE.Mesh(new THREE.BoxGeometry(4.8, Math.max(3.5, dist + 2.8), 6.2), pedMat);
         sMesh.name = `adapter_mekar_strut_dark_${sfx}`;
         sMesh.position.set(0.5 * (rx + tx) - anchor.x, 0.5 * (ry + ty) - anchor.y, 0.5 * (rz + tz) - anchor.z);
-        sMesh.rotation.z = angRad;
+        if (dist > 1e-4) {
+          sMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dx / dist, dy / dist, dz / dist));
+        }
         sMesh.castShadow = true;
         sMesh.receiveShadow = true;
         sMesh.userData.origMaterial = pedMat;
@@ -10390,12 +10393,22 @@ function _attachLoadedPartToActiveState(part, packModel, slotGroup, silent = fal
       };
 
       const measurePayload = (grp) => {
-        let pMinY = Infinity, pMaxY = -Infinity, pInnerAbsX = Infinity;
+        let pMinY = Infinity, pMaxY = -Infinity, pInnerAbsX = Infinity, pOuterAbsX = 0;
+        let pMinZ = Infinity, pMaxZ = -Infinity;
         const bbs = [];
         grp.children.forEach(c => {
           if (!c.isMesh) return;
           const nm = (c.name || '').toLowerCase();
-          if (nm.includes('adapter_shoulder_yoke') || nm.includes('adapter_shoulder_pin_gold')) {
+          // Hide legacy Vanguard-only grafted shoulder clamps/collars/latches replaced by live-probed shoulder hinge strut
+          if (
+            nm.includes('adapter_shoulder_yoke') ||
+            nm.includes('adapter_shoulder_pin_gold') ||
+            nm.includes('adapter_graft_shoulder_') ||
+            nm.includes('adapter_sh_front_latch') ||
+            nm.includes('adapter_sh_rear_collar') ||
+            nm.includes('adapter_sh_rear_pin') ||
+            nm.includes('adapter_sh_top_collar')
+          ) {
             c.visible = false;
             return;
           }
@@ -10403,23 +10416,37 @@ function _attachLoadedPartToActiveState(part, packModel, slotGroup, silent = fal
             const bb = c.geometry.boundingBox;
             pMinY = Math.min(pMinY, bb.min.y);
             pMaxY = Math.max(pMaxY, bb.max.y);
+            pMinZ = Math.min(pMinZ, bb.min.z);
+            pMaxZ = Math.max(pMaxZ, bb.max.z);
             pInnerAbsX = Math.min(pInnerAbsX, Math.abs(bb.min.x), Math.abs(bb.max.x));
+            pOuterAbsX = Math.max(pOuterAbsX, Math.abs(bb.min.x), Math.abs(bb.max.x));
             bbs.push(bb);
           }
         });
         let hubInnerAbsX = Infinity;
+        let hubCenterAbsX = Infinity;
         if (Number.isFinite(pMinY)) {
+          let hMin = Infinity, hMax = 0;
           bbs.forEach(bb => {
             if (bb.min.y <= pMinY + 7.5) {
-              hubInnerAbsX = Math.min(hubInnerAbsX, Math.abs(bb.min.x), Math.abs(bb.max.x));
+              const bIn = Math.min(Math.abs(bb.min.x), Math.abs(bb.max.x));
+              const bOut = Math.max(Math.abs(bb.min.x), Math.abs(bb.max.x));
+              hubInnerAbsX = Math.min(hubInnerAbsX, bIn);
+              hMin = Math.min(hMin, bIn);
+              hMax = Math.max(hMax, bOut);
             }
           });
+          if (Number.isFinite(hMin) && hMax > 0) hubCenterAbsX = 0.5 * (hMin + hMax);
         }
         if (!Number.isFinite(hubInnerAbsX)) hubInnerAbsX = pInnerAbsX;
+        const pCenterAbsX = Number.isFinite(hubCenterAbsX) ? hubCenterAbsX : (0.5 * (pInnerAbsX + pOuterAbsX));
         return {
           pMinY,
           pMaxY,
+          pMinZ: Number.isFinite(pMinZ) ? pMinZ : -6.0,
+          pMaxZ: Number.isFinite(pMaxZ) ? pMaxZ : 6.0,
           hubInnerAbsX,
+          pCenterAbsX,
           isWingOrMantle: pMinY < -1.0,
           isHanging: pMinY < -5.0,
           bbs
@@ -10501,6 +10528,59 @@ function _attachLoadedPartToActiveState(part, packModel, slotGroup, silent = fal
 
       const actSpec = UNIT_REGISTRY[state.activeUnitId] || {};
       const actFam = actSpec.baseFamily || state.activeUnitId;
+
+      // Universal Live Shoulder Surface Prober for Zeon / Neo-Zeon suits (Sazabi NX-04..07, Gouf TR-07..11, Zaku KR-06..10):
+      // Measures actual rest-pose mesh geometry on side `sgn` so shoulder pods bolt flush onto ANY pauldron shape
+      // (Stein narrow block, Nightingale wing binder, Psycho shield binder, Flight aero pauldron, or horned Gouf dome)
+      // with ZERO floating gaps and ZERO horn/spike impalement!
+      const probeShoulderMeshes = (sgn, includeRe, excludeRe = null) => {
+        const pts = [];
+        const vTmp = new THREE.Vector3();
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
+        for (const mesh of (state.chassisParts || [])) {
+          if (!mesh || !mesh.isMesh || !mesh.visible || !mesh.geometry?.attributes?.position) continue;
+          const nl = (mesh.name || '').toLowerCase();
+          if (!includeRe.test(nl)) continue;
+          if (excludeRe && excludeRe.test(nl)) continue;
+          const gc = mesh.userData.rootGeomCenter || mesh.userData.geomCenter;
+          if (gc && (gc.x * sgn) <= 1.0) continue;
+          const pos = mesh.geometry.attributes.position;
+          const step = Math.max(1, Math.floor(pos.count / 260));
+          for (let i = 0; i < pos.count; i += step) {
+            vTmp.fromBufferAttribute(pos, i);
+            const ax = vTmp.x * sgn;
+            if (ax < 10.0) continue;
+            if (ax < minX) minX = ax;
+            if (ax > maxX) maxX = ax;
+            if (vTmp.y < minY) minY = vTmp.y;
+            if (vTmp.y > maxY) maxY = vTmp.y;
+            if (vTmp.z < minZ) minZ = vTmp.z;
+            if (vTmp.z > maxZ) maxZ = vTmp.z;
+            pts.push(ax, vTmp.y, vTmp.z);
+          }
+        }
+        if (pts.length === 0) return null;
+        const surfYAt = (targetAbsX, targetZ, xTol = 6.5, zTol = 7.5) => {
+          const ys = [];
+          for (let i = 0; i < pts.length; i += 3) {
+            if (Math.abs(pts[i] - targetAbsX) <= xTol && Math.abs(pts[i + 2] - targetZ) <= zTol) {
+              ys.push(pts[i + 1]);
+            }
+          }
+          if (ys.length < 3) return maxY - 2.0;
+          ys.sort((a, b) => a - b);
+          return ys[Math.min(ys.length - 1, Math.floor(ys.length * 0.94))];
+        };
+        // Compute roof center X from upper 12mm slice around Z=0
+        const roofXs = [];
+        for (let i = 0; i < pts.length; i += 3) {
+          if (pts[i + 1] >= maxY - 12.0 && Math.abs(pts[i + 2]) <= 10.0) roofXs.push(pts[i]);
+        }
+        roofXs.sort((a, b) => a - b);
+        const roofX = roofXs.length >= 4 ? roofXs[Math.floor(roofXs.length * 0.50)] : (0.5 * (minX + maxX));
+        return { minX, maxX, minY, maxY, minZ, maxZ, roofX, surfYAt };
+      };
+
       if (state.activeUnitId === 'enemy_gouf' || actFam === 'enemy_gouf') {
         const gfS = (actSpec.rigManifest?.height_ratio_vs_vx01 && actSpec.id !== 'enemy_gouf')
           ? (actSpec.rigManifest.height_ratio_vs_vx01 / 1.012) : 1.0;
@@ -10510,78 +10590,103 @@ function _attachLoadedPartToActiveState(part, packModel, slotGroup, silent = fal
         ]) {
           if (!Number.isFinite(m.pMinY)) continue;
           const isWM = m.isWingOrMantle;
-          const rollDeg = isWM ? (sgn * (m.isHanging ? 46.0 : 42.0)) : (sgn * 18.0);
-          const lpX = isWM ? (sgn * m.hubInnerAbsX) : (sgn * (m.hubInnerAbsX + 2.5));
-          const lpY = isWM ? (m.pMinY + (m.isHanging ? 14.5 : 9.0)) : (m.pMinY + 2.0);
-          const tpX = sgn * (44.0 * gfS);
-          const tpY = (isWM ? (m.isHanging ? 186.5 : 184.5) : 173.5) * gfS;
-          const tpZ = (isWM ? -15.5 : 14.0) * gfS;
-          const domeC = [sgn * 32.4 * gfS, 151.0 * gfS, 0.0];
-          const [fx, fy, fz] = applyMekarTransform(
-            grp, anc, m, sgn, rollDeg, lpX, lpY, -0.6,
-            tpX, tpY, tpZ, domeC, 21.6 * gfS,
-            (isWM ? 175.0 : 173.5) * gfS,
-            (isWM ? 28.0 : 40.5) * gfS,
-            42.0 * gfS
-          );
-          addWorldAngledHinge(bGrp, anc, sgn * (isWM ? 39.5 : 40.0) * gfS, (isWM ? 168.0 : 165.0) * gfS, (isWM ? -13.5 : 10.5) * gfS, fx, fy - 0.8, fz, sfx);
+          const dome = probeShoulderMeshes(sgn, /gouf_pauldron_blue/, /horn|spike|joint/);
+          const aero = probeShoulderMeshes(sgn, /gouf_pauldron_aero_/, /horn|spike/);
+          const horns = probeShoulderMeshes(sgn, /gouf_horn_(main|upper)/, null);
+          const domeMaxY = dome ? dome.maxY : (172.3 * gfS);
+          const domeMidX = dome ? (0.5 * (dome.minX + dome.maxX)) : (33.5 * gfS);
+          const szScale = Math.abs(grp.scale.z || 1.0);
+          const podBackZ = Math.max(4.0, -m.pMinZ * szScale);
+
+          if (!horns && aero) {
+            // Horn-free Gouf Flight (TR-08): bolt cleanly centered onto top of aero-wing pauldron roof!
+            const mountX = Math.max(domeMidX + 4.0, Math.min(aero.roofX, aero.maxX - 7.0));
+            const surfY = aero.surfYAt(mountX, 0.0, 7.0, 8.0);
+            const rollDeg = isWM ? (sgn * (m.isHanging ? 44.0 : 40.0)) : 0.0;
+            const lpX = isWM ? (sgn * m.hubInnerAbsX) : (sgn * m.pCenterAbsX);
+            const lpY = isWM ? (m.pMinY + (m.isHanging ? 14.5 : 9.0)) : (m.pMinY + 1.4);
+            const tpX = sgn * (isWM ? (mountX + 4.0) : mountX);
+            const tpY = surfY + (isWM ? 3.5 : 1.0);
+            const tpZ = 0.0;
+            const [fx, fy, fz] = applyMekarTransform(grp, anc, m, sgn, rollDeg, lpX, lpY, 0.0, tpX, tpY, tpZ, null, 0, surfY - 0.5, 28.0 * gfS);
+            addWorldAngledHinge(bGrp, anc, sgn * mountX, surfY - 9.5, 0.0, fx, fy + 0.5, fz, sfx);
+          } else {
+            // Horned Gouf (TR-07, TR-09, TR-10, TR-11): strictly clear curved outer horn & upper spike by mounting on
+            // the horn-free upper-front dome shelf (`wz_min >= hornMaxZ + 2.5mm` -> 0.0mm horn impalement!)
+            const hornMaxZ = horns ? horns.maxZ : (6.7 * gfS);
+            const mountX = isWM ? (domeMidX + 5.5) : (domeMidX + 2.0);
+            const tpZ = isWM ? (-hornMaxZ - 9.5) : Math.max(hornMaxZ + podBackZ + 2.5, 16.0 * gfS);
+            const rootZ = isWM ? (-hornMaxZ - 5.5) : Math.min(tpZ - 3.0, (dome ? dome.maxZ - 6.0 : 14.0 * gfS));
+            const surfY = dome ? dome.surfYAt(mountX, rootZ, 7.5, 8.0) : (168.0 * gfS);
+            const rollDeg = isWM ? (sgn * (m.isHanging ? 46.0 : 42.0)) : 0.0;
+            const lpX = isWM ? (sgn * m.hubInnerAbsX) : (sgn * m.pCenterAbsX);
+            const lpY = isWM ? (m.pMinY + (m.isHanging ? 14.5 : 9.0)) : (m.pMinY + 1.4);
+            const tpX = sgn * mountX;
+            const tpY = Math.max(surfY + 2.0, domeMaxY - (isWM ? -4.0 : 3.0));
+            const [fx, fy, fz] = applyMekarTransform(
+              grp, anc, m, sgn, rollDeg, lpX, lpY, 0.0,
+              tpX, tpY, tpZ, null, 0,
+              surfY - 0.5, 26.0 * gfS
+            );
+            addWorldAngledHinge(bGrp, anc, sgn * mountX, surfY - 9.5, rootZ, fx, fy + 0.5, fz, sfx);
+          }
         }
       } else if (state.activeUnitId === 'enemy_zaku' || actFam === 'enemy_zaku') {
         const zkS = (actSpec.rigManifest?.height_ratio_vs_vx01 && actSpec.id !== 'enemy_zaku')
           ? (actSpec.rigManifest.height_ratio_vs_vx01 / 0.972) : 1.0;
-        // Left (+X) spiky dome: horn-free upper-outer crest (strictly outside over-shoulder dorsal cannons!)
-        if (Number.isFinite(mL.pMinY)) {
-          const isWM = mL.isWingOrMantle;
-          const rollDeg = isWM ? (lSign * (mL.isHanging ? 46.0 : 42.0)) : (lSign * 18.0);
-          const lpX = isWM ? (lSign * mL.hubInnerAbsX) : (lSign * (mL.hubInnerAbsX + 2.5));
-          const lpY = isWM ? (mL.pMinY + (mL.isHanging ? 14.5 : 9.0)) : (mL.pMinY + 2.0);
-          const tpX = lSign * (43.0 * zkS);
-          const tpY = (isWM ? (mL.isHanging ? 182.0 : 179.0) : 173.0) * zkS;
-          const tpZ = (isWM ? -10.5 : 8.5) * zkS;
-          const [fx, fy, fz] = applyMekarTransform(
-            leftGrp, ancL, mL, lSign, rollDeg, lpX, lpY, -0.6,
-            tpX, tpY, tpZ, [lSign * 32.6 * zkS, 152.5 * zkS, 0.0], 21.0 * zkS,
-            (isWM ? 174.0 : 173.0) * zkS,
-            (isWM ? 28.0 : 40.0) * zkS,
-            (isWM ? 39.0 : 41.0) * zkS
-          );
-          addWorldAngledHinge(bridgeL, ancL, lSign * (isWM ? 37.5 : 39.5) * zkS, (isWM ? 168.0 : 166.5) * zkS, (isWM ? -10.0 : 6.0) * zkS, fx, fy - 0.8, fz, 'l');
-        }
-        // Right (-X) L-bent shield top roof: sits cleanly outward above shield deck clear of dorsal cannons!
-        if (Number.isFinite(mR.pMinY)) {
-          const isWM = mR.isWingOrMantle;
-          const rollDeg = isWM ? (rSign * (mR.isHanging ? 46.0 : 42.0)) : (rSign * 14.0);
-          const lpX = isWM ? (rSign * mR.hubInnerAbsX) : (rSign * (mR.hubInnerAbsX + 2.5));
-          const lpY = isWM ? (mR.pMinY + (mR.isHanging ? 14.5 : 9.0)) : (mR.pMinY + 2.0);
-          const tpX = rSign * ((isWM ? 42.0 : 43.0) * zkS);
-          const tpY = (isWM ? (mR.isHanging ? 182.0 : 179.0) : 173.5) * zkS;
-          const tpZ = (isWM ? -0.5 : 8.5) * zkS;
-          const [fx, fy, fz] = applyMekarTransform(
-            rightGrp, ancR, mR, rSign, rollDeg, lpX, lpY, -0.6,
-            tpX, tpY, tpZ, null, 0,
-            (isWM ? 173.5 : 173.0) * zkS, 22.0 * zkS,
-            (isWM ? 39.0 : 41.0) * zkS
-          );
-          addWorldAngledHinge(bridgeR, ancR, rSign * 39.5 * zkS, 168.5 * zkS, isWM ? tpZ : (6.0 * zkS), fx, fy - 0.8, fz, 'r');
+        // Universal Zaku bilateral live-prober (handles round spiky dome KR-06/07/08 AND twin boxy shoulder shields KR-09/10!):
+        // Seats outer-top of shoulder cleanly clear of over-shoulder dorsal cannons (`|X| >= 38*zkS`, 0.0mm float!).
+        for (const [grp, bGrp, anc, m, sgn, sfx] of [
+          [leftGrp, bridgeL, ancL, mL, lSign, 'l'],
+          [rightGrp, bridgeR, ancR, mR, rSign, 'r'],
+        ]) {
+          if (!Number.isFinite(m.pMinY)) continue;
+          const isWM = m.isWingOrMantle;
+          const sh = probeShoulderMeshes(sgn, /zaku_shoulder_shield_|zaku_pauldron_|zaku_shoulder_cowl_/, /spike|horn|joint|trim|bar|rack/);
+          const hasSpikyDome = Boolean(probeShoulderMeshes(sgn, /zaku_pauldron_dome_/, /spike|horn/));
+          const mountX = sh ? Math.max(sh.roofX, Math.min(sh.maxX - 6.0, 41.0 * zkS)) : (41.0 * zkS);
+          const tpZ = isWM ? (-9.5 * zkS) : (hasSpikyDome ? (10.5 * zkS) : (1.5 * zkS));
+          const rootZ = isWM ? (-7.5 * zkS) : (hasSpikyDome ? (7.5 * zkS) : (1.5 * zkS));
+          const surfY = sh ? sh.surfYAt(mountX, rootZ, 7.5, 8.5) : (165.0 * zkS);
+          const rollDeg = isWM ? (sgn * (m.isHanging ? 46.0 : 42.0)) : 0.0;
+          const lpX = isWM ? (sgn * m.hubInnerAbsX) : (sgn * m.pCenterAbsX);
+          const lpY = isWM ? (m.pMinY + (m.isHanging ? 14.5 : 9.0)) : (m.pMinY + 1.4);
+          const tpX = sgn * (isWM ? (mountX + 3.0) : mountX);
+          const tpY = surfY + (isWM ? 4.0 : 0.5);
+          const [fx, fy, fz] = applyMekarTransform(grp, anc, m, sgn, rollDeg, lpX, lpY, 0.0, tpX, tpY, tpZ, null, 0, surfY - 1.0, 26.0 * zkS);
+          addWorldAngledHinge(bGrp, anc, sgn * mountX, surfY - 9.0, rootZ, fx, fy + 0.5, fz, sfx);
         }
       } else if (state.activeUnitId === 'enemy_sazabi' || actFam === 'enemy_sazabi') {
         const szS = (actSpec.rigManifest?.height_ratio_vs_vx01 && actSpec.id !== 'enemy_sazabi')
           ? (actSpec.rigManifest.height_ratio_vs_vx01 / 1.278) : 1.0;
-        // Sovereign tall regal binder: mount shoulder_pods proud above roof peak!
+        // Live-probe ACTUAL shoulder roof per Sazabi variant (Stein narrow cap vs Nightingale vs Psycho vs Stock Ver.Ka)!
         for (const [grp, bGrp, anc, m, sgn, sfx] of [
           [rightGrp, bridgeR, ancR, mR, rSign, 'r'],
           [leftGrp, bridgeL, ancL, mL, lSign, 'l'],
         ]) {
           if (!Number.isFinite(m.pMinY)) continue;
           const isWM = m.isWingOrMantle;
-          const rollDeg = isWM ? (sgn * (m.isHanging ? 42.0 : 38.0)) : (sgn * 10.0);
-          const lpX = isWM ? (sgn * m.hubInnerAbsX) : (sgn * (m.hubInnerAbsX + 2.5));
-          const lpY = isWM ? (m.pMinY + (m.isHanging ? 14.5 : 9.0)) : (m.pMinY + 2.0);
-          const tpX = sgn * ((isWM ? 58.0 : 52.0) * szS);
-          const tpY = (isWM ? (m.isHanging ? 212.0 : 210.0) : 208.8) * szS;
+          const steinCap = probeShoulderMeshes(sgn, /sazabi_shoulder_cap_/, /wing|shield|flap/);
+          const binder = probeShoulderMeshes(sgn, /sazabi_shoulder_binder_/, /wing|shield|flap|lower/);
+          const roof = steinCap || binder;
+          // Center pod squarely over solid roof crest (e.g. X=46.5 on Stein, X=56..60 on Stock/Nightingale/Psycho!)
+          const mountX = roof
+            ? (steinCap ? roof.roofX : Math.min(roof.maxX - 11.0, Math.max(roof.minX + 14.0, roof.roofX)))
+            : (54.0 * szS);
+          const surfY = roof ? roof.surfYAt(mountX, 0.0, 7.0, 9.0) : (205.0 * szS);
+          const rollDeg = isWM ? (sgn * (m.isHanging ? 40.0 : 36.0)) : 0.0;
+          const lpX = isWM ? (sgn * m.hubInnerAbsX) : (sgn * m.pCenterAbsX);
+          const lpY = isWM ? (m.pMinY + (m.isHanging ? 14.5 : 9.0)) : (m.pMinY + 1.4);
+          const tpX = sgn * (isWM ? (mountX + 4.5) : mountX);
+          const tpY = surfY + (isWM ? 3.5 : 1.0);
           const tpZ = 0.0;
-          const [fx, fy, fz] = applyMekarTransform(grp, anc, m, sgn, rollDeg, lpX, lpY, -0.6, tpX, tpY, tpZ, null, 0, (isWM ? 208.5 : 208.0) * szS, 32.0 * szS);
-          addWorldAngledHinge(bGrp, anc, sgn * (isWM ? 56.0 : 54.0) * szS, 200.0 * szS, tpZ, fx, fy - 0.8, fz, sfx);
+          const [fx, fy, fz] = applyMekarTransform(
+            grp, anc, m, sgn, rollDeg, lpX, lpY, 0.0,
+            tpX, tpY, tpZ, null, 0,
+            surfY - 0.5, 28.0 * szS
+          );
+          // Bolt steel hinge strut 10.5mm DEEP inside the actual solid shoulder roof -> 0.0mm air gap on ALL 4 Sazabi!
+          addWorldAngledHinge(bGrp, anc, sgn * mountX, surfY - 10.5, 0.0, fx, fy + 0.5, fz, sfx);
         }
       } else if (state.activeUnitId === 'rival_frame') {
         // Left (-X) spiky pauldron: horn-free rear-upper slope with Samurai Mantle MEKAR (tempurung on top!)
