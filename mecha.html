@@ -10932,13 +10932,15 @@ function _attachLoadedPartToActiveState(part, packModel, slotGroup, silent = fal
         }
       } else if (state.activeUnitId === 'vanguard_rx' || state.activeUnitId === 'gundam_rx78' || UNIT_REGISTRY[state.activeUnitId]?.baseFamily === 'vanguard_rx') {
         // Universal Auto-Surface Adapter Snapper for Vanguard family (VX-01 + ALL pure Vanguard derivatives):
-        // Live-probes the actual solid outer shoulder pauldron wall in rest-pose world space (ignoring thin outward
-        // wingtips/flanges) so modular L-brackets & mechanical hinge arms bolt 100% flush with ZERO floating air gap!
+        // Live-probes BOTH the solid inner pauldron wall (`wallX`) AND outermost shoulder wingtip/flange (`outerTipX`)
+        // across primary + trim meshes so shields/wing-binders clear outer tips by >= +1.8mm while the extended steel
+        // bridge arm stays solidly anchored inside both the pauldron core and the shield hub (0.0mm floating!).
         const shCal = UNIT_REGISTRY[state.activeUnitId]?.rigManifest?.socket_calibration?.shoulder_pods;
         const shS = shCal?.scale ? (shCal.scale / 1.26) : 1.0;
         const probeSolidShoulderWall = (sgn, targetY, fallbackOutX) => {
           const xs = [];
           const ys = [];
+          const allXs = [];
           const vTmp = new THREE.Vector3();
           const partsList = state.chassisParts || [];
           const scanPass = (primaryOnly) => {
@@ -10946,32 +10948,57 @@ function _attachLoadedPartToActiveState(part, packModel, slotGroup, silent = fal
             for (const mesh of partsList) {
               if (!mesh || !mesh.isMesh || !mesh.visible || !mesh.geometry?.attributes?.position) continue;
               const nl = (mesh.name || '').toLowerCase();
-              if (!/(shoulder_pauldron|shoulder_armor|pauldron)/.test(nl)) continue;
-              if (primaryOnly && !nl.includes('primary') && !nl.includes('shoulder_armor')) continue;
+              if (!/(shoulder_pauldron|shoulder_armor|pauldron|shoulder_vent)/.test(nl)) continue;
               const gc = mesh.userData.rootGeomCenter || mesh.userData.geomCenter;
               if (gc && (gc.x * sgn) <= 1.0) continue;
+              const isPrimaryMesh = nl.includes('primary') || nl.includes('shoulder_armor') || nl.startsWith('shoulder_pauldron');
               const pos = mesh.geometry.attributes.position;
               const step = Math.max(1, Math.floor(pos.count / 240));
               for (let i = 0; i < pos.count; i += step) {
                 vTmp.fromBufferAttribute(pos, i);
-                if ((vTmp.x * sgn) < 24.0 * shS) continue;
+                const ax = vTmp.x * sgn;
+                if (ax < 24.0 * shS) continue;
+                allXs.push(ax);
+                if (primaryOnly && !isPrimaryMesh) continue;
                 if (Math.abs(vTmp.z) > 9.5 * shS) continue;
                 if (Math.abs(vTmp.y - targetY) > 7.5 * shS) continue;
-                xs.push(Math.abs(vTmp.x));
+                xs.push(ax);
                 ys.push(vTmp.y);
               }
             }
           };
           scanPass(true);
-          if (xs.length < 12) scanPass(false);
-          if (xs.length >= 8) {
-            xs.sort((a, b) => a - b);
-            ys.sort((a, b) => a - b);
-            const wallX = xs[Math.min(xs.length - 1, Math.floor(xs.length * 0.80))];
-            const midY = ys[Math.floor(ys.length * 0.52)];
-            return { wallX, midY };
-          }
-          return { wallX: fallbackOutX, midY: targetY };
+          if (xs.length < 12) { allXs.length = 0; scanPass(false); }
+          xs.sort((a, b) => a - b);
+          ys.sort((a, b) => a - b);
+          const wallX = xs.length >= 8 ? xs[Math.min(xs.length - 1, Math.floor(xs.length * 0.80))] : fallbackOutX;
+          const midY = ys.length >= 8 ? ys[Math.floor(ys.length * 0.52)] : targetY;
+          const outerTipX = allXs.length ? Math.max(wallX, Math.max(...allXs)) : fallbackOutX;
+          return { wallX, outerTipX, midY };
+        };
+        const computeTransformedHubX = (grp, fx, fy, sgn) => {
+          const sx = Math.abs(grp.scale.x || 1), sy = Math.abs(grp.scale.y || 1);
+          const pivotInner = grp.children.find(c => c.name === 'MekarPivotInner');
+          const lp = pivotInner ? pivotInner.position : new THREE.Vector3();
+          const rollRad = grp.rotation.z || 0;
+          const cosR = Math.cos(rollRad), sinR = Math.sin(rollRad);
+          const vTmp = new THREE.Vector3();
+          let innerAtHub = Infinity;
+          grp.traverse(n => {
+            if (!n.isMesh || !n.visible || !n.geometry?.attributes?.position) return;
+            const pos = n.geometry.attributes.position;
+            const step = Math.max(1, Math.floor(pos.count / 120));
+            for (let i = 0; i < pos.count; i += step) {
+              vTmp.fromBufferAttribute(pos, i);
+              const lx = (vTmp.x + lp.x) * sx, ly = (vTmp.y + lp.y) * sy;
+              const wy = fy + (lx * sinR + ly * cosR);
+              if (Math.abs(wy - fy) <= 7.0 * shS) {
+                const wxAbs = Math.abs(fx + (lx * cosR - ly * sinR));
+                if (wxAbs < innerAtHub) innerAtHub = wxAbs;
+              }
+            }
+          });
+          return Number.isFinite(innerAtHub) ? (sgn * (innerAtHub + 2.4 * shS)) : fx;
         };
         const fallbackWallX = shCal?.solidWallX || (shCal?.shoulderDome ? Math.min(44.5 * shS, shCal.shoulderDome.tpX + shCal.shoulderDome.rX - 3.5 * shS) : 43.2 * shS);
         for (const [grp, bGrp, anc, m, sgn, sfx] of [
@@ -10986,18 +11013,21 @@ function _attachLoadedPartToActiveState(part, packModel, slotGroup, silent = fal
           const baseTpY = shCal?.shoulderDome ? (shCal.shoulderDome.tpY + (isWM ? 0.5 : 1.5)) : (isWM ? 154.5 : 156.0);
           const probed = probeSolidShoulderWall(sgn, baseTpY, fallbackWallX);
           const solidWallX = probed.wallX;
-          const tpY = probed.midY + (isWM ? 0.5 : 1.0);
-          const tpX = sgn * (solidWallX + (isWM ? 0.8 : -0.6));
+          const outerTipX = probed.outerTipX;
+          const tpY = probed.midY + (isWM ? 4.2 * shS : 1.5 * shS);
+          const tpX = sgn * (outerTipX + (isWM ? 3.6 * shS : 1.8 * shS));
           const tpZ = isWM ? 1.5 : 0.0;
-          const minInX = Math.max(33.5 * shS, solidWallX - 4.0 * shS);
+          const minInX = outerTipX + (isWM ? 3.0 * shS : 1.4 * shS);
           const [fx, fy, fz] = applyMekarTransform(
             grp, anc, m, sgn, rollDeg, lpX, lpY, -0.6,
             tpX, tpY, tpZ, null, 0,
             0, minInX
           );
-          // Bolt the steel hinge bridge deep INSIDE the solid shoulder armor core (solidWallX - 10.5mm) -> ZERO floating!
-          const rootAnchorX = sgn * Math.max(28.0 * shS, solidWallX - 10.5 * shS);
-          addWorldAngledHinge(bGrp, anc, rootAnchorX, tpY - 0.6, tpZ, fx, fy + (isWM ? -0.5 : 0.0), fz, sfx);
+          // Anchor steel hinge beam deep inside solid shoulder core (below winglet flare) out into transformed shield hub!
+          const rootAnchorX = sgn * Math.max(28.0 * shS, Math.min(solidWallX - 4.0 * shS, outerTipX - 16.5 * shS));
+          const rootAnchorY = probed.midY - 1.5 * shS;
+          const hubAnchorX = computeTransformedHubX(grp, fx, fy, sgn);
+          addWorldAngledHinge(bGrp, anc, rootAnchorX, rootAnchorY, tpZ, hubAnchorX, fy, fz, sfx);
         }
       }
       socket.bilateralRightContainer.add(bridgeR);
