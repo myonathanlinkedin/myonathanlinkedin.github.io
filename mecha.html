@@ -2653,6 +2653,81 @@ max-width: none;
 }
 }
 
+/* Unit Drawer: Live Search, 4-Type Tabs & Dedicated Custom Scrollbar */
+.unit-filter-bar { display: flex; flex-direction: column; gap: 5px; margin-bottom: 6px; }
+.unit-search-row { position: relative; display: flex; align-items: center; }
+.unit-search-input {
+  width: 100%; padding: 5px 24px 5px 9px; border-radius: 6px;
+  border: 1px solid rgba(0, 229, 255, 0.28); background: rgba(6, 13, 24, 0.78);
+  color: #e2e8f0; font-family: var(--font-mono); font-size: 9.2px; outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.unit-search-input:focus { border-color: rgba(0, 229, 255, 0.78); box-shadow: 0 0 0 2px rgba(0, 229, 255, 0.16); }
+.unit-search-clear {
+  position: absolute; right: 5px; background: transparent; border: none;
+  color: #94a3b8; font-size: 10px; cursor: pointer; padding: 2px 4px; line-height: 1;
+}
+.unit-search-clear:hover { color: #f8fafc; }
+.unit-type-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+.unit-type-tab {
+  flex: 1 1 auto; padding: 3px 6px; border-radius: 5px;
+  border: 1px solid rgba(148, 163, 184, 0.25); background: rgba(15, 23, 42, 0.65);
+  color: #cbd5e1; font-family: var(--font-mono); font-size: 8.2px; font-weight: 700;
+  letter-spacing: 0.03em; cursor: pointer; white-space: nowrap; transition: all 0.15s ease;
+}
+.unit-type-tab:hover { border-color: rgba(0, 229, 255, 0.55); color: #f8fafc; }
+.unit-type-tab.active {
+  background: rgba(0, 229, 255, 0.18); border-color: var(--accent-cyan);
+  color: var(--accent-cyan); box-shadow: 0 0 8px rgba(0, 229, 255, 0.22);
+}
+.unit-type-tab.fam-zaku.active { background: rgba(16, 185, 129, 0.20); border-color: #34d399; color: #6ee7b7; }
+.unit-type-tab.fam-gouf.active { background: rgba(59, 130, 246, 0.22); border-color: #60a5fa; color: #93c5fd; }
+.unit-type-tab.fam-sazabi.active { background: rgba(239, 68, 68, 0.20); border-color: #f87171; color: #fca5a5; }
+#unit-drawer .unit-roster {
+  max-height: 192px; overflow-y: auto; overflow-x: hidden; padding-right: 4px;
+  scrollbar-width: thin; scrollbar-color: rgba(0, 229, 255, 0.58) rgba(15, 23, 42, 0.55);
+}
+#unit-drawer .unit-roster::-webkit-scrollbar { width: 6px; }
+#unit-drawer .unit-roster::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.55); border-radius: 6px; }
+#unit-drawer .unit-roster::-webkit-scrollbar-thumb { background: rgba(0, 229, 255, 0.52); border-radius: 6px; }
+#unit-drawer .unit-roster::-webkit-scrollbar-thumb:hover { background: rgba(0, 229, 255, 0.85); }
+.unit-roster-empty {
+  padding: 12px 8px; text-align: center; font-family: var(--font-mono); font-size: 9px;
+  color: #94a3b8; border: 1px dashed rgba(148, 163, 184, 0.28); border-radius: 6px; margin-bottom: 6px;
+}
+@media (max-width: 768px) {
+  #unit-drawer {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  #unit-drawer .unit-filter-bar {
+    flex-shrink: 0;
+  }
+  #unit-drawer .unit-roster {
+    flex: 1 1 auto;
+    max-height: calc(100vh - 340px);
+    min-height: 140px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .unit-type-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+  .unit-type-tab {
+    font-size: 8.1px;
+    padding: 5px 4px;
+    min-height: 26px;
+    text-align: center;
+  }
+  .unit-search-input {
+    font-size: 11px;
+    padding: 6px 26px 6px 9px;
+  }
+}
+
 /* =====================================================================
 BATTLE ROYALE CONTEXTUAL LAUNCH MENU, ARENA HUD & RESPONSIVE STYLES
 ===================================================================== */
@@ -4335,24 +4410,39 @@ grid-template-columns: 1fr;
       </div>
     </div>
 
+    <div class="unit-filter-bar" aria-label="Filter and Search Mecha Units">
+      <div class="unit-search-row">
+        <input id="unit-search-input" class="unit-search-input" type="search" placeholder="Search unit code or name (e.g. NX-08, TR-12, Wolf, Sazabi)..." autocomplete="off" spellcheck="false" />
+        <button id="btn-clear-unit-search" class="unit-search-clear" type="button" title="Clear Unit Search" style="display:none;">✕</button>
+      </div>
+      <div id="unit-type-tabs" class="unit-type-tabs" role="tablist" aria-label="Unit Type Filter">
+        <button class="unit-type-tab active" type="button" role="tab" aria-selected="true" data-family="all">ALL</button>
+        <button class="unit-type-tab fam-vanguard" type="button" role="tab" aria-selected="false" data-family="vanguard_rx">🛡️ VANGUARD</button>
+        <button class="unit-type-tab fam-zaku" type="button" role="tab" aria-selected="false" data-family="enemy_zaku">👁️ ZAKU</button>
+        <button class="unit-type-tab fam-gouf" type="button" role="tab" aria-selected="false" data-family="enemy_gouf">⚡ GOUF</button>
+        <button class="unit-type-tab fam-sazabi" type="button" role="tab" aria-selected="false" data-family="enemy_sazabi">🔥 SAZABI</button>
+      </div>
+    </div>
+
     <div id="unit-roster" class="unit-roster">
-      <button class="unit-btn active hero" data-unit="vanguard_rx">
+      <button class="unit-btn active hero" data-unit="vanguard_rx" data-family="vanguard_rx">
         <span>⚔️ VX-01 VANGUARD</span>
         <span class="u-sub">Hero Frame • Mk.II Spec</span>
       </button>
-      <button class="unit-btn orbital" data-unit="enemy_zaku">
+      <button class="unit-btn orbital" data-unit="enemy_zaku" data-family="enemy_zaku">
         <span>👁️ KR-06 IRONCLAD</span>
         <span class="u-sub">Helios Infantry • Cyclops Eye</span>
       </button>
-      <button class="unit-btn titans" data-unit="enemy_gouf">
+      <button class="unit-btn titans" data-unit="enemy_gouf" data-family="enemy_gouf">
         <span>⚡ TR-07 STORMBLADE</span>
         <span class="u-sub">Helios Ace • Thermal Saber</span>
       </button>
-      <button class="unit-btn ace" data-unit="enemy_sazabi">
+      <button class="unit-btn ace" data-unit="enemy_sazabi" data-family="enemy_sazabi">
         <span>🔥 NX-04 SOVEREIGN</span>
         <span class="u-sub">Crimson Apex • Emerald Eye</span>
       </button>
     </div>
+    <div id="unit-roster-empty" class="unit-roster-empty" style="display:none;">No units match your search filter.</div>
     <button id="btn-lineup" class="lineup-btn" title="Display Tactical Frames in dynamic 4x2 hangar deck at true relative scale (Hotkey: L)">
       <span>ALL MECHA UNITS</span>
       <span class="u-sub">Compare Tactical Frames in 4×2 deck • true scale</span>
@@ -13099,6 +13189,83 @@ function applyExplodedDisplacement(factor) {
         }
       }
     ];
+
+    // Unit Roster Search & 4-Family Type Filter Tabs
+    let _activeUnitFamilyFilter = 'all';
+    function refreshUnitRosterFilters() {
+      const rosterEl = document.getElementById('unit-roster');
+      if (!rosterEl) return;
+      const searchInput = document.getElementById('unit-search-input');
+      const clearBtn = document.getElementById('btn-clear-unit-search');
+      const emptyEl = document.getElementById('unit-roster-empty');
+      const hdrEl = document.getElementById('lbl-mecha-units-header');
+      const q = (searchInput?.value || '').trim().toLowerCase();
+      if (clearBtn) clearBtn.style.display = q ? 'inline-block' : 'none';
+
+      const btns = Array.from(rosterEl.querySelectorAll('.unit-btn'));
+      const counts = { all: 0, vanguard_rx: 0, enemy_zaku: 0, enemy_gouf: 0, enemy_sazabi: 0 };
+      let visibleCount = 0;
+      for (const btn of btns) {
+        const uid = btn.dataset.unit || '';
+        const spec = UNIT_REGISTRY[uid] || {};
+        const fam = btn.dataset.family || spec.baseFamily || (uid.startsWith('enemy_') ? uid : 'vanguard_rx');
+        btn.dataset.family = fam;
+        counts.all++;
+        if (counts[fam] !== undefined) counts[fam]++;
+        const famMatch = (_activeUnitFamilyFilter === 'all') || (fam === _activeUnitFamilyFilter);
+        const hay = `${btn.textContent || ''} ${uid} ${fam} ${spec.desc || ''} ${spec.role || ''}`.toLowerCase();
+        const qMatch = !q || hay.includes(q);
+        const show = famMatch && qMatch;
+        btn.style.display = show ? '' : 'none';
+        if (show) visibleCount++;
+      }
+      if (emptyEl) emptyEl.style.display = visibleCount === 0 ? 'block' : 'none';
+      if (hdrEl) {
+        hdrEl.textContent = (q || _activeUnitFamilyFilter !== 'all')
+          ? `MECHA UNITS (${visibleCount} / ${counts.all} FRAMES)`
+          : `MECHA UNITS (${counts.all} FRAMES)`;
+      }
+      const labels = {
+        all: `ALL (${counts.all})`,
+        vanguard_rx: `🛡️ VANGUARD (${counts.vanguard_rx})`,
+        enemy_zaku: `👁️ ZAKU (${counts.enemy_zaku})`,
+        enemy_gouf: `⚡ GOUF (${counts.enemy_gouf})`,
+        enemy_sazabi: `🔥 SAZABI (${counts.enemy_sazabi})`
+      };
+      document.querySelectorAll('#unit-type-tabs .unit-type-tab').forEach(tab => {
+        const tf = tab.dataset.family || 'all';
+        if (labels[tf]) tab.textContent = labels[tf];
+        const isAct = tf === _activeUnitFamilyFilter;
+        tab.classList.toggle('active', isAct);
+        tab.setAttribute('aria-selected', isAct ? 'true' : 'false');
+      });
+    }
+
+    function initUnitRosterControls() {
+      const searchInput = document.getElementById('unit-search-input');
+      const clearBtn = document.getElementById('btn-clear-unit-search');
+      if (searchInput && !searchInput.dataset.bound) {
+        searchInput.dataset.bound = '1';
+        searchInput.addEventListener('input', refreshUnitRosterFilters);
+        searchInput.addEventListener('keydown', e => e.stopPropagation());
+      }
+      if (clearBtn && !clearBtn.dataset.bound) {
+        clearBtn.dataset.bound = '1';
+        clearBtn.addEventListener('click', () => {
+          if (searchInput) { searchInput.value = ''; searchInput.focus(); }
+          refreshUnitRosterFilters();
+        });
+      }
+      document.querySelectorAll('#unit-type-tabs .unit-type-tab').forEach(tab => {
+        if (tab.dataset.bound) return;
+        tab.dataset.bound = '1';
+        tab.addEventListener('click', () => {
+          _activeUnitFamilyFilter = tab.dataset.family || 'all';
+          refreshUnitRosterFilters();
+        });
+      });
+      refreshUnitRosterFilters();
+    }
 
     function escapePresetHtml(str) {
       return String(str || '').replace(/[&<>"']/g, (ch) => ({
@@ -28214,11 +28381,13 @@ async function loadLocalExperimentUnits() {
         const fam = u.baseFamily || 'vanguard_rx';
         const isZk = fam === 'enemy_zaku';
         const isGf = fam === 'enemy_gouf';
-        btn.className = isZk ? 'unit-btn zeon' : (isGf ? 'unit-btn titans' : 'unit-btn vanguard');
+        const isSz = fam === 'enemy_sazabi';
+        btn.className = isZk ? 'unit-btn orbital' : (isGf ? 'unit-btn titans' : (isSz ? 'unit-btn ace' : 'unit-btn hero'));
         btn.dataset.unit = u.id;
-        btn.style.borderColor = isZk ? 'rgba(110, 231, 183, 0.55)' : (isGf ? 'rgba(147, 197, 253, 0.55)' : 'rgba(16, 245, 200, 0.55)');
-        const icon = isZk ? '👁️' : (isGf ? '⚡' : '🛡️');
-        const famLabel = isZk ? 'Pure Zaku Lineage' : (isGf ? 'Pure Gouf Lineage' : 'Pure Vanguard Lineage');
+        btn.dataset.family = fam;
+        btn.style.borderColor = isZk ? 'rgba(110, 231, 183, 0.55)' : (isGf ? 'rgba(147, 197, 253, 0.55)' : (isSz ? 'rgba(248, 113, 113, 0.58)' : 'rgba(16, 245, 200, 0.55)'));
+        const icon = isZk ? '👁️' : (isGf ? '⚡' : (isSz ? '🔥' : '🛡️'));
+        const famLabel = isZk ? 'Pure Zaku Lineage' : (isGf ? 'Pure Gouf Lineage' : (isSz ? 'Pure Sazabi Lineage' : 'Pure Vanguard Lineage'));
         const badgeHtml = u.isLocalExperiment
           ? ` <em style="font-style:normal;font-size:8px;color:#10f5c8;margin-left:4px;">[LOCAL EXP]</em>`
           : '';
@@ -28235,6 +28404,7 @@ async function loadLocalExperimentUnits() {
         rosterEl.appendChild(btn);
       }
     }
+    if (typeof refreshUnitRosterFilters === 'function') refreshUnitRosterFilters();
     if (typeof refreshDynamicBattleSelectors === 'function') refreshDynamicBattleSelectors();
     if (typeof syncLineupButtons === 'function') syncLineupButtons();
   } catch (_) { /* Procedural units manifest optional */ }
@@ -28250,6 +28420,7 @@ async function bootstrap() {
     state.catalog = await res.json();
   }
   await loadLocalExperimentUnits();
+  if (typeof initUnitRosterControls === 'function') initUnitRosterControls();
   renderInventory();
   await applyDeepLinkFromUrl();
   if (typeof renderer.compileAsync === 'function') {
