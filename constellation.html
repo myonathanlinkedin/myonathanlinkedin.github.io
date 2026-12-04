@@ -1404,7 +1404,6 @@
         max-width: calc(100vw - 24px);
       }
     }
-
     /* Floating Restore Button: Only visible when all panels are hidden (Cinematic Celestial View) */
     #btn-restore-all-panels {
       display: none;
@@ -1444,10 +1443,115 @@
     body.all-panels-hidden #hud-topbar,
     body.all-panels-hidden #btn-restore-topbar,
     body.all-panels-hidden #hud-left,
-    body.all-panels-hidden #hud-bottom-container {
+    body.all-panels-hidden #hud-bottom-container,
+    body.all-panels-hidden #gfx-panel {
       display: none !important;
       opacity: 0 !important;
       pointer-events: none !important;
+    }
+
+    /* Standalone Graphics Quality Preset Panel */
+    #gfx-panel {
+      position: fixed;
+      top: var(--gfx-panel-top, 76px);
+      right: 16px;
+      width: 306px;
+      max-width: calc(100vw - 32px);
+      z-index: 62;
+      padding: 10px 12px;
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+      border-radius: 14px;
+      border-color: rgba(56, 189, 248, 0.35);
+      box-shadow: 0 12px 32px rgba(2, 6, 23, 0.65);
+    }
+    #gfx-panel.open { display: flex; }
+    .gfx-panel-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.70rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #e2e8f0;
+    }
+    .gfx-panel-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    #gpu-tier-badge {
+      background: rgba(0, 229, 255, 0.12);
+      border: 1px solid rgba(0, 229, 255, 0.38);
+      border-radius: 5px;
+      padding: 2px 7px;
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: #38bdf8;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    #gpu-tier-badge:hover {
+      background: rgba(56, 189, 248, 0.24);
+    }
+    #gfx-quality-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+    .gfx-q-btn {
+      padding: 6px 4px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(15, 23, 42, 0.72);
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .gfx-q-btn:hover {
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #ffffff;
+    }
+    .gfx-q-btn.active {
+      background: rgba(14, 116, 144, 0.35);
+      border-color: #38bdf8;
+      color: #38bdf8;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.28);
+    }
+    #gfx-tier-desc {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      color: #94a3b8;
+      line-height: 1.35;
+    }
+    @media (min-width: 901px) {
+      #hud-right {
+        transition: top 0.24s ease, transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.24s ease;
+      }
+      body.gfx-panel-open #hud-right {
+        top: calc(var(--gfx-panel-top, 76px) + 124px);
+      }
+    }
+    @media (max-width: 900px) {
+      #gfx-panel {
+        top: var(--gfx-panel-top, 118px);
+        left: 8px;
+        right: 8px;
+        bottom: auto;
+        width: auto;
+        max-width: none;
+        padding: 9px 11px;
+      }
+      body.gfx-panel-open .cosmic-toast {
+        top: calc(var(--gfx-panel-top, 118px) + 114px);
+      }
     }
   </style>
 </head>
@@ -1516,6 +1620,10 @@
         <span class="btn-text-full">🎬 3D MP4</span>
         <span class="btn-text-short">🎬 3D</span>
       </button>
+      <button type="button" id="btn-constellation-gfx" class="hud-btn" aria-expanded="false" aria-controls="gfx-panel" title="Graphics Quality Preset (LOW / MED / HIGH / ULTRA)">
+        <span class="btn-text-full">🖥️ GFX</span>
+        <span class="btn-text-short">🖥️ GFX</span>
+      </button>
       <a href="office.html" id="btn-virtual-office" class="hud-btn active" title="Open 3D Autonomous Virtual Office (24/7)">
         <span class="btn-text-full">🏢 3D Office ↗</span>
         <span class="btn-text-short">🏢 Office</span>
@@ -1542,6 +1650,24 @@
       </button>
     </div>
   </header>
+
+  <!-- Standalone Graphics Quality Preset Menu -->
+  <aside id="gfx-panel" class="glass-panel" aria-label="Graphics Quality Preset">
+    <div class="gfx-panel-hdr">
+      <span>GRAPHICS QUALITY PRESET</span>
+      <div class="gfx-panel-actions">
+        <button id="gpu-tier-badge" type="button" title="Active WebGL Quality Tier (Click to cycle LOW / MEDIUM / HIGH / ULTRA)">HIGH</button>
+        <button id="btn-hide-gfx" type="button" class="panel-close-btn" title="Close Graphics Quality Panel" style="width:24px;height:24px;border-radius:7px;border:1px solid rgba(148,163,184,0.28);background:rgba(15,23,42,0.72);color:#cbd5e1;cursor:pointer;">✕</button>
+      </div>
+    </div>
+    <div id="gfx-quality-grid">
+      <button type="button" class="gfx-q-btn" data-gfx-tier="LOW" title="LOW: 1.0x DPR • No Bloom • Max 60FPS Mobile">LOW</button>
+      <button type="button" class="gfx-q-btn" data-gfx-tier="MEDIUM" title="MEDIUM: 1.25x DPR • Crisp 3D • Balanced">MED</button>
+      <button type="button" class="gfx-q-btn" data-gfx-tier="HIGH" title="HIGH: 1.6x DPR • Selective HDR Bloom">HIGH</button>
+      <button type="button" class="gfx-q-btn" data-gfx-tier="ULTRA" title="ULTRA: 2.0x DPR • Maximum HDR Cosmic Bloom">ULTRA</button>
+    </div>
+    <div id="gfx-tier-desc"></div>
+  </aside>
 
   <aside id="hud-left" class="glass-panel" aria-label="Constellation Filters">
     <div>
@@ -1812,6 +1938,10 @@ class SceneManager {
       depth: true,
     });
     this.pixelRatio = computeClampedDpr();
+    this.customPixelRatio = null;
+    this.gpuBloomAllowed = true;
+    this.gpuBloomStrength = 0.28;
+    this.intenseGlowPreferred = true;
     this.renderer.setPixelRatio(this.pixelRatio);
     this.renderer.setSize(w, h, false);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -1874,7 +2004,7 @@ class SceneManager {
     const h = window.innerHeight || 1;
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
-    this.pixelRatio = computeClampedDpr();
+    this.pixelRatio = this.customPixelRatio || computeClampedDpr();
     this.renderer.setPixelRatio(this.pixelRatio);
     this.renderer.setSize(w, h, false);
     if (this.composer) {
@@ -1923,11 +2053,23 @@ class SceneManager {
   }
 
   setBloomEnabled(intense) {
+    this.intenseGlowPreferred = Boolean(intense);
+    const bloomStrength = (this.gpuBloomStrength || 0.28);
     if (this.bloomPass) {
-      this.bloomPass.strength = intense ? 0.28 : 0.10;
+      this.bloomPass.strength = intense ? bloomStrength : 0.10;
       this.bloomPass.threshold = intense ? 0.88 : 0.96;
     }
+    this.useBloom = Boolean(this.composer && this.gpuBloomAllowed !== false);
     this.renderer.toneMappingExposure = intense ? 0.96 : 0.90;
+  }
+
+  applyGpuQuality(tierCfg) {
+    if (!tierCfg || !this.renderer) return;
+    this.customPixelRatio = tierCfg.dpr;
+    this.gpuBloomAllowed = Boolean(tierCfg.bloom);
+    this.gpuBloomStrength = tierCfg.bloomStrength || 0.28;
+    this.setBloomEnabled(this.intenseGlowPreferred);
+    this.handleResize();
   }
 
   render() {
@@ -4956,6 +5098,181 @@ const cinemaRecorder = (function createGalaxyCinemaRecorder() {
 
   return { start, stop, toggle, get isRecording() { return isRecording; }, get lastBlob() { return lastBlob; } };
 })();
+// =========================================================================
+// 6C. STANDALONE GRAPHICS QUALITY PRESET MENU (LOW / MED / HIGH / ULTRA)
+// =========================================================================
+const CONSTELLATION_GPU_TIERS = {
+  LOW: {
+    label: 'LOW • 60FPS',
+    dpr: 1.0,
+    bloom: false,
+    bloomStrength: 0.10,
+    glow: false,
+    desc: '1.0x DPR • No HDR Bloom • Max 60FPS Mobile',
+  },
+  MEDIUM: {
+    label: 'MED • BALANCED',
+    dpr: Math.min(window.devicePixelRatio || 1, 1.25),
+    bloom: false,
+    bloomStrength: 0.16,
+    glow: true,
+    desc: '1.25x DPR • Direct Starfield Pass • Balanced GPU Load',
+  },
+  HIGH: {
+    label: 'HIGH • HDR BLOOM',
+    dpr: Math.min(window.devicePixelRatio || 1, 1.6),
+    bloom: true,
+    bloomStrength: 0.28,
+    glow: true,
+    desc: '1.6x DPR • Selective HDR Cosmic Bloom • Full Starfields',
+  },
+  ULTRA: {
+    label: 'ULTRA • MAX HDR',
+    dpr: Math.min(window.devicePixelRatio || 1, 2.0),
+    bloom: true,
+    bloomStrength: 0.34,
+    glow: true,
+    desc: '2.0x DPR • Maximum HDR Bloom • Retina Super-Sampling',
+  },
+};
+
+function detectInitialConstellationGpuTier() {
+  try {
+    const saved = localStorage.getItem('constellation_gfx_quality');
+    if (saved && CONSTELLATION_GPU_TIERS[saved]) return saved;
+  } catch (_) {}
+  const isCoarseMobile =
+    window.matchMedia('(pointer: coarse)').matches ||
+    /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if (isCoarseMobile) return 'LOW';
+  try {
+    const c = document.createElement('canvas');
+    const g = c.getContext('webgl2') || c.getContext('webgl');
+    if (g) {
+      const dbg = g.getExtension('WEBGL_debug_renderer_info');
+      const rStr = dbg ? String(g.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '') : '';
+      if (/swiftshader|llvmpipe|software|mesa/i.test(rStr)) return 'LOW';
+      if (/nvidia|rtx|gtx|radeon rx|apple m[2-9]|apple gpu/i.test(rStr)) return 'HIGH';
+      if (/intel|uhd|iris/i.test(rStr)) return 'MEDIUM';
+    }
+  } catch (_) {}
+  return 'HIGH';
+}
+
+function initConstellationGfxMenu(sceneMgr, store) {
+  const btnGfx = document.getElementById('btn-constellation-gfx');
+  const gfxPanel = document.getElementById('gfx-panel');
+  const btnHideGfx = document.getElementById('btn-hide-gfx');
+  const gpuTierBadge = document.getElementById('gpu-tier-badge');
+  const gfxTierDesc = document.getElementById('gfx-tier-desc');
+  const leftHudEl = document.getElementById('hud-left');
+  const topbarEl = document.getElementById('hud-topbar');
+
+  let activeTier = detectInitialConstellationGpuTier();
+
+  const syncTopOffset = () => {
+    if (!topbarEl) return;
+    const rect = topbarEl.getBoundingClientRect();
+    const safeTop = Math.max(56, Math.round(rect.bottom + 8));
+    document.documentElement.style.setProperty('--gfx-panel-top', `${safeTop}px`);
+  };
+
+  const setGfxPanelOpen = (open) => {
+    const nextOpen = Boolean(open);
+    if (nextOpen) {
+      syncTopOffset();
+      if (window.innerWidth <= 900) {
+        leftHudEl?.classList.remove('mobile-open');
+        const toggleLeftBtn = document.getElementById('btn-toggle-panel');
+        if (toggleLeftBtn) {
+          toggleLeftBtn.classList.remove('active');
+          toggleLeftBtn.setAttribute('aria-expanded', 'false');
+        }
+        if (store && store.selectedIndex >= 0) {
+          store.setSelected(-1);
+        }
+      }
+    }
+    gfxPanel?.classList.toggle('open', nextOpen);
+    document.body.classList.toggle('gfx-panel-open', nextOpen);
+    if (btnGfx) {
+      btnGfx.classList.toggle('active', nextOpen);
+      btnGfx.setAttribute('aria-expanded', String(nextOpen));
+    }
+  };
+
+  const applyTier = (tierName, persist = false) => {
+    const normKey = tierName === 'MED' ? 'MEDIUM' : tierName;
+    const tKey = CONSTELLATION_GPU_TIERS[normKey] ? normKey : 'MEDIUM';
+    const tCfg = CONSTELLATION_GPU_TIERS[tKey];
+    activeTier = tKey;
+    if (persist) {
+      try { localStorage.setItem('constellation_gfx_quality', tKey); } catch (_) {}
+    }
+    if (store && typeof store.setDisplayToggle === 'function') {
+      store.setDisplayToggle('intenseGlow', Boolean(tCfg.glow));
+    }
+    if (sceneMgr && typeof sceneMgr.applyGpuQuality === 'function') {
+      sceneMgr.applyGpuQuality(tCfg);
+    }
+    if (gpuTierBadge) gpuTierBadge.textContent = tCfg.label;
+    if (gfxTierDesc) gfxTierDesc.textContent = tCfg.desc;
+    document.querySelectorAll('#gfx-panel .gfx-q-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.gfxTier === tKey);
+    });
+  };
+
+  if (btnGfx) {
+    btnGfx.addEventListener('click', () => {
+      setGfxPanelOpen(!gfxPanel?.classList.contains('open'));
+    });
+  }
+  if (btnHideGfx) {
+    btnHideGfx.addEventListener('click', () => setGfxPanelOpen(false));
+  }
+  if (gpuTierBadge) {
+    gpuTierBadge.addEventListener('click', () => {
+      const order = ['LOW', 'MEDIUM', 'HIGH', 'ULTRA'];
+      const nxt = order[(order.indexOf(activeTier) + 1) % order.length];
+      applyTier(nxt, true);
+    });
+  }
+  document.querySelectorAll('#gfx-panel .gfx-q-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const t = btn.dataset.gfxTier;
+      if (!CONSTELLATION_GPU_TIERS[t]) return;
+      applyTier(t, true);
+    });
+  });
+
+  // Mobile exclusive drawer coordination
+  document.getElementById('btn-toggle-panel')?.addEventListener('click', () => {
+    if (window.innerWidth <= 900) setGfxPanelOpen(false);
+  });
+  document.getElementById('btn-toggle-right')?.addEventListener('click', () => {
+    if (window.innerWidth <= 900) setGfxPanelOpen(false);
+  });
+  document.getElementById('btn-toggle-all-panels')?.addEventListener('click', () => {
+    setGfxPanelOpen(false);
+  });
+  window.addEventListener('resize', () => {
+    if (gfxPanel?.classList.contains('open')) syncTopOffset();
+  }, { passive: true });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && gfxPanel?.classList.contains('open')) {
+      setGfxPanelOpen(false);
+    }
+  });
+
+  syncTopOffset();
+  applyTier(activeTier, false);
+
+  return {
+    getTier: () => activeTier,
+    applyTier,
+    setOpen: setGfxPanelOpen,
+  };
+}
 async function bootstrapConstellation() {
   const canvas = document.getElementById('constellation-canvas');
   const loader = document.getElementById('cosmic-loader');
@@ -5194,6 +5511,7 @@ async function bootstrapConstellation() {
   });
 
   // Expose read-only telemetry handle for performance profiling & deterministic lifecycle checks
+  const gfxCtrl = initConstellationGfxMenu(sceneMgr, store);
   window.__CONSTELLATION_TELEMETRY__ = {
     getRenderInfo: () => sceneMgr.renderer.info,
     getNodeCount: () => store.nodes.length,
@@ -5204,6 +5522,9 @@ async function bootstrapConstellation() {
     celestialMusic,
     cinemaRecorder,
     canvas,
+    sceneMgr,
+    store,
+    gfxCtrl,
   };
 
   function animate(now) {

@@ -612,6 +612,101 @@
     }
     .dialogue-text { color: #f1f5f9; font-size: 0.78rem; word-break: break-word; }
 
+    /* 8.2b Standalone Graphics Quality Preset Panel */
+    #gfx-panel {
+      position: fixed;
+      top: var(--gfx-panel-top, 100px);
+      right: 14px;
+      width: 306px;
+      max-width: calc(100vw - 28px);
+      z-index: 62;
+      padding: 10px 12px;
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+      border-radius: 14px;
+      border-color: rgba(56, 189, 248, 0.35);
+      box-shadow: 0 12px 32px rgba(2, 6, 23, 0.65);
+    }
+    #gfx-panel.open { display: flex; }
+    .gfx-panel-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.70rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #e2e8f0;
+    }
+    .gfx-panel-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    #gpu-tier-badge {
+      background: rgba(0, 229, 255, 0.12);
+      border: 1px solid rgba(0, 229, 255, 0.38);
+      border-radius: 5px;
+      padding: 2px 7px;
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: #38bdf8;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    #gpu-tier-badge:hover {
+      background: rgba(56, 189, 248, 0.24);
+    }
+    #gfx-quality-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+    .gfx-q-btn {
+      padding: 6px 4px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(15, 23, 42, 0.72);
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .gfx-q-btn:hover {
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #ffffff;
+    }
+    .gfx-q-btn.active {
+      background: rgba(14, 116, 144, 0.35);
+      border-color: #38bdf8;
+      color: #38bdf8;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.28);
+    }
+    #gfx-tier-desc {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      color: #94a3b8;
+      line-height: 1.35;
+    }
+    @media (min-width: 901px) {
+      #desk-drawer {
+        transition: top 0.24s ease, transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.24s ease;
+      }
+      body.gfx-panel-open #desk-drawer {
+        top: calc(var(--gfx-panel-top, 100px) + 124px);
+      }
+    }
+    body.all-panels-hidden #gfx-panel {
+      display: none !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
     /* 8.3 Responsive Smartphone & Tablet Layout (360px - 900px) */
     @media (max-width: 900px) {
       #hud-top-container {
@@ -672,6 +767,18 @@
         right: 8px;
         padding: 4px 8px;
         gap: 6px;
+      }
+      #gfx-panel {
+        top: var(--gfx-panel-top, 140px);
+        left: 8px;
+        right: 8px;
+        bottom: auto;
+        width: auto;
+        max-width: none;
+        padding: 9px 11px;
+      }
+      body.gfx-panel-open .office-toast {
+        top: calc(var(--gfx-panel-top, 140px) + 114px);
       }
     }
 </style>
@@ -736,6 +843,10 @@
         <span class="btn-text-full">🌙 Night Mode</span>
         <span class="btn-text-short">🌙</span>
       </button>
+      <button type="button" id="btn-office-gfx" class="top-btn" aria-expanded="false" aria-controls="gfx-panel" title="Graphics Quality Preset (LOW / MED / HIGH / ULTRA)">
+        <span class="btn-text-full">🖥️ GFX</span>
+        <span class="btn-text-short">🖥️ GFX</span>
+      </button>
       <a href="constellation.html" class="top-btn primary" title="Open 3D Celestial Constellation Graph">
         <span class="btn-text-full">🌌 Graph ↗</span>
         <span class="btn-text-short">🌌 Graph</span>
@@ -758,6 +869,24 @@
       <button type="button" id="btn-hide-topbar" class="top-btn" title="Hide Top HUD Only">✕ <span class="btn-text-full">Hide Top</span><span class="btn-text-short">Hide</span></button>
     </nav>
   </div>
+
+  <!-- Standalone Graphics Quality Preset Menu -->
+  <aside id="gfx-panel" class="glass-panel" aria-label="Graphics Quality Preset">
+    <div class="gfx-panel-hdr">
+      <span>GRAPHICS QUALITY PRESET</span>
+      <div class="gfx-panel-actions">
+        <button id="gpu-tier-badge" type="button" title="Active WebGL Quality Tier (Click to cycle LOW / MEDIUM / HIGH / ULTRA)">HIGH</button>
+        <button id="btn-hide-gfx" type="button" class="panel-close" title="Close Graphics Quality Panel">✕</button>
+      </div>
+    </div>
+    <div id="gfx-quality-grid">
+      <button type="button" class="gfx-q-btn" data-gfx-tier="LOW" title="LOW: 1.0x DPR • No Shadows • Max 60FPS Mobile">LOW</button>
+      <button type="button" class="gfx-q-btn" data-gfx-tier="MEDIUM" title="MEDIUM: 1.25x DPR • 1K PCF Shadows • Balanced">MED</button>
+      <button type="button" class="gfx-q-btn" data-gfx-tier="HIGH" title="HIGH: 1.6x DPR • 2K Soft Shadows • Studio IBL">HIGH</button>
+      <button type="button" class="gfx-q-btn" data-gfx-tier="ULTRA" title="ULTRA: 2.0x DPR • 4K Soft Shadows • Max Fidelity">ULTRA</button>
+    </div>
+    <div id="gfx-tier-desc"></div>
+  </aside>
 
   <div id="office-help-modal" role="dialog" aria-modal="true" aria-label="Visitor Guide - Agentic Autonomous Lab">
     <div class="glass-panel office-help-card">
@@ -2466,7 +2595,7 @@ class IsometricSceneEngine {
     this.isLightTheme = !this.isLightTheme;
     const isL = this.isLightTheme;
     this.scene.background.set(isL ? '#f8fafc' : '#060b16');
-    this.scene.environmentIntensity = isL ? 0.30 : 0.38;
+    this.scene.environmentIntensity = (isL ? 0.30 : 0.38) * (this.gpuEnvScale || 1.0);
     this.renderer.toneMappingExposure = isL ? 1.06 : 0.98;
 
     this.ambientLight.color.setHex(isL ? 0xffffff : 0x1e293b);
@@ -2671,6 +2800,29 @@ class IsometricSceneEngine {
     if (this.billboardAnimator && typeof this.billboardAnimator.update === 'function') {
       this.billboardAnimator.update(typeof elapsed === 'number' ? elapsed : (performance.now() * 0.001));
     }
+  }
+
+  applyGpuQuality(tierCfg) {
+    if (!tierCfg || !this.renderer) return;
+    this.gpuEnvScale = tierCfg.envScale || 1.0;
+    this.renderer.setPixelRatio(tierCfg.dpr);
+    this.renderer.shadowMap.enabled = Boolean(tierCfg.shadows);
+    if (tierCfg.shadowType && this.renderer.shadowMap.type !== tierCfg.shadowType) {
+      this.renderer.shadowMap.type = tierCfg.shadowType;
+      this.renderer.shadowMap.needsUpdate = true;
+    }
+    if (this.dirLight) {
+      this.dirLight.castShadow = Boolean(tierCfg.shadows);
+      if (tierCfg.shadows && this.dirLight.shadow.mapSize.width !== tierCfg.shadowSize) {
+        this.dirLight.shadow.mapSize.set(tierCfg.shadowSize, tierCfg.shadowSize);
+        if (this.dirLight.shadow.map) {
+          this.dirLight.shadow.map.dispose();
+          this.dirLight.shadow.map = null;
+        }
+      }
+    }
+    this.scene.environmentIntensity = (this.isLightTheme ? 0.30 : 0.38) * this.gpuEnvScale;
+    this.onResize();
   }
 
   onResize() {
@@ -7270,6 +7422,178 @@ const cinemaRecorder = (function createOfficeCinemaRecorder() {
   return { start, stop, toggle, get isRecording() { return isRecording; }, get lastBlob() { return lastBlob; } };
 })();
     // =========================================================================
+    // 8C. STANDALONE GRAPHICS QUALITY PRESET MENU (LOW / MED / HIGH / ULTRA)
+    // =========================================================================
+    const OFFICE_GPU_TIERS = {
+      LOW: {
+        label: 'LOW • 60FPS',
+        dpr: 1.0,
+        shadows: false,
+        shadowType: THREE.BasicShadowMap,
+        shadowSize: 512,
+        envScale: 0.60,
+        desc: '1.0x DPR • Shadows OFF • Max 60FPS Mobile',
+      },
+      MEDIUM: {
+        label: 'MED • BALANCED',
+        dpr: Math.min(window.devicePixelRatio || 1, 1.25),
+        shadows: true,
+        shadowType: THREE.PCFShadowMap,
+        shadowSize: 1024,
+        envScale: 0.85,
+        desc: '1.25x DPR • 1K PCF Shadows • Balanced GPU Load',
+      },
+      HIGH: {
+        label: 'HIGH • CRISP 3D',
+        dpr: Math.min(window.devicePixelRatio || 1, 1.6),
+        shadows: true,
+        shadowType: THREE.PCFSoftShadowMap,
+        shadowSize: 2048,
+        envScale: 1.0,
+        desc: '1.6x DPR • 2K Soft Shadows • Full Studio IBL',
+      },
+      ULTRA: {
+        label: 'ULTRA • 4K HDR',
+        dpr: Math.min(window.devicePixelRatio || 1, 2.0),
+        shadows: true,
+        shadowType: THREE.PCFSoftShadowMap,
+        shadowSize: 4096,
+        envScale: 1.15,
+        desc: '2.0x DPR • 4K Soft Shadows • Maximum Fidelity',
+      },
+    };
+
+    function detectInitialOfficeGpuTier() {
+      try {
+        const saved = localStorage.getItem('office_gfx_quality');
+        if (saved && OFFICE_GPU_TIERS[saved]) return saved;
+      } catch (_) {}
+      const isCoarseMobile =
+        window.matchMedia('(pointer: coarse)').matches ||
+        /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (isCoarseMobile) return 'LOW';
+      try {
+        const c = document.createElement('canvas');
+        const g = c.getContext('webgl2') || c.getContext('webgl');
+        if (g) {
+          const dbg = g.getExtension('WEBGL_debug_renderer_info');
+          const rStr = dbg ? String(g.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '') : '';
+          if (/swiftshader|llvmpipe|software|mesa/i.test(rStr)) return 'LOW';
+          if (/nvidia|rtx|gtx|radeon rx|apple m[2-9]|apple gpu/i.test(rStr)) return 'HIGH';
+          if (/intel|uhd|iris/i.test(rStr)) return 'MEDIUM';
+        }
+      } catch (_) {}
+      return 'HIGH';
+    }
+
+    function initOfficeGfxMenu(sceneEngine, drawerCtrl, hudCtrl) {
+      const btnGfx = document.getElementById('btn-office-gfx');
+      const gfxPanel = document.getElementById('gfx-panel');
+      const btnHideGfx = document.getElementById('btn-hide-gfx');
+      const gpuTierBadge = document.getElementById('gpu-tier-badge');
+      const gfxTierDesc = document.getElementById('gfx-tier-desc');
+      const leftPanel = document.getElementById('hud-left');
+      const topContainer = document.getElementById('hud-top-container');
+
+      let activeTier = detectInitialOfficeGpuTier();
+
+      const syncTopOffset = () => {
+        if (!topContainer) return;
+        const rect = topContainer.getBoundingClientRect();
+        const safeTop = Math.max(56, Math.round(rect.bottom + 8));
+        document.documentElement.style.setProperty('--gfx-panel-top', `${safeTop}px`);
+      };
+
+      const setGfxPanelOpen = (open) => {
+        const nextOpen = Boolean(open);
+        if (nextOpen) {
+          syncTopOffset();
+          if (window.innerWidth <= 900) {
+            if (leftPanel && !leftPanel.classList.contains('collapsed')) {
+              leftPanel.classList.add('collapsed');
+              document.getElementById('btn-toggle-panel')?.classList.remove('active');
+            }
+            if (drawerCtrl) drawerCtrl.close();
+          }
+        }
+        gfxPanel?.classList.toggle('open', nextOpen);
+        document.body.classList.toggle('gfx-panel-open', nextOpen);
+        if (btnGfx) {
+          btnGfx.classList.toggle('active', nextOpen);
+          btnGfx.setAttribute('aria-expanded', String(nextOpen));
+        }
+      };
+
+      const applyTier = (tierName, persist = false) => {
+        const normKey = tierName === 'MED' ? 'MEDIUM' : tierName;
+        const tKey = OFFICE_GPU_TIERS[normKey] ? normKey : 'MEDIUM';
+        const tCfg = OFFICE_GPU_TIERS[tKey];
+        activeTier = tKey;
+        if (persist) {
+          try { localStorage.setItem('office_gfx_quality', tKey); } catch (_) {}
+        }
+        if (sceneEngine && typeof sceneEngine.applyGpuQuality === 'function') {
+          sceneEngine.applyGpuQuality(tCfg);
+        }
+        if (gpuTierBadge) gpuTierBadge.textContent = tCfg.label;
+        if (gfxTierDesc) gfxTierDesc.textContent = tCfg.desc;
+        document.querySelectorAll('#gfx-panel .gfx-q-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.gfxTier === tKey);
+        });
+      };
+
+      if (btnGfx) {
+        btnGfx.addEventListener('click', () => {
+          setGfxPanelOpen(!gfxPanel?.classList.contains('open'));
+        });
+      }
+      if (btnHideGfx) {
+        btnHideGfx.addEventListener('click', () => setGfxPanelOpen(false));
+      }
+      if (gpuTierBadge) {
+        gpuTierBadge.addEventListener('click', () => {
+          const order = ['LOW', 'MEDIUM', 'HIGH', 'ULTRA'];
+          const nxt = order[(order.indexOf(activeTier) + 1) % order.length];
+          applyTier(nxt, true);
+        });
+      }
+      document.querySelectorAll('#gfx-panel .gfx-q-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const t = btn.dataset.gfxTier;
+          if (!OFFICE_GPU_TIERS[t]) return;
+          applyTier(t, true);
+        });
+      });
+
+      // Keep mobile drawers mutually exclusive with GFX panel
+      document.getElementById('btn-toggle-panel')?.addEventListener('click', () => {
+        if (window.innerWidth <= 900) setGfxPanelOpen(false);
+      });
+      document.getElementById('btn-toggle-drawer')?.addEventListener('click', () => {
+        if (window.innerWidth <= 900) setGfxPanelOpen(false);
+      });
+      document.getElementById('btn-toggle-all-panels')?.addEventListener('click', () => {
+        setGfxPanelOpen(false);
+      });
+      window.addEventListener('resize', () => {
+        if (gfxPanel?.classList.contains('open')) syncTopOffset();
+      }, { passive: true });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && gfxPanel?.classList.contains('open')) {
+          setGfxPanelOpen(false);
+        }
+      });
+
+      syncTopOffset();
+      applyTier(activeTier, false);
+
+      return {
+        getTier: () => activeTier,
+        applyTier,
+        setOpen: setGfxPanelOpen,
+      };
+    }
+    // =========================================================================
     // PHASE 7.1, 7.2, 7.4: Topbar, Left Panel, Camera Dock & Live Activity Ticker
     // =========================================================================
     class OfficeHudController {
@@ -8387,6 +8711,7 @@ const cinemaRecorder = (function createOfficeCinemaRecorder() {
         animEngine,
         drawerCtrl,
         cinemaRecorder,
+        gfxCtrl: initOfficeGfxMenu(sceneEngine, drawerCtrl, hudCtrl),
       };
 
       function animate() {
