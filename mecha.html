@@ -4546,14 +4546,14 @@ grid-template-columns: 1fr;
       </button>
     </div>
 
-    <!-- Dual Randomizer Row (Active in All Mecha Units 4-Suit Lineup Mode) -->
+    <!-- Dual Randomizer Row (Active in All Mecha Units Lineup Mode) -->
     <div id="lineup-random-row" class="lineup-random-row">
       <button id="btn-random-all-same" class="loadout-btn agent-synth"
-        title="Equip the exact same randomized multi-zone loadout across all 4 Mobile Suits">
+        title="Equip the exact same randomized multi-zone loadout across ALL Mobile Suits (including every Bay &amp; Battle Arena)">
         🎲 RANDOM (ALL SAME)
       </button>
       <button id="btn-random-all-unique" class="loadout-btn agent-unique"
-        title="Equip 4 completely different randomized loadouts — 1 unique build per Mobile Suit">
+        title="Equip distinct randomized loadouts across EVERY Mobile Suit (1 unique build per unit, carried into Battle Arena)">
         🔀 RANDOM (ALL UNIQUE)
       </button>
     </div>
@@ -5065,6 +5065,8 @@ grid-template-columns: 1fr;
       adapterTemplate: null,
       snapAnimations: [],
       weaponDrawAnim: null,
+      unitCustomLoadouts: new Map(), // unitId -> Map<slotGroup, partObject> (unique loadouts across ALL units)
+      lineupUniqueLoadouts: false,
       agenticSynthNonce: 1,
       renderMode: 'standard',
       activeEnv: 'hangar',
@@ -8926,9 +8928,15 @@ function setIsolatedZone(zoneKey) {
 
       // Deduplicate by slotGroup so switching units can NEVER carry >1 weapon or >1 kit per zone!
       const prevBySlot = new Map();
-      for (const entry of state.equippedPacks.values()) {
-        const sg = entry.slotGroup || resolvePartSlotGroup(entry.part);
-        prevBySlot.set(sg, entry.part);
+      if (state.lineupUniqueLoadouts && state.unitCustomLoadouts?.has(spec.id)) {
+        for (const [sg, part] of state.unitCustomLoadouts.get(spec.id).entries()) {
+          if (part) prevBySlot.set(sg, part);
+        }
+      } else {
+        for (const entry of state.equippedPacks.values()) {
+          const sg = entry.slotGroup || resolvePartSlotGroup(entry.part);
+          prevBySlot.set(sg, entry.part);
+        }
       }
       const previouslyEquipped = Array.from(prevBySlot.values());
 
@@ -10284,36 +10292,51 @@ async function mountPartOnAdapter(part, silent = false) {
   }
 }
 
-async function syncEquippedPartsToLineup() {
-  if (!Array.isArray(state.lineupUnits) || state.lineupUnits.length === 0) return;
-  const targetParts = Array.from(state.equippedPacks.values()).map(e => e.part);
-  const targetIds = new Set(targetParts.map(p => p.part_id));
+async function syncEquippedPartsToLineup(targetUnits = null) {
+  const units = (Array.isArray(targetUnits) && targetUnits.length > 0)
+    ? targetUnits
+    : (Array.isArray(state.lineupUnits) ? state.lineupUnits : []);
+  if (units.length === 0) return;
 
-  // 1. Remove any stale parts on lineup units that are no longer equipped
-  state.lineupUnits.forEach(u => {
+  const getDesiredPartsForUnit = (u) => {
+    if (state.lineupUniqueLoadouts && state.unitCustomLoadouts?.has(u.id)) {
+      return Array.from(state.unitCustomLoadouts.get(u.id).values()).filter(Boolean);
+    }
+    return Array.from(state.equippedPacks.values()).map(e => e.part).filter(Boolean);
+  };
+
+  // 1. Remove any stale parts not in unit's target loadout & gather missing mounts
+  const missingRequests = [];
+  units.forEach(u => {
+    if (!u || !u.socketRig) return;
+    const desired = getDesiredPartsForUnit(u);
+    const desiredIds = new Set(desired.map(p => p.part_id));
     _withLineupUnitCtx(u, () => {
       for (const pid of [...state.equippedPacks.keys()]) {
-        if (!targetIds.has(pid)) _dismountPartCore(pid, true);
+        if (!desiredIds.has(pid)) _dismountPartCore(pid, true);
+      }
+    });
+    desired.forEach(part => {
+      if (!u.equippedPacks.has(part.part_id)) {
+        missingRequests.push({ u, part, slotGroup: resolvePartSlotGroup(part) });
       }
     });
   });
 
-  // 2. Mount missing equipped parts onto each lineup unit (reusing cached GLB buffer!)
-  await Promise.allSettled(targetParts.map(async (part) => {
-    const slotGroup = resolvePartSlotGroup(part);
-    const needing = state.lineupUnits.filter(u => !u.equippedPacks.has(part.part_id));
-    if (needing.length === 0) return;
-    const models = await Promise.all(needing.map(() => loadFreshPartModel(part)));
-    needing.forEach((u, idx) => {
-      if (!state.equippedPacks.has(part.part_id)) {
-        models[idx]?.traverse?.(n => { if (n.geometry) n.geometry.dispose(); });
+  // 2. Mount missing equipped parts onto each unit (reusing cached GLB ArrayBuffers!)
+  if (missingRequests.length > 0) {
+    await Promise.allSettled(missingRequests.map(async ({ u, part, slotGroup }) => {
+      const uModel = await loadFreshPartModel(part);
+      const desiredNow = getDesiredPartsForUnit(u);
+      if (!desiredNow.some(p => p.part_id === part.part_id)) {
+        uModel?.traverse?.(n => { if (n.geometry) n.geometry.dispose(); });
         return;
       }
       _withLineupUnitCtx(u, () => {
-        _attachLoadedPartToActiveState(part, models[idx], slotGroup, true);
+        _attachLoadedPartToActiveState(part, uModel, slotGroup, true);
       });
-    });
-  }));
+    }));
+  }
   enforceSinglePartPerSlotInvariant();
 }
 
@@ -11839,10 +11862,17 @@ function enforceSinglePartPerSlotInvariant() {
 async function toggleEquipPart(part) {
   state.batchLoadToken++;
   try {
+    const sg = resolvePartSlotGroup(part);
     if (state.equippedPacks.has(part.part_id)) {
       dismountPart(part.part_id, false);
+      if (state.lineupUniqueLoadouts && state.unitCustomLoadouts) {
+        state.unitCustomLoadouts.forEach(m => { if (m.get(sg)?.part_id === part.part_id) m.delete(sg); });
+      }
     } else {
       await mountPartOnAdapter(part, false);
+      if (state.lineupUniqueLoadouts && state.unitCustomLoadouts) {
+        state.unitCustomLoadouts.forEach(m => m.set(sg, part));
+      }
     }
   } catch (err) {
     console.error('Failed to toggle/mount modular part:', part?.part_id, err);
@@ -11858,15 +11888,25 @@ async function toggleEquipPart(part) {
 
 const CANONICAL_8_ZONES = ['head_sensor', 'chest_armor', 'shoulder_pods', 'dorsal_pack', 'aux_weapon', 'aux_shield', 'waist_ordnance', 'leg_thrusters'];
 
+function _getAllLoadedUnitContexts() {
+  const unique = new Set();
+  (state.lineupUnits || []).forEach(u => { if (u?.socketRig) unique.add(u); });
+  Object.values(state.lineupCache || {}).forEach(u => { if (u?.socketRig) unique.add(u); });
+  if (typeof battleEngine !== 'undefined') {
+    (battleEngine.activeBattleUnits || []).forEach(u => { if (u?.socketRig) unique.add(u); });
+    (battleEngine.extraBattleUnits || []).forEach(u => { if (u?.socketRig) unique.add(u); });
+  }
+  return Array.from(unique);
+}
+
 function invalidateAllSlotTokens() {
+  const allCtx = _getAllLoadedUnitContexts();
   CANONICAL_8_ZONES.forEach(z => {
     state.slotLoadToken[z] = (state.slotLoadToken[z] || 0) + 1;
-    if (Array.isArray(state.lineupUnits)) {
-      state.lineupUnits.forEach(u => {
-        u.slotLoadToken[z] = (u.slotLoadToken[z] || 0) + 1;
-        u.weaponDrawAnim = null;
-      });
-    }
+    allCtx.forEach(u => {
+      u.slotLoadToken[z] = (u.slotLoadToken[z] || 0) + 1;
+      u.weaponDrawAnim = null;
+    });
   });
 }
 
@@ -11904,14 +11944,13 @@ async function equipFullBodyLoadout() {
 function _clearAllLineupAndActiveUnits() {
   const ids = Array.from(state.equippedPacks.keys());
   ids.forEach(id => _dismountPartCore(id, true));
-  if (Array.isArray(state.lineupUnits) && state.lineupUnits.length > 0) {
-    state.lineupUnits.forEach(u => {
-      _withLineupUnitCtx(u, () => {
-        const uIds = Array.from(state.equippedPacks.keys());
-        uIds.forEach(id => _dismountPartCore(id, true));
-      });
+  _getAllLoadedUnitContexts().forEach(u => {
+    _withLineupUnitCtx(u, () => {
+      const uIds = Array.from(state.equippedPacks.keys());
+      uIds.forEach(id => _dismountPartCore(id, true));
     });
-  }
+  });
+  state.unitCustomLoadouts?.clear?.();
   state.lineupUniqueLoadouts = false;
 }
 
@@ -11925,13 +11964,14 @@ function clearAllEquippedParts() {
   applyRenderMode(state.renderMode);
   applyExplodedDisplacement(state.explodedFactor);
   battleAudio.playGunplaUnlatch();
-  showToast(state.lineupMode ? '🧹 Dismounted All 8 Body Zones (All 4 Units)' : '🧹 Dismounted All 8 Body Zones');
+  const nUnits = typeof getAllLineupUnitIds === 'function' ? getAllLineupUnitIds().length : (state.lineupUnits?.length || 4);
+  showToast(state.lineupMode ? `🧹 Dismounted All 8 Body Zones (All ${nUnits} Units)` : '🧹 Dismounted All 8 Body Zones');
 }
 
-// Smart Multi-Zone Tactical Build Randomizer (Supports Single Unit, Lineup Random All Same, & Lineup Random All Unique!)
+// Smart Multi-Zone Tactical Build Randomizer (Supports Single Unit, Random All Same across ALL units, & Random All Unique across ALL units!)
 async function synthesizeLiveAgenticPart(mode = 'same') {
   if (!state.catalog?.modular_parts || state.catalog.modular_parts.length === 0) return;
-  const randomMode = (typeof mode === 'string' && mode === 'unique' && state.lineupMode && Array.isArray(state.lineupUnits) && state.lineupUnits.length > 0)
+  const randomMode = (typeof mode === 'string' && mode === 'unique')
     ? 'unique'
     : 'same';
   const myBatchToken = ++state.batchLoadToken;
@@ -11977,16 +12017,19 @@ async function synthesizeLiveAgenticPart(mode = 'same') {
   ];
 
   const allParts = state.catalog.modular_parts;
+  const allUnitIds = (typeof getAllLineupUnitIds === 'function' ? getAllLineupUnitIds() : Object.keys(UNIT_REGISTRY))
+    .filter(id => Boolean(UNIT_REGISTRY[id]));
 
   if (randomMode === 'unique') {
     const prevIds = new Set(state.equippedPacks.keys());
-    state.lineupUnits.forEach(u => u.equippedPacks.forEach((_, pid) => prevIds.add(pid)));
+    _getAllLoadedUnitContexts().forEach(u => u.equippedPacks.forEach((_, pid) => prevIds.add(pid)));
+    state.unitCustomLoadouts?.forEach?.(m => m.forEach(p => { if (p?.part_id) prevIds.add(p.part_id); }));
     _clearAllLineupAndActiveUnits();
     invalidateAllSlotTokens();
     state.agenticSynthNonce++;
     state.lineupUniqueLoadouts = true;
 
-    // Shuffle distinct tactical presets across the 4 units so every Mobile Suit has a unique combat profile
+    // Shuffle distinct tactical presets across ALL roster units so EVERY Mobile Suit has its own build (Bay 1..N + Battle Arena!)
     const shuffledPresets = [...presets].sort(() => Math.random() - 0.5);
     const usedIdsByZone = {};
     CANONICAL_8_ZONES.forEach(z => { usedIdsByZone[z] = new Set(); });
@@ -11996,55 +12039,56 @@ async function synthesizeLiveAgenticPart(mode = 'same') {
       const scoped = filterFn ? candidates.filter(filterFn) : candidates;
       const base = scoped.length > 0 ? scoped : candidates;
       if (base.length === 0) return null;
-      const unusedAll = base.filter(p => !usedIdsByZone[z].has(p.part_id));
+      let unusedAll = base.filter(p => !usedIdsByZone[z].has(p.part_id));
+      if (unusedAll.length === 0) {
+        usedIdsByZone[z].clear();
+        unusedAll = base;
+      }
       const freshUnused = unusedAll.filter(p => !prevIds.has(p.part_id));
-      const pool = freshUnused.length > 0 ? freshUnused : (unusedAll.length > 0 ? unusedAll : base);
+      const pool = freshUnused.length > 0 ? freshUnused : unusedAll;
       const chosen = pool[Math.floor(Math.random() * pool.length)];
       if (chosen) usedIdsByZone[z].add(chosen.part_id);
       return chosen;
     };
 
-    const unitPlans = state.lineupUnits.map((u, ui) => {
+    let assignedModules = 0;
+    allUnitIds.forEach((uid, ui) => {
       const build = shuffledPresets[ui % shuffledPresets.length];
-      const zoneParts = build.zones.map(z => ({
-        slotGroup: z,
-        part: pickUniqueForZone(z, build.filters[z]),
-      })).filter(x => !!x.part);
-      return { u, build, zoneParts };
+      const planMap = new Map();
+      build.zones.forEach(z => {
+        const part = pickUniqueForZone(z, build.filters[z]);
+        if (part) {
+          planMap.set(z, part);
+          assignedModules++;
+        }
+      });
+      state.unitCustomLoadouts.set(uid, planMap);
     });
 
-    let totalMounted = 0;
     try {
-      await Promise.allSettled(unitPlans.map(async ({ u, zoneParts }) => {
-        await Promise.allSettled(zoneParts.map(async ({ slotGroup, part }) => {
-          if (state.batchLoadToken !== myBatchToken) return;
-          const uTok = (u.slotLoadToken[slotGroup] = (u.slotLoadToken[slotGroup] || 0) + 1);
-          const uModel = await loadFreshPartModel(part);
-          if (state.batchLoadToken !== myBatchToken || u.slotLoadToken[slotGroup] !== uTok) {
-            uModel?.traverse?.(n => { if (n.geometry) n.geometry.dispose(); });
-            return;
-          }
-          _withLineupUnitCtx(u, () => {
-            _attachLoadedPartToActiveState(part, uModel, slotGroup, true);
-          });
-          totalMounted++;
+      // Mount immediately onto ALL loaded contexts (active bay + cache + Battle Royale combatants!)
+      const loadedContexts = _getAllLoadedUnitContexts();
+      await syncEquippedPartsToLineup(loadedContexts);
+      if (state.batchLoadToken !== myBatchToken) return;
 
-          // Mirror active single-unit chassis to match this unit's unique build if user exits Lineup
-          if (u.id === state.activeUnitId && state.socketRig) {
-            const sTok = (state.slotLoadToken[slotGroup] = (state.slotLoadToken[slotGroup] || 0) + 1);
-            const sModel = await loadFreshPartModel(part);
-            if (state.batchLoadToken === myBatchToken && state.slotLoadToken[slotGroup] === sTok) {
-              _attachLoadedPartToActiveState(part, sModel, slotGroup, true);
-            } else {
-              sModel?.traverse?.(n => { if (n.geometry) n.geometry.dispose(); });
-            }
+      // Mirror active single-unit chassis to match activeUnitId's unique build
+      const activePlan = state.unitCustomLoadouts.get(state.activeUnitId);
+      if (state.socketRig && activePlan) {
+        await Promise.allSettled(Array.from(activePlan.entries()).map(async ([slotGroup, part]) => {
+          if (state.batchLoadToken !== myBatchToken) return;
+          const sTok = (state.slotLoadToken[slotGroup] = (state.slotLoadToken[slotGroup] || 0) + 1);
+          const sModel = await loadFreshPartModel(part);
+          if (state.batchLoadToken === myBatchToken && state.slotLoadToken[slotGroup] === sTok) {
+            _attachLoadedPartToActiveState(part, sModel, slotGroup, true);
+          } else {
+            sModel?.traverse?.(n => { if (n.geometry) n.geometry.dispose(); });
           }
         }));
-      }));
+      }
       if (state.batchLoadToken !== myBatchToken) return;
       battleAudio.playGunplaSnapClick();
       triggerStagePulse(0xa855f7);
-      showToast(`🔀 [RANDOM ALL UNIQUE ×4 UNITS] 4 Distinct Loadouts Mounted (${totalMounted} Total Modules)!`, true);
+      showToast(`🔀 [RANDOM ALL UNIQUE ×${allUnitIds.length} UNITS] Distinct Builds Armed Across All ${allUnitIds.length} Units (${assignedModules} Modules)!`, true);
     } catch (err) {
       console.error('Random unique build partial error:', err);
     } finally {
@@ -12089,11 +12133,16 @@ async function synthesizeLiveAgenticPart(mode = 'same') {
       }
     }));
     if (state.batchLoadToken !== myBatchToken) return;
+    const extraLoaded = _getAllLoadedUnitContexts().filter(u => !(state.lineupUnits || []).includes(u));
+    if (extraLoaded.length > 0 && typeof syncEquippedPartsToLineup === 'function') {
+      await syncEquippedPartsToLineup(extraLoaded);
+    }
+    if (state.batchLoadToken !== myBatchToken) return;
     // RANDOM BUILD preserves the Tactical Mecha's current combat stance / movement scene untouched!
     battleAudio.playGunplaSnapClick();
     triggerStagePulse(0x00e5ff);
     showToast(state.lineupMode
-      ? `🎲 [RANDOM ALL SAME ×4 UNITS] ${build.name} — ${mountedCount} Modules Mounted on All 4 Suits!`
+      ? `🎲 [RANDOM ALL SAME ×${allUnitIds.length} UNITS] ${build.name} — ${mountedCount} Modules Armed Across All ${allUnitIds.length} Units!`
       : `🎲 [RANDOM BUILD] ${build.name} — ${mountedCount} Modules Mounted!`, true);
   } catch (err) {
     console.error('Random build partial error:', err);
@@ -12127,8 +12176,9 @@ function updateTelemetry() {
   telReactor.innerText = `${totalReactor.toLocaleString()} kW`;
   telThrust.innerText = `${totalThrust.toLocaleString()} kgf`;
   telTwr.innerText = `${twr.toFixed(2)} G`;
+  const totalAllUnits = typeof getAllLineupUnitIds === 'function' ? getAllLineupUnitIds().length : (state.lineupUnits?.length || 4);
   telEquippedCount.innerText = state.lineupMode
-    ? (state.lineupUniqueLoadouts ? '4 unique builds (×4 units)' : `${lockedCount} / 8 zones (×4 units)`)
+    ? (state.lineupUniqueLoadouts ? `${totalAllUnits} unique builds (all units)` : `${lockedCount} / 8 zones (×${totalAllUnits} units)`)
     : `${lockedCount} / 8 zones`;
   telAmbac.innerText = lockedCount > 0
     ? `🔒 SNAP-LOCKED: ${lockedCount} / 8 BODY ZONES • 0.0mm CLIP`
@@ -26464,6 +26514,11 @@ window.__mixamoCatalog = {
           loadingOverlay.style.opacity = '0';
           setTimeout(() => { loadingOverlay.style.display = 'none'; }, 250);
         }
+      }
+
+      // Guarantee EVERY participating fighter (active bay, off-page bays, and clones!) carries its mounted/randomized parts into the arena
+      if (typeof syncEquippedPartsToLineup === 'function' && battlePool.length > 0) {
+        await syncEquippedPartsToLineup(battlePool);
       }
 
       battleEngine.activeBattleUnits = battlePool;
