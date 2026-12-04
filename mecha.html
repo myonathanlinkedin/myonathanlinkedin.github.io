@@ -2314,6 +2314,7 @@ body.wallpaper-capture-clean .corner-marker,
 body.wallpaper-capture-clean #hud-vis-bar,
 body.wallpaper-capture-clean #callout-layer,
 body.wallpaper-capture-clean #lineup-labels-layer,
+body.wallpaper-capture-clean #battle-hud-layer,
 body.wallpaper-capture-clean #btn-restore-top {
 opacity: 0 !important;
 pointer-events: none !important;
@@ -3591,6 +3592,17 @@ background: rgba(16, 185, 129, 0.18);
 color: #a7f3d0;
 }
 
+.battle-ctrl-btn.wallpaper {
+border-color: rgba(0, 229, 255, 0.58);
+background: rgba(0, 229, 255, 0.16);
+color: #a5f3fc;
+}
+
+.battle-ctrl-btn.wallpaper:hover {
+background: rgba(0, 229, 255, 0.34);
+color: #ffffff;
+}
+
 .battle-ctrl-btn.unique {
 border-color: rgba(168, 85, 247, 0.65);
 background: rgba(168, 85, 247, 0.2);
@@ -4125,6 +4137,7 @@ text-overflow: ellipsis;
 .battle-ctrl-btn#btn-battle-mode-cycle,
 .battle-ctrl-btn#btn-battle-special,
 .battle-ctrl-btn#btn-battle-track,
+.battle-ctrl-btn#btn-battle-hide-hud,
 .battle-ctrl-btn#btn-battle-fullscreen,
 .battle-ctrl-btn#btn-battle-rematch,
 .battle-ctrl-btn#btn-battle-rematch-unique {
@@ -4825,6 +4838,7 @@ grid-template-columns: 1fr;
       <button id="btn-battle-audio-mixer" class="battle-ctrl-btn" title="Adjust BGM &amp; Combat SFX Volume">🎚️ VOL</button>
       <button id="btn-battle-rec" class="battle-ctrl-btn rec" title="Record Compressed MPEG-4 (.mp4) Full Presentation (3D + All HUD Panels + BGM & SFX Audio, Hotkey: R)">⏺ REC MP4</button>
       <button id="btn-battle-rec-screen" class="battle-ctrl-btn" title="Record Compressed MPEG-4 (.mp4) Pure 3D Canvas Only + Audio (No HUD Panels)">🎬 3D MP4</button>
+      <button id="btn-battle-wallpaper" class="battle-ctrl-btn wallpaper" title="Capture Full-Screen Zero-HUD HD Battle Wallpaper (Hotkey: P)">📸 WALLPAPER</button>
       <button id="btn-battle-hide-hud" class="battle-ctrl-btn" title="Hide All Battle HUD Panels for Pure Cinema View (Hotkey: H)">👁️ HIDE HUD</button>
       <button id="btn-battle-fullscreen" class="battle-ctrl-btn" title="Toggle Immersive Fullscreen Cinema Mode">⛶ FULLSCREEN</button>
       <button id="btn-battle-rematch" class="battle-ctrl-btn primary" title="Restart Battle Royale keeping all current mounted parts">🔄 REMATCH</button>
@@ -27994,11 +28008,12 @@ async function captureFullscreenWallpaper() {
   if (isCapturingWallpaper) return;
   isCapturingWallpaper = true;
 
+  const inBattle = document.body.classList.contains('battle-mode-active') || !!(typeof battleState !== 'undefined' && battleState && battleState.active);
   const wasAllHidden = state.menus.allHidden;
   try {
     // 1. Visual Full-Screen Hide-All Cinema Moment + Camera Shutter Flash
     document.body.classList.add('wallpaper-capture-clean');
-    if (!wasAllHidden) toggleAllMenus();
+    if (!inBattle && !wasAllHidden) toggleAllMenus();
 
     if (shutterFlashEl) {
       shutterFlashEl.classList.add('flash');
@@ -28048,7 +28063,9 @@ async function captureFullscreenWallpaper() {
     if (!dataUrl) throw new Error('Canvas export returned empty image');
 
     const unitSpec = UNIT_REGISTRY[state.activeUnitId] || UNIT_REGISTRY.vanguard_rx;
-    const safeUnit = unitSpec.name.replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '');
+    const safeUnit = inBattle
+      ? 'Battle_Royale'
+      : unitSpec.name.replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '');
     const now = new Date();
     const pad2 = (n) => String(n).padStart(2, '0');
     const ts = `${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}_${pad2(now.getHours())}${pad2(now.getMinutes())}${pad2(now.getSeconds())}`;
@@ -28064,7 +28081,9 @@ async function captureFullscreenWallpaper() {
         if (navigator.canShare({ files: [file] })) {
           await navigator.share({
             files: [file],
-            title: `${unitSpec.name} — 3D Mecha Wallpaper (${targetW}×${targetH})`,
+            title: inBattle
+              ? `Battle Royale — 3D Mecha Wallpaper (${targetW}×${targetH})`
+              : `${unitSpec.name} — 3D Mecha Wallpaper (${targetW}×${targetH})`,
             text: 'Full-Screen Zero-HUD 3D Mecha Wallpaper'
           });
           sharedOnMobile = true;
@@ -28086,11 +28105,11 @@ async function captureFullscreenWallpaper() {
     // 5. Smoothly Restore HUD after Brief Full-Screen Preview Moment
     setTimeout(() => {
       document.body.classList.remove('wallpaper-capture-clean');
-      if (!wasAllHidden && state.menus.allHidden) toggleAllMenus();
+      if (!inBattle && !wasAllHidden && state.menus.allHidden) toggleAllMenus();
       showToast(
         sharedOnMobile
           ? `📸 Wallpaper Ready (${targetW}×${targetH})!`
-          : `📸 Wallpaper Saved (${targetW}×${targetH})! Right-click file → Set as Desktop Background`,
+          : `📸 ${inBattle ? 'Battle ' : ''}Wallpaper Saved (${targetW}×${targetH})!`,
         true
       );
       isCapturingWallpaper = false;
@@ -28098,7 +28117,7 @@ async function captureFullscreenWallpaper() {
   } catch (err) {
     console.error('Wallpaper capture failed:', err);
     document.body.classList.remove('wallpaper-capture-clean');
-    if (!wasAllHidden && state.menus.allHidden) toggleAllMenus();
+    if (!inBattle && !wasAllHidden && state.menus.allHidden) toggleAllMenus();
     showToast('⚠️ Failed to capture wallpaper PNG');
     isCapturingWallpaper = false;
   }
@@ -28106,6 +28125,7 @@ async function captureFullscreenWallpaper() {
 
 document.getElementById('btn-wallpaper-shot')?.addEventListener('click', captureFullscreenWallpaper);
 document.getElementById('btn-dock-wallpaper')?.addEventListener('click', captureFullscreenWallpaper);
+document.getElementById('btn-battle-wallpaper')?.addEventListener('click', captureFullscreenWallpaper);
 window.addEventListener('keydown', (e) => {
   if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
   if (e.key === 'p' || e.key === 'P') captureFullscreenWallpaper();
