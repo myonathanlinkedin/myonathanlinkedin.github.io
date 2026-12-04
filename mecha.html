@@ -4836,8 +4836,7 @@ grid-template-columns: 1fr;
       <button id="btn-battle-bgm" class="battle-ctrl-btn active" title="Toggle Mecha Battle Background Music">🔊 BGM</button>
       <button id="btn-battle-track" class="battle-ctrl-btn" title="Switch Mecha Battle Track">🎵 Neon Laser</button>
       <button id="btn-battle-audio-mixer" class="battle-ctrl-btn" title="Adjust BGM &amp; Combat SFX Volume">🎚️ VOL</button>
-      <button id="btn-battle-rec" class="battle-ctrl-btn rec" title="Record Compressed MPEG-4 (.mp4) Full Presentation (3D + All HUD Panels + BGM & SFX Audio, Hotkey: R)">⏺ REC MP4</button>
-      <button id="btn-battle-rec-screen" class="battle-ctrl-btn" title="Record Compressed MPEG-4 (.mp4) Pure 3D Canvas Only + Audio (No HUD Panels)">🎬 3D MP4</button>
+      <button id="btn-battle-rec" class="battle-ctrl-btn rec" title="Record Compressed MPEG-4 (.mp4) Video + BGM & SFX Audio (Hotkey: R)">⏺ REC MP4</button>
       <button id="btn-battle-wallpaper" class="battle-ctrl-btn wallpaper" title="Capture Full-Screen Zero-HUD HD Battle Wallpaper (Hotkey: P)">📸 WALLPAPER</button>
       <button id="btn-battle-hide-hud" class="battle-ctrl-btn" title="Hide All Battle HUD Panels for Pure Cinema View (Hotkey: H)">👁️ HIDE HUD</button>
       <button id="btn-battle-fullscreen" class="battle-ctrl-btn" title="Toggle Immersive Fullscreen Cinema Mode">⛶ FULLSCREEN</button>
@@ -27551,7 +27550,6 @@ window.__mixamoCatalog = {
       function _syncUi() {
         const navBtn = document.getElementById('btn-nav-rec');
         const batBtn = document.getElementById('btn-battle-rec');
-        const cnvBtn = document.getElementById('btn-battle-rec-screen');
         const pill = document.getElementById('rec-status-pill');
         const timerEl = document.getElementById('rec-timer-label');
         const elapsedStr = isRecording ? _fmtTime(performance.now() - startMs) : '00:00';
@@ -27563,12 +27561,8 @@ window.__mixamoCatalog = {
             : `⏺ <span class="pill-full">Record MP4</span><span class="pill-short">MP4</span>`;
         }
         if (batBtn) {
-          batBtn.classList.toggle('recording', isRecording && recMode === 'screen');
+          batBtn.classList.toggle('recording', isRecording);
           batBtn.textContent = isRecording ? `⏹ STOP (${elapsedStr})` : '⏺ REC MP4';
-        }
-        if (cnvBtn) {
-          cnvBtn.classList.toggle('recording', isRecording && recMode === 'canvas');
-          cnvBtn.textContent = (isRecording && recMode === 'canvas') ? `⏹ STOP 3D` : '🎬 3D MP4';
         }
         if (pill) pill.classList.toggle('visible', isRecording);
         if (timerEl) timerEl.textContent = `MP4 ${recMode === 'screen' ? 'FULL' : '3D'} ${elapsedStr}`;
@@ -27987,7 +27981,6 @@ window.__mixamoCatalog = {
       // Bind all universal REC / STOP buttons (DEFAULT = Full Presentation Compressed MP4!)
       document.getElementById('btn-nav-rec')?.addEventListener('click', () => toggle('screen'));
       document.getElementById('btn-battle-rec')?.addEventListener('click', () => toggle('screen'));
-      document.getElementById('btn-battle-rec-screen')?.addEventListener('click', () => toggle('canvas'));
       document.getElementById('btn-rec-stop-pill')?.addEventListener('click', () => stop());
       window.addEventListener('keydown', (e) => {
         if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
