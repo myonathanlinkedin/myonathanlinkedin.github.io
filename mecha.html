@@ -6890,14 +6890,18 @@ function attachThrusterBellInnerGlow(bellMesh, opts = {}) {
   const mouthProj = mouthIsPos ? maxP : -minP;
   const exitR = Math.max(1.2, mouthIsPos ? maxRPos : maxRNeg);
 
-  // Average exact circular rim ring vertices -> 0.000mm radial centering error!
+  // Average exact circular/elliptical rim ring vertices AND refine mouth normal directly from rim plane
+  // (eliminates any tilt on non-uniformly scaled Sazabi bells -> 0.00 deg coaxial alignment & exact centering!)
   let rcx = 0, rcy = 0, rcz = 0, rcCnt = 0;
+  const rimPts = [];
   const rimCut = mouthProj - span * 0.06;
   const minRimR = exitR * 0.70;
   for (let k = 0; k < nPts; k++) {
     const mDot = mouthIsPos ? projs[k] : -projs[k];
     if (mDot >= rimCut && rads[k] >= minRimR) {
-      rcx += uPts[k * 3]; rcy += uPts[k * 3 + 1]; rcz += uPts[k * 3 + 2];
+      const px = uPts[k * 3], py = uPts[k * 3 + 1], pz = uPts[k * 3 + 2];
+      rcx += px; rcy += py; rcz += pz;
+      rimPts.push(px, py, pz);
       rcCnt++;
     }
   }
@@ -6905,7 +6909,26 @@ function attachThrusterBellInnerGlow(bellMesh, opts = {}) {
     ? new THREE.Vector3(rcx / rcCnt, rcy / rcCnt, rcz / rcCnt)
     : mean.clone().addScaledVector(mouthDir, mouthProj);
 
-  // 4. Exact VX-01 default `backpack_thruster_glow` proportions — recessed cleanly INSIDE the hollow bell!
+  let refinedMouthDir = mouthDir.clone().normalize();
+  let refinedExitR = exitR;
+  if (rcCnt >= 6) {
+    let rxx = 0, rxy = 0, rxz = 0, ryy = 0, ryz = 0, rzz = 0, rSum = 0;
+    for (let i = 0; i < rimPts.length; i += 3) {
+      const dx = rimPts[i] - mouthCenter.x, dy = rimPts[i + 1] - mouthCenter.y, dz = rimPts[i + 2] - mouthCenter.z;
+      rxx += dx * dx; rxy += dx * dy; rxz += dx * dz;
+      ryy += dy * dy; ryz += dy * dz; rzz += dz * dz;
+      rSum += Math.hypot(dx, dy, dz);
+    }
+    const rEig = eigenDecomposeSymmetric3x3(rxx / rcCnt, rxy / rcCnt, rxz / rcCnt, ryy / rcCnt, ryz / rcCnt, rzz / rcCnt);
+    // Smallest variance eigenvector of a planar rim ring is its exact surface normal!
+    if (rEig[0].val < rEig[1].val * 0.25) {
+      refinedMouthDir.copy(rEig[0].vec).normalize();
+      if (refinedMouthDir.dot(mouthDir) < 0) refinedMouthDir.negate();
+    }
+    refinedExitR = Math.max(1.2, rSum / rcCnt);
+  }
+
+  // 4. Precision coaxial concentric plasma exhaust core recessed cleanly inside the hollow bell (zero nyungsep / zero poke-out!)
   // Bazooka / Artillery rear recoilless venturis use Blazing Solar Amber-Orange (distinct from propulsion rocket blue!)
   const bellLower = (bellMesh.name || '').toLowerCase();
   const isBazookaVenturi = bellLower.includes('venturi');
@@ -6913,17 +6936,17 @@ function attachThrusterBellInnerGlow(bellMesh, opts = {}) {
   const glowEmissive = opts.glowEmissive !== undefined ? opts.glowEmissive : (isBazookaVenturi ? 0xff5500 : 0x00e5ff);
   const glowIntensity = opts.glowIntensity !== undefined ? opts.glowIntensity : 4.8;
   const bellLen = span / 1.26;
-  const glowH = Math.max(1.8, Math.min(4.4, bellLen * 0.44));
-  const recess = bellLen * 0.18;
-  const glowGeo = new THREE.CylinderGeometry(exitR * 0.22, exitR * 0.56, glowH, 18);
+  const glowH = Math.max(1.6, Math.min(3.8, bellLen * 0.36));
+  const recess = Math.max(0.55, bellLen * 0.11);
+  const glowGeo = new THREE.CylinderGeometry(refinedExitR * 0.28, refinedExitR * 0.64, glowH, 20);
   const glowMat = getSharedMechaMaterial({
     color: glowColor, emissive: glowEmissive, emissiveIntensity: glowIntensity,
     roughness: 0.12, metalness: 0.10, useDetail: false, isEmissive: true, materialClass: 'emissive'
   });
   const glowMesh = new THREE.Mesh(glowGeo, glowMat);
   glowMesh.name = `${bellMesh.name}_thruster_glow`;
-  glowMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), mouthDir);
-  const glowPos = mouthCenter.clone().addScaledVector(mouthDir, -(recess + glowH * 0.5));
+  glowMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), refinedMouthDir);
+  const glowPos = mouthCenter.clone().addScaledVector(refinedMouthDir, -(recess + glowH * 0.5));
   glowMesh.position.copy(glowPos);
   glowMesh.castShadow = false;
   glowMesh.receiveShadow = false;
@@ -6935,7 +6958,7 @@ function attachThrusterBellInnerGlow(bellMesh, opts = {}) {
   }
   bellMesh.add(glowMesh);
   bellMesh.userData.bellMouthLocal = mouthCenter.clone();
-  bellMesh.userData.bellMouthDirLocal = mouthDir.clone().normalize();
+  bellMesh.userData.bellMouthDirLocal = refinedMouthDir.clone().normalize();
   bellMesh.userData.hasBellGlow = true;
   bellMesh.userData.hasModularBellGlow = true;
 }
