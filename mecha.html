@@ -11526,7 +11526,13 @@ function _attachLoadedPartToActiveState(part, packModel, slotGroup, silent = fal
     // adds a beveled, V-tapered coplanar (-49/-51 deg) upper clavicle cowl + stepped armor layers +
     // gunmetal/gold chest-ridge knuckle hinges + collar lock-clamps (ZERO flat pasted boxes!),
     // and keeps genuine gun barrels/muzzles level forward (+Z).
-    if (slotGroup === 'chest_armor' && (state.activeUnitId === 'vanguard_rx' || state.activeUnitId === 'gundam_rx78')) {
+    const activeChestSpec = (typeof UNIT_REGISTRY !== 'undefined' && UNIT_REGISTRY[state.activeUnitId]) || null;
+    const isVanguardChestFrame = (
+      state.activeUnitId === 'vanguard_rx' ||
+      state.activeUnitId === 'gundam_rx78' ||
+      activeChestSpec?.baseFamily === 'vanguard_rx'
+    );
+    if (slotGroup === 'chest_armor' && isVanguardChestFrame) {
       const darkBridgeMat = getSharedMechaMaterial({ color: 0x2c3442, roughness: 0.36, metalness: 0.72, materialClass: 'metal_gunmetal' });
       const goldPinMat = getSharedMechaMaterial({ color: 0xd99b16, roughness: 0.24, metalness: 0.88, materialClass: 'metal_gold' });
       let sideArmorMat = null;
