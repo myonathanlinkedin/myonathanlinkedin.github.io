@@ -1247,6 +1247,28 @@
       gap: 4.5px;
     }
 
+    #gfx-panel {
+      position: fixed;
+      top: 62px;
+      right: 16px;
+      width: 306px;
+      max-width: calc(100vw - 32px);
+      z-index: 62;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    @media (min-width: 961px) {
+      #right-stack {
+        transition: top 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      body.gfx-panel-open #right-stack {
+        top: 174px;
+      }
+    }
+
     .telemetry-block {
       display: flex;
       flex-direction: column;
@@ -2312,6 +2334,7 @@ transition: none;
 
 body.wallpaper-capture-clean .corner-marker,
 body.wallpaper-capture-clean #hud-vis-bar,
+body.wallpaper-capture-clean #gfx-panel,
 body.wallpaper-capture-clean #callout-layer,
 body.wallpaper-capture-clean #lineup-labels-layer,
 body.wallpaper-capture-clean #battle-hud-layer,
@@ -2583,15 +2606,31 @@ display: block;
 
 #hud-vis-bar {
 max-width: calc(100vw - 10px);
-gap: 3px;
+gap: 2.5px;
 padding: 4px 5px;
+flex-wrap: wrap;
+justify-content: center;
+}
+
+#hud-vis-bar .vis-divider {
+display: none;
 }
 
 #hud-vis-bar .vis-pill,
 #hud-vis-bar .vis-master-btn {
-padding: 4px 5px;
-font-size: 8.3px;
+padding: 4px 4.5px;
+font-size: 7.7px;
 white-space: nowrap;
+}
+
+#gfx-panel {
+top: 84px;
+left: 8px;
+right: 8px;
+bottom: auto;
+width: auto;
+max-width: none;
+z-index: 62;
 }
 
 #left-drawer {
@@ -3139,6 +3178,7 @@ body.battle-mode-active #btn-restore-top,
 body.battle-mode-active #unit-drawer,
 body.battle-mode-active #left-drawer,
 body.battle-mode-active #right-stack,
+body.battle-mode-active #gfx-panel,
 body.battle-mode-active #bottom-bar,
 body.battle-mode-active #hud-vis-bar,
 body.battle-mode-active #callout-layer,
@@ -4409,6 +4449,7 @@ grid-template-columns: 1fr;
     <button id="vis-left" class="vis-pill active" title="Show/Hide Modular Parts Catalog">◧ Parts</button>
     <button id="vis-right" class="vis-pill active" title="Show/Hide Diagnostic Telemetry">◨ Specs</button>
     <button id="vis-scene" class="vis-pill active" title="Show/Hide Stances, Shaders &amp; Lighting">🎨 Scene</button>
+    <button id="vis-gfx" class="vis-pill" title="Show/Hide Graphics Quality Preset">🖥️ GFX</button>
     <button id="vis-bottom" class="vis-pill active" title="Show/Hide Bottom Control Dock">▬ Dock</button>
     <span class="vis-divider"></span>
     <button id="btn-toggle-all-hud" class="vis-master-btn" title="Toggle All Menus (Hotkey: H)">👁️ HIDE ALL</button>
@@ -4761,20 +4802,28 @@ grid-template-columns: 1fr;
         <span>Live Kinematic Actuators</span>
         <button id="btn-anim-play" class="switch-btn active" aria-label="Toggle Animation Playback"></button>
       </div>
-      <div class="control-sublabel" style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
-        <span>Graphics Quality Preset</span>
+    </aside>
+  </div>
+
+  <!-- Standalone Graphics Quality Preset Menu -->
+  <aside id="gfx-panel" class="glass-hud" aria-label="Graphics Quality Preset">
+    <div class="drawer-title">
+      <span>GRAPHICS QUALITY PRESET</span>
+      <div class="title-actions">
         <button id="gpu-tier-badge" type="button"
           title="Active WebGL Quality Tier (Click to cycle LOW / MEDIUM / HIGH / ULTRA)"
           style="background: rgba(0,229,255,0.12); border: 1px solid rgba(0,229,255,0.35); border-radius: 4px; padding: 1px 6px; cursor: pointer; font-family: var(--font-mono); font-size: 8.5px; color: var(--accent-cyan); font-weight: 700;">HIGH</button>
+        <button id="btn-hide-gfx" class="panel-close-x" title="Close Graphics Quality Panel">✕</button>
       </div>
-      <div id="gfx-quality-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px;">
-        <button type="button" class="mode-btn gfx-q-btn" data-gfx-tier="LOW" title="LOW: 1.0x DPR • No Shadows • No Bloom • Max 60FPS Mobile" style="padding:4px 2px;font-size:8.6px;">LOW</button>
-        <button type="button" class="mode-btn gfx-q-btn" data-gfx-tier="MEDIUM" title="MEDIUM: 1.25x DPR • 1K PCF Shadows • Balanced" style="padding:4px 2px;font-size:8.6px;">MED</button>
-        <button type="button" class="mode-btn gfx-q-btn" data-gfx-tier="HIGH" title="HIGH: 1.6x DPR • 2K Soft Shadows • Selective HDR Bloom • Reflections" style="padding:4px 2px;font-size:8.6px;">HIGH</button>
-        <button type="button" class="mode-btn gfx-q-btn" data-gfx-tier="ULTRA" title="ULTRA: 2.0x DPR • 4K Soft Shadows • Real-Time GTAO • HDR Bloom • Reflections" style="padding:4px 2px;font-size:8.6px;">ULTRA</button>
-      </div>
-    </aside>
-  </div>
+    </div>
+    <div id="gfx-quality-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:4px;">
+      <button type="button" class="mode-btn gfx-q-btn" data-gfx-tier="LOW" title="LOW: 1.0x DPR • No Shadows • No Bloom • Max 60FPS Mobile" style="padding:6px 4px;font-size:9px;">LOW</button>
+      <button type="button" class="mode-btn gfx-q-btn" data-gfx-tier="MEDIUM" title="MEDIUM: 1.25x DPR • 1K PCF Shadows • Balanced" style="padding:6px 4px;font-size:9px;">MED</button>
+      <button type="button" class="mode-btn gfx-q-btn" data-gfx-tier="HIGH" title="HIGH: 1.6x DPR • 2K Soft Shadows • Selective HDR Bloom • Reflections" style="padding:6px 4px;font-size:9px;">HIGH</button>
+      <button type="button" class="mode-btn gfx-q-btn" data-gfx-tier="ULTRA" title="ULTRA: 2.0x DPR • 4K Soft Shadows • Real-Time GTAO • HDR Bloom • Reflections" style="padding:6px 4px;font-size:9px;">ULTRA</button>
+    </div>
+    <div id="gfx-tier-desc" style="font-family:var(--font-mono);font-size:8.3px;color:var(--text-muted);line-height:1.35;"></div>
+  </aside>
 
   <!-- Teardown 3D Engineering Callout Leaders Layer -->
   <div id="callout-layer" aria-hidden="true">
@@ -5099,7 +5148,7 @@ grid-template-columns: 1fr;
       isDrawerExpanded: false,
       battleMode: false,
       menus: {
-        top: true, units: true, left: true, right: true, scene: true, bottom: true,
+        top: true, units: true, left: true, right: true, scene: true, gfx: false, bottom: true,
         allHidden: false, savedBeforeHideAll: null
       }
     };
@@ -5116,12 +5165,14 @@ grid-template-columns: 1fr;
     const rightStack = document.getElementById('right-stack');
     const rightDrawer = document.getElementById('right-drawer');
     const scenePanel = document.getElementById('scene-panel');
+    const gfxPanel = document.getElementById('gfx-panel');
     const bottomBar = document.getElementById('bottom-bar');
 
     const visUnitsBtn = document.getElementById('vis-units');
     const visLeftBtn = document.getElementById('vis-left');
     const visRightBtn = document.getElementById('vis-right');
     const visSceneBtn = document.getElementById('vis-scene');
+    const visGfxBtn = document.getElementById('vis-gfx');
     const visBottomBtn = document.getElementById('vis-bottom');
     const btnToggleAllHud = document.getElementById('btn-toggle-all-hud');
 
@@ -5160,6 +5211,7 @@ grid-template-columns: 1fr;
       const showLeft = !m.allHidden && m.left;
       const showRight = !m.allHidden && m.right;
       const showScene = !m.allHidden && m.scene;
+      const showGfx = !m.allHidden && m.gfx;
       const showBottom = !m.allHidden && m.bottom;
 
       navHeader.classList.toggle('hud-hidden-top-left', !showHeader);
@@ -5168,6 +5220,8 @@ grid-template-columns: 1fr;
       leftDrawer.classList.toggle('hud-hidden-left', !showLeft);
       rightDrawer.classList.toggle('hud-hidden-right', !showRight);
       scenePanel.classList.toggle('hud-hidden-right', !showScene);
+      gfxPanel?.classList.toggle('hud-hidden-right', !showGfx);
+      document.body.classList.toggle('gfx-panel-open', Boolean(showGfx));
       rightStack.classList.toggle('stack-hidden', !showRight && !showScene);
       bottomBar.classList.toggle('hud-hidden-bottom', !showBottom);
 
@@ -5175,6 +5229,7 @@ grid-template-columns: 1fr;
       visLeftBtn.classList.toggle('active', showLeft);
       visRightBtn.classList.toggle('active', showRight);
       visSceneBtn.classList.toggle('active', showScene);
+      visGfxBtn?.classList.toggle('active', showGfx);
       visBottomBtn.classList.toggle('active', showBottom);
 
       hudVisBar.classList.toggle('compact-mode', m.allHidden);
@@ -5218,9 +5273,10 @@ grid-template-columns: 1fr;
       state.menus[key] = nextVal;
       // On mobile viewports, opening any drawer auto-closes competing drawers so they never collide
       if (window.innerWidth <= 960 && nextVal) {
-        if (key === 'units') { state.menus.left = false; state.menus.right = false; state.menus.scene = false; }
-        else if (key === 'left') { state.menus.units = false; state.menus.right = false; state.menus.scene = false; }
-        else if (key === 'right' || key === 'scene') { state.menus.units = false; state.menus.left = false; }
+        if (key === 'units') { state.menus.left = false; state.menus.right = false; state.menus.scene = false; state.menus.gfx = false; }
+        else if (key === 'left') { state.menus.units = false; state.menus.right = false; state.menus.scene = false; state.menus.gfx = false; }
+        else if (key === 'right' || key === 'scene') { state.menus.units = false; state.menus.left = false; state.menus.gfx = false; }
+        else if (key === 'gfx') { state.menus.units = false; state.menus.left = false; state.menus.right = false; state.menus.scene = false; }
       }
       syncMenuVisibility();
     }
@@ -5229,13 +5285,13 @@ grid-template-columns: 1fr;
       if (!state.menus.allHidden) {
         state.menus.savedBeforeHideAll = {
           top: state.menus.top, units: state.menus.units, left: state.menus.left, right: state.menus.right,
-          scene: state.menus.scene, bottom: state.menus.bottom
+          scene: state.menus.scene, gfx: state.menus.gfx, bottom: state.menus.bottom
         };
         state.menus.allHidden = true;
       } else {
         state.menus.allHidden = false;
         if (state.menus.savedBeforeHideAll) Object.assign(state.menus, state.menus.savedBeforeHideAll);
-        if (!state.menus.units && !state.menus.left && !state.menus.right && !state.menus.scene && !state.menus.bottom) {
+        if (!state.menus.units && !state.menus.left && !state.menus.right && !state.menus.scene && !state.menus.gfx && !state.menus.bottom) {
           state.menus.top = state.menus.units = state.menus.left = state.menus.right = state.menus.scene = state.menus.bottom = true;
         }
       }
@@ -5246,6 +5302,7 @@ grid-template-columns: 1fr;
     visLeftBtn.addEventListener('click', () => toggleSingleMenu('left'));
     visRightBtn.addEventListener('click', () => toggleSingleMenu('right'));
     visSceneBtn.addEventListener('click', () => toggleSingleMenu('scene'));
+    visGfxBtn?.addEventListener('click', () => toggleSingleMenu('gfx'));
     visBottomBtn.addEventListener('click', () => toggleSingleMenu('bottom'));
     btnToggleAllHud.addEventListener('click', toggleAllMenus);
 
@@ -5256,6 +5313,7 @@ grid-template-columns: 1fr;
     document.getElementById('btn-hide-left')?.addEventListener('click', () => { state.menus.left = false; syncMenuVisibility(); });
     document.getElementById('btn-hide-right')?.addEventListener('click', () => { state.menus.right = false; syncMenuVisibility(); });
     document.getElementById('btn-hide-scene')?.addEventListener('click', () => { state.menus.scene = false; syncMenuVisibility(); });
+    document.getElementById('btn-hide-gfx')?.addEventListener('click', () => { state.menus.gfx = false; syncMenuVisibility(); });
     document.getElementById('btn-hide-bottom')?.addEventListener('click', () => { state.menus.bottom = false; syncMenuVisibility(); });
 
     window.addEventListener('keydown', (e) => {
@@ -5264,7 +5322,7 @@ grid-template-columns: 1fr;
     });
 
     if (window.innerWidth <= 960) {
-      state.menus.units = false; state.menus.left = false; state.menus.right = false; state.menus.scene = false;
+      state.menus.units = false; state.menus.left = false; state.menus.right = false; state.menus.scene = false; state.menus.gfx = false;
     }
     syncMenuVisibility();
 
@@ -5545,6 +5603,16 @@ grid-template-columns: 1fr;
       if (turntableReflector) turntableReflector.visible = Boolean(tCfg.reflector && state.renderMode === 'standard' && state.activeEnv !== 'studio');
       if (turntableGlossVeil) turntableGlossVeil.visible = Boolean(tCfg.reflector && state.renderMode === 'standard' && state.activeEnv !== 'studio');
       if (gpuTierBadge) gpuTierBadge.textContent = tCfg.label;
+      const gfxTierDesc = document.getElementById('gfx-tier-desc');
+      if (gfxTierDesc) {
+        const descByTier = {
+          LOW: '1.0x DPR • No Shadows • No Bloom • Max 60FPS Mobile',
+          MEDIUM: '1.25x DPR • 1K PCF Shadows • Balanced GPU Load',
+          HIGH: '1.6x DPR • 2K Soft Shadows • HDR Bloom • Floor Reflections',
+          ULTRA: '2.0x DPR • 4K Soft Shadows • GTAO • HDR Bloom • Reflections'
+        };
+        gfxTierDesc.textContent = descByTier[tKey] || '';
+      }
       document.querySelectorAll('.gfx-q-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.gfxTier === tKey);
       });
