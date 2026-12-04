@@ -18345,6 +18345,9 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
     // =========================================================================
     // Private spawner scratch vectors so spawners NEVER clobber caller's _bV1.._bV6!
     const _spV1 = new THREE.Vector3(), _spV2 = new THREE.Vector3(), _spV3 = new THREE.Vector3();
+    // Universal 5x laser width enlargement from baseline across all ranged weapon types.
+    const _LASER_BASELINE_SCALE = 5.0;
+    const _BEAM_BOLT_LEN_MULT = 2.4;
     function _addTrauma(amount) {
       battleEngine.trauma = Math.min(1.0, battleEngine.trauma + amount);
     }
@@ -18406,14 +18409,14 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       slot.vel.copy(slot.dir).multiplyScalar(speed);
       slot.maxAge = opts.maxAge || 1.85;
 
-      const widthScale = opts.widthScale || (slot.isRail ? 1.35 : 1.0);
-      const lenScale = opts.lenScale || (slot.isRail ? 1.55 : 1.0);
+      const widthScale = (opts.widthScale || (slot.isRail ? 1.35 : 1.0)) * _LASER_BASELINE_SCALE;
+      const lenScale = (opts.lenScale || (slot.isRail ? 1.55 : 1.0)) * _BEAM_BOLT_LEN_MULT;
       slot.mesh.position.copy(startPos);
       slot.mesh.quaternion.setFromUnitVectors(_bZAxis, slot.dir);
       slot.mesh.scale.set(widthScale, widthScale, lenScale);
       slot.mesh.visible = true;
 
-      _spawnMuzzleFlash(startPos, slot.isRail ? 1.55 : 1.05, slot.dir, slot.isRail ? 0x38bdf8 : 0xffd166);
+      _spawnMuzzleFlash(startPos, slot.isRail ? 1.75 : 1.25, slot.dir, slot.isRail ? 0x38bdf8 : 0xffd166);
       if (slot.isRail) {
         // Mach cone shockwave ring along launch point
         _spawnShockRing(startPos, 24, 0x38bdf8, slot.dir);
@@ -18464,7 +18467,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         const isHandRifle = (originZone === 'aux_weapon' && (attacker.mods?.weaponType === 'railgun' || attacker.mods?.weaponType === 'beam_rifle' || attacker.mods?.weaponType === 'beam_shotgun'));
         const effBore = isHandRifle ? Math.min(boreDiam, 3.65) : boreDiam;
         mb.boreDiam = effBore;
-        mb.widthScale = Math.max(0.11, Math.min(1.05, (effBore * 1.15) / 22.0));
+        mb.widthScale = Math.max(0.55, Math.min(5.25, ((effBore * 1.15) / 22.0) * _LASER_BASELINE_SCALE));
         const baseCalPwr = Math.max(0.28, Math.min(1.32, 0.18 + (effBore / 10.5) * 0.92));
         const calPwr = baseCalPwr * (isSpecial ? 1.18 : 1.0) * (isHandRifle ? 0.82 : 1.0);
         mb.powerScale = calPwr * (isTwin ? 0.56 : 1.0);
@@ -25026,7 +25029,7 @@ window.__mixamoCatalog = {
           const dx = b.pos.x - t.x;
           const dy = b.pos.y - (t.y + 92 * t.unitCtx.heightScale);
           const dz = b.pos.z - t.z;
-          const hr = t.hitboxRadius + 8;
+          const hr = t.hitboxRadius + 16;
           if (dx * dx + dz * dz < hr * hr && Math.abs(dy) < 78 * t.unitCtx.heightScale) {
             const att = battleEngine.combatants[b.attackerIdx];
             _applyCombatHit(att, t, b.dmg, b.impact, b.pos.clone(), { explosionScale: b.isSpecial ? 1.35 : 0.82 });
@@ -25314,7 +25317,9 @@ window.__mixamoCatalog = {
         }
 
         const pwrSc = mb.powerScale || 0.85;
-        const widSc = mb.widthScale || 0.35;
+        const widSc = mb.widthScale || 1.75;
+        const orbSc = Math.max(0.28, Math.min(1.85, widSc * 0.42));
+        const fxSc = Math.max(0.35, Math.min(1.65, widSc * 0.36));
         if (mb.phase === 'charge') {
           if (!tgt || !tgt.alive) { mb.active = false; mb.mesh.visible = false; mb.orb.visible = false; continue; }
           if (!mb.fireDir) mb.fireDir = new THREE.Vector3(0, 0, 1);
@@ -25325,7 +25330,7 @@ window.__mixamoCatalog = {
           else mb.fireDir.normalize();
           mb.orb.visible = true;
           mb.orb.position.copy(beamOrigin);
-          mb.orb.scale.setScalar((0.36 + (mb.timer / 0.48) * 0.78) * widSc);
+          mb.orb.scale.setScalar((0.36 + (mb.timer / 0.48) * 0.78) * orbSc);
           mb.orb.rotation.y += dt * 10.0;
           mb.mesh.visible = false;
           if (mb.timer >= 0.48) {
@@ -25337,18 +25342,18 @@ window.__mixamoCatalog = {
             mb.phase = 'fire';
             mb.timer = 0;
             battleAudio?.playMegaBeamFire();
-            _spawnShockRing(beamOrigin, Math.max(10, Math.round(32 * widSc)), 0xffe066);
-            _addTrauma(Math.min(0.55, 0.28 * widSc));
+            _spawnShockRing(beamOrigin, Math.max(12, Math.round(36 * fxSc)), 0xffe066);
+            _addTrauma(Math.min(0.55, 0.28 * fxSc));
           }
         } else {
           mb.orb.visible = true;
           mb.orb.position.copy(beamOrigin);
-          mb.orb.scale.setScalar((0.96 + Math.sin(elapsed * 44) * 0.16) * widSc);
+          mb.orb.scale.setScalar((0.96 + Math.sin(elapsed * 44) * 0.16) * orbSc);
           const dir = _bV3.copy(mb.fireDir || _bZAxis).normalize();
           // True 3D Ray-vs-Enemy Intersection: if target dodges out of beam line, laser shoots STRAIGHT PAST (2900u)!
           const MAX_BEAM_LEN = 2900;
           let beamLen = MAX_BEAM_LEN, hitUnit = null;
-          const hitRadBase = Math.max(3.5, 11.5 * widSc);
+          const hitRadBase = Math.max(5.0, Math.min(34.0, 11.5 * Math.min(2.8, widSc * 0.6)));
           for (const e of battleEngine.combatants) {
             if (!e.alive || !_isHostileCombatant(att, e)) continue;
             const ex = e.x - beamOrigin.x, ey = (e.y + 92 * e.unitCtx.heightScale) - beamOrigin.y, ez = e.z - beamOrigin.z;
@@ -25373,8 +25378,8 @@ window.__mixamoCatalog = {
             mb.tickAcc = 0;
             if (hitUnit) {
               const impactPt = _bV2.copy(beamOrigin).addScaledVector(dir, beamLen);
-              _applyCombatHit(att, hitUnit, Math.round(78 * pwrSc), Math.round(11 * pwrSc), impactPt.clone(), { explosionScale: Math.max(0.35, Math.min(1.55, 1.35 * widSc)) });
-              _spawnShockRing(impactPt, Math.max(14, Math.round(44 * widSc)), 0xffe066);
+              _applyCombatHit(att, hitUnit, Math.round(78 * pwrSc), Math.round(11 * pwrSc), impactPt.clone(), { explosionScale: Math.max(0.45, Math.min(1.65, 1.35 * fxSc)) });
+              _spawnShockRing(impactPt, Math.max(16, Math.round(48 * fxSc)), 0xffe066);
             }
           }
           if (mb.timer >= 1.15) {
