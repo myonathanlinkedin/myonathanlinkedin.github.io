@@ -9063,10 +9063,9 @@ function setIsolatedZone(zoneKey) {
 
           model.updateMatrixWorld(true);
           const scaledBox = new THREE.Box3().setFromObject(model);
-          const scaledCenter = new THREE.Vector3();
-          scaledBox.getCenter(scaledCenter);
-          // Keep anatomical pelvis/leg centerline at X=0 so asymmetric handheld shield/gun never shifts non-Vanguard legs off-center!
-          model.position.set(0.0, -scaledBox.min.y, -scaledCenter.z);
+          const footCenter = computeUnitFootStanceCenter(model, scaledBox);
+          // Keep anatomical pelvis/leg centerline at X=0 & ground actual feet at turntable Z=0!
+          model.position.set(0.0, -scaledBox.min.y, -footCenter.z);
 
           state.gearNodes = [];
           state.hingeNodes = [];
@@ -9501,6 +9500,33 @@ function setIsolatedZone(zoneKey) {
       }
     }
 
+    function computeUnitFootStanceCenter(model, fallbackBox) {
+      // Anchor model on its ACTUAL FOOT STANCE CENTER (not whole-body weapon/backpack Z center!)
+      // so both boots stand dead-center inside the circular hangar turntable pad ring!
+      const footBox = new THREE.Box3();
+      const footTmp = new THREE.Box3();
+      let foundFeet = false;
+      model.traverse(n => {
+        if (!n.isMesh) return;
+        const ln = (n.name || '').toLowerCase();
+        const isFootName = ln.includes('foot') || ln.includes('sole') || ln.includes('toe') || ln.includes('heel') || ln.includes('boot') || ln.includes('sabaton');
+        footTmp.setFromObject(n);
+        if (footTmp.isEmpty()) return;
+        const isGroundBoot = footTmp.min.y <= fallbackBox.min.y + 14.0 && footTmp.max.y <= fallbackBox.min.y + 28.0;
+        if (isFootName || isGroundBoot) {
+          footBox.union(footTmp);
+          foundFeet = true;
+        }
+      });
+      const footCenter = new THREE.Vector3();
+      if (foundFeet && !footBox.isEmpty()) {
+        footBox.getCenter(footCenter);
+      } else {
+        fallbackBox.getCenter(footCenter);
+      }
+      return footCenter;
+    }
+
     state.glbBufferCache = state.glbBufferCache || {};
     function fetchLineupGltf(spec) {
       const vTag = encodeURIComponent((state.catalog?.last_synthesized_utc || Date.now()) + '_v20261201_r99');
@@ -9548,27 +9574,8 @@ function setIsolatedZone(zoneKey) {
 
       // Anchor model on its ACTUAL FOOT STANCE CENTER (not whole-body weapon/backpack Z center!)
       // so both boots stand 100.00% dead-center inside the circular hangar turntable pad ring!
-      const footBox = new THREE.Box3();
-      const footTmp = new THREE.Box3();
-      let foundFeet = false;
-      model.traverse(n => {
-        if (!n.isMesh) return;
-        const ln = (n.name || '').toLowerCase();
-        if (ln.includes('foot') || ln.includes('sole') || ln.includes('toe_plate') || ln.includes('heel_block')) {
-          footTmp.setFromObject(n);
-          if (!footTmp.isEmpty()) {
-            footBox.union(footTmp);
-            foundFeet = true;
-          }
-        }
-      });
-      const footCenter = new THREE.Vector3();
-      if (foundFeet && !footBox.isEmpty()) {
-        footBox.getCenter(footCenter);
-      } else {
-        normBox.getCenter(footCenter);
-      }
-      model.position.set(-footCenter.x, -normBox.min.y, -footCenter.z);
+      const footCenter = computeUnitFootStanceCenter(model, normBox);
+      model.position.set(0.0, -normBox.min.y, -footCenter.z);
 
       const gearNodes = [];
       const hingeNodes = [];
@@ -12590,15 +12597,17 @@ function applyExplodedDisplacement(factor) {
 // 11B. UNIVERSAL OBB + SURFACE COLLISION SOLVER & STRUT AUTO-ROUTER
 // =========================================================================
 const _SOLVER_CONTACT_SKIP_RE = {
-  chest_armor: /chest_|torso_|sternum|pectoral|cockpit|vent|era_plate|collar/,
-  dorsal_pack: /backpack_base|dorsal_socket|torso_back|spine_plate|adapter_inner_dorsal|dorsal_peg|chest_armor_secondary|upper_thoracic_frame|waist_hose|hose_socket|collar|backplate/,
-  head_sensor: /head_helmet|head_crown|head_cheek|head_face|head_visor|head_eye|chin/,
+  chest_armor: /chest_|torso_|sternum|pectoral|cockpit|vent|era_plate|collar|clavicle|head_chin|shoulder_pauldron/,
+  dorsal_pack: /backpack_base|dorsal_socket|torso_back|spine_plate|adapter_inner_dorsal|dorsal_peg|chest_|upper_thoracic|abdomen|waist_hose|hose_socket|collar|backplate|decal_|sazabi_head_kabuto/,
+  head_sensor: /head_|v_fin|mono_eye|sazabi_head|ear_duct|temple|cranium|crest|antenna|chin|visor|helmet/,
   aux_weapon: /hand|palm|finger|thumb|wrist|forearm_r|cuff_r/,
   aux_shield: /forearm|wrist|hand|palm|finger|thumb|cuff/,
-  waist_ordnance: /hip_rail|waist_mount|pelvis|skirt_core/,
-  leg_thrusters: /shin_core|calf_mount|knee_core/,
+  waist_ordnance: /hip_rail|waist_|pelvis|skirt_|abdomen|torso_|backpack_thruster|decal_|sazabi_backpack/,
+  leg_thrusters: /shin_|tibia|calf_|ankle_|knee_|adapter_inner_tibia|foot/,
   shoulder_pods: null
 };
+const _FLUSH_CLAMP_MESH_RE = /adapter_cranial_|adapter_waist_|adapter_calf_|adapter_dorsal_spine|funnel_rack_core|vanguard_upper_chest_harness|vanguard_collar_latch/;
+const _BODY_WELDED_SLOTS = new Set(['head_sensor', 'chest_armor', 'waist_ordnance', 'leg_thrusters', 'aux_weapon', 'aux_shield']);
 
 function _isPhysicalCollisionMesh(mesh) {
   if (!mesh || !mesh.isMesh || !mesh.visible || !mesh.parent || !mesh.geometry) return false;
@@ -12679,7 +12688,7 @@ function _buildCollisionObstacleEntry(mesh, invMatTmp) {
   return { mesh, name: (mesh.name || '').toLowerCase(), localBb, invWorld, worldAabb, worldPts };
 }
 
-function _collectSlotObstacles(slotGroup, mountedMeshesSet) {
+function _collectSlotObstacles(slotGroup, mountedMeshesSet, foreignModularOnly = false) {
   if (typeof mechaRoot !== 'undefined' && mechaRoot?.updateMatrixWorld) {
     mechaRoot.updateMatrixWorld(true);
   }
@@ -12690,6 +12699,7 @@ function _collectSlotObstacles(slotGroup, mountedMeshesSet) {
   for (const m of (state.chassisParts || [])) {
     if (mountedMeshesSet.has(m)) continue;
     if (!_isPhysicalCollisionMesh(m)) continue;
+    if (foreignModularOnly && !m.userData?.isModularPack) continue;
     if (rootAnchor) {
       let cur = m;
       while (cur && cur !== rootAnchor) cur = cur.parent;
@@ -12743,7 +12753,7 @@ function _evalTargetGroupPenetration(targetGroup, obstacles, margin = 1.2, slotG
   const targetMeshes = [];
   targetGroup.traverse(n => {
     const nl = (n.name || '').toLowerCase();
-    if (slotGroup === 'dorsal_pack' && nl.includes('adapter_dorsal_spine')) return;
+    if (_FLUSH_CLAMP_MESH_RE.test(nl)) return;
     if (_isPhysicalCollisionMesh(n) && !nl.includes('adapter_mekar_')) {
       targetMeshes.push(_buildCollisionObstacleEntry(n, invTmp));
     }
@@ -13087,7 +13097,10 @@ function _runUniversalCollisionSolver(slotGroup, mountedModels, part) {
   (mountedModels || []).forEach(m => {
     m.traverse(n => { if (n.isMesh) mountedMeshes.add(n); });
   });
-  const obstacles = _collectSlotObstacles(slotGroup, mountedMeshes);
+  // Flush-welded / clamp-seated sockets (head_sensor, chest_armor, waist_ordnance, leg_thrusters, hand weapon/shield)
+  // MUST remain flush-seated on their host anatomy and only dodge OTHER equipped modular packs (zero floating bug!).
+  const foreignOnly = _BODY_WELDED_SLOTS.has(slotGroup);
+  const obstacles = _collectSlotObstacles(slotGroup, mountedMeshes, foreignOnly);
   const report = {
     unitId: state.activeUnitId,
     slotGroup,
