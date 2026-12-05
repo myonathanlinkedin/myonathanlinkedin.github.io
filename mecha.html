@@ -11021,20 +11021,21 @@ function _attachLoadedPartToActiveState(part, packModel, slotGroup, silent = fal
           const probed = probeSolidShoulderWall(sgn, baseTpY, fallbackWallX);
           const solidWallX = probed.wallX;
           const outerTipX = probed.outerTipX;
-          const tpY = probed.midY + (isWM ? 4.2 * shS : 1.5 * shS);
-          const tpX = sgn * (outerTipX + (isWM ? 3.6 * shS : 1.8 * shS));
+          const tpY = probed.midY + (isWM ? 5.2 * shS : 2.0 * shS);
+          const tpX = sgn * (outerTipX + (isWM ? 5.6 * shS : 2.4 * shS));
           const tpZ = isWM ? 1.5 : 0.0;
-          const minInX = outerTipX + (isWM ? 3.0 * shS : 1.4 * shS);
           const [fx, fy, fz] = applyMekarTransform(
             grp, anc, m, sgn, rollDeg, lpX, lpY, -0.6,
             tpX, tpY, tpZ, null, 0,
-            0, minInX
+            0
           );
-          // Lowered under-pauldron 2-segment L-bridge: exits low below overhanging shoulder armor lip, clears outerTipX, then rises to shield hub!
+          // Lowered under-pauldron 2-segment L-bridge: exits low below overhanging shoulder armor lip, clears outerTipX, then rises straight outside pauldron to shield hub!
           const rootAnchorX = sgn * Math.max(28.0 * shS, Math.min(solidWallX - 4.0 * shS, outerTipX - 16.5 * shS));
           const rootAnchorY = Math.max(probed.minY + 3.2 * shS, probed.midY - 6.8 * shS);
-          const elbowX = sgn * (outerTipX + 2.2 * shS);
-          const hubAnchorX = computeTransformedHubX(grp, fx, fy, sgn);
+          const rawHubX = computeTransformedHubX(grp, fx, fy, sgn);
+          const minClearX = outerTipX + (isWM ? 2.6 * shS : 2.2 * shS);
+          const hubAnchorX = sgn * Math.max(minClearX, Math.abs(rawHubX));
+          const elbowX = sgn * Math.max(outerTipX + (isWM ? 3.2 * shS : 2.6 * shS), Math.abs(hubAnchorX));
           addWorldAngledHinge(bGrp, anc, rootAnchorX, rootAnchorY, tpZ, elbowX, rootAnchorY, fz, `${sfx}_arm`);
           addWorldAngledHinge(bGrp, anc, elbowX, rootAnchorY, fz, hubAnchorX, fy, fz, sfx);
         }
