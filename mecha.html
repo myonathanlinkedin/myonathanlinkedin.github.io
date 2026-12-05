@@ -10568,6 +10568,9 @@ function _attachLoadedPartToActiveState(part, packModel, slotGroup, silent = fal
       const bridgeL = new THREE.Group();
 
       const addWorldAngledHinge = (bGrp, anchor, rx, ry, rz, tx, ty, tz, sfx) => {
+        bGrp.userData.anchor = anchor;
+        bGrp.userData.hingeSegments = bGrp.userData.hingeSegments || [];
+        bGrp.userData.hingeSegments.push({ sfx, rx, ry, rz, tx, ty, tz });
         const dx = tx - rx;
         const dy = ty - ry;
         const dz = tz - rz;
@@ -11043,7 +11046,15 @@ function _attachLoadedPartToActiveState(part, packModel, slotGroup, silent = fal
       socket.bilateralRightContainer.add(bridgeR);
       socket.bilateralLeftContainer.add(bridgeL);
       mountedModels.push(bridgeR, bridgeL);
+      rightGrp.userData.pairedBridge = bridgeR;
+      leftGrp.userData.pairedBridge = bridgeL;
     }
+    rightGrp.userData.bilateralRole = 'payload';
+    rightGrp.userData.bilateralSgn = rSign;
+    rightGrp.userData.bilateralSfx = 'r';
+    leftGrp.userData.bilateralRole = 'payload';
+    leftGrp.userData.bilateralSgn = lSign;
+    leftGrp.userData.bilateralSfx = 'l';
     socket.bilateralRightContainer.add(rightGrp);
     socket.bilateralLeftContainer.add(leftGrp);
     mountedModels.push(rightGrp, leftGrp);
@@ -11754,6 +11765,12 @@ function _attachLoadedPartToActiveState(part, packModel, slotGroup, silent = fal
     socket.payloadContainer.add(packModel);
     mountedModels.push(packModel);
   }
+
+  // Universal Collision-Aware Pose Solver & Strut Auto-Router:
+  // Detects & resolves collisions against ANY active mecha body part OR other already-equipped modular component
+  // in true posed world space (bidirectional local OBB + surface sampling), and automatically reroutes
+  // any colliding bridge struts (`gagang`) around shoulder pauldrons, cannons, and the pod's own body.
+  state.lastCollisionReport = _runUniversalCollisionSolver(slotGroup, mountedModels, part);
 
   state.equippedPacks.set(part.part_id, { part, models: mountedModels, slotGroup, adapterId });
   state.slotOccupancy[slotGroup] = part.part_id;
@@ -12568,6 +12585,552 @@ function applyExplodedDisplacement(factor) {
     trailLines.visible = false;
   }
 }
+
+// =========================================================================
+// 11B. UNIVERSAL OBB + SURFACE COLLISION SOLVER & STRUT AUTO-ROUTER
+// =========================================================================
+const _SOLVER_CONTACT_SKIP_RE = {
+  chest_armor: /chest_|torso_|sternum|pectoral|cockpit|vent|era_plate|collar/,
+  dorsal_pack: /backpack_base|dorsal_socket|torso_back|spine_plate|adapter_inner_dorsal|dorsal_peg|chest_armor_secondary|upper_thoracic_frame|waist_hose|hose_socket|collar|backplate/,
+  head_sensor: /head_helmet|head_crown|head_cheek|head_face|head_visor|head_eye|chin/,
+  aux_weapon: /hand|palm|finger|thumb|wrist|forearm_r|cuff_r/,
+  aux_shield: /forearm|wrist|hand|palm|finger|thumb|cuff/,
+  waist_ordnance: /hip_rail|waist_mount|pelvis|skirt_core/,
+  leg_thrusters: /shin_core|calf_mount|knee_core/,
+  shoulder_pods: null
+};
+
+function _isPhysicalCollisionMesh(mesh) {
+  if (!mesh || !mesh.isMesh || !mesh.visible || !mesh.parent || !mesh.geometry) return false;
+  if (mesh.userData?.isBellGlowChild || mesh.userData?.isMuzzleGlowChild) return false;
+  const nl = (mesh.name || '').toLowerCase();
+  if (/laser|aura|_glass|optic_|glow|dovetail|thruster_flame/.test(nl)) return false;
+  return true;
+}
+
+function _getMeshSampleLocalPoints(mesh, maxSamples = 42) {
+  if (mesh.userData._cachedSamplePts) return mesh.userData._cachedSamplePts;
+  const geom = mesh.geometry;
+  if (!geom.boundingBox) geom.computeBoundingBox();
+  const bb = geom.boundingBox;
+  const pts = [];
+  if (bb) {
+    const cx = 0.5 * (bb.min.x + bb.max.x);
+    const cy = 0.5 * (bb.min.y + bb.max.y);
+    const cz = 0.5 * (bb.min.z + bb.max.z);
+    for (const x of [bb.min.x, bb.max.x]) {
+      for (const y of [bb.min.y, bb.max.y]) {
+        for (const z of [bb.min.z, bb.max.z]) pts.push(x, y, z);
+      }
+    }
+    // Sample along long box centerlines so slender cannon barrels / thin blades cannot slip between vertex ends
+    for (const t of [0.25, 0.5, 0.75]) {
+      pts.push(bb.min.x + (bb.max.x - bb.min.x) * t, cy, cz);
+      pts.push(cx, bb.min.y + (bb.max.y - bb.min.y) * t, cz);
+      pts.push(cx, cy, bb.min.z + (bb.max.z - bb.min.z) * t);
+    }
+  }
+  const posAttr = geom.attributes?.position;
+  if (posAttr && posAttr.count > 0) {
+    const step = Math.max(1, Math.floor(posAttr.count / maxSamples));
+    for (let i = 0; i < posAttr.count; i += step) {
+      pts.push(posAttr.getX(i), posAttr.getY(i), posAttr.getZ(i));
+    }
+  }
+  const arr = new Float32Array(pts);
+  mesh.userData._cachedSamplePts = arr;
+  return arr;
+}
+
+function _computeWorldAabbFromLocalBb(mesh) {
+  if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+  const bb = mesh.geometry.boundingBox;
+  const e = mesh.matrixWorld.elements;
+  let minX = Infinity, minY = Infinity, minZ = Infinity;
+  let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+  for (const x of [bb.min.x, bb.max.x]) {
+    for (const y of [bb.min.y, bb.max.y]) {
+      for (const z of [bb.min.z, bb.max.z]) {
+        const wx = e[0] * x + e[4] * y + e[8] * z + e[12];
+        const wy = e[1] * x + e[5] * y + e[9] * z + e[13];
+        const wz = e[2] * x + e[6] * y + e[10] * z + e[14];
+        if (wx < minX) minX = wx; if (wy < minY) minY = wy; if (wz < minZ) minZ = wz;
+        if (wx > maxX) maxX = wx; if (wy > maxY) maxY = wy; if (wz > maxZ) maxZ = wz;
+      }
+    }
+  }
+  return { minX, minY, minZ, maxX, maxY, maxZ };
+}
+
+function _buildCollisionObstacleEntry(mesh, invMatTmp) {
+  mesh.updateWorldMatrix(true, false);
+  const localBb = mesh.geometry.boundingBox || (mesh.geometry.computeBoundingBox(), mesh.geometry.boundingBox);
+  const invWorld = invMatTmp.copy(mesh.matrixWorld).invert().clone();
+  const worldAabb = _computeWorldAabbFromLocalBb(mesh);
+  const localPts = _getMeshSampleLocalPoints(mesh, 36);
+  const e = mesh.matrixWorld.elements;
+  const worldPts = new Float32Array(localPts.length);
+  for (let i = 0; i < localPts.length; i += 3) {
+    const x = localPts[i], y = localPts[i + 1], z = localPts[i + 2];
+    worldPts[i] = e[0] * x + e[4] * y + e[8] * z + e[12];
+    worldPts[i + 1] = e[1] * x + e[5] * y + e[9] * z + e[13];
+    worldPts[i + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+  }
+  return { mesh, name: (mesh.name || '').toLowerCase(), localBb, invWorld, worldAabb, worldPts };
+}
+
+function _collectSlotObstacles(slotGroup, mountedMeshesSet) {
+  if (typeof mechaRoot !== 'undefined' && mechaRoot?.updateMatrixWorld) {
+    mechaRoot.updateMatrixWorld(true);
+  }
+  const skipRe = _SOLVER_CONTACT_SKIP_RE[slotGroup] || null;
+  const invTmp = new THREE.Matrix4();
+  const obstacles = [];
+  const rootAnchor = (typeof mechaRoot !== 'undefined' && mechaRoot) ? mechaRoot : null;
+  for (const m of (state.chassisParts || [])) {
+    if (mountedMeshesSet.has(m)) continue;
+    if (!_isPhysicalCollisionMesh(m)) continue;
+    if (rootAnchor) {
+      let cur = m;
+      while (cur && cur !== rootAnchor) cur = cur.parent;
+      if (cur !== rootAnchor) continue;
+    }
+    const nl = (m.name || '').toLowerCase();
+    if (skipRe && !m.userData?.isModularPack && skipRe.test(nl)) continue;
+    obstacles.push(_buildCollisionObstacleEntry(m, invTmp));
+  }
+  return obstacles;
+}
+
+function _aabbsOverlap(a, b, margin) {
+  return (
+    a.minX <= b.maxX + margin && a.maxX + margin >= b.minX &&
+    a.minY <= b.maxY + margin && a.maxY + margin >= b.minY &&
+    a.minZ <= b.maxZ + margin && a.maxZ + margin >= b.minZ
+  );
+}
+
+function _maxObbPointPenetration(worldPts, obs, margin) {
+  const ie = obs.invWorld.elements;
+  const mn = obs.localBb.min, mx = obs.localBb.max;
+  const bMinX = mn.x - margin, bMaxX = mx.x + margin;
+  const bMinY = mn.y - margin, bMaxY = mx.y + margin;
+  const bMinZ = mn.z - margin, bMaxZ = mx.z + margin;
+  let best = 0;
+  for (let i = 0; i < worldPts.length; i += 3) {
+    const wx = worldPts[i], wy = worldPts[i + 1], wz = worldPts[i + 2];
+    const lx = ie[0] * wx + ie[4] * wy + ie[8] * wz + ie[12];
+    if (lx <= bMinX || lx >= bMaxX) continue;
+    const ly = ie[1] * wx + ie[5] * wy + ie[9] * wz + ie[13];
+    if (ly <= bMinY || ly >= bMaxY) continue;
+    const lz = ie[2] * wx + ie[6] * wy + ie[10] * wz + ie[14];
+    if (lz <= bMinZ || lz >= bMaxZ) continue;
+    const px = Math.min(lx - bMinX, bMaxX - lx);
+    const py = Math.min(ly - bMinY, bMaxY - ly);
+    const pz = Math.min(lz - bMinZ, bMaxZ - lz);
+    const pen = Math.min(px, py, pz);
+    if (pen > best) best = pen;
+  }
+  return best;
+}
+
+function _evalTargetGroupPenetration(targetGroup, obstacles, margin = 1.2, slotGroup = '') {
+  targetGroup.updateWorldMatrix(true, true);
+  const invTmp = new THREE.Matrix4();
+  let maxPen = 0;
+  let totalPen = 0;
+  const hitPairs = [];
+  const targetMeshes = [];
+  targetGroup.traverse(n => {
+    const nl = (n.name || '').toLowerCase();
+    if (slotGroup === 'dorsal_pack' && nl.includes('adapter_dorsal_spine')) return;
+    if (_isPhysicalCollisionMesh(n) && !nl.includes('adapter_mekar_')) {
+      targetMeshes.push(_buildCollisionObstacleEntry(n, invTmp));
+    }
+  });
+  for (const tm of targetMeshes) {
+    for (const obs of obstacles) {
+      if (!_aabbsOverlap(tm.worldAabb, obs.worldAabb, margin)) continue;
+      const penAB = _maxObbPointPenetration(tm.worldPts, obs, margin);
+      const penBA = _maxObbPointPenetration(obs.worldPts, tm, margin);
+      const pen = Math.max(penAB, penBA);
+      if (pen > 0.05) {
+        if (pen > maxPen) maxPen = pen;
+        totalPen += pen;
+        if (hitPairs.length < 8) hitPairs.push(`${tm.name} X ${obs.name} (${pen.toFixed(1)}mm)`);
+      }
+    }
+  }
+  return { maxPen, totalPen, hitPairs };
+}
+
+function _buildCandidateOffsetsForSlot(slotGroup, sgn) {
+  if (slotGroup === 'shoulder_pods') {
+    const out = [];
+    const xs = [0, 3, 6, 9, 13, 17];
+    const ys = [0, 3, 6, -3, 10, 14];
+    const zs = [0, -3, 3, -6, 6];
+    const rolls = [0, -sgn * 6, -sgn * 12, sgn * 6];
+    for (const r of rolls) {
+      for (const z of zs) {
+        for (const y of ys) {
+          for (const x of xs) {
+            out.push([sgn * x, y, z, r]);
+          }
+        }
+      }
+    }
+    return out;
+  }
+  if (slotGroup === 'dorsal_pack') {
+    const out = [];
+    for (const z of [0, -2.5, -5, -8, -11, -14]) {
+      for (const y of [0, 3, 6, -3, 9]) out.push([0, y, z, 0]);
+    }
+    return out;
+  }
+  if (slotGroup === 'leg_thrusters') {
+    const out = [];
+    for (const z of [0, -3, -6, -9]) {
+      for (const x of [0, 3, 6, 9, 12]) {
+        for (const y of [0, 3, -2]) out.push([sgn * x, y, z, 0]);
+      }
+    }
+    return out;
+  }
+  if (slotGroup === 'head_sensor') {
+    const out = [];
+    for (const y of [0, 2.5, 5, 7.5]) {
+      for (const z of [0, -2.5, 2.5, -5]) {
+        for (const x of [0, 2.5, -2.5, 5, -5]) out.push([x, y, z, 0]);
+      }
+    }
+    return out;
+  }
+  if (slotGroup === 'chest_armor') {
+    const out = [];
+    for (const z of [0, 2, 4, 6, 8]) {
+      for (const y of [0, -2, -4]) out.push([0, y, z, 0]);
+    }
+    return out;
+  }
+  if (slotGroup === 'waist_ordnance') {
+    const out = [];
+    for (const z of [0, -3, 3, -6, 6]) {
+      for (const y of [0, 2.5, -2.5]) out.push([0, y, z, 0]);
+    }
+    return out;
+  }
+  return [[0, 0, 0, 0], [sgn * 3, 0, 0, 0], [sgn * 6, 0, 0, 0], [0, 0, 4, 0], [0, 0, -4, 0]];
+}
+
+function _solveTargetGroupCollisions(targetGroup, slotGroup, obstacles, sgn = 1, margin = 1.2) {
+  const baseEval = _evalTargetGroupPenetration(targetGroup, obstacles, margin, slotGroup);
+  if (baseEval.maxPen <= 0.35 || !targetGroup.parent) {
+    return { adjusted: false, before: baseEval, after: baseEval, worldDelta: [0, 0, 0], dRollDeg: 0 };
+  }
+  const parent = targetGroup.parent;
+  parent.updateWorldMatrix(true, false);
+  const invParent = new THREE.Matrix4().copy(parent.matrixWorld).invert();
+  const baseLocalPos = targetGroup.position.clone();
+  const baseRotZ = targetGroup.rotation.z || 0;
+  const baseWorldPos = baseLocalPos.clone().applyMatrix4(parent.matrixWorld);
+
+  const candidates = _buildCandidateOffsetsForSlot(slotGroup, sgn)
+    .map(([dx, dy, dz, dr]) => ({
+      dx, dy, dz, dr,
+      cost: Math.hypot(dx, dy * 1.15, dz * 1.25) + 0.35 * Math.abs(dr)
+    }))
+    .sort((a, b) => a.cost - b.cost)
+    .slice(0, 180);
+
+  let bestZero = null;
+  let bestFallback = { evalRes: baseEval, cand: { dx: 0, dy: 0, dz: 0, dr: 0, cost: 0 } };
+  const tmpW = new THREE.Vector3();
+
+  for (const cand of candidates) {
+    if (cand.cost === 0) continue;
+    tmpW.set(baseWorldPos.x + cand.dx, baseWorldPos.y + cand.dy, baseWorldPos.z + cand.dz);
+    targetGroup.position.copy(tmpW.applyMatrix4(invParent));
+    targetGroup.rotation.z = baseRotZ + THREE.MathUtils.degToRad(cand.dr);
+    const ev = _evalTargetGroupPenetration(targetGroup, obstacles, margin, slotGroup);
+    if (ev.maxPen <= 0.25) {
+      bestZero = { evalRes: ev, cand };
+      break;
+    }
+    if (ev.maxPen + 0.25 < bestFallback.evalRes.maxPen || (Math.abs(ev.maxPen - bestFallback.evalRes.maxPen) <= 0.25 && ev.totalPen < bestFallback.evalRes.totalPen)) {
+      bestFallback = { evalRes: ev, cand };
+    }
+  }
+
+  const chosen = bestZero || (bestFallback.evalRes.maxPen + 0.3 < baseEval.maxPen ? bestFallback : null);
+  if (!chosen) {
+    targetGroup.position.copy(baseLocalPos);
+    targetGroup.rotation.z = baseRotZ;
+    return { adjusted: false, before: baseEval, after: baseEval, worldDelta: [0, 0, 0], dRollDeg: 0 };
+  }
+
+  tmpW.set(baseWorldPos.x + chosen.cand.dx, baseWorldPos.y + chosen.cand.dy, baseWorldPos.z + chosen.cand.dz);
+  targetGroup.position.copy(tmpW.applyMatrix4(invParent));
+  targetGroup.rotation.z = baseRotZ + THREE.MathUtils.degToRad(chosen.cand.dr);
+  targetGroup.updateWorldMatrix(true, true);
+  return {
+    adjusted: true,
+    before: baseEval,
+    after: chosen.evalRes,
+    worldDelta: [chosen.cand.dx, chosen.cand.dy, chosen.cand.dz],
+    dRollDeg: chosen.cand.dr
+  };
+}
+
+function _evalWaypointChainPenetration(worldPtsList, obstacles, podObstacles, strutRadius = 2.4) {
+  const rootW = worldPtsList[0];
+  const hubW = worldPtsList[worldPtsList.length - 1];
+  const bodyProbePts = [];
+  const podProbePts = [];
+  const segCount = worldPtsList.length - 1;
+  for (let s = 0; s < segCount; s++) {
+    const a = worldPtsList[s], b = worldPtsList[s + 1];
+    const segLen = a.distanceTo(b);
+    const steps = Math.max(4, Math.ceil(segLen / 4.0));
+    for (let k = 0; k <= steps; k++) {
+      const t = k / steps;
+      const px = a.x + (b.x - a.x) * t;
+      const py = a.y + (b.y - a.y) * t;
+      const pz = a.z + (b.z - a.z) * t;
+      const dRoot = Math.hypot(px - rootW.x, py - rootW.y, pz - rootW.z);
+      const dHub = Math.hypot(px - hubW.x, py - hubW.y, pz - hubW.z);
+      if (dHub >= 5.5) {
+        podProbePts.push(
+          px, py, pz,
+          px + strutRadius, py, pz, px - strutRadius, py, pz,
+          px, py + strutRadius, pz, px, py - strutRadius, pz,
+          px, py, pz + strutRadius, px, py, pz - strutRadius
+        );
+      }
+      if (dRoot >= 14.5 && dHub >= 5.0) {
+        bodyProbePts.push(
+          px, py, pz,
+          px + strutRadius, py, pz, px - strutRadius, py, pz,
+          px, py + strutRadius, pz, px, py - strutRadius, pz,
+          px, py, pz + strutRadius, px, py, pz - strutRadius
+        );
+      }
+    }
+  }
+  let maxPen = 0, totalPen = 0;
+  if (bodyProbePts.length > 0) {
+    const bodyArr = new Float32Array(bodyProbePts);
+    for (const obs of obstacles) {
+      const pen = _maxObbPointPenetration(bodyArr, obs, 0.7);
+      if (pen > 0.05) { if (pen > maxPen) maxPen = pen; totalPen += pen; }
+    }
+  }
+  if (podProbePts.length > 0) {
+    const podArr = new Float32Array(podProbePts);
+    for (const pobj of podObstacles) {
+      const pen = _maxObbPointPenetration(podArr, pobj, 0.5);
+      if (pen > 0.05) { if (pen > maxPen) maxPen = pen; totalPen += pen; }
+    }
+  }
+  return { maxPen, totalPen };
+}
+
+function _rerouteCollidingBridge(bGrp, podGrp, obstacles, worldDelta, sgn) {
+  const segs = bGrp?.userData?.hingeSegments;
+  const anchor = bGrp?.userData?.anchor;
+  if (!bGrp || !anchor || !Array.isArray(segs) || segs.length === 0) {
+    return { rerouted: false };
+  }
+  bGrp.updateWorldMatrix(true, false);
+  const toWorld = (ax, ay, az) => new THREE.Vector3(ax - anchor.x, ay - anchor.y, az - anchor.z).applyMatrix4(bGrp.matrixWorld);
+  const invB = new THREE.Matrix4().copy(bGrp.matrixWorld).invert();
+  const toAnchor = (wv) => {
+    const lv = wv.clone().applyMatrix4(invB);
+    return [lv.x + anchor.x, lv.y + anchor.y, lv.z + anchor.z];
+  };
+
+  // Reconstruct initial polyline: root -> [intermediate vertices...] -> hub + shifted hub if podGrp moved
+  const basePtsW = [toWorld(segs[0].rx, segs[0].ry, segs[0].rz)];
+  for (let i = 0; i < segs.length; i++) {
+    basePtsW.push(toWorld(segs[i].tx, segs[i].ty, segs[i].tz));
+  }
+  const dw = worldDelta || [0, 0, 0];
+  const podMoved = Math.hypot(dw[0], dw[1], dw[2]) > 0.1;
+  if (podMoved) {
+    const last = basePtsW[basePtsW.length - 1];
+    last.x += dw[0]; last.y += dw[1]; last.z += dw[2];
+    if (basePtsW.length >= 3) {
+      basePtsW[basePtsW.length - 2].x += dw[0];
+      basePtsW[basePtsW.length - 2].z += dw[2];
+    }
+  }
+
+  podGrp.updateWorldMatrix(true, true);
+  const invTmp = new THREE.Matrix4();
+  const podObstacles = [];
+  podGrp.traverse(n => {
+    if (_isPhysicalCollisionMesh(n)) podObstacles.push(_buildCollisionObstacleEntry(n, invTmp));
+  });
+
+  const baseEval = _evalWaypointChainPenetration(basePtsW, obstacles, podObstacles);
+  if (!podMoved && baseEval.maxPen <= 0.35) {
+    return { rerouted: false, beforePen: baseEval.maxPen, afterPen: baseEval.maxPen };
+  }
+
+  let bestRoute = basePtsW;
+  let bestEval = baseEval;
+  if (baseEval.maxPen > 0.35) {
+    const rootW = basePtsW[0];
+    const hubW = basePtsW[basePtsW.length - 1];
+    const refElbowX = basePtsW.length >= 3 ? basePtsW[1].x : hubW.x;
+    const candidates = [];
+    for (const dropY of [0, -4, -8, -12]) {
+      for (const outX of [0, 3, 6, 10]) {
+        for (const offZ of [0, -5, 5, -9, 9]) {
+          const ex = refElbowX + sgn * outX;
+          const ey = Math.min(rootW.y, hubW.y) + dropY;
+          const ez = hubW.z + offZ;
+          const pts = [rootW.clone(), new THREE.Vector3(ex, ey, ez), hubW.clone()];
+          const lenCost = rootW.distanceTo(pts[1]) + pts[1].distanceTo(hubW) + 0.1 * Math.abs(offZ);
+          candidates.push({ pts, lenCost });
+          if (offZ !== 0 || outX >= 3) {
+            const pts2 = [
+              rootW.clone(),
+              new THREE.Vector3(ex, ey, rootW.z + offZ),
+              new THREE.Vector3(ex, hubW.y - 2.0, ez),
+              hubW.clone()
+            ];
+            candidates.push({ pts: pts2, lenCost: lenCost + 4.0 });
+          }
+        }
+      }
+    }
+    candidates.sort((a, b) => a.lenCost - b.lenCost);
+    for (const c of candidates) {
+      const ev = _evalWaypointChainPenetration(c.pts, obstacles, podObstacles);
+      if (ev.maxPen <= 0.25) {
+        bestRoute = c.pts;
+        bestEval = ev;
+        break;
+      }
+      if (ev.maxPen + 0.25 < bestEval.maxPen) {
+        bestRoute = c.pts;
+        bestEval = ev;
+      }
+    }
+  }
+
+  // Rebuild meshes in bGrp only if pod moved OR a better collision-free route was found
+  if (!podMoved && bestEval.maxPen >= baseEval.maxPen - 0.2) {
+    return { rerouted: false, beforePen: baseEval.maxPen, afterPen: baseEval.maxPen };
+  }
+
+  const pedMat = getSharedMechaMaterial({ color: 0x2c3442, roughness: 0.36, metalness: 0.72, materialClass: 'metal_gunmetal' });
+  const goldAxleMat = getSharedMechaMaterial({ color: 0xeab308, roughness: 0.22, metalness: 0.90, materialClass: 'metal_gold' });
+  const removedSet = new Set();
+  while (bGrp.children.length > 0) {
+    const ch = bGrp.children[0];
+    bGrp.remove(ch);
+    removedSet.add(ch);
+    if (ch.geometry) ch.geometry.dispose();
+  }
+  if (removedSet.size > 0 && Array.isArray(state.chassisParts)) {
+    state.chassisParts = state.chassisParts.filter(n => !removedSet.has(n));
+  }
+
+  const primarySfx = segs[segs.length - 1].sfx;
+  const newSegments = [];
+  for (let i = 0; i < bestRoute.length - 1; i++) {
+    const [rx, ry, rz] = toAnchor(bestRoute[i]);
+    const [tx, ty, tz] = toAnchor(bestRoute[i + 1]);
+    const segSfx = (i === bestRoute.length - 2) ? primarySfx : `${primarySfx}_seg${i}`;
+    newSegments.push({ sfx: segSfx, rx, ry, rz, tx, ty, tz });
+    const dx = tx - rx, dy = ty - ry, dz = tz - rz;
+    const dist = Math.hypot(dx, dy, dz);
+    const sMesh = new THREE.Mesh(new THREE.BoxGeometry(4.8, Math.max(3.5, dist + 2.8), 6.2), pedMat);
+    sMesh.name = `adapter_mekar_strut_dark_${segSfx}`;
+    sMesh.position.set(0.5 * (rx + tx) - anchor.x, 0.5 * (ry + ty) - anchor.y, 0.5 * (rz + tz) - anchor.z);
+    if (dist > 1e-4) sMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dx / dist, dy / dist, dz / dist));
+    sMesh.castShadow = true; sMesh.receiveShadow = true;
+    sMesh.userData.origMaterial = pedMat;
+    sMesh.userData.initialPosition = sMesh.position.clone();
+    sMesh.userData.isModularPack = true;
+    bGrp.add(sMesh); state.chassisParts.push(sMesh);
+
+    const dGeo = new THREE.CylinderGeometry(2.5, 2.5, 7.6, 16); dGeo.rotateX(Math.PI / 2);
+    const dMesh = new THREE.Mesh(dGeo, pedMat);
+    dMesh.name = `adapter_mekar_drum_dark_${segSfx}`;
+    dMesh.position.set(tx - anchor.x, ty - anchor.y, tz - anchor.z);
+    dMesh.castShadow = true; dMesh.receiveShadow = true;
+    dMesh.userData.origMaterial = pedMat;
+    dMesh.userData.initialPosition = dMesh.position.clone();
+    dMesh.userData.isModularPack = true;
+    bGrp.add(dMesh); state.chassisParts.push(dMesh);
+
+    const gGeo = new THREE.CylinderGeometry(1.45, 1.45, 8.8, 14); gGeo.rotateX(Math.PI / 2);
+    const gMesh = new THREE.Mesh(gGeo, goldAxleMat);
+    gMesh.name = `adapter_mekar_pin_gold_${segSfx}`;
+    gMesh.position.set(tx - anchor.x, ty - anchor.y, tz - anchor.z);
+    gMesh.castShadow = true; gMesh.receiveShadow = true;
+    gMesh.userData.origMaterial = goldAxleMat;
+    gMesh.userData.initialPosition = gMesh.position.clone();
+    gMesh.userData.isModularPack = true;
+    bGrp.add(gMesh); state.chassisParts.push(gMesh);
+  }
+  bGrp.userData.hingeSegments = newSegments;
+  return { rerouted: true, segments: newSegments.length, beforePen: Number(baseEval.maxPen.toFixed(2)), afterPen: Number(bestEval.maxPen.toFixed(2)) };
+}
+
+function _runUniversalCollisionSolver(slotGroup, mountedModels, part) {
+  const mountedMeshes = new Set();
+  (mountedModels || []).forEach(m => {
+    m.traverse(n => { if (n.isMesh) mountedMeshes.add(n); });
+  });
+  const obstacles = _collectSlotObstacles(slotGroup, mountedMeshes);
+  const report = {
+    unitId: state.activeUnitId,
+    slotGroup,
+    partId: part?.part_id || null,
+    obstacleCount: obstacles.length,
+    adjustments: [],
+    strutRoutes: []
+  };
+
+  for (const grp of (mountedModels || [])) {
+    if (grp.userData?.bilateralRole === 'payload') {
+      const sgn = grp.userData.bilateralSgn || 1;
+      const sfx = grp.userData.bilateralSfx || 'r';
+      const solveRes = _solveTargetGroupCollisions(grp, slotGroup, obstacles, sgn, 1.2);
+      report.adjustments.push({
+        side: sfx,
+        adjusted: solveRes.adjusted,
+        beforeMaxPen: Number(solveRes.before.maxPen.toFixed(2)),
+        afterMaxPen: Number(solveRes.after.maxPen.toFixed(2)),
+        hitsBefore: solveRes.before.hitPairs,
+        worldDelta: solveRes.worldDelta,
+        dRollDeg: solveRes.dRollDeg
+      });
+      if (grp.userData.pairedBridge) {
+        const routeRes = _rerouteCollidingBridge(grp.userData.pairedBridge, grp, obstacles, solveRes.worldDelta, sgn);
+        report.strutRoutes.push({ side: sfx, ...routeRes });
+      }
+    } else if (!grp.userData?.hingeSegments && slotGroup !== 'aux_weapon' && slotGroup !== 'aux_shield') {
+      const solveRes = _solveTargetGroupCollisions(grp, slotGroup, obstacles, 1, 1.0);
+      report.adjustments.push({
+        side: 'center',
+        adjusted: solveRes.adjusted,
+        beforeMaxPen: Number(solveRes.before.maxPen.toFixed(2)),
+        afterMaxPen: Number(solveRes.after.maxPen.toFixed(2)),
+        hitsBefore: solveRes.before.hitPairs,
+        worldDelta: solveRes.worldDelta,
+        dRollDeg: solveRes.dRollDeg
+      });
+    }
+  }
+  return report;
+}
+
 
     // =========================================================================
     // 13. EVENT LISTENERS
@@ -28359,6 +28922,7 @@ window.__mechaDebug = {
       }])
     ) : null
   }),
+  getLastCollisionReport: () => state.lastCollisionReport || null,
   getHangarLocomotionState: () => {
     const tc = window.__tamaniHangarCtrl;
     return tc ? {
