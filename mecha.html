@@ -1642,6 +1642,10 @@ font-family: var(--font-display);
 font-size: 11px;
 letter-spacing: 2.5px;
 color: var(--accent-cyan);
+text-align: center;
+padding: 0 20px;
+max-width: 100%;
+line-height: 1.5;
 }
 
 /* Info Guide Modal & Tactile CLICK Toast */
@@ -10940,11 +10944,12 @@ function _attachLoadedPartToActiveState(part, packModel, slotGroup, silent = fal
         const probeSolidShoulderWall = (sgn, targetY, fallbackOutX) => {
           const xs = [];
           const ys = [];
+          const primYs = [];
           const allXs = [];
           const vTmp = new THREE.Vector3();
           const partsList = state.chassisParts || [];
           const scanPass = (primaryOnly) => {
-            xs.length = 0; ys.length = 0;
+            xs.length = 0; ys.length = 0; primYs.length = 0;
             for (const mesh of partsList) {
               if (!mesh || !mesh.isMesh || !mesh.visible || !mesh.geometry?.attributes?.position) continue;
               const nl = (mesh.name || '').toLowerCase();
@@ -10959,6 +10964,7 @@ function _attachLoadedPartToActiveState(part, packModel, slotGroup, silent = fal
                 const ax = vTmp.x * sgn;
                 if (ax < 24.0 * shS) continue;
                 allXs.push(ax);
+                if (isPrimaryMesh) primYs.push(vTmp.y);
                 if (primaryOnly && !isPrimaryMesh) continue;
                 if (Math.abs(vTmp.z) > 9.5 * shS) continue;
                 if (Math.abs(vTmp.y - targetY) > 7.5 * shS) continue;
@@ -10973,8 +10979,9 @@ function _attachLoadedPartToActiveState(part, packModel, slotGroup, silent = fal
           ys.sort((a, b) => a - b);
           const wallX = xs.length >= 8 ? xs[Math.min(xs.length - 1, Math.floor(xs.length * 0.80))] : fallbackOutX;
           const midY = ys.length >= 8 ? ys[Math.floor(ys.length * 0.52)] : targetY;
+          const minY = primYs.length ? Math.min(...primYs) : (midY - 9.0 * shS);
           const outerTipX = allXs.length ? Math.max(wallX, Math.max(...allXs)) : fallbackOutX;
-          return { wallX, outerTipX, midY };
+          return { wallX, outerTipX, midY, minY };
         };
         const computeTransformedHubX = (grp, fx, fy, sgn) => {
           const sx = Math.abs(grp.scale.x || 1), sy = Math.abs(grp.scale.y || 1);
@@ -11023,11 +11030,13 @@ function _attachLoadedPartToActiveState(part, packModel, slotGroup, silent = fal
             tpX, tpY, tpZ, null, 0,
             0, minInX
           );
-          // Anchor steel hinge beam deep inside solid shoulder core (below winglet flare) out into transformed shield hub!
+          // Lowered under-pauldron 2-segment L-bridge: exits low below overhanging shoulder armor lip, clears outerTipX, then rises to shield hub!
           const rootAnchorX = sgn * Math.max(28.0 * shS, Math.min(solidWallX - 4.0 * shS, outerTipX - 16.5 * shS));
-          const rootAnchorY = probed.midY - 1.5 * shS;
+          const rootAnchorY = Math.max(probed.minY + 3.2 * shS, probed.midY - 6.8 * shS);
+          const elbowX = sgn * (outerTipX + 2.2 * shS);
           const hubAnchorX = computeTransformedHubX(grp, fx, fy, sgn);
-          addWorldAngledHinge(bGrp, anc, rootAnchorX, rootAnchorY, tpZ, hubAnchorX, fy, fz, sfx);
+          addWorldAngledHinge(bGrp, anc, rootAnchorX, rootAnchorY, tpZ, elbowX, rootAnchorY, fz, `${sfx}_arm`);
+          addWorldAngledHinge(bGrp, anc, elbowX, rootAnchorY, fz, hubAnchorX, fy, fz, sfx);
         }
       }
       socket.bilateralRightContainer.add(bridgeR);
