@@ -11,7 +11,7 @@
   <meta name="description"
     content="Interactive Agentic Autonomous Mecha Kits 3D Engineering Hangar by Mateus Yonathan. Full-body 8-zone modular armor customization (Head, Chest, Shoulders, Backpack, Weapons, Shield, Waist Binders, Leg Boosters), physical snap-fit adapters with CLICK lock mechanics, and live 60fps kinematic combat stances." />
   <meta name="keywords"
-    content="Mateus Yonathan, Agentic Autonomous Mecha Kits, 3D Mecha Engineering Hangar, 3D WebGL Three.js, Full-Body Modular Mecha Customization, Autonomous Agentic CAD, UHIS 26-Station Hardpoints, Systems Engineering Lab" />
+    content="Mateus Yonathan, Agentic Autonomous Mecha Kits, 3D Mecha Engineering Hangar, 3D WebGL Engine, Full-Body Modular Mecha Customization, Autonomous Agentic CAD, UHIS 26-Station Hardpoints, Systems Engineering Lab" />
   <meta name="author" content="Mateus Yonathan" />
   <meta name="application-name" content="Mateus Yonathan" />
   <link rel="canonical" href="https://myonathanlinkedin.github.io/mecha.html" />
@@ -4307,29 +4307,36 @@ grid-template-columns: 1fr;
 
       <p style="font-size:11.4px;color:#e2e8f0;line-height:1.6;">
         Mecha kits are the visual testbed; underneath is a <strong>zero-install browser 3D assembly, kinematics, and
-          real-time simulation engine</strong> built directly on Three.js and custom GLSL shaders (no Unity, no Unreal,
+          real-time simulation engine</strong> built directly on a custom WebGL runtime and GLSL shaders (no Unity, no Unreal,
         no backend server). It hot-swaps procedurally compiled GLB parts across <strong>8 anatomical hardpoint
-          zones</strong> with physical socket alignment, orthogonal exploded views, and a live 4-way autonomous Battle
-        Royale arena.
+          zones</strong> and <strong>44 tactical mecha frames</strong> with physical socket alignment, collision-aware
+        strut auto-routing, orthogonal exploded views, and a live autonomous Battle Arena (<strong>1v1</strong>,
+        <strong>2v2</strong>, and scalable <strong>Battle Royale</strong>).
       </p>
 
       <div class="guide-card" style="border-color:rgba(0,229,255,0.45);background:rgba(0,229,255,0.07);margin-bottom:10px;">
         <h4>📐 ENGINEERING ARCHITECTURE &amp; VERIFICATION BENCHMARKS</h4>
         <ul style="margin:4px 0 0 16px;padding:0;font-size:10.5px;color:#dbe4f0;line-height:1.54;">
           <li style="margin-bottom:4px;">
-            <strong>Modular Build &amp; Parity Pipeline:</strong> Compiled from <strong>30 modular source partials</strong>
+            <strong>Modular Build &amp; Parity Pipeline:</strong> Compiled from <strong>45 modular source partials</strong>
             (every combat/animation module kept strictly under 1,000 lines) with automated SHA-256 build parity checks
             into a single static web bundle.
           </li>
           <li style="margin-bottom:4px;">
             <strong>Real-Time 3D Math &amp; Physics:</strong> O(1) cached 3D vertex muzzle-bore and thruster-nozzle
-            extraction, unlocked 3D raycast laser intersection (width and damage scaled to real physical barrel bore),
-            34-node Verlet rope physics, analytical critically-damped springs, and zero-GC VFX object pooling.
+            extraction, unlocked 3D raycast laser &amp; mega-beam intersection (width and damage scaled to real physical
+            barrel bore), 34-node Verlet rope physics, analytical critically-damped springs, and zero-GC VFX object pooling.
+          </li>
+          <li style="margin-bottom:4px;">
+            <strong>Collision-Aware Assembly &amp; Strut Auto-Routing:</strong> Local OBB &amp; surface probing across
+            all 44 frames (Vanguard, Zaku, Gouf, Sazabi), conformal chest/shoulder adaptation, auto-routed 2-segment
+            under-pauldron steel bridges, foot-stance turntable centering, and zero-floating flush socket locks.
           </li>
           <li style="margin-bottom:4px;">
             <strong>Autonomous Utility AI &amp; Empirical Balancing:</strong> Dave Mark Utility AI with Softmax Boltzmann
-            sampling, ranged-only kiting evasion, and a 736-motion procedural AnimationMixer. Tuned via automated 32-round
-            live-engine benchmarks from an initial 0%/100% skew down to balanced ~25% 4-way fairness (~105s avg match).
+            sampling, ranged-only kiting evasion, interactive <code>WASD + Shift</code> Hangar locomotion, and a
+            736-motion procedural AnimationMixer. Tuned via automated 32-round live-engine benchmarks from an initial
+            0%/100% skew down to balanced ~25% 4-way fairness (~105s avg match).
           </li>
           <li>
             <strong>Automated Headless Chrome QA:</strong> Verified via scripted Chrome DevTools Protocol (CDP) checks
@@ -4349,22 +4356,25 @@ grid-template-columns: 1fr;
 
       <div class="guide-grid">
         <div class="guide-card">
-          <h4>🦾 8-ZONE MODULAR ASSEMBLY</h4>
+          <h4>🦾 8-ZONE MODULAR ASSEMBLY &amp; VAULT</h4>
           <p>Hot-swap agent-compiled GLB parts across <strong>Head</strong>, <strong>Chest</strong>,
             <strong>Shoulders</strong>, <strong>Backpack</strong>, <strong>Right Weapon</strong>,
             <strong>Left Shield</strong>, <strong>Waist</strong>, and <strong>Legs</strong> with snap-fit sockets,
-            orthogonal exploded views, and 1-click <strong>RANDOM BUILD</strong>.</p>
+            orthogonal exploded views, 1-click <strong>RANDOM BUILD</strong>, and <strong>Loadout Vault</strong>
+            local presets + JSON backup.</p>
         </div>
         <div class="guide-card">
-          <h4>⚔️ 4-WAY AUTONOMOUS BATTLE ROYALE</h4>
-          <p>Launch <strong>All Mecha Units</strong> into a live 4-way arena where every unit fights strictly with its
-            mounted 3D parts. Includes <strong>Rematch Unique</strong> (randomized loadouts), Slow-Mo 0.25x, Auto-Cam,
-            and procedural WebAudio BGM &amp; SFX.</p>
+          <h4>⚔️ AUTONOMOUS BATTLE ARENA</h4>
+          <p>Launch <strong>All Mecha Units</strong> into live <strong>1v1</strong>, <strong>2v2</strong>, or
+            multi-unit <strong>Battle Royale</strong> matches where every unit fights strictly with its mounted 3D
+            parts. Includes <strong>Rematch Unique</strong> (randomized loadouts), Slow-Mo 0.25x, Auto-Cam, and
+            procedural WebAudio BGM &amp; SFX.</p>
         </div>
         <div class="guide-card">
-          <h4>🎬 CINEMA CONTROLS &amp; HOTKEYS</h4>
-          <p>Press <strong>H</strong> to toggle full HUD visibility, <strong>C</strong> in Battle Royale to hide only
-            the bottom control bar (keeping unit HP cards visible), <strong>P</strong> for zero-HUD HD wallpaper shots,
+          <h4>🎬 CINEMA, LOCOMOTION &amp; HOTKEYS</h4>
+          <p>Move freely in Hangar using <strong>WASD + Shift</strong> (Patrol March / Sprint Run), press
+            <strong>H</strong> to toggle full HUD visibility, <strong>C</strong> in Battle Royale to hide only the
+            bottom control bar (keeping unit HP cards visible), <strong>P</strong> for zero-HUD HD wallpaper shots,
             and <strong>R</strong> for browser MP4 recording.</p>
         </div>
         <div class="guide-card">
@@ -4939,7 +4949,7 @@ grid-template-columns: 1fr;
   <!-- Camera Shutter Flash Overlay for Full-Screen Wallpaper Capture -->
   <div id="shutter-flash" aria-hidden="true"></div>
 
-  <!-- Three.js Lightweight 60FPS Mobile-First WebGL Engine -->
+  <!-- WebGL Lightweight 60FPS Mobile-First Engine -->
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -12607,7 +12617,7 @@ const _SOLVER_CONTACT_SKIP_RE = {
   shoulder_pods: null
 };
 const _FLUSH_CLAMP_MESH_RE = /adapter_cranial_|adapter_waist_|adapter_calf_|adapter_dorsal_spine|funnel_rack_core|vanguard_upper_chest_harness|vanguard_collar_latch/;
-const _BODY_WELDED_SLOTS = new Set(['head_sensor', 'chest_armor', 'waist_ordnance', 'leg_thrusters', 'aux_weapon', 'aux_shield']);
+const _BODY_WELDED_SLOTS = new Set(['head_sensor', 'chest_armor', 'dorsal_pack', 'waist_ordnance', 'leg_thrusters', 'aux_weapon', 'aux_shield']);
 
 function _isPhysicalCollisionMesh(mesh) {
   if (!mesh || !mesh.isMesh || !mesh.visible || !mesh.parent || !mesh.geometry) return false;
@@ -13097,10 +13107,8 @@ function _runUniversalCollisionSolver(slotGroup, mountedModels, part) {
   (mountedModels || []).forEach(m => {
     m.traverse(n => { if (n.isMesh) mountedMeshes.add(n); });
   });
-  // Flush-welded / clamp-seated sockets (head_sensor, chest_armor, waist_ordnance, leg_thrusters, hand weapon/shield)
-  // MUST remain flush-seated on their host anatomy and only dodge OTHER equipped modular packs (zero floating bug!).
-  const foreignOnly = _BODY_WELDED_SLOTS.has(slotGroup);
-  const obstacles = _collectSlotObstacles(slotGroup, mountedMeshes, foreignOnly);
+  const isWelded = _BODY_WELDED_SLOTS.has(slotGroup);
+  const obstacles = _collectSlotObstacles(slotGroup, mountedMeshes, isWelded);
   const report = {
     unitId: state.activeUnitId,
     slotGroup,
@@ -13109,6 +13117,30 @@ function _runUniversalCollisionSolver(slotGroup, mountedModels, part) {
     adjustments: [],
     strutRoutes: []
   };
+  // Flush-welded / peg-plugged slots (head_sensor, chest_armor, dorsal_pack, waist_ordnance, leg_thrusters, hand weapon/shield)
+  // MUST remain 100% locked onto their host pegs/clamps (zero floating melayang!) and NEVER translate off-plug.
+  if (isWelded) {
+    for (const grp of (mountedModels || [])) {
+      const ev = _evalTargetGroupPenetration(grp, obstacles, 1.0, slotGroup);
+      report.adjustments.push({
+        side: grp.userData?.bilateralSfx || 'center',
+        adjusted: false,
+        beforeMaxPen: Number(ev.maxPen.toFixed(2)),
+        afterMaxPen: Number(ev.maxPen.toFixed(2)),
+        hitsBefore: ev.hitPairs,
+        worldDelta: [0, 0, 0],
+        dRollDeg: 0
+      });
+    }
+    // If dorsal_pack / chest_armor just mounted while shoulder_pods is already equipped, re-solve shoulder_pods & its gagang!
+    if ((slotGroup === 'dorsal_pack' || slotGroup === 'chest_armor') && state.slotOccupancy?.shoulder_pods) {
+      const shpEntry = state.equippedPacks.get(state.slotOccupancy.shoulder_pods);
+      if (shpEntry?.models?.length) {
+        _runUniversalCollisionSolver('shoulder_pods', shpEntry.models, shpEntry.part);
+      }
+    }
+    return report;
+  }
 
   for (const grp of (mountedModels || [])) {
     if (grp.userData?.bilateralRole === 'payload') {
