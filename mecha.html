@@ -3066,6 +3066,58 @@ letter-spacing: 0.5px;
 white-space: nowrap;
 }
 
+.lineup-carousel-jump {
+display: inline-flex;
+align-items: center;
+gap: 5px;
+}
+
+.lineup-page-input {
+width: 40px;
+height: 22px;
+padding: 2px 4px;
+border-radius: 6px;
+border: 1px solid rgba(0, 229, 255, 0.48);
+background: rgba(15, 23, 42, 0.92);
+color: #e0f2fe;
+font-family: var(--font-mono);
+font-size: 11px;
+font-weight: 800;
+text-align: center;
+outline: none;
+touch-action: manipulation;
+transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.lineup-page-input:focus {
+border-color: #38bdf8;
+box-shadow: 0 0 8px rgba(56, 189, 248, 0.45);
+}
+.lineup-page-input::-webkit-inner-spin-button,
+.lineup-page-input::-webkit-outer-spin-button {
+margin: 0;
+}
+
+.lineup-carousel-go {
+font-family: var(--font-display);
+font-size: 9px;
+font-weight: 800;
+letter-spacing: 0.5px;
+padding: 4px 7px;
+border-radius: 6px;
+border: 1px solid rgba(56, 189, 248, 0.55);
+background: rgba(56, 189, 248, 0.18);
+color: #e0f2fe;
+cursor: pointer;
+touch-action: manipulation;
+transition: all 0.15s ease;
+white-space: nowrap;
+}
+.lineup-carousel-go:hover {
+background: rgba(56, 189, 248, 0.34);
+color: #ffffff;
+box-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
+}
+
 .bmatch-select {
 flex: 1 1 0;
 min-width: 0;
@@ -4122,13 +4174,30 @@ padding-right: 2px;
 .lineup-carousel-bar {
 top: 106px;
 bottom: auto;
-padding: 4px 9px;
-gap: 6px;
+max-width: calc(100vw - 12px);
+padding: 4px 8px;
+gap: 5px;
 z-index: 65;
 }
 .lineup-carousel-btn {
 font-size: 8.5px;
-padding: 4px 8px;
+padding: 4px 7px;
+}
+.lineup-carousel-jump {
+gap: 4px;
+}
+.lineup-carousel-label {
+font-size: 8.8px;
+}
+.lineup-page-input {
+width: 34px;
+height: 22px;
+font-size: 10px;
+padding: 2px 2px;
+}
+.lineup-carousel-go {
+font-size: 8.2px;
+padding: 3px 6px;
 }
 .battle-top-strip {
 top: 6px;
@@ -4848,7 +4917,12 @@ grid-template-columns: 1fr;
   <!-- Paginated Carousel Bar (Auto-visible when roster exceeds 8 units / 2 rows x 4 columns) -->
   <div id="lineup-carousel-bar" class="lineup-carousel-bar" role="navigation" aria-label="Lineup Bay Pagination">
     <button type="button" id="btn-lineup-prev" class="lineup-carousel-btn">◀ PREV</button>
-    <span id="lbl-lineup-page" class="lineup-carousel-label">BAY 1 / 1 • 1–4 OF 4</span>
+    <span class="lineup-carousel-jump">
+      <span class="lineup-carousel-label">BAY</span>
+      <input id="inp-lineup-page" class="lineup-page-input" type="number" min="1" max="1" step="1" value="1" inputmode="numeric" pattern="[0-9]*" aria-label="Jump to bay page number" title="Input bay number & press Enter or GO to jump" />
+      <button type="button" id="btn-lineup-go" class="lineup-carousel-go" title="Jump to bay page">GO</button>
+      <span id="lbl-lineup-page" class="lineup-carousel-label">/ 1 • UNITS 1–4 OF 4</span>
+    </span>
     <button type="button" id="btn-lineup-next" class="lineup-carousel-btn">NEXT ▶</button>
   </div>
 
@@ -4966,10 +5040,10 @@ grid-template-columns: 1fr;
     const _isLocalMechaHost = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
     const MECHA_ASSETS_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/main';
     // Immutable commit-pinned baseline CDN bypasses Fastly raw.githubusercontent.com 300s /main/ edge cache!
-    const MECHA_BASELINE_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/fd31b4830b5add315dd6b5042f6d6cef9c146b3c';
+    const MECHA_BASELINE_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/d21e9648e1e1bbe85962468c87237fad5bca02cc';
 
     // Enemy GLBs pinned to immutable commit (bypasses 300s /main/ edge cache)
-    const MECHA_ENEMY_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/592b2942b1cec7c6f53c6ec0ec333e8eefcf7ea1';
+    const MECHA_ENEMY_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/d21e9648e1e1bbe85962468c87237fad5bca02cc';
 
     const HERO_RX78_SPEC = {
       id: 'vanguard_rx',
@@ -9364,6 +9438,7 @@ function setIsolatedZone(zoneKey) {
     function syncLineupCarouselUi(totalCount = null) {
       const bar = document.getElementById('lineup-carousel-bar');
       const lbl = document.getElementById('lbl-lineup-page');
+      const pageInp = document.getElementById('inp-lineup-page');
       const btnPrev = document.getElementById('btn-lineup-prev');
       const btnNext = document.getElementById('btn-lineup-next');
       const allIds = getAllLineupUnitIds();
@@ -9375,7 +9450,14 @@ function setIsolatedZone(zoneKey) {
       if (bar) bar.classList.toggle('visible', showBar);
       const startIdx = curPage * LINEUP_PAGE_SIZE + 1;
       const endIdx = Math.min(total, (curPage + 1) * LINEUP_PAGE_SIZE);
-      if (lbl) lbl.textContent = `BAY ${curPage + 1} / ${totalPages} • UNITS ${startIdx}–${endIdx} OF ${total}`;
+      if (pageInp) {
+        pageInp.max = String(totalPages);
+        if (document.activeElement !== pageInp) pageInp.value = String(curPage + 1);
+      }
+      const isCompact = typeof window !== 'undefined' && window.innerWidth <= 540;
+      if (lbl) lbl.textContent = isCompact
+        ? `/ ${totalPages} • ${startIdx}–${endIdx}/${total}`
+        : `/ ${totalPages} • UNITS ${startIdx}–${endIdx} OF ${total}`;
       if (btnPrev) btnPrev.disabled = curPage <= 0;
       if (btnNext) btnNext.disabled = curPage >= totalPages - 1;
     }
@@ -9981,6 +10063,36 @@ function setIsolatedZone(zoneKey) {
 
     document.getElementById('btn-lineup-prev')?.addEventListener('click', () => goToLineupPage((state.lineupPage || 0) - 1));
     document.getElementById('btn-lineup-next')?.addEventListener('click', () => goToLineupPage((state.lineupPage || 0) + 1));
+    const lineupPageInput = document.getElementById('inp-lineup-page');
+    const lineupPageGoBtn = document.getElementById('btn-lineup-go');
+    if (lineupPageInput) {
+      const commitPageInput = () => {
+        const allIds = getAllLineupUnitIds();
+        const totalPages = Math.max(1, Math.ceil(allIds.length / LINEUP_PAGE_SIZE));
+        const raw = parseInt(String(lineupPageInput.value || '').trim(), 10);
+        if (!Number.isFinite(raw)) {
+          lineupPageInput.value = String((state.lineupPage || 0) + 1);
+          return;
+        }
+        const target = Math.max(1, Math.min(raw, totalPages));
+        lineupPageInput.value = String(target);
+        goToLineupPage(target - 1);
+      };
+      lineupPageInput.addEventListener('focus', () => lineupPageInput.select());
+      lineupPageInput.addEventListener('change', commitPageInput);
+      lineupPageInput.addEventListener('keydown', (e) => {
+        e.stopPropagation();
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          commitPageInput();
+          lineupPageInput.blur();
+        } else if (e.key === 'Escape') {
+          lineupPageInput.value = String((state.lineupPage || 0) + 1);
+          lineupPageInput.blur();
+        }
+      });
+      lineupPageGoBtn?.addEventListener('click', commitPageInput);
+    }
 
     function exitLineup(resetCamera = true) {
       if (state.battleMode && typeof exitBattleRoyale === 'function') {
@@ -23004,14 +23116,15 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
 
     function _pickNextMeleeSlashStyle(c) {
       if (!c) return 'Sword_Light_Combo';
-      // 100% LIVE MIXAMO ROUTING for ALL melee attacks (swords, axes, spears, whips, aerial & martial kicks)!
-      if (window.__mixamoCatalog?.playByStyle) {
-        const pk = Math.random() < 0.66 ? 'melee_sword' : 'martial_kicks';
-        const res = window.__mixamoCatalog.playByStyle(c, pk, null, 0.11, { oneShot: false, forceReset: true });
+      // Nov 30 combat feel: 45% live draw from cloned Mixamo catalog on right-hand ground strikes;
+      // 55% ground + 100% aerial + 100% left-hand axe use custom SamuraiThirdPerson/Kubold/Quaternius clips!
+      if (!c.mods?.hasLeftHandMelee && c.y <= 36 && window.__mixamoCatalog?.playOnCombatant && Math.random() < 0.45) {
+        const pk = Math.random() < 0.62 ? 'melee_sword' : 'martial_kicks';
+        const res = window.__mixamoCatalog.playOnCombatant(c, pk, null, 0.12);
         if (res) {
           c._lastSwordClip = res.key; c.activeSwordClip = res.key;
           c.meleeDuration = Math.max(1.12, Math.min(1.58, res.dur || 1.38));
-          c._pendingMeleeTag = res.name.slice(0, 18).toUpperCase();
+          c._pendingMeleeTag = res.name.slice(0, 16).toUpperCase();
           c._slashPickedThisRush = true;
           return res.key;
         }
@@ -24549,11 +24662,9 @@ window.__mixamoCatalog = {
           const swordClip = c.activeSwordClip || (c.y > 32 ? 'Sword_Aerial_Combo' : defaultMeleeClip);
           c.animCtrl.switchTo(swordClip, 0.09, c.meleePhase < 0.04);
         } else if (c.aiState === 'MELEE_RUSH') {
-          if (!battleEngine.noFlyMode && c.y > 36) {
-            if (!_ensureMixState('aerial_soar', 'locomotion', 'aerial_soar', 0.20)) c.animCtrl.switchTo('Aerial_Soar', 0.22);
-          } else if (!_ensureMixState('melee_sprint', 'locomotion', 'sprint_fwd', 0.16)) {
-            driveTamaniBattleLocomotion(c, localFwd, localSide, horizSpd, dt);
-          }
+          c._mixCurStateTag = 'melee_approach';
+          if (battleEngine.noFlyMode) driveTamaniBattleLocomotion(c, localFwd, localSide, horizSpd, dt);
+          else c.animCtrl.switchTo(c.y > 36 ? 'Aerial_Soar' : 'Boost_Skate', 0.22);
         } else if (c.aiState === 'SHIELD_GUARD') {
           if (!_ensureMixState('shield_guard', 'shield_react_taunt_ko', 'shield_block', 0.18)) {
             c.animCtrl.switchTo(useShoulderGuard ? 'Shield_Guard_Shoulder' : 'Shield_Guard', 0.22);
@@ -25091,11 +25202,11 @@ window.__mixamoCatalog = {
 
         if (c.meleeStage !== 'STRIKE') {
           if (hasBallisticPrimary && c.fireCooldown <= 0) _firePrimaryWeapon(c, target);
-          // PHASE 1 — APPROACH: Rocket-boosted rush halved (-50%: 4.25 -> 2.12)
+          // PHASE 1 — APPROACH: Fierce supersonic boost intercept so sword duels connect aggressively (Nov 30 style)!
           c.meleePhase = 0;
           if (trail) trail.activeTimer = 0;
           c.meleeApproachTimer = (c.meleeApproachTimer || 2.6) - dt;
-          const rushSpd = baseSpd * (battleEngine.noFlyMode ? 1.68 : 2.12);
+          const rushSpd = baseSpd * (battleEngine.noFlyMode ? 1.68 : 4.25);
           moveX = dirX * rushSpd;
           moveZ = dirZ * rushSpd;
           targetY = battleEngine.noFlyMode ? 0 : Math.max(8, target.y + 4);
@@ -25139,18 +25250,18 @@ window.__mixamoCatalog = {
           const inStrikeSnap = (c.meleePhase >= 0.24 && c.meleePhase <= 0.38) || (c.meleePhase >= 0.54 && c.meleePhase <= 0.68);
           if (c.meleePhase < 0.76) {
             if (dist > 118) {
-              const rushSpd = baseSpd * (battleEngine.noFlyMode ? 1.60 : (isThrust ? 2.10 : 1.80));
+              const rushSpd = baseSpd * (battleEngine.noFlyMode ? 1.60 : (isThrust ? 3.15 : 2.65));
               moveX = dirX * rushSpd;
               moveZ = dirZ * rushSpd;
             } else if (inStrikeSnap && dist > (isThrust ? 74 : 86)) {
-              const burst = isThrust ? 1.75 : (isSpin360 ? 0.65 : 1.15);
+              const burst = isThrust ? 2.45 : (isSpin360 ? 0.65 : 1.45);
               moveX = dirX * baseSpd * burst;
               moveZ = dirZ * baseSpd * burst;
             } else {
               moveX = 0;
               moveZ = 0;
-              c.vx *= Math.max(0, 1 - dt * 6.5);
-              c.vz *= Math.max(0, 1 - dt * 6.5);
+              c.vx *= Math.max(0, 1 - dt * 11.0);
+              c.vz *= Math.max(0, 1 - dt * 11.0);
             }
             if (!battleEngine.noFlyMode && isHelmLeap && c.meleePhase >= 0.14 && c.meleePhase < 0.44) {
               if (!c._helmLeaped) { c._helmLeaped = true; c.vy = 435; _spawnShockRing(_bV1.set(c.x, Math.max(2, c.y + 2), c.z), 72, 0x38bdf8, _bUp); }
