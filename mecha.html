@@ -3743,6 +3743,51 @@ display: block;
 animation: victoryReveal 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+.battle-victory-banner.collapsed {
+top: 64px;
+transform: translateX(-50%);
+animation: none;
+width: min(500px, calc(100vw - 24px));
+padding: 10px 14px 10px;
+}
+
+.battle-victory-banner.collapsed .bv-winner-name {
+font-size: 18px;
+}
+
+.battle-victory-banner.collapsed .bv-winner-sub,
+.battle-victory-banner.collapsed .bv-rankings {
+display: none;
+}
+
+.bv-header-bar {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+margin-bottom: 8px;
+}
+
+.bv-toggle-btn {
+appearance: none;
+border: 1px solid rgba(251, 191, 36, 0.45);
+background: rgba(15, 23, 42, 0.85);
+color: #fde68a;
+font-family: var(--font-mono);
+font-size: 9px;
+font-weight: 800;
+letter-spacing: 0.9px;
+padding: 3px 9px;
+border-radius: 3px;
+cursor: pointer;
+flex-shrink: 0;
+}
+
+.bv-toggle-btn:hover {
+background: rgba(245, 158, 11, 0.22);
+border-color: #fbbf24;
+}
+
 @keyframes victoryReveal {
 from { opacity: 0; transform: translate(-50%, -46%) scale(0.92); }
 to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
@@ -3761,7 +3806,6 @@ background: rgba(245, 158, 11, 0.14);
 border: 1px solid rgba(251, 191, 36, 0.38);
 padding: 3px 12px;
 border-radius: 3px;
-margin-bottom: 10px;
 }
 
 .bv-winner-name {
@@ -4053,6 +4097,7 @@ body.battle-mode-active.battle-hud-hidden #battle-cinema-bar,
 body.battle-mode-active.battle-hud-hidden #battle-audio-popover,
 body.battle-mode-active.battle-hud-hidden #battle-overdrive-badge,
 body.battle-mode-active.battle-hud-hidden #battle-callouts-layer,
+body.battle-mode-active.battle-hud-hidden #battle-victory-banner,
 body.battle-mode-active.battle-hud-hidden #lineup-labels-layer {
   opacity: 0 !important;
   pointer-events: none !important;
@@ -4933,7 +4978,10 @@ grid-template-columns: 1fr;
     <div id="battle-callouts-layer" class="battle-callouts-layer" aria-hidden="true"></div>
 
     <div id="battle-victory-banner" class="battle-victory-banner glass-hud" role="dialog" aria-label="Battle Royale Champion">
-      <div class="bv-crown">🏆 COMBAT DEBRIEF // LAST FRAME OPERATIONAL</div>
+      <div class="bv-header-bar">
+        <div class="bv-crown">🏆 COMBAT DEBRIEF // LAST FRAME OPERATIONAL</div>
+        <button id="btn-bv-collapse" class="bv-toggle-btn" type="button" aria-expanded="true" title="Collapse or Expand Combat Debrief">▴ COLLAPSE</button>
+      </div>
       <div id="bv-winner-name" class="bv-winner-name">VX-01 VANGUARD</div>
       <div id="bv-winner-sub" class="bv-winner-sub">4-Way Free-For-All Survivor</div>
       <div id="bv-rankings" class="bv-rankings"></div>
@@ -5040,10 +5088,10 @@ grid-template-columns: 1fr;
     const _isLocalMechaHost = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
     const MECHA_ASSETS_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/main';
     // Immutable commit-pinned baseline CDN bypasses Fastly raw.githubusercontent.com 300s /main/ edge cache!
-    const MECHA_BASELINE_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/0333778e55fa54474a3abc5c3f6d817735a8925b';
+    const MECHA_BASELINE_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/7cdbcd6738d766526eefa62149d4a3e986a347f5';
 
     // Enemy GLBs pinned to immutable commit (bypasses 300s /main/ edge cache)
-    const MECHA_ENEMY_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/0333778e55fa54474a3abc5c3f6d817735a8925b';
+    const MECHA_ENEMY_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/7cdbcd6738d766526eefa62149d4a3e986a347f5';
 
     const HERO_RX78_SPEC = {
       id: 'vanguard_rx',
@@ -7759,7 +7807,7 @@ function buildProceduralKinematicRig(model, spec, opts = null) {
       targetGroup = isRight ? clavicleR : (isLeft ? clavicleL : torso);
     } else if (n.includes('shoulder') || n.includes('pauldron') || n.includes('spike') || n.includes('horn') || n.includes('bicep') || n.includes('humerus') || n.includes('upper_arm') || n.includes('binder') || (!isForearmShieldPart && n.includes('shield') && gc.y >= 125.0)) {
       targetGroup = isRight ? armR : (isLeft ? armL : torso);
-    } else if (n.includes('ankle_universal') || n.includes('ankle_gimbal') || n.includes('ankle_joint') || n.includes('foot') || n.includes('boot') || n.includes('toe') || n.includes('heel') || n.includes('sole') || n.includes('instep')) {
+    } else if (n.includes('ankle_universal') || n.includes('ankle_gimbal') || n.includes('ankle_joint') || n.includes('ankle_guard') || n.includes('ankle_disc') || n.includes('foot') || n.includes('boot') || n.includes('toe') || n.includes('heel') || n.includes('sole') || n.includes('instep')) {
       targetGroup = isRight ? footR : (isLeft ? footL : pelvis);
     } else if (n.includes('shin') || n.includes('calf') || n.includes('tibia') || n.includes('knee') || n.includes('ankle') || n.includes('hover_jet') || n.includes('leg_hose') || n.includes('leg_thruster')) {
       targetGroup = isRight ? shinR : (isLeft ? shinL : pelvis);
@@ -20704,6 +20752,12 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         `;
         }).join('');
       }
+      banner.classList.remove('collapsed');
+      const collapseBtn = document.getElementById('btn-bv-collapse');
+      if (collapseBtn) {
+        collapseBtn.textContent = '▴ COLLAPSE';
+        collapseBtn.setAttribute('aria-expanded', 'true');
+      }
       banner.classList.add('visible');
       battleAudio?.playVictoryFanfare();
       const champTitle = champ.displayName || champ.base.name;
@@ -28122,6 +28176,13 @@ window.__mixamoCatalog = {
     document.getElementById('btn-bv-rematch-same')?.addEventListener('click', () => rematchBattleRoyale(false));
     document.getElementById('btn-bv-rematch-unique')?.addEventListener('click', () => rematchBattleRoyale(true));
     document.getElementById('btn-bv-back-lineup')?.addEventListener('click', () => exitBattleRoyale(true));
+    document.getElementById('btn-bv-collapse')?.addEventListener('click', (e) => {
+      const banner = document.getElementById('battle-victory-banner');
+      if (!banner) return;
+      const collapsed = banner.classList.toggle('collapsed');
+      e.currentTarget.textContent = collapsed ? '▾ EXPAND' : '▴ COLLAPSE';
+      e.currentTarget.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    });
 
     // Gentle manual camera yield when user drags/zooms in Battle Mode
     canvas.addEventListener('pointerdown', () => {
