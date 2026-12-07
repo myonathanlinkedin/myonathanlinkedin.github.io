@@ -2836,6 +2836,40 @@ color: #ffffff;
 box-shadow: 0 0 10px rgba(0, 229, 255, 0.3);
 }
 
+.battle-stage-tabs {
+display: grid;
+grid-template-columns: repeat(2, 1fr);
+gap: 4px;
+margin-bottom: 5px;
+}
+
+.bstage-tab {
+font-family: var(--font-display);
+font-size: 8.2px;
+font-weight: 800;
+letter-spacing: 0.4px;
+padding: 5px 6px;
+border-radius: 7px;
+border: 1px solid rgba(255, 255, 255, 0.16);
+background: rgba(15, 23, 42, 0.72);
+color: #cbd5e1;
+cursor: pointer;
+transition: all 0.16s ease;
+white-space: nowrap;
+}
+
+.bstage-tab:hover {
+border-color: rgba(56, 189, 248, 0.55);
+color: #ffffff;
+}
+
+.bstage-tab.active {
+border-color: #38bdf8;
+background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(34, 211, 238, 0.16));
+color: #e0f2fe;
+box-shadow: 0 0 10px rgba(56, 189, 248, 0.28);
+}
+
 .battle-match-config {
 display: flex;
 align-items: center;
@@ -4291,6 +4325,7 @@ text-overflow: ellipsis;
 
 .battle-ctrl-btn#btn-battle-mode-cycle,
 .battle-ctrl-btn#btn-battle-special,
+.battle-ctrl-btn#btn-battle-stage,
 .battle-ctrl-btn#btn-battle-track,
 .battle-ctrl-btn#btn-battle-hide-hud,
 .battle-ctrl-btn#btn-battle-fullscreen,
@@ -4674,6 +4709,10 @@ grid-template-columns: 1fr;
           <button type="button" id="btn-2v2-shuffle" class="bmatch-shuffle-btn" title="Shuffle 2v2 teams from all registered units">🎲</button>
         </div>
       </div>
+      <div id="battle-stage-tabs" class="battle-stage-tabs" role="tablist" aria-label="Battle Arena Stage">
+        <button type="button" class="bstage-tab active" data-stage="futuristic_city" title="Neo-Ripton Sector-09: 1.2 km Cyberpunk Metropolis (20P Scale + Viaducts + Rooftops)">🏙️ NEO-RIPTON 20P</button>
+        <button type="button" class="bstage-tab" data-stage="orbital_disc" title="Orbital Containment Disc: Open Flat Arena">🛰️ ORBITAL DISC</button>
+      </div>
       <button id="btn-start-battle" class="battle-launch-btn"
         title="Start Combat Arena using mounted parts (Hotkey: B)">
         <span id="lbl-battle-launch-title" class="battle-launch-title">⚔️ START BATTLE ROYALE (4-WAY FFA)</span>
@@ -5013,6 +5052,7 @@ grid-template-columns: 1fr;
       <button id="btn-battle-hide-bar" class="battle-hide-bar-tab" title="Hide Bottom Control Bar Only (Keep Top Unit HUD Visible, Hotkey: C)">▾ HIDE BAR</button>
       <button id="btn-battle-special" class="battle-ctrl-btn special" title="Overcharge all living units to unleash Special Ultimates">⚡ SPECIAL BARRAGE</button>
       <button id="btn-battle-nofly" class="battle-ctrl-btn" title="No-Fly Mode: Force all units to fight strictly on the ground during Battle Royale">🚫 NO FLY</button>
+      <button id="btn-battle-stage" class="battle-ctrl-btn active" title="Switch Battle Stage: Neo-Ripton Urban Metropolis vs Orbital Disc">🏙️ NEO-RIPTON</button>
       <button id="btn-battle-slowmo" class="battle-ctrl-btn" title="Toggle 0.25x Bullet-Time Slow Motion (60fps Free Camera)">⏱️ SLOW-MO 0.25×</button>
       <button id="btn-battle-autocam" class="battle-ctrl-btn active" title="Toggle Dynamic Cinematic Action Camera Director">🎥 AUTO-CAM</button>
       <button id="btn-battle-bgm" class="battle-ctrl-btn active" title="Toggle Mecha Battle Background Music">🔊 BGM</button>
@@ -5088,10 +5128,10 @@ grid-template-columns: 1fr;
     const _isLocalMechaHost = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
     const MECHA_ASSETS_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/main';
     // Immutable commit-pinned baseline CDN bypasses Fastly raw.githubusercontent.com 300s /main/ edge cache!
-    const MECHA_BASELINE_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/e9fef833aa130ae3ff1fdf154136fd6ce8de14e2';
+    const MECHA_BASELINE_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/dcd43dc5e58b9dc3a192af3b7268e6885b3a6b18';
 
     // Enemy GLBs pinned to immutable commit (bypasses 300s /main/ edge cache)
-    const MECHA_ENEMY_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/e9fef833aa130ae3ff1fdf154136fd6ce8de14e2';
+    const MECHA_ENEMY_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/dcd43dc5e58b9dc3a192af3b7268e6885b3a6b18';
 
     const HERO_RX78_SPEC = {
       id: 'vanguard_rx',
@@ -16645,34 +16685,53 @@ const BATTLE_SPAWN_SLOTS = [
 
 function _generateBattleSpawnSlots(count) {
   const n = Math.max(2, Math.floor(Number(count) || 4));
-  if (n === 4) return BATTLE_SPAWN_SLOTS.map(s => ({ ...s }));
+  const isCity = typeof getBattleStagePreset === 'function' ? (getBattleStagePreset() === 'futuristic_city') : true;
+  const resolveSlot = (x, z, yaw) => {
+    if (typeof resolveClearSpawnXZ === 'function') {
+      const safe = resolveClearSpawnXZ(x, z, 64);
+      return { x: safe.x, z: safe.z, yaw: Math.atan2(-safe.x, -safe.z) };
+    }
+    return { x, z, yaw };
+  };
+
+  if (n === 4) {
+    const base4 = isCity
+      ? [
+        { x: -1650, z: -1250, yaw: Math.PI * 0.25 },
+        { x: 1650, z: -1250, yaw: -Math.PI * 0.25 },
+        { x: -1650, z: 1250, yaw: Math.PI * 0.75 },
+        { x: 1650, z: 1250, yaw: -Math.PI * 0.75 }
+      ]
+      : BATTLE_SPAWN_SLOTS;
+    return base4.map(s => resolveSlot(s.x, s.z, s.yaw));
+  }
   const slots = [];
   if (n <= 8) {
-    const rad = Math.min(1360, 920 + n * 48);
+    const rad = isCity ? Math.min(5400, 2100 + n * 420) : Math.min(1360, 920 + n * 48);
     for (let i = 0; i < n; i++) {
       const ang = (Math.PI * 2 * i) / n + Math.PI * 0.25;
       const x = Math.cos(ang) * rad;
       const z = Math.sin(ang) * rad;
-      slots.push({ x, z, yaw: Math.atan2(-x, -z) });
+      slots.push(resolveSlot(x, z, Math.atan2(-x, -z)));
     }
     return slots;
   }
-  // Concentric multi-ring orbital deployment for large N (9..unlimited) with clean separation!
+  // Concentric multi-ring orbital deployment for up to 20 units (3x 2.1km Neo-Ripton Mk.II ~3,100-3,800u spacing!)
   const outerCount = Math.ceil(n * 0.62);
   const innerCount = n - outerCount;
-  const outerR = Math.min(1760, 1340 + Math.sqrt(n) * 65);
-  const innerR = Math.max(760, outerR * 0.56);
+  const outerR = isCity ? Math.min(9000, 4800 + Math.sqrt(n) * 960) : Math.min(1760, 1340 + Math.sqrt(n) * 65);
+  const innerR = isCity ? Math.max(4200, outerR * 0.53) : Math.max(760, outerR * 0.56);
   for (let i = 0; i < outerCount; i++) {
     const ang = (Math.PI * 2 * i) / outerCount;
     const x = Math.cos(ang) * outerR;
     const z = Math.sin(ang) * outerR;
-    slots.push({ x, z, yaw: Math.atan2(-x, -z) });
+    slots.push(resolveSlot(x, z, Math.atan2(-x, -z)));
   }
   for (let i = 0; i < innerCount; i++) {
     const ang = (Math.PI * 2 * i) / Math.max(1, innerCount) + Math.PI / Math.max(1, innerCount);
     const x = Math.cos(ang) * innerR;
     const z = Math.sin(ang) * innerR;
-    slots.push({ x, z, yaw: Math.atan2(-x, -z) });
+    slots.push(resolveSlot(x, z, Math.atan2(-x, -z)));
   }
   return slots;
 }
@@ -16690,8 +16749,11 @@ const battleEngine = {
   teamPairing: 'vg_zk',      // legacy fallback
   activeBattleUnits: [],     // exact participating unitCtx instances in current match (2 for 1v1, 4 for 2v2, N for FFA)
   extraBattleUnits: [],      // off-page units & battle clones temporarily mounted and cleaned up on exit
+  stagePreset: 'futuristic_city', // 'futuristic_city' (Neo-Ripton 20P) | 'orbital_disc' (Classic)
   root: null,
   arenaGroup: null,
+  cityStageGroup: null,
+  cityStageMeta: null,
   vfxGroup: null,
   combatants: [],
   eliminationOrder: [], // ordered from 4th (first KO) up to 1st (winner)
@@ -17467,6 +17529,948 @@ const ribbonMat = new THREE.ShaderMaterial({
   depthWrite: false,
   side: THREE.DoubleSide
 });
+// =========================================================================
+// 09B2. FUTURISTIC URBAN PLANET STAGE ("NEO-RIPTON MK.II // SECTOR-09 APEX")
+//       3x Expanded 20-Player PUBG Scale (2.1 km x 2.1 km, R_play = 10,500u)
+//       5 Sculpted Multi-Tier Building Archetypes + Dark Curtain-Wall Glass
+//       + Twin Maglev Viaducts + SpatialHashGrid2D (650u) + 3-Phase Bluezone
+// =========================================================================
+
+class SpatialHashGrid2D {
+  constructor(cellSize = 650) {
+    this.cellSize = Math.max(150, cellSize);
+    this.cells = new Map();
+    this._seenStamp = 0;
+  }
+
+  clear() {
+    this.cells.clear();
+  }
+
+  _cellCoord(v) {
+    return Math.floor(v / this.cellSize);
+  }
+
+  _key(cx, cz) {
+    return `${cx},${cz}`;
+  }
+
+  insert(col) {
+    const x0 = this._cellCoord(col.minX);
+    const x1 = this._cellCoord(col.maxX);
+    const z0 = this._cellCoord(col.minZ);
+    const z1 = this._cellCoord(col.maxZ);
+    for (let cx = x0; cx <= x1; cx++) {
+      for (let cz = z0; cz <= z1; cz++) {
+        const k = this._key(cx, cz);
+        let bucket = this.cells.get(k);
+        if (!bucket) {
+          bucket = [];
+          this.cells.set(k, bucket);
+        }
+        bucket.push(col);
+      }
+    }
+  }
+
+  queryAABB(minX, maxX, minZ, maxZ, out = []) {
+    out.length = 0;
+    const stamp = ++this._seenStamp;
+    const x0 = this._cellCoord(minX);
+    const x1 = this._cellCoord(maxX);
+    const z0 = this._cellCoord(minZ);
+    const z1 = this._cellCoord(maxZ);
+    for (let cx = x0; cx <= x1; cx++) {
+      for (let cz = z0; cz <= z1; cz++) {
+        const bucket = this.cells.get(this._key(cx, cz));
+        if (!bucket) continue;
+        for (let i = 0; i < bucket.length; i++) {
+          const c = bucket[i];
+          if (c._stamp !== stamp) {
+            c._stamp = stamp;
+            out.push(c);
+          }
+        }
+      }
+    }
+    return out;
+  }
+}
+
+// Clean Architectural Obsidian Curtain-Wall Glass + Mullions + Selective Neon Floor Bands (ZERO confetti noise!)
+function _createCityWindowTextures() {
+  const cv = document.createElement('canvas');
+  cv.width = 512; cv.height = 512;
+  const g = cv.getContext('2d');
+  g.fillStyle = '#070e1a';
+  g.fillRect(0, 0, 512, 512);
+
+  // Subtle dark brushed titanium curtain-wall bays
+  for (let x = 0; x < 512; x += 64) {
+    g.fillStyle = (x % 128 === 0) ? '#0a1526' : '#081120';
+    g.fillRect(x + 4, 0, 56, 512);
+  }
+
+  const em = document.createElement('canvas');
+  em.width = 512; em.height = 512;
+  const eg = em.getContext('2d');
+  eg.fillStyle = '#000000';
+  eg.fillRect(0, 0, 512, 512);
+
+  // Crisp architectural horizontal floor slabs (16 crisp stories per tile)
+  for (let row = 0; row < 16; row++) {
+    const y = row * 32;
+    // Heavy dark structural spandrel beam between floors
+    g.fillStyle = '#050912';
+    g.fillRect(0, y, 512, 10);
+
+    // Every 4th floor: sleek continuous architectural sky-lobby cyan/amber light ribbon
+    if (row % 4 === 1) {
+      const bandCol = (row === 5) ? '#f59e0b' : '#38bdf8';
+      eg.fillStyle = bandCol;
+      eg.fillRect(8, y + 13, 496, 5);
+      g.fillStyle = bandCol;
+      g.globalAlpha = 0.35;
+      g.fillRect(8, y + 13, 496, 7);
+      g.globalAlpha = 1.0;
+    } else if (row % 2 === 0) {
+      // Clean clustered office window strips (structured spans, never random static dots!)
+      for (let bay = 0; bay < 8; bay++) {
+        if ((row * 3 + bay * 5) % 4 === 0) continue;
+        const wx = bay * 64 + 8;
+        const wCol = ((row + bay) % 7 === 0) ? '#fbbf24' : '#7dd3fc';
+        eg.fillStyle = wCol;
+        eg.globalAlpha = 0.62;
+        eg.fillRect(wx, y + 13, 48, 8);
+        eg.globalAlpha = 1.0;
+      }
+    }
+  }
+
+  // Crisp vertical steel curtain-wall mullions
+  g.fillStyle = '#040811';
+  eg.fillStyle = '#000000';
+  for (let x = 0; x < 512; x += 64) {
+    g.fillRect(x, 0, 6, 512);
+    eg.fillRect(x, 0, 6, 512);
+  }
+
+  const mapTex = new THREE.CanvasTexture(cv);
+  mapTex.colorSpace = THREE.SRGBColorSpace;
+  mapTex.wrapS = mapTex.wrapT = THREE.RepeatWrapping;
+  mapTex.repeat.set(1.5, 2.5);
+
+  const emTex = new THREE.CanvasTexture(em);
+  emTex.colorSpace = THREE.SRGBColorSpace;
+  emTex.wrapS = emTex.wrapT = THREE.RepeatWrapping;
+  emTex.repeat.set(1.5, 2.5);
+
+  return { mapTex, emTex };
+}
+
+// Deep Wet Cyberpunk Asphalt + Subtle Tech Panel Grid (eliminates washed-out grey floor!)
+function _createFuturisticRoadTexture() {
+  const cv = document.createElement('canvas');
+  cv.width = 512; cv.height = 512;
+  const g = cv.getContext('2d');
+  g.fillStyle = '#070c16';
+  g.fillRect(0, 0, 512, 512);
+
+  g.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+  g.lineWidth = 2;
+  for (let i = 0; i <= 512; i += 64) {
+    g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 512); g.stroke();
+    g.beginPath(); g.moveTo(0, i); g.lineTo(512, i); g.stroke();
+  }
+  g.strokeStyle = 'rgba(148, 163, 184, 0.05)';
+  g.lineWidth = 1;
+  for (let i = 32; i < 512; i += 64) {
+    g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 512); g.stroke();
+    g.beginPath(); g.moveTo(0, i); g.lineTo(512, i); g.stroke();
+  }
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(64, 64);
+  return tex;
+}
+
+function _buildFuturisticCityStage() {
+  const grp = new THREE.Group();
+  grp.name = 'futuristicCityArenaGroup';
+
+  const PLAY_R = 10500;   // 3.06x area upgrade: 2.1 km x 2.1 km (~3.46 km2, PUBG Karakin scale!)
+  const DECK_R = 11800;
+  const hashGrid = new SpatialHashGrid2D(650);
+  const colliders = [];
+  const jumpPads = [];
+  let nextColUid = 1;
+
+  const registerBoxCollider = (cx, cyBase, cz, sx, sy, sz, opts = {}) => {
+    const c = {
+      uid: nextColUid++,
+      tag: opts.tag || 'building',
+      cx, cz,
+      minX: cx - sx * 0.5, maxX: cx + sx * 0.5,
+      minY: cyBase, maxY: cyBase + sy,
+      minZ: cz - sz * 0.5, maxZ: cz + sz * 0.5,
+      roofWalkable: opts.roofWalkable !== false,
+      blocksCamera: opts.blocksCamera !== false,
+      blocksProjectiles: opts.blocksProjectiles !== false,
+      isRamp: Boolean(opts.isRamp),
+      rampAxis: opts.rampAxis || 'x',
+      rampSign: opts.rampSign || 1,
+      y0: opts.y0 || cyBase,
+      y1: opts.y1 || (cyBase + sy),
+      _stamp: 0
+    };
+    colliders.push(c);
+    hashGrid.insert(c);
+    return c;
+  };
+
+  // 1. Deep Obsidian Wet Metropolis Deck (23,600u diameter!)
+  const roadTex = _createFuturisticRoadTexture();
+  const deckGeo = new THREE.CircleGeometry(DECK_R, 128);
+  deckGeo.rotateX(-Math.PI * 0.5);
+  const deckMat = new THREE.MeshStandardMaterial({
+    map: roadTex,
+    color: 0x3b4d68,
+    roughness: 0.34,
+    metalness: 0.72
+  });
+  const deckMesh = new THREE.Mesh(deckGeo, deckMat);
+  deckMesh.position.y = 0;
+  deckMesh.receiveShadow = true;
+  grp.add(deckMesh);
+
+  const skirtMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(DECK_R, DECK_R + 320, 90, 96, 1, true),
+    new THREE.MeshStandardMaterial({ color: 0x060b14, roughness: 0.65, metalness: 0.5 })
+  );
+  skirtMesh.position.y = -45;
+  grp.add(skirtMesh);
+
+  // 2. Arterial Boulevard Network (NS/EW + Dual Ring Avenues + Diagonals + Glowing Curbs!)
+  const roadSurfMat = new THREE.MeshStandardMaterial({
+    color: 0x0a1322,
+    roughness: 0.28,
+    metalness: 0.80,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2
+  });
+  const ewRoad = new THREE.Mesh(new THREE.PlaneGeometry(21000, 320).rotateX(-Math.PI * 0.5), roadSurfMat);
+  ewRoad.position.y = 0.8; ewRoad.receiveShadow = true; grp.add(ewRoad);
+  const nsRoad = new THREE.Mesh(new THREE.PlaneGeometry(320, 21000).rotateX(-Math.PI * 0.5), roadSurfMat);
+  nsRoad.position.y = 0.9; nsRoad.receiveShadow = true; grp.add(nsRoad);
+  [3600, 7400].forEach(rAve => {
+    const rMesh = new THREE.Mesh(new THREE.RingGeometry(rAve - 155, rAve + 155, 112).rotateX(-Math.PI * 0.5), roadSurfMat);
+    rMesh.position.y = 0.7; rMesh.receiveShadow = true; grp.add(rMesh);
+  });
+
+  const stripCyanMat = new THREE.MeshBasicMaterial({
+    color: 0x38bdf8, transparent: true, opacity: 0.72,
+    blending: THREE.AdditiveBlending, depthWrite: false,
+    polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4
+  });
+  const stripAmberMat = new THREE.MeshBasicMaterial({
+    color: 0xf59e0b, transparent: true, opacity: 0.62,
+    blending: THREE.AdditiveBlending, depthWrite: false,
+    polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4
+  });
+  [-150, 150].forEach(off => {
+    const s1 = new THREE.Mesh(new THREE.PlaneGeometry(20800, 9).rotateX(-Math.PI * 0.5), stripCyanMat);
+    s1.position.set(0, 1.5, off); grp.add(s1);
+    const s2 = new THREE.Mesh(new THREE.PlaneGeometry(9, 20800).rotateX(-Math.PI * 0.5), stripCyanMat);
+    s2.position.set(off, 1.6, 0); grp.add(s2);
+  });
+  [3450, 3750, 7250, 7550].forEach((rr, idx) => {
+    const rm = new THREE.Mesh(new THREE.RingGeometry(rr - 5, rr + 5, 112).rotateX(-Math.PI * 0.5), idx < 2 ? stripCyanMat : stripAmberMat);
+    rm.position.y = 1.6; grp.add(rm);
+  });
+
+  const clampBorderRing = new THREE.Mesh(
+    new THREE.RingGeometry(PLAY_R - 22, PLAY_R + 26, 128).rotateX(-Math.PI * 0.5),
+    new THREE.MeshBasicMaterial({
+      color: 0xf43f5e, transparent: true, opacity: 0.75,
+      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+    })
+  );
+  clampBorderRing.position.y = 2.2;
+  grp.add(clampBorderRing);
+
+  // 3. Central Aether Reactor Core Plaza (R=920u) & South Flooded Neon Canal Basin (Z=+6100)
+  const plazaDisc = new THREE.Mesh(
+    new THREE.CylinderGeometry(860, 920, 20, 48),
+    new THREE.MeshStandardMaterial({ color: 0x111c30, roughness: 0.36, metalness: 0.80 })
+  );
+  plazaDisc.position.set(0, 10, 0); plazaDisc.receiveShadow = true; grp.add(plazaDisc);
+  registerBoxCollider(0, 0, 0, 1660, 20, 1660, { tag: 'plaza', blocksCamera: false, blocksProjectiles: false });
+
+  const corePedestal = new THREE.Mesh(
+    new THREE.CylinderGeometry(200, 240, 30, 32),
+    new THREE.MeshStandardMaterial({ color: 0x0b1322, roughness: 0.30, metalness: 0.88 })
+  );
+  corePedestal.position.set(0, 35, 0); grp.add(corePedestal);
+  registerBoxCollider(0, 20, 0, 380, 30, 380, { tag: 'plaza_core', blocksCamera: false, blocksProjectiles: true });
+
+  const holoCoreRing = new THREE.Mesh(
+    new THREE.TorusGeometry(290, 9, 12, 64).rotateX(Math.PI * 0.5),
+    new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  holoCoreRing.position.set(0, 96, 0); grp.add(holoCoreRing);
+
+  const canalWater = new THREE.Mesh(
+    new THREE.PlaneGeometry(6600, 620).rotateX(-Math.PI * 0.5),
+    new THREE.MeshBasicMaterial({ color: 0x0284c7, transparent: true, opacity: 0.52, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  canalWater.position.set(0, 1.9, 6100); grp.add(canalWater);
+
+  // 4. Batched Multi-Archetype Sculpted Building Pools (ZERO plain lonely cubes!)
+  const glassShafts = [];   // Main sculpted glass curtain-wall shafts
+  const hexBlades = [];     // Archetype 2: Tapered chamfered 6-sided corporate blades
+  const domes = [];         // Archetype 4: Ribbed hemisphere reactor domes
+  const silos = [];         // Archetype 4: Cylindrical industrial reactor silos
+  const structBlocks = [];  // Podiums, viaducts, skybridges, stepped cantilevers, buttress fins
+  const trimStrips = [];    // 3D emissive neon crown rims, spire masts & viaduct rails
+  const streetProps = [];   // Containers, barriers, viaduct piers, street kiosks
+  const horizonTowers = []; // Outer non-colliding megacity ring (R=11,400..14,800u)
+
+  const addStruct = (x, yBase, z, w, h, d, colHex, opts = {}) => {
+    structBlocks.push({ x, yBase, z, w, h, d, colHex, ry: opts.ry || 0 });
+    if (opts.collide !== false) registerBoxCollider(x, yBase, z, w, h, d, opts);
+  };
+  const addProp = (x, yBase, z, w, h, d, colHex, opts = {}) => {
+    streetProps.push({ x, yBase, z, w, h, d, colHex, ry: opts.ry || 0 });
+    if (opts.collide !== false) registerBoxCollider(x, yBase, z, w, h, d, opts);
+  };
+  const addNeon = (x, yBase, z, w, h, d, colHex) => {
+    trimStrips.push({ x, yBase, z, w, h, d, colHex });
+  };
+
+  // Helper: 5 Distinct Sculpted Architectural Skyscraper Archetypes!
+  const placeArchetypeTower = (archetype, x, z, baseW, totalH, neonHex) => {
+    if (archetype === 0) {
+      // 1. CITADEL MEGATOWER: Stepped Podium + Slanted Buttress Fins + Recessed Glass Shaft + Crown + Glowing Spire!
+      const podH = Math.round(totalH * 0.26);
+      const shaftH = Math.round(totalH * 0.56);
+      const crownH = Math.round(totalH * 0.18);
+      addStruct(x, 0, z, baseW, podH, baseW, 0x132036, { tag: 'building' });
+      glassShafts.push({ x, yBase: podH, z, w: baseW * 0.76, h: shaftH, d: baseW * 0.76, colHex: 0x3b82f6 });
+      registerBoxCollider(x, podH, z, baseW * 0.76, shaftH, baseW * 0.76, { tag: 'building' });
+      // Twin side armored exoskeleton buttresses
+      addStruct(x - baseW * 0.42, 0, z, baseW * 0.16, podH + shaftH * 0.72, baseW * 0.42, 0x1e293b, { collide: false });
+      addStruct(x + baseW * 0.42, 0, z, baseW * 0.16, podH + shaftH * 0.72, baseW * 0.42, 0x1e293b, { collide: false });
+      // Crown + Glowing Neon Collar + Antenna Spire
+      addStruct(x, podH + shaftH, z, baseW * 0.52, crownH, baseW * 0.52, 0x0f172a, { tag: 'building' });
+      addNeon(x, podH + shaftH - 4, z, baseW * 0.78, 8, baseW * 0.78, neonHex);
+      addNeon(x, podH + shaftH + crownH, z, 14, Math.round(totalH * 0.24), 14, neonHex);
+    } else if (archetype === 1) {
+      // 2. CHAMFERED OCTAGONAL/HEX BLADE SKYSCRAPER (Tapered sci-fi monolith + neon ring + spire!)
+      hexBlades.push({ x, yBase: 0, z, r: baseW * 0.56, h: totalH, colHex: 0x17253d });
+      registerBoxCollider(x, 0, z, baseW * 0.88, totalH, baseW * 0.88, { tag: 'building' });
+      addNeon(x, totalH * 0.65, z, baseW * 0.82, 9, baseW * 0.82, neonHex);
+      addNeon(x, totalH - 6, z, baseW * 0.62, 10, baseW * 0.62, neonHex);
+      addNeon(x, totalH, z, 12, Math.round(totalH * 0.22), 12, neonHex);
+    } else if (archetype === 2) {
+      // 3. TWIN SKYBRIDGE & CANTILEVER ARCOLOGY (Paired towers + mid-air walkable skybridge + glowing overhang!)
+      const tw = baseW * 0.44;
+      const gap = baseW * 0.58;
+      const h1 = totalH;
+      const h2 = Math.round(totalH * 0.84);
+      glassShafts.push({ x: x - gap * 0.5, yBase: 0, z, w: tw, h: h1, d: baseW * 0.78, colHex: 0x38bdf8 });
+      glassShafts.push({ x: x + gap * 0.5, yBase: 0, z, w: tw, h: h2, d: baseW * 0.78, colHex: 0x60a5fa });
+      registerBoxCollider(x - gap * 0.5, 0, z, tw, h1, baseW * 0.78, { tag: 'building' });
+      registerBoxCollider(x + gap * 0.5, 0, z, tw, h2, baseW * 0.78, { tag: 'building' });
+      const brY = Math.min(185, Math.round(h2 * 0.52));
+      addStruct(x, brY, z, gap + tw * 0.4, 28, baseW * 0.42, 0x334155, { tag: 'viaduct' });
+      addNeon(x, brY + 26, z, gap + tw * 0.3, 6, baseW * 0.44, neonHex);
+      addStruct(x - gap * 0.2, Math.round(h1 * 0.72), z, baseW * 0.55, 42, baseW * 0.52, 0x1e293b, { collide: false });
+      addNeon(x - gap * 0.2, Math.round(h1 * 0.72) - 4, z, baseW * 0.58, 6, baseW * 0.54, 0xf472b6);
+    } else if (archetype === 3) {
+      // 4. INDUSTRIAL REACTOR SILO + RIBBED DOME + STEEL COLLARS
+      const cylH = Math.round(totalH * 0.68);
+      const rad = baseW * 0.48;
+      silos.push({ x, yBase: 0, z, r: rad, h: cylH, colHex: 0x1e293b });
+      domes.push({ x, yBase: cylH, z, r: rad * 0.94, colHex: 0x334155 });
+      registerBoxCollider(x, 0, z, rad * 1.85, cylH + rad * 0.55, rad * 1.85, { tag: 'building' });
+      addStruct(x, Math.round(cylH * 0.35), z, rad * 2.08, 18, rad * 2.08, 0x475569, { collide: false });
+      addStruct(x, Math.round(cylH * 0.70), z, rad * 2.08, 18, rad * 2.08, 0x475569, { collide: false });
+      addNeon(x, cylH - 4, z, rad * 2.04, 7, rad * 2.04, neonHex);
+    } else {
+      // 5. STEPPED WALKABLE TERRACE COMPLEX (3 shrinking jumpable tiers!)
+      const h1 = Math.round(totalH * 0.34);
+      const h2 = Math.round(totalH * 0.34);
+      const h3 = Math.round(totalH * 0.32);
+      addStruct(x, 0, z, baseW, h1, baseW, 0x162235, { tag: 'building' });
+      glassShafts.push({ x, yBase: h1, z, w: baseW * 0.76, h: h2, d: baseW * 0.76, colHex: 0x38bdf8 });
+      registerBoxCollider(x, h1, z, baseW * 0.76, h2, baseW * 0.76, { tag: 'building' });
+      addStruct(x, h1 + h2, z, baseW * 0.50, h3, baseW * 0.50, 0x0f172a, { tag: 'building' });
+      addNeon(x, h1 - 3, z, baseW * 1.02, 6, baseW * 1.02, neonHex);
+      addNeon(x, h1 + h2 - 3, z, baseW * 0.78, 6, baseW * 0.78, neonHex);
+    }
+  };
+
+  // A. Central Plaza 6 Armored Energy Shield Pylons (R=680u)
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 + 0.26;
+    const px = Math.cos(a) * 680, pz = Math.sin(a) * 680;
+    addProp(px, 20, pz, 118, 86, 56, 0x1e3a5f, { tag: 'barrier' });
+    addNeon(px, 106, pz, 110, 7, 52, 0x38bdf8);
+  }
+
+  // B. Twin Elevated Maglev Viaducts (North Z=-3600 & South Z=+3600, Deck Y=106..128u) + Central NS Spine!
+  [-3600, 3600].forEach(vz => {
+    addStruct(0, 106, vz, 15200, 22, 196, 0x263449, { tag: 'viaduct' });
+    addNeon(0, 128, vz - 94, 15200, 8, 8, 0xf59e0b);
+    addNeon(0, 128, vz + 94, 15200, 8, 8, 0x38bdf8);
+    for (let px = -6800; px <= 6800; px += 850) {
+      if (Math.abs(px) < 220) continue;
+      addProp(px, 0, vz, 54, 106, 62, 0x334155, { tag: 'pillar' });
+    }
+    // Walkable end ramps (West & East)
+    addStruct(-7820, 56, vz, 440, 16, 188, 0x475569, { tag: 'ramp', isRamp: true, rampAxis: 'x', rampSign: 1, y0: 0, y1: 128 });
+    addStruct(7820, 56, vz, 440, 16, 188, 0x475569, { tag: 'ramp', isRamp: true, rampAxis: 'x', rampSign: -1, y0: 0, y1: 128 });
+  });
+  // NS Viaduct Spur connecting Plaza to North & South Maglev lines
+  addStruct(0, 106, -2450, 180, 22, 2150, 0x263449, { tag: 'viaduct' });
+  addStruct(0, 106, 2450, 180, 22, 2150, 0x263449, { tag: 'viaduct' });
+  addStruct(0, 56, -1240, 174, 16, 360, 0x475569, { tag: 'ramp', isRamp: true, rampAxis: 'z', rampSign: -1, y0: 0, y1: 128 });
+  addStruct(0, 56, 1240, 174, 16, 360, 0x475569, { tag: 'ramp', isRamp: true, rampAxis: 'z', rampSign: 1, y0: 0, y1: 128 });
+  [-1750, -2600, 1750, 2600].forEach(pz => addProp(0, 0, pz, 54, 106, 54, 0x334155, { tag: 'pillar' }));
+
+  // C. DENSE URBAN METROPOLIS CITY BLOCKS (~130+ Sculpted Multi-Tier Towers forming real Cyberpunk Street Canyons!)
+  let rngState = 202607;
+  const rnd = () => { rngState = (rngState * 16807) % 2147483647; return (rngState - 1) / 2147483646; };
+  const neonPalette = [0x38bdf8, 0x22d3ee, 0xf59e0b, 0xf472b6, 0x818cf8];
+
+  for (let gx = -9000; gx <= 9000; gx += 1500) {
+    for (let gz = -9000; gz <= 9000; gz += 1500) {
+      const r = Math.hypot(gx, gz);
+      if (r < 1450 || r > 9700) continue;           // Keep Core Plaza & outer ring perimeter clear
+      if (Math.abs(gx) < 580 || Math.abs(gz) < 580) continue; // Keep primary NS/EW boulevards wide open
+      if (Math.abs(Math.abs(gz) - 3600) < 420) continue;      // Keep Twin Maglev Viaducts unobstructed!
+      if (gz > 5500 && gz < 6700 && Math.abs(gx) < 3500) continue; // Keep South Flooded Neon Canal open!
+
+      // Raised Dark Sidewalk City Block Podium (low curb Y=8u -> instant urban block readability!)
+      addStruct(gx, 0, gz, 1060, 8, 1060, 0x0d1729, { collide: false });
+
+      // West Cargo Dock flavor (-X, |Z| < 2600): Shipping Containers + Cranes instead of tall glass!
+      if (gx < -1800 && gx > -5600 && Math.abs(gz) < 2500) {
+        for (let ci = 0; ci < 3; ci++) {
+          const cx = gx + (ci - 1) * 280;
+          const cz = gz + (rnd() - 0.5) * 320;
+          const cCol = ci % 2 === 0 ? 0x9a3412 : (ci === 1 ? 0x0f766e : 0xb45309);
+          addProp(cx, 8, cz, 175, 58, 82, cCol, { tag: 'container' });
+          if (rnd() < 0.45) addProp(cx, 66, cz, 165, 52, 76, 0x0369a1, { tag: 'container' });
+        }
+        continue;
+      }
+
+      // 2 Sculpted Towers per City Block (varying across all 5 architectural archetypes!)
+      const offsets = rnd() < 0.5
+        ? [[-240, -220], [250, 230]]
+        : [[-240, 230], [250, -220]];
+      offsets.forEach(([ox, oz], subIdx) => {
+        if (rnd() < 0.14) {
+          // Street micro-cover barrier/kiosk pocket park!
+          addProp(gx + ox, 8, gz + oz, 150, 56, 70, 0x1e3a5f, { tag: 'barrier' });
+          addNeon(gx + ox, 64, gz + oz, 146, 6, 66, 0x38bdf8);
+          return;
+        }
+        const tx = gx + ox, tz = gz + oz;
+        const arch = Math.floor(rnd() * 5);
+        const bw = 270 + Math.round(rnd() * 110);
+        // Inner Financial/Mid-ring taller hero skyline; outer ring sweeping megatowers
+        const baseH = (r < 4800) ? (290 + Math.round(rnd() * 240)) : (360 + Math.round(rnd() * 340));
+        const nCol = neonPalette[Math.floor(rnd() * neonPalette.length)];
+        placeArchetypeTower(arch, tx, tz, bw, baseH, nCol);
+      });
+    }
+  }
+
+  // Canal Steel Bridges (Z = +6100)
+  [-1800, 1800].forEach(bx => {
+    addStruct(bx, 6, 6100, 260, 16, 720, 0x334155, { tag: 'viaduct' });
+    addNeon(bx - 125, 22, 6100, 8, 8, 700, 0x22d3ee);
+    addNeon(bx + 125, 22, 6100, 8, 8, 700, 0x22d3ee);
+  });
+
+  // Tactical Boulevard Micro-Cover Containers & Barriers along ring road
+  for (let i = 0; i < 36; i++) {
+    const a = (i / 36) * Math.PI * 2 + 0.09;
+    const rr = (i % 2 === 0) ? 2050 : 5400;
+    const px = Math.cos(a) * rr, pz = Math.sin(a) * rr;
+    if (Math.abs(px) < 280 || Math.abs(pz) < 280) continue;
+    addProp(px, 0, pz, 155, 58, 72, i % 2 === 0 ? 0x9a3412 : 0x334155, { tag: i % 2 === 0 ? 'container' : 'barrier' });
+  }
+
+  // D. Outer Non-Playable Colossal Megacity Horizon Ring (R = 11,800..15,200 u -> 0 collider cost!)
+  for (let i = 0; i < 96; i++) {
+    const a = (i / 96) * Math.PI * 2;
+    const r = 11900 + (i % 4) * 820;
+    horizonTowers.push({
+      x: Math.cos(a) * r,
+      yBase: 0,
+      z: Math.sin(a) * r,
+      w: 440 + (i % 3) * 140,
+      h: 950 + (i % 6) * 340,
+      d: 440 + ((i * 5) % 3) * 120,
+      ry: a
+    });
+  }
+
+  // 5. Compile All Batched THREE.InstancedMesh Pools (~8 Draw Calls Total for Whole 2.1 km Metropolis!)
+  const { mapTex, emTex } = _createCityWindowTextures();
+  const dummy = new THREE.Object3D();
+  const tmpCol = new THREE.Color();
+  const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+
+  const glassMat = new THREE.MeshStandardMaterial({
+    map: mapTex,
+    emissiveMap: emTex,
+    emissive: 0xffffff,
+    emissiveIntensity: 1.55,
+    roughness: 0.24,
+    metalness: 0.84
+  });
+
+  if (glassShafts.length > 0) {
+    const shaftInst = new THREE.InstancedMesh(boxGeo, glassMat, glassShafts.length);
+    shaftInst.receiveShadow = true;
+    glassShafts.forEach((t, i) => {
+      dummy.position.set(t.x, t.yBase + t.h * 0.5, t.z);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(t.w, t.h, t.d);
+      dummy.updateMatrix();
+      shaftInst.setMatrixAt(i, dummy.matrix);
+      shaftInst.setColorAt(i, tmpCol.setHex(0xcbd5e1));
+    });
+    shaftInst.instanceMatrix.needsUpdate = true;
+    if (shaftInst.instanceColor) shaftInst.instanceColor.needsUpdate = true;
+    grp.add(shaftInst);
+  }
+
+  if (hexBlades.length > 0) {
+    const hexGeo = new THREE.CylinderGeometry(0.68, 1.0, 1.0, 6);
+    const hexInst = new THREE.InstancedMesh(hexGeo, glassMat, hexBlades.length);
+    hexBlades.forEach((b, i) => {
+      dummy.position.set(b.x, b.yBase + b.h * 0.5, b.z);
+      dummy.rotation.set(0, Math.PI / 6, 0);
+      dummy.scale.set(b.r, b.h, b.r);
+      dummy.updateMatrix();
+      hexInst.setMatrixAt(i, dummy.matrix);
+      hexInst.setColorAt(i, tmpCol.setHex(0xdbeafe));
+    });
+    hexInst.instanceMatrix.needsUpdate = true;
+    if (hexInst.instanceColor) hexInst.instanceColor.needsUpdate = true;
+    grp.add(hexInst);
+  }
+
+  if (silos.length > 0) {
+    const cylGeo = new THREE.CylinderGeometry(1.0, 1.0, 1.0, 16);
+    const siloMat = new THREE.MeshStandardMaterial({ roughness: 0.42, metalness: 0.76, color: 0xffffff });
+    const siloInst = new THREE.InstancedMesh(cylGeo, siloMat, silos.length);
+    silos.forEach((s, i) => {
+      dummy.position.set(s.x, s.yBase + s.h * 0.5, s.z);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(s.r, s.h, s.r);
+      dummy.updateMatrix();
+      siloInst.setMatrixAt(i, dummy.matrix);
+      siloInst.setColorAt(i, tmpCol.setHex(s.colHex));
+    });
+    siloInst.instanceMatrix.needsUpdate = true;
+    if (siloInst.instanceColor) siloInst.instanceColor.needsUpdate = true;
+    grp.add(siloInst);
+  }
+
+  if (domes.length > 0) {
+    const domeGeo = new THREE.SphereGeometry(1.0, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.5);
+    const domeMat = new THREE.MeshStandardMaterial({ roughness: 0.36, metalness: 0.80, color: 0x334155 });
+    const domeInst = new THREE.InstancedMesh(domeGeo, domeMat, domes.length);
+    domes.forEach((d, i) => {
+      dummy.position.set(d.x, d.yBase, d.z);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(d.r, d.r * 0.65, d.r);
+      dummy.updateMatrix();
+      domeInst.setMatrixAt(i, dummy.matrix);
+    });
+    domeInst.instanceMatrix.needsUpdate = true;
+    grp.add(domeInst);
+  }
+
+  if (structBlocks.length > 0) {
+    const structMat = new THREE.MeshStandardMaterial({ roughness: 0.44, metalness: 0.72 });
+    const structInst = new THREE.InstancedMesh(boxGeo, structMat, structBlocks.length);
+    structInst.receiveShadow = true;
+    structBlocks.forEach((b, i) => {
+      dummy.position.set(b.x, b.yBase + b.h * 0.5, b.z);
+      dummy.rotation.set(0, b.ry || 0, 0);
+      dummy.scale.set(b.w, b.h, b.d);
+      dummy.updateMatrix();
+      structInst.setMatrixAt(i, dummy.matrix);
+      structInst.setColorAt(i, tmpCol.setHex(b.colHex));
+    });
+    structInst.instanceMatrix.needsUpdate = true;
+    if (structInst.instanceColor) structInst.instanceColor.needsUpdate = true;
+    grp.add(structInst);
+  }
+
+  if (streetProps.length > 0) {
+    const propMat = new THREE.MeshStandardMaterial({ roughness: 0.48, metalness: 0.60 });
+    const propInst = new THREE.InstancedMesh(boxGeo, propMat, streetProps.length);
+    propInst.receiveShadow = true;
+    streetProps.forEach((p, i) => {
+      dummy.position.set(p.x, p.yBase + p.h * 0.5, p.z);
+      dummy.rotation.set(0, p.ry || 0, 0);
+      dummy.scale.set(p.w, p.h, p.d);
+      dummy.updateMatrix();
+      propInst.setMatrixAt(i, dummy.matrix);
+      propInst.setColorAt(i, tmpCol.setHex(p.colHex));
+    });
+    propInst.instanceMatrix.needsUpdate = true;
+    if (propInst.instanceColor) propInst.instanceColor.needsUpdate = true;
+    grp.add(propInst);
+  }
+
+  if (trimStrips.length > 0) {
+    const neonMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const neonInst = new THREE.InstancedMesh(boxGeo, neonMat, trimStrips.length);
+    trimStrips.forEach((n, i) => {
+      dummy.position.set(n.x, n.yBase + n.h * 0.5, n.z);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(n.w, n.h, n.d);
+      dummy.updateMatrix();
+      neonInst.setMatrixAt(i, dummy.matrix);
+      neonInst.setColorAt(i, tmpCol.setHex(n.colHex));
+    });
+    neonInst.instanceMatrix.needsUpdate = true;
+    if (neonInst.instanceColor) neonInst.instanceColor.needsUpdate = true;
+    grp.add(neonInst);
+  }
+
+  if (horizonTowers.length > 0) {
+    const horInst = new THREE.InstancedMesh(boxGeo, glassMat, horizonTowers.length);
+    horizonTowers.forEach((h, i) => {
+      dummy.position.set(h.x, h.h * 0.5, h.z);
+      dummy.rotation.set(0, h.ry, 0);
+      dummy.scale.set(h.w, h.h, h.d);
+      dummy.updateMatrix();
+      horInst.setMatrixAt(i, dummy.matrix);
+      horInst.setColorAt(i, tmpCol.setHex(0x1e293b));
+    });
+    horInst.instanceMatrix.needsUpdate = true;
+    if (horInst.instanceColor) horInst.instanceColor.needsUpdate = true;
+    grp.add(horInst);
+  }
+
+  // 6. Skybox Giant Planetary Orbital Ring + Space Elevator Pillar Overhead
+  const orbitalRing = new THREE.Mesh(
+    new THREE.TorusGeometry(21000, 220, 12, 128),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.38, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  orbitalRing.position.set(0, -2400, -7800);
+  orbitalRing.rotation.set(0.38, 0.24, -0.18);
+  grp.add(orbitalRing);
+
+  // 7. 16x Gravity Jump-Pads across 2.1 km Arena
+  const jpCoords = [
+    [-1350, -1350], [1350, -1350], [-1350, 1350], [1350, 1350],
+    [-3600, 0], [3600, 0], [0, -5200], [0, 5200],
+    [-5200, -3400], [5200, -3400], [-5200, 3400], [5200, 3400],
+    [-7400, 0], [7400, 0], [0, -7400], [0, 7400]
+  ];
+  const jpGeo = new THREE.RingGeometry(56, 102, 32).rotateX(-Math.PI * 0.5);
+  const jpMat = new THREE.MeshBasicMaterial({
+    color: 0x22d3ee, transparent: true, opacity: 0.88,
+    blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+  });
+  jpCoords.forEach(([jx, jz]) => {
+    const padMesh = new THREE.Mesh(jpGeo, jpMat);
+    padMesh.position.set(jx, 2.8, jz);
+    grp.add(padMesh);
+    jumpPads.push({ x: jx, z: jz, r: 104, topY: 0, impulseVy: 485, mesh: padMesh });
+  });
+
+  // 8. 3-Phase PUBG Bluezone Containment Dome (Shrinks 10,000 -> 5,200 -> 2,400 -> 850)
+  const bluezoneWall = new THREE.Mesh(
+    new THREE.CylinderGeometry(1, 1, 2200, 84, 1, true),
+    new THREE.MeshBasicMaterial({
+      color: 0x0ea5e9, transparent: true, opacity: 0.13,
+      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+    })
+  );
+  bluezoneWall.position.y = 1100;
+  bluezoneWall.scale.set(10000, 1, 10000);
+  grp.add(bluezoneWall);
+
+  const bluezoneGroundRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.994, 1.005, 128).rotateX(-Math.PI * 0.5),
+    new THREE.MeshBasicMaterial({
+      color: 0x22d3ee, transparent: true, opacity: 0.82,
+      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+    })
+  );
+  bluezoneGroundRing.position.y = 2.6;
+  bluezoneGroundRing.scale.set(10000, 1, 10000);
+  grp.add(bluezoneGroundRing);
+
+  battleEngine.cityStageMeta = {
+    playRadius: PLAY_R,
+    colliders,
+    spatialHash: hashGrid,
+    jumpPads,
+    holoCoreRing,
+    bluezoneWall,
+    bluezoneGroundRing,
+    bluezoneRadius: 10000
+  };
+
+  grp.visible = false;
+  return grp;
+}
+
+// -------------------------------------------------------------------------
+// STAGE SWITCHER & SPATIAL HASH COLLISION / OCCLUSION RUNTIME HOOKS
+// -------------------------------------------------------------------------
+function getBattleStagePreset() {
+  return (typeof battleEngine !== 'undefined' && battleEngine.stagePreset === 'orbital_disc')
+    ? 'orbital_disc'
+    : 'futuristic_city';
+}
+
+function getActiveArenaPlayRadius() {
+  return getBattleStagePreset() === 'futuristic_city' ? 10500 : 1940;
+}
+
+function setBattleStagePreset(preset) {
+  const next = preset === 'orbital_disc' ? 'orbital_disc' : 'futuristic_city';
+  if (typeof battleEngine === 'undefined') return next;
+  battleEngine.stagePreset = next;
+
+  const isCity = next === 'futuristic_city';
+  if (battleEngine.arenaGroup) battleEngine.arenaGroup.visible = Boolean(state.battleMode && !isCity);
+  if (battleEngine.cityStageGroup) battleEngine.cityStageGroup.visible = Boolean(state.battleMode && isCity);
+
+  if (typeof camera !== 'undefined' && state.battleMode) {
+    camera.far = Math.max(camera.far, isCity ? 38000 : 18000);
+    camera.updateProjectionMatrix();
+    if (typeof controls !== 'undefined' && controls) controls.maxDistance = isCity ? 16000 : 7200;
+    if (scene?.fog) scene.fog.density = isCity ? 0.000075 : 0.000010;
+  }
+
+  document.querySelectorAll('.bstage-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.stage === next);
+  });
+  const stageBtn = document.getElementById('btn-battle-stage');
+  if (stageBtn) {
+    stageBtn.textContent = isCity ? '🏙️ NEO-RIPTON' : '🛰️ ORBITAL DISC';
+    stageBtn.classList.toggle('active', isCity);
+  }
+  return next;
+}
+
+const _colQueryTmp = [];
+
+function resolveClearSpawnXZ(x, z, clearanceR = 68) {
+  const meta = typeof battleEngine !== 'undefined' ? battleEngine.cityStageMeta : null;
+  if (!meta || getBattleStagePreset() !== 'futuristic_city') return { x, z };
+  let sx = x, sz = z;
+  for (let pass = 0; pass < 5; pass++) {
+    const hits = meta.spatialHash.queryAABB(sx - clearanceR, sx + clearanceR, sz - clearanceR, sz + clearanceR, _colQueryTmp);
+    let moved = false;
+    for (let i = 0; i < hits.length; i++) {
+      const col = hits[i];
+      if (col.maxY <= 24) continue;
+      if (sx + clearanceR > col.minX && sx - clearanceR < col.maxX && sz + clearanceR > col.minZ && sz - clearanceR < col.maxZ) {
+        const pushX = sx >= col.cx ? (col.maxX + clearanceR - sx) : (col.minX - clearanceR - sx);
+        const pushZ = sz >= col.cz ? (col.maxZ + clearanceR - sz) : (col.minZ - clearanceR - sz);
+        if (Math.abs(pushX) < Math.abs(pushZ)) sx += pushX;
+        else sz += pushZ;
+        moved = true;
+      }
+    }
+    if (!moved) break;
+  }
+  return { x: sx, z: sz };
+}
+
+function resolveArenaActorCollision(c, prevX, prevY, prevZ, radius = 32) {
+  const meta = typeof battleEngine !== 'undefined' ? battleEngine.cityStageMeta : null;
+  if (!meta || getBattleStagePreset() !== 'futuristic_city') {
+    c.supportGroundY = 0;
+    return 0;
+  }
+
+  for (let i = 0; i < meta.jumpPads.length; i++) {
+    const jp = meta.jumpPads[i];
+    const d = Math.hypot(c.x - jp.x, c.z - jp.z);
+    if (d <= jp.r && Math.abs(c.y - jp.topY) <= 28 && (c.vy || 0) < 220 && (!c._lastJumpPadAt || (battleEngine.roundTime - c._lastJumpPadAt) > 1.2)) {
+      c._lastJumpPadAt = battleEngine.roundTime;
+      c.vy = jp.impulseVy;
+      c.y += 4;
+      if (typeof _spawnShockRing === 'function') _spawnShockRing(_bV1.set(jp.x, jp.topY + 4, jp.z), 108, 0x22d3ee, _bUp);
+      if (typeof battleAudio !== 'undefined') battleAudio?.playThrusterBoost?.();
+    }
+  }
+
+  const pad = radius + 6;
+  const candidates = meta.spatialHash.queryAABB(c.x - pad, c.x + pad, c.z - pad, c.z + pad, _colQueryTmp);
+  let supportY = 0;
+
+  for (let i = 0; i < candidates.length; i++) {
+    const col = candidates[i];
+    const insideFoot = (c.x + radius * 0.45 > col.minX && c.x - radius * 0.45 < col.maxX &&
+      c.z + radius * 0.45 > col.minZ && c.z - radius * 0.45 < col.maxZ);
+    if (!insideFoot) continue;
+
+    if (col.isRamp) {
+      let t = col.rampAxis === 'x'
+        ? (c.x - col.minX) / Math.max(1, col.maxX - col.minX)
+        : (c.z - col.minZ) / Math.max(1, col.maxZ - col.minZ);
+      if (col.rampSign < 0) t = 1 - t;
+      t = Math.max(0, Math.min(1, t));
+      const rampSurfaceY = col.y0 + (col.y1 - col.y0) * t;
+      if (prevY >= rampSurfaceY - 32) supportY = Math.max(supportY, rampSurfaceY);
+      continue;
+    }
+
+    if (col.roofWalkable && prevY >= col.maxY - 22.0) {
+      supportY = Math.max(supportY, col.maxY);
+    }
+  }
+
+  for (let pass = 0; pass < 2; pass++) {
+    for (let i = 0; i < candidates.length; i++) {
+      const col = candidates[i];
+      if (col.isRamp) continue;
+      if (col.maxY <= Math.max(c.y, supportY) + 18.0) continue;
+      if (col.minY >= c.y + 165.0) continue;
+      const ox1 = (c.x + radius) - col.minX;
+      const ox2 = col.maxX - (c.x - radius);
+      const oz1 = (c.z + radius) - col.minZ;
+      const oz2 = col.maxZ - (c.z - radius);
+      if (ox1 > 0 && ox2 > 0 && oz1 > 0 && oz2 > 0) {
+        const px = ox1 < ox2 ? -ox1 : ox2;
+        const pz = oz1 < oz2 ? -oz1 : oz2;
+        if (Math.abs(px) < Math.abs(pz)) {
+          c.x += px;
+          if ((px < 0 && c.vx > 0) || (px > 0 && c.vx < 0)) c.vx = 0;
+        } else {
+          c.z += pz;
+          if ((pz < 0 && c.vz > 0) || (pz > 0 && c.vz < 0)) c.vz = 0;
+        }
+      }
+    }
+  }
+
+  c.supportGroundY = supportY;
+  return supportY;
+}
+
+function segmentHitsArenaCollider(x0, y0, z0, x1, y1, z1, outPt) {
+  const meta = typeof battleEngine !== 'undefined' ? battleEngine.cityStageMeta : null;
+  if (!meta || getBattleStagePreset() !== 'futuristic_city') return null;
+
+  const minX = Math.min(x0, x1) - 10, maxX = Math.max(x0, x1) + 10;
+  const minZ = Math.min(z0, z1) - 10, maxZ = Math.max(z0, z1) + 10;
+  const candidates = meta.spatialHash.queryAABB(minX, maxX, minZ, maxZ, _colQueryTmp);
+  const dx = x1 - x0, dy = y1 - y0, dz = z1 - z0;
+
+  let bestT = 1.0001;
+  let bestCol = null;
+
+  for (let i = 0; i < candidates.length; i++) {
+    const col = candidates[i];
+    if (!col.blocksProjectiles) continue;
+    let tmin = 0, tmax = 1;
+    const axes = [
+      [x0, dx, col.minX, col.maxX],
+      [y0, dy, col.minY, col.maxY],
+      [z0, dz, col.minZ, col.maxZ]
+    ];
+    let hit = true;
+    for (let a = 0; a < 3; a++) {
+      const [o, d, bmin, bmax] = axes[a];
+      if (Math.abs(d) < 1e-6) {
+        if (o < bmin || o > bmax) { hit = false; break; }
+      } else {
+        let t1 = (bmin - o) / d, t2 = (bmax - o) / d;
+        if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; }
+        tmin = Math.max(tmin, t1);
+        tmax = Math.min(tmax, t2);
+        if (tmin > tmax) { hit = false; break; }
+      }
+    }
+    if (hit && tmin >= 0 && tmin < bestT) {
+      bestT = tmin;
+      bestCol = col;
+    }
+  }
+
+  if (bestCol && outPt) {
+    outPt.set(x0 + dx * bestT, y0 + dy * bestT, z0 + dz * bestT);
+  }
+  return bestCol ? { collider: bestCol, t: bestT } : null;
+}
+
+function steerAIAroundArenaObstacles(c, moveVec, baseSpd) {
+  const meta = typeof battleEngine !== 'undefined' ? battleEngine.cityStageMeta : null;
+  if (!meta || getBattleStagePreset() !== 'futuristic_city') return;
+  const spd = Math.hypot(moveVec.x, moveVec.z);
+  if (spd < 5) return;
+  const nx = moveVec.x / spd, nz = moveVec.z / spd;
+  const probeDist = 155;
+  const px = c.x + nx * probeDist, pz = c.z + nz * probeDist;
+  const candidates = meta.spatialHash.queryAABB(px - 65, px + 65, pz - 65, pz + 65, _colQueryTmp);
+  for (let i = 0; i < candidates.length; i++) {
+    const col = candidates[i];
+    if (col.isRamp || col.maxY <= c.y + 22) continue;
+    if (px > col.minX - 44 && px < col.maxX + 44 && pz > col.minZ - 44 && pz < col.maxZ + 44) {
+      const sign = ((c.idx % 2) === 0 ? 1 : -1);
+      const tx = -nz * sign, tz = nx * sign;
+      moveVec.x = (nx * 0.25 + tx * 0.95) * Math.max(spd, baseSpd * 0.85);
+      moveVec.z = (nz * 0.25 + tz * 0.95) * Math.max(spd, baseSpd * 0.85);
+      if (!battleEngine.noFlyMode && col.maxY <= c.y + 135 && c.y <= (c.supportGroundY || 0) + 4 && c.boostEnergy > 24) {
+        c.vy = Math.max(c.vy || 0, 355);
+      }
+      break;
+    }
+  }
+}
+
+function updateCityStageVfxAndZone(dt, elapsed) {
+  const meta = typeof battleEngine !== 'undefined' ? battleEngine.cityStageMeta : null;
+  if (!meta || getBattleStagePreset() !== 'futuristic_city') return;
+
+  if (meta.holoCoreRing) {
+    meta.holoCoreRing.rotation.z = elapsed * 0.72;
+    meta.holoCoreRing.position.y = 96 + Math.sin(elapsed * 2.2) * 10;
+  }
+  for (let i = 0; i < meta.jumpPads.length; i++) {
+    const jp = meta.jumpPads[i];
+    if (jp.mesh) {
+      const s = 0.94 + Math.sin(elapsed * 4.5 + i * 0.7) * 0.08;
+      jp.mesh.scale.set(s, 1, s);
+    }
+  }
+
+  // 3-Phase PUBG Bluezone Shrinking Schedule across 2.1 km Arena:
+  // t < 24s: 10000u | 24..60s: -> 5200u | 60..96s: -> 2400u | 96..136s: -> 850u
+  const rt = battleEngine.roundTime || 0;
+  let targetR = 10000;
+  if (rt > 24) {
+    if (rt <= 60) targetR = 10000 - ((rt - 24) / 36) * (10000 - 5200);
+    else if (rt <= 96) targetR = 5200 - ((rt - 60) / 36) * (5200 - 2400);
+    else if (rt <= 136) targetR = 2400 - ((rt - 96) / 40) * (2400 - 850);
+    else targetR = 850;
+  }
+  meta.bluezoneRadius += (targetR - meta.bluezoneRadius) * Math.min(1.0, dt * 3.5);
+  if (meta.bluezoneWall) meta.bluezoneWall.scale.set(meta.bluezoneRadius, 1, meta.bluezoneRadius);
+  if (meta.bluezoneGroundRing) meta.bluezoneGroundRing.scale.set(meta.bluezoneRadius, 1, meta.bluezoneRadius);
+}
 // Volumetric Multi-Layer Domain-Warped FBM Supersonic Rocket Exhaust (Long Flame + Mach Diamonds + Radial Throat Glow)
 function _makeCurvedPlumeGeo(topR, botR, len, radSeg = 32, hSeg = 34) {
   const g = new THREE.CylinderGeometry(topR, botR, len, radSeg, hSeg, true);
@@ -18546,12 +19550,15 @@ function _ensureBattleEngineInitialized() {
   const root = new THREE.Group();
   root.name = 'battleRoyaleRoot';
   const arenaGroup = _buildBattleArenaStage();
+  const cityStageGroup = typeof _buildFuturisticCityStage === 'function' ? _buildFuturisticCityStage() : null;
   const vfx = _initBattleVFXPool();
-  root.add(arenaGroup, vfx.group);
+  if (cityStageGroup) root.add(arenaGroup, cityStageGroup, vfx.group);
+  else root.add(arenaGroup, vfx.group);
   root.visible = false;
   scene.add(root);
   battleEngine.root = root;
   battleEngine.arenaGroup = arenaGroup;
+  battleEngine.cityStageGroup = cityStageGroup;
   battleEngine.vfxGroup = vfx.group;
   battleEngine.vfx = vfx;
   battleEngine.initialized = true;
@@ -23229,7 +24236,8 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         if (rig.head) minWorldY = Math.min(minWorldY, _footClampV.set(0, -12, 0).applyMatrix4(rig.head.matrixWorld).y);
         if (rig.pelvis) minWorldY = Math.min(minWorldY, _footClampV.set(0, -16, 0).applyMatrix4(rig.pelvis.matrixWorld).y);
       }
-      if (Number.isFinite(minWorldY) && minWorldY < 0.8) { u.holder.position.y += (0.8 - minWorldY); u.holder.updateMatrixWorld(true); }
+      const floorClampY = (typeof c.supportGroundY === 'number' ? c.supportGroundY : 0) + 0.8;
+      if (Number.isFinite(minWorldY) && minWorldY < floorClampY) { u.holder.position.y += (floorClampY - minWorldY); u.holder.updateMatrixWorld(true); }
     }
 // =========================================================================
 // 14I-7. ISB Y-X-Y' BIOMECHANICAL ARM/SPINE ENGINE + MIXAMO 52-PAGE (736-MOTION) ROUTER
@@ -25373,7 +26381,13 @@ window.__mixamoCatalog = {
       }
 
       // TRUE 3D NEWTONIAN MECHA FLIGHT & COMBAT PHYSICS (Gravity + Mass Inertia + Thruster PD Lift + Centripetal Banking!)
-      const prevY = c.y;
+      if (typeof steerAIAroundArenaObstacles === 'function' && (c.aiState === 'GROUND_STRIDE' || c.aiState === 'BOOST_SKATE' || c.aiState === 'MELEE_RUSH')) {
+        const steerTmp = { x: moveX, z: moveZ };
+        steerAIAroundArenaObstacles(c, steerTmp, baseSpd);
+        moveX = steerTmp.x;
+        moveZ = steerTmp.z;
+      }
+      const prevX = c.x, prevY = c.y, prevZ = c.z;
       const prevVx = c.vx || 0, prevVz = c.vz || 0;
       // Sovereign-grade inertial mass & smooth acceleration curves unified across all 4 units!
       const mass = Math.max(0.88, 1.16 + (c.mods.hasChestArmor ? 0.16 : 0) + (c.id === 'enemy_sazabi' ? 0.08 : 0) - (c.mods.hasDorsalAero ? 0.12 : 0) - (c.mods.hasLegThrusters ? 0.08 : 0));
@@ -25410,30 +26424,37 @@ window.__mixamoCatalog = {
       c.vy += (GRAV + thrustAy) * dt;
       c.vy = Math.max(-680, Math.min(battleEngine.noFlyMode ? 0 : (c.aiState === 'AERIAL_SOAR' ? 320 : 540), c.vy));
       c.y += c.vy * dt;
-      if (c.y <= 0) {
+
+      // Resolve 3D city obstacle wall-slide, ramps, rooftop/viaduct support & jump-pads!
+      const supportY = typeof resolveArenaActorCollision === 'function'
+        ? resolveArenaActorCollision(c, prevX, prevY, prevZ, c.hitboxRadius || 32)
+        : 0;
+      if (c.y <= supportY) {
         const impactVy = Math.abs(c.vy);
-        c.y = 0;
+        c.y = supportY;
         c.vy = 0;
-        if (prevY > 12 || impactVy > 130) {
+        if (prevY > supportY + 12 || impactVy > 130) {
           c.landingSquash = Math.max(c.landingSquash || 0, Math.min(1.0, Math.max(0.35, impactVy / 340)));
           battleAudio?.playFootstep?.(true, Math.max(-0.65, Math.min(0.65, c.x / 900)));
           // 100% Mixamo Hard Landing shock-absorber squat!
           const hlRes = window.__mixamoCatalog?.playByStyle?.(c, 'locomotion', 'hard_land', 0.08, { oneShot: true, weight: Math.min(0.92, 0.56 + impactVy / 520), tag: 'mix_hard_land' });
           if (!hlRes) c.animCtrl?.playOneShot('Hard_Landing', Math.min(0.90, 0.52 + impactVy / 540));
-          _spawnShockRing(_bV1.set(c.x, 1.5, c.z), 44 + Math.min(48, impactVy * 0.12), 0x94a3b8, _bUp);
-          if (impactVy > 180) _spawnSmoke(_bV1.set(c.x, 6.0, c.z), 2, 1.25);
+          _spawnShockRing(_bV1.set(c.x, supportY + 1.5, c.z), 44 + Math.min(48, impactVy * 0.12), 0x94a3b8, _bUp);
+          if (impactVy > 180) _spawnSmoke(_bV1.set(c.x, supportY + 6.0, c.z), 2, 1.25);
         }
       }
 
-      // Soft arena containment clamp (R <= 1940 inside colossal 20x R=2600 battlefield!)
+      // Dynamic arena containment clamp (R <= 6000 in 1.2km Neo-Ripton, R <= 1940 in Classic Disc)
+      const limR = typeof getActiveArenaPlayRadius === 'function' ? getActiveArenaPlayRadius() : 1940;
+      const hardLimR = limR + 140;
       const rad = Math.hypot(c.x, c.z);
-      if (rad > 1940) {
-        const pull = (rad - 1940) * 4.5 * dt;
+      if (rad > limR) {
+        const pull = (rad - limR) * 4.5 * dt;
         c.x -= (c.x / rad) * pull;
         c.z -= (c.z / rad) * pull;
-        if (rad > 2080) {
-          c.x = (c.x / rad) * 2080;
-          c.z = (c.z / rad) * 2080;
+        if (rad > hardLimR) {
+          c.x = (c.x / rad) * hardLimR;
+          c.z = (c.z / rad) * hardLimR;
         }
       }
 
@@ -25574,16 +26595,18 @@ window.__mixamoCatalog = {
       // Console Spectator Depth Anchors: Ground Projection Ring + Vertical Altitude Drop-Line
       const gAnc = battleEngine.vfx.groundAnchors?.[c.idx];
       if (gAnc) {
+        const floorY = (typeof c.supportGroundY === 'number' ? c.supportGroundY : 0);
+        const relY = Math.max(0, c.y - floorY);
         gAnc.ring.visible = true;
-        gAnc.ring.position.set(c.x, 0.25, c.z);
-        const altScale = Math.max(0.55, 1.0 - c.y * 0.0018);
+        gAnc.ring.position.set(c.x, floorY + 0.35, c.z);
+        const altScale = Math.max(0.55, 1.0 - relY * 0.0018);
         gAnc.ring.scale.setScalar(altScale * (u.heightScale || 1.0));
-        gAnc.ringMat.opacity = c.y > 18 ? 0.62 : 0.34;
-        const showDrop = c.y > 16;
+        gAnc.ringMat.opacity = relY > 18 ? 0.62 : 0.34;
+        const showDrop = relY > 16;
         gAnc.dropLine.visible = showDrop;
         if (showDrop) {
           const da = gAnc.dropLine.geometry.attributes.position;
-          da.setXYZ(0, c.x, 0.3, c.z);
+          da.setXYZ(0, c.x, floorY + 0.4, c.z);
           da.setXYZ(1, c.x, c.y + 8, c.z);
           da.needsUpdate = true;
         }
@@ -25828,13 +26851,22 @@ window.__mixamoCatalog = {
         }
       }
 
+      if (typeof updateCityStageVfxAndZone === 'function') updateCityStageVfxAndZone(dt, elapsed);
+
       // 1. Beams
+      const _beamBoundSq = (typeof getActiveArenaPlayRadius === 'function' ? (getActiveArenaPlayRadius() + 1400) ** 2 : 3400 * 3400);
       for (const b of vfx.beams) {
         if (!b.active) continue;
         b.age += dt;
+        const bPrevX = b.pos.x, bPrevY = b.pos.y, bPrevZ = b.pos.z;
         b.pos.addScaledVector(b.vel, dt);
         b.mesh.position.copy(b.pos);
-        if (b.age >= b.maxAge || b.pos.lengthSq() > 3400 * 3400) {
+        if (typeof segmentHitsArenaCollider === 'function' && segmentHitsArenaCollider(bPrevX, bPrevY, bPrevZ, b.pos.x, b.pos.y, b.pos.z, _bV5)) {
+          _spawnShockRing(_bV5, 18, b.palette?.[0] || 0x38bdf8, _bUp);
+          if (typeof _spawnSparks === 'function') _spawnSparks(_bV5, 4, _bUp, 0.45);
+          b.active = false; b.mesh.visible = false; continue;
+        }
+        if (b.age >= b.maxAge || b.pos.lengthSq() > _beamBoundSq) {
           b.active = false; b.mesh.visible = false; continue;
         }
         // Check hit against any living hostile combatant
@@ -25870,10 +26902,16 @@ window.__mixamoCatalog = {
         if (!tr.active) continue;
         tracerDirty = true;
         tr.age += dt;
+        const tPrevX = tr.pos.x, tPrevY = tr.pos.y, tPrevZ = tr.pos.z;
         tr.pos.addScaledVector(tr.vel, dt);
         let hit = false;
+        if (typeof segmentHitsArenaCollider === 'function' && segmentHitsArenaCollider(tPrevX, tPrevY, tPrevZ, tr.pos.x, tr.pos.y, tr.pos.z, _bV5)) {
+          if (typeof _spawnSparks === 'function') _spawnSparks(_bV5, 3, _bUp, 0.35);
+          hit = true;
+        }
         const trAtt = battleEngine.combatants[tr.attackerIdx];
         for (const t of battleEngine.combatants) {
+          if (hit) break;
           if (!t.alive || !_isHostileCombatant(trAtt, t)) continue;
           const dx = tr.pos.x - t.x, dz = tr.pos.z - t.z;
           const dy = tr.pos.y - (t.y + 92 * t.unitCtx.heightScale);
@@ -25974,10 +27012,13 @@ window.__mixamoCatalog = {
         }
         m.ribbonMesh.geometry.attributes.position.needsUpdate = true;
 
-        // Check missile impact (explosion scale & shockwave scale directly with rocket caliber!)
+        // Check missile impact (city cover obstacle OR combatant target!)
         let exploded = false;
         const calSc = m.caliberScale || (m.isBazooka ? 1.45 : 1.0);
-        if (tgt && tgt.alive && m.pos.distanceTo(tgtPos) < tgt.hitboxRadius + 10 * calSc) {
+        if (typeof segmentHitsArenaCollider === 'function' && segmentHitsArenaCollider(m.pos.x, m.pos.y, m.pos.z, m.pos.x + mDir.x * 16, m.pos.y + mDir.y * 16, m.pos.z + mDir.z * 16, _bV5)) {
+          _spawnExplosion(_bV5, Math.min(1.35, 0.50 * calSc), false);
+          exploded = true;
+        } else if (tgt && tgt.alive && m.pos.distanceTo(tgtPos) < tgt.hitboxRadius + 10 * calSc) {
           const att = battleEngine.combatants[m.attackerIdx];
           _applyCombatHit(att, tgt, m.dmg, m.impact, m.pos.clone(), { explosionScale: Math.min(1.85, 0.68 * calSc) });
           exploded = true;
@@ -26179,6 +27220,15 @@ window.__mixamoCatalog = {
             if (px * px + pz * pz <= hr * hr && Math.abs(py) <= 78 * e.unitCtx.heightScale + hitRadBase) {
               beamLen = proj;
               hitUnit = e;
+            }
+          }
+          // Truncate Mega-Beam cleanly on city skyscraper / viaduct / barrier cover!
+          if (typeof segmentHitsArenaCollider === 'function') {
+            const wallEnd = _bV6.copy(beamOrigin).addScaledVector(dir, beamLen);
+            const wallHit = segmentHitsArenaCollider(beamOrigin.x, beamOrigin.y, beamOrigin.z, wallEnd.x, wallEnd.y, wallEnd.z, _bV5);
+            if (wallHit) {
+              beamLen = Math.max(24, beamLen * wallHit.t);
+              hitUnit = null;
             }
           }
           mb.lastBeamLen = beamLen;
@@ -27188,17 +28238,21 @@ window.__mixamoCatalog = {
         if (u.badgeEl) u.badgeEl.style.display = inMatch ? '' : 'none';
       });
 
+      const isCityStage = typeof getBattleStagePreset === 'function' ? (getBattleStagePreset() === 'futuristic_city') : true;
+      const duelSpan = isCityStage ? 1450 : 720;
       const DUEL_SLOTS = [
-        { x: -720, z: 0, yaw: Math.PI * 0.5 },
-        { x: 720, z: 0, yaw: -Math.PI * 0.5 }
+        typeof resolveClearSpawnXZ === 'function' ? { ...resolveClearSpawnXZ(-duelSpan, 0, 64), yaw: Math.PI * 0.5 } : { x: -duelSpan, z: 0, yaw: Math.PI * 0.5 },
+        typeof resolveClearSpawnXZ === 'function' ? { ...resolveClearSpawnXZ(duelSpan, 0, 64), yaw: -Math.PI * 0.5 } : { x: duelSpan, z: 0, yaw: -Math.PI * 0.5 }
       ];
+      const teamSpan = isCityStage ? 1650 : 820;
+      const teamLat = isCityStage ? 640 : 380;
       const TEAM_A_SLOTS = [
-        { x: -820, z: -380, yaw: Math.PI * 0.5 },
-        { x: -820, z: 380, yaw: Math.PI * 0.5 }
+        typeof resolveClearSpawnXZ === 'function' ? { ...resolveClearSpawnXZ(-teamSpan, -teamLat, 64), yaw: Math.PI * 0.5 } : { x: -teamSpan, z: -teamLat, yaw: Math.PI * 0.5 },
+        typeof resolveClearSpawnXZ === 'function' ? { ...resolveClearSpawnXZ(-teamSpan, teamLat, 64), yaw: Math.PI * 0.5 } : { x: -teamSpan, z: teamLat, yaw: Math.PI * 0.5 }
       ];
       const TEAM_B_SLOTS = [
-        { x: 820, z: -380, yaw: -Math.PI * 0.5 },
-        { x: 820, z: 380, yaw: -Math.PI * 0.5 }
+        typeof resolveClearSpawnXZ === 'function' ? { ...resolveClearSpawnXZ(teamSpan, -teamLat, 64), yaw: -Math.PI * 0.5 } : { x: teamSpan, z: -teamLat, yaw: -Math.PI * 0.5 },
+        typeof resolveClearSpawnXZ === 'function' ? { ...resolveClearSpawnXZ(teamSpan, teamLat, 64), yaw: -Math.PI * 0.5 } : { x: teamSpan, z: teamLat, yaw: -Math.PI * 0.5 }
       ];
       let aSlotIdx = 0, bSlotIdx = 0;
 
@@ -27241,7 +28295,7 @@ window.__mixamoCatalog = {
           animCtrl: typeof _createMechaAnimController === 'function' ? _createMechaAnimController(u) : null,
           springs: _createCombatantRigSprings(),
           yawSpring: new Spring1D(0.18, slot.yaw),
-          x: slot.x, y: startY, z: slot.z,
+          x: slot.x, y: startY, z: slot.z, supportGroundY: startY,
           vx: 0, vy: 0, vz: 0,
           yaw: slot.yaw,
           bodyPitch: 0, bodyRoll: 0,
@@ -27480,7 +28534,11 @@ window.__mixamoCatalog = {
       controls.maxDistance = 7200;
 
       battleEngine.root.visible = true;
-      battleEngine.arenaGroup.visible = true;
+      if (typeof setBattleStagePreset === 'function') {
+        setBattleStagePreset(battleEngine.stagePreset || 'futuristic_city');
+      } else {
+        battleEngine.arenaGroup.visible = true;
+      }
       document.body.classList.add('battle-mode-active');
       document.getElementById('battle-hud-layer')?.classList.add('visible');
       if (typeof syncLineupButtons === 'function') syncLineupButtons();
@@ -27519,6 +28577,7 @@ window.__mixamoCatalog = {
       if (battleEngine.root) {
         battleEngine.root.visible = false;
         battleEngine.arenaGroup.visible = false;
+        if (battleEngine.cityStageGroup) battleEngine.cityStageGroup.visible = false;
       }
       if (typeof battleAudio !== 'undefined' && battleAudio?.stop) {
         battleAudio.stop();
@@ -28047,6 +29106,30 @@ window.__mixamoCatalog = {
       }
     });
     refreshDynamicBattleSelectors();
+
+    document.querySelectorAll('#lineup-battle-menu .bstage-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const nextStage = btn.dataset.stage || 'futuristic_city';
+        if (typeof setBattleStagePreset === 'function') setBattleStagePreset(nextStage);
+        showToast(nextStage === 'futuristic_city'
+          ? '🏙️ Stage Selected: Neo-Ripton Sector-09 (1.2 km Urban 20P)'
+          : '🛰️ Stage Selected: Orbital Containment Disc');
+      });
+    });
+
+    document.getElementById('btn-battle-stage')?.addEventListener('click', () => {
+      const cur = typeof getBattleStagePreset === 'function' ? getBattleStagePreset() : 'futuristic_city';
+      const nextStage = cur === 'futuristic_city' ? 'orbital_disc' : 'futuristic_city';
+      if (typeof setBattleStagePreset === 'function') setBattleStagePreset(nextStage);
+      if (state.battleMode) {
+        battleEngine.combatants?.forEach(c => {
+          if (c.alive && nextStage === 'orbital_disc') c.supportGroundY = 0;
+        });
+      }
+      showToast(nextStage === 'futuristic_city'
+        ? '🏙️ Switched Stage → Neo-Ripton Urban Metropolis!'
+        : '🛰️ Switched Stage → Orbital Containment Disc!');
+    });
 
     document.getElementById('btn-start-battle')?.addEventListener('click', () => enterBattleRoyale());
     document.getElementById('btn-battle-special')?.addEventListener('click', triggerBattleSpecialBarrage);
