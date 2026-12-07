@@ -5056,7 +5056,7 @@ grid-template-columns: 1fr;
       <button id="btn-battle-slowmo" class="battle-ctrl-btn" title="Toggle 0.25x Bullet-Time Slow Motion (60fps Free Camera)">⏱️ SLOW-MO 0.25×</button>
       <button id="btn-battle-autocam" class="battle-ctrl-btn active" title="Toggle Dynamic Cinematic Action Camera Director">🎥 AUTO-CAM</button>
       <button id="btn-battle-bgm" class="battle-ctrl-btn active" title="Toggle Mecha Battle Background Music">🔊 BGM</button>
-      <button id="btn-battle-track" class="battle-ctrl-btn" title="Switch Mecha Battle Track">🎵 Neon Laser</button>
+      <button id="btn-battle-track" class="battle-ctrl-btn" title="Switch Mecha Battle Track">🎵 NCS Cyberpunk</button>
       <button id="btn-battle-audio-mixer" class="battle-ctrl-btn" title="Adjust BGM &amp; Combat SFX Volume">🎚️ VOL</button>
       <button id="btn-battle-rec" class="battle-ctrl-btn rec" title="Record Compressed MPEG-4 (.mp4) Video + BGM & SFX Audio (Hotkey: R)">⏺ REC MP4</button>
       <button id="btn-battle-wallpaper" class="battle-ctrl-btn wallpaper" title="Capture Full-Screen Zero-HUD HD Battle Wallpaper (Hotkey: P)">📸 WALLPAPER</button>
@@ -5128,10 +5128,10 @@ grid-template-columns: 1fr;
     const _isLocalMechaHost = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
     const MECHA_ASSETS_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/main';
     // Immutable commit-pinned baseline CDN bypasses Fastly raw.githubusercontent.com 300s /main/ edge cache!
-    const MECHA_BASELINE_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/42ebb471e0bb9e8d3b46f95431b055bc38f4b910';
+    const MECHA_BASELINE_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/21a40ac20daa82dc89f000f3642a315e753eb1a1';
 
     // Enemy GLBs pinned to immutable commit (bypasses 300s /main/ edge cache)
-    const MECHA_ENEMY_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/42ebb471e0bb9e8d3b46f95431b055bc38f4b910';
+    const MECHA_ENEMY_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/21a40ac20daa82dc89f000f3642a315e753eb1a1';
 
     const HERO_RX78_SPEC = {
       id: 'vanguard_rx',
@@ -7907,6 +7907,7 @@ function buildProceduralKinematicRig(model, spec, opts = null) {
       n.includes('rx78_stock_shield_') ||
       n.includes('vx02_stock_shield_') ||
       n.includes('vx_stock_shield_') ||
+      n.includes('gf_stock_shield_') ||
       n.includes('zaku_hawk_') ||
       n.includes('gouf_knight_shield') ||
       n.includes('gouf_shield_') ||
@@ -7979,7 +7980,9 @@ function buildProceduralKinematicRig(model, spec, opts = null) {
 function attachSovereignPropellantNozzleBells(spec, rig, bellList, chassisList) {
   if (!spec || !rig?.torso) return;
   const uid = (spec.id || '').toLowerCase();
-  if (!uid.includes('sazabi') && !uid.includes('sovereign')) return;
+  // ONLY attach baseline Sovereign hardcoded tank-tip bells to canonical baseline `enemy_sazabi`
+  // (procedural `unit_nx*` variants have custom dorsal packs, so baseline coordinates float behind their rear skirt!)
+  if (spec.isProcedural || uid !== 'enemy_sazabi') return;
   if (rig.torso.userData.hasSovereignTankBells) return;
   rig.torso.userData.hasSovereignTankBells = true;
 
@@ -14683,11 +14686,11 @@ function _runUniversalCollisionSolver(slotGroup, mountedModels, part) {
 
         this.tracks = [
           {
-            id: 'aaa_neon_laser_battle',
-            name: 'Neon Laser Horizon (160 BPM Cyber Mecha Sortie — Kevin MacLeod, CC-BY 4.0)',
-            shortName: 'Neon Laser',
-            audioUrl: './assets/audio/mecha_neon_laser.mp3',
-            bpm: 160,
+            id: 'ncs_cyberpunk',
+            name: 'Max Brhon — Cyberpunk [NCS Release] (Free Download: ncs.io/Cyberpunk)',
+            shortName: 'NCS Cyberpunk',
+            audioUrl: './assets/audio/ncs_cyberpunk.mp3',
+            bpm: 128,
             isAAAWar: true,
             bass: [40, 36, 38, 35, 36, 33, 35, 35],
             chords: [
@@ -14697,11 +14700,11 @@ function _runUniversalCollisionSolver(slotGroup, mountedModels, part) {
             intensity: 'cyber_combat'
           },
           {
-            id: 'aaa_volatile_reaction',
-            name: 'Volatile Reaction (155 BPM Heavy Boss Brass — Kevin MacLeod, CC-BY 4.0)',
-            shortName: 'Volatile Core',
-            audioUrl: './assets/audio/mecha_volatile_reaction.mp3',
-            bpm: 155,
+            id: 'ncs_mortals_dnb',
+            name: 'Warriyo — Mortals (Rameses B Remix) [NCS Release] (Free Download: ncs.io/MortalsRamesesB)',
+            shortName: 'NCS Mortals DnB',
+            audioUrl: './assets/audio/ncs_mortals_dnb.mp3',
+            bpm: 174,
             isAAAWar: true,
             bass: [38, 38, 41, 40, 36, 36, 39, 38],
             chords: [
@@ -14711,11 +14714,11 @@ function _runUniversalCollisionSolver(slotGroup, mountedModels, part) {
             intensity: 'boss_assault'
           },
           {
-            id: 'aaa_clash_defiant',
-            name: 'Clash Defiant (170 BPM Orbital War Finale — Kevin MacLeod, CC-BY 4.0)',
-            shortName: 'Clash Defiant',
-            audioUrl: './assets/audio/mecha_clash_defiant.mp3',
-            bpm: 170,
+            id: 'ncs_invincible',
+            name: 'DEAF KEV — Invincible [NCS Release] (Free Download: ncs.io/Invincible)',
+            shortName: 'NCS Invincible',
+            audioUrl: './assets/audio/ncs_invincible.mp3',
+            bpm: 110,
             isAAAWar: true,
             bass: [36, 36, 39, 41, 34, 34, 38, 39],
             chords: [
@@ -14973,7 +14976,7 @@ function _runUniversalCollisionSolver(slotGroup, mountedModels, part) {
         if (this.trackBtn) {
           const isMobile = window.innerWidth <= 640;
           const track = this.tracks[this.trackIndex];
-          const mobileLabels = ['Neon', 'Volatile', 'Clash'];
+          const mobileLabels = ['Cyberpunk', 'Mortals', 'Invincible'];
           const shortWord = isMobile ? (mobileLabels[this.trackIndex] || track.shortName.split(' ')[0]) : track.shortName;
           this.trackBtn.textContent = `🎵 ${shortWord}`;
           this.trackBtn.title = `Switch Mecha Battle Track (Current: ${track.name})`;
@@ -15296,7 +15299,7 @@ function _runUniversalCollisionSolver(slotGroup, mountedModels, part) {
     (function installAAAWarBattleBGM() {
       if (typeof battleAudio === 'undefined' || !battleAudio) return;
 
-      // Preserve the 3 curated Incompetech battle tracks configured in battleAudio.tracks!
+      // Preserve the 3 curated NCS NoCopyrightSounds battle tracks configured in battleAudio.tracks!
       if (Array.isArray(battleAudio.tracks) && battleAudio.tracks.length > 0) {
         battleAudio.cachedBuffers = [];
         battleAudio.renderPromises = {};
@@ -15698,7 +15701,7 @@ function _runUniversalCollisionSolver(slotGroup, mountedModels, part) {
         if (sSl) sSl.value = String(Math.round(battleAudio.sfxVolume * 100));
         if (bVal) bVal.textContent = `${Math.round(battleAudio.bgmVolume * 100)}%`;
         if (sVal) sVal.textContent = `${Math.round(battleAudio.sfxVolume * 100)}%`;
-        if (trLbl) trLbl.textContent = battleAudio.tracks?.[battleAudio.trackIndex]?.shortName || 'Neon Laser';
+        if (trLbl) trLbl.textContent = battleAudio.tracks?.[battleAudio.trackIndex]?.shortName || 'NCS Cyberpunk';
         _renderMixerTrackList();
       };
 
@@ -16274,20 +16277,21 @@ function _runUniversalCollisionSolver(slotGroup, mountedModels, part) {
             stats
           };
         }
-        if (/(gatling|rotary|cannon|vulcan|gun|beam)/.test(nmTxt)) {
-          const isRot = /(rotary|disc|saw|spin)/.test(nmTxt);
+        if (/(gatling|rotary|cannon|vulcan|gun|beam|rail|laser|plasma|blaster|turret|barrel|rifle|mg|autocannon|pulse|flak|repeater|sniper|emitter|bolter|shotgun)/.test(nmTxt)) {
+          const isRot = /(rotary|disc|saw|spin|gatling)/.test(nmTxt);
+          const isBeamShld = /(beam|rail|laser|plasma|emitter|pulse|blaster)/.test(nmTxt);
           stats.hpDelta = 2700;
           stats.blockDelta = 0.11;
           stats.staggerDealMult = isRot ? 1.24 : 1.14;
           stats.speedDelta = -0.07;
           return {
             slotGroup: sg,
-            roleBadge: isRot ? 'ROTARY GATLING SHIELD' : 'BEAM-GUN BASTION SHIELD',
-            hudTag: isRot ? 'ROTARY SHLD' : 'SHIELD GUN',
-            pros: [isRot ? '6-Rd Rotary Shred + I-Field' : '4-Rd Shield Gun + I-Field', '+2,700 HP'],
+            roleBadge: isRot ? 'ROTARY GATLING SHIELD' : (isBeamShld ? 'BEAM-RAIL BASTION SHIELD' : 'ARMED GUN SHIELD'),
+            hudTag: isRot ? 'ROTARY SHLD' : (isBeamShld ? 'SHLD BEAM' : 'SHIELD GUN'),
+            pros: [isRot ? '6-Rd Rotary Shred + I-Field' : (isBeamShld ? 'Shield Beam/Rail + I-Field' : '4-Rd Shield Gun + I-Field'), '+2,700 HP'],
             cons: ['-7% Speed'],
-            effect: 'Projects Hex I-Field deflection dome & counter-fires high-RPM rotary/beam shield bursts.',
-            flags: { hasShield: true, hasForearmShield: true, hasGatlingShield: true, hasRotaryShield: isRot },
+            effect: 'Projects Hex I-Field deflection dome & fires live projectiles/beams directly from integrated shield gun barrels.',
+            flags: { hasShield: true, hasForearmShield: true, hasGatlingShield: true, hasRotaryShield: isRot, hasShieldBeam: isBeamShld },
             stats
           };
         }
@@ -16598,8 +16602,10 @@ function _runUniversalCollisionSolver(slotGroup, mountedModels, part) {
       }
 
       if (sg === 'aux_shield') {
-        if (/(addon_shield)/.test(ns)) mods.hasShieldMissiles = true;
-        if (/(gatling_barrels|gatling_shield)/.test(ns)) { mods.hasGatlingShield = true; mods.hasRotaryShield = true; }
+        if (/(addon_shield|missile|rocket|microbay|launcher)/.test(ns)) mods.hasShieldMissiles = true;
+        if (/(gatling_barrels|gatling_shield|rotary)/.test(ns)) { mods.hasGatlingShield = true; mods.hasRotaryShield = true; }
+        if (/(barrel|gun|cannon|vulcan|muzzle|turret|rifle|blaster|autocannon)/.test(ns)) { mods.hasGatlingShield = true; }
+        if (/(railbarrel|rail_optic|emitter|beam|laser|plasma|railgun)/.test(ns)) { mods.hasShieldBeam = true; mods.hasGatlingShield = true; }
         if (/(bunker_ram|claw_actuator|scissor_blade|ram_knuckle|cqc_ram|pile_bunker)/.test(ns)) mods.hasRamShield = true;
         return;
       }
@@ -19582,6 +19588,7 @@ function _inspectMountedLoadoutForCombat(unitCtx, base) {
     hasLeftHandMelee: unitCtx?.id === 'enemy_zaku' || (unitCtx?.spec?.baseFamily === 'enemy_zaku' && (unitCtx?.kinematicRig?.nativeLeftHoldMeshes || []).some(m => /hawk/i.test(m.name || ''))),
     hasGatlingShield: false,
     hasRotaryShield: false,
+    hasShieldBeam: false,
     hasForearmRailgun: false,
     hasNativeDorsalCannons: false,
     hasShoulderMissiles: false,
@@ -19616,10 +19623,36 @@ function _inspectMountedLoadoutForCombat(unitCtx, base) {
     dorsalBeamPowerScale: 1.55
   };
 
-  // Auto-detect native forearm twin railgun & native dorsal over-shoulder rail cannons straight from 3D GLB meshes!
+  // Auto-detect native forearm twin railgun / shield beam emitter / shield gatling & dorsal cannons straight from 3D GLB meshes!
   const leftNative = unitCtx?.kinematicRig?.nativeLeftHoldMeshes || [];
-  if (leftNative.some(m => m.visible && /(railbarrels|shield_rail_optic)/i.test(m.name || ''))) {
+  if (leftNative.some(m => m.visible && /(railbarrels|shield_rail_optic|shield_emitter_optic|shield_beam|shield_laser)/i.test(m.name || ''))) {
     mods.hasForearmRailgun = true;
+    mods.hasShieldBeam = true;
+  }
+  if (leftNative.some(m => m.visible && /(gatling|vulcan|cannon|gun|barrel|muzzle|turret)/i.test(m.name || '') && !/hawk/i.test(m.name || ''))) {
+    mods.hasGatlingShield = true;
+  }
+  if (leftNative.some(m => m.visible && /(missile|rocket|microbay)/i.test(m.name || ''))) {
+    mods.hasShieldMissiles = true;
+  }
+  // Also auto-scan equipped modular aux_shield 3D meshes so ANY custom shield with gun/barrel/beam/missile geometry ALWAYS fires!
+  const auxShieldCont = unitCtx?.socketRig?.aux_shield?.payloadContainer;
+  if (auxShieldCont && auxShieldCont.visible && auxShieldCont.children.length > 0) {
+    auxShieldCont.traverse((ch) => {
+      if (!ch || !ch.isMesh || !ch.visible) return;
+      const cn = (ch.name || '').toLowerCase();
+      if (/(railbarrel|rail_optic|emitter|beam|laser|plasma|railgun|optic)/.test(cn) && !/(shield_core|shield_frame|emblem)/.test(cn)) {
+        mods.hasShieldBeam = true;
+        mods.hasGatlingShield = true;
+      }
+      if (/(gatling|rotary|barrel|cannon|gun|vulcan|muzzle|turret|rifle|blaster|autocannon)/.test(cn)) {
+        mods.hasGatlingShield = true;
+        if (/(gatling|rotary)/.test(cn)) mods.hasRotaryShield = true;
+      }
+      if (/(missile|rocket|microbay|launcher)/.test(cn)) {
+        mods.hasShieldMissiles = true;
+      }
+    });
   }
   const bpNative = unitCtx?.kinematicRig?.nativeBackpackMeshes || [];
   if (bpNative.some(m => m.visible && /(backpack_rail_cannons|cannon_muzzle_optic)/i.test(m.name || ''))) {
@@ -19647,7 +19680,7 @@ function _inspectMountedLoadoutForCombat(unitCtx, base) {
       if (f.hasHandMegaBeam !== undefined) mods.hasHandMegaBeam = f.hasHandMegaBeam;
       if (f.hasThrowableHandRocket !== undefined) mods.hasThrowableHandRocket = f.hasThrowableHandRocket;
       for (const k of [
-        'hasShield', 'hasForearmShield', 'hasGatlingShield', 'hasRotaryShield', 'hasShieldMissiles', 'hasRamShield',
+        'hasShield', 'hasForearmShield', 'hasGatlingShield', 'hasRotaryShield', 'hasShieldBeam', 'hasShieldMissiles', 'hasRamShield',
         'hasShoulderMissiles', 'hasShoulderBeams', 'hasShoulderBazooka', 'hasShoulderShield', 'hasShoulderAutocannon',
         'hasDorsalMissiles', 'hasDorsalArtillery', 'hasDorsalAero', 'hasDorsalFunnels',
         'hasWaistRail', 'hasWaistMissiles', 'hasWaistMelee', 'hasChestArmor', 'hasChestBeam', 'hasChestVulcan',
@@ -19898,7 +19931,8 @@ function _getForearmRailgunMuzzles(c) {
   if (u?.holder) u.holder.updateMatrixWorld(true);
   const leftHolds = u.kinematicRig?.nativeLeftHoldMeshes || [];
   const barrelMesh = leftHolds.find(m => m.visible && /railbarrels/i.test(m.name || ''))
-    || leftHolds.find(m => m.visible && /shield_rail_optic/i.test(m.name || ''));
+    || leftHolds.find(m => m.visible && /(shield_rail_optic|shield_emitter_optic)/i.test(m.name || ''))
+    || leftHolds.find(m => m.visible && /(barrel|cannon|gun|gatling|muzzle)/i.test(m.name || ''));
   if (!barrelMesh || !barrelMesh.geometry?.attributes?.position) {
     const sp = new THREE.Vector3(), sn = _bV3;
     _getShieldAnchor(c, sp, sn);
@@ -22092,17 +22126,26 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       if (!c.mods.hasChestBeam && (c.mods.hasChestVulcan || c.mods.hasChestArmor)) {
         actions.push(() => { c.actionTag = c.mods.hasChestVulcan ? 'CHEST CIWS' : 'CHEST VULCAN'; if (c.zoneAnim) c.zoneAnim.chest_armor = 1.0; const cp = _getNamedBoneAnchor(c, 'chest', 132, 18, _bV1).clone(); for (let v = 0; v < (c.mods.hasChestVulcan ? 6 : 3); v++) _spawnBallisticTracer(c.idx, target.idx, cp, tgt, 42); });
       }
-      if (c.mods.hasShieldMissiles) actions.push(() => { c.actionTag = 'SHLD ROCKETS'; if (c.zoneAnim) c.zoneAnim.aux_shield = 1.0; _queueItanoSalvo(c.idx, target.idx, 'aux_shield', 4, false); });
-      if (c.mods.hasGatlingShield || c.mods.hasRotaryShield) {
-        actions.push(() => { c.actionTag = c.mods.hasRotaryShield ? 'ROTARY SHLD' : 'SHIELD GUN'; if (c.zoneAnim) c.zoneAnim.aux_shield = 1.0; const sp = new THREE.Vector3(), sn = _bV3; _getShieldAnchor(c, sp, sn); for (let v = 0; v < (c.mods.hasRotaryShield ? 6 : 4); v++) _spawnBallisticTracer(c.idx, target.idx, sp, tgt, 38); });
+      if (c.mods.hasShieldMissiles && c.hasShield) actions.push(() => { c.actionTag = 'SHLD ROCKETS'; if (c.zoneAnim) c.zoneAnim.aux_shield = 1.0; _queueItanoSalvo(c.idx, target.idx, 'aux_shield', 4, false); });
+      if ((c.mods.hasGatlingShield || c.mods.hasRotaryShield || c.mods.hasShieldBeam) && c.hasShield) {
+        actions.push(() => {
+          c.actionTag = c.mods.hasRotaryShield ? 'ROTARY SHLD' : (c.mods.hasShieldBeam ? 'SHLD BEAM' : 'SHIELD GUN');
+          if (c.zoneAnim) c.zoneAnim.aux_shield = 1.0;
+          const sp = new THREE.Vector3(), sn = _bV3; _getShieldAnchor(c, sp, sn);
+          const pal = (c.id === 'enemy_sazabi' || c.unitCtx?.spec?.baseFamily === 'enemy_sazabi') ? 'emerald' : 'cyan';
+          if (c.mods.hasShieldBeam) {
+            _spawnBeamBolt(c.idx, target.idx, sp, tgt, { palette: pal, dmg: 84, impact: 9, isRail: true, widthScale: 0.78, lenScale: 1.30, speed: 1220, pitch: 1.16 });
+          }
+          for (let v = 0; v < (c.mods.hasRotaryShield ? 6 : 4); v++) _spawnBallisticTracer(c.idx, target.idx, sp, tgt, 38);
+        });
       }
       if (c.mods.hasForearmRailgun && c.hasShield) {
         actions.push(() => {
           c.actionTag = 'FOREARM RAILGUN';
           if (c.zoneAnim) c.zoneAnim.aux_shield = 1.0;
           const muzzles = (typeof _getForearmRailgunMuzzles === 'function') ? _getForearmRailgunMuzzles(c) : [];
-          const pal = c.id === 'enemy_sazabi' ? 'emerald' : 'cyan';
-          muzzles.forEach(mp => _spawnBeamBolt(c.idx, target.idx, mp, tgt, { palette: pal, dmg: 76, impact: 8, isRail: true, widthScale: 0.72, lenScale: 1.25, speed: 1220, pitch: 1.18 }));
+          const pal = (c.id === 'enemy_sazabi' || c.unitCtx?.spec?.baseFamily === 'enemy_sazabi') ? 'emerald' : 'cyan';
+          muzzles.forEach(mp => _spawnBeamBolt(c.idx, target.idx, mp, tgt, { palette: pal, dmg: 76, impact: 8, isRail: true, widthScale: 0.76, lenScale: 1.28, speed: 1220, pitch: 1.18 }));
         });
       }
       if (c.mods.hasNativeDorsalCannons) {
@@ -29405,17 +29448,27 @@ window.__mixamoCatalog = {
         const pL = _getZoneMountPos(c, 'shoulder_pods', 1, _bV1).clone(), pR = _getZoneMountPos(c, 'shoulder_pods', -1, _bV3).clone();
         for (let v = 0; v < 2; v++) { _spawnBallisticTracer(c.idx, target.idx, pL, tgt, 36); _spawnBallisticTracer(c.idx, target.idx, pR, tgt, 36); }
       }
-      if ((c.mods.hasGatlingShield || c.mods.hasRotaryShield) && c.hasShield) {
+      if ((c.mods.hasGatlingShield || c.mods.hasRotaryShield || c.mods.hasShieldBeam) && c.hasShield) {
         if (c.zoneAnim) c.zoneAnim.aux_shield = 0.55;
         const sp = new THREE.Vector3(), sn = _bV3; _getShieldAnchor(c, sp, sn);
-        for (let v = 0; v < (c.mods.hasRotaryShield ? 4 : 3); v++) _spawnBallisticTracer(c.idx, target.idx, sp, tgt, 34);
+        if (c.mods.hasShieldBeam && !c.mods.hasForearmRailgun) {
+          c._sbPulse = ((c._sbPulse || 0) + 1) % 2;
+          if (c._sbPulse === 0) {
+            const pal = (c.id === 'enemy_sazabi' || c.unitCtx?.spec?.baseFamily === 'enemy_sazabi') ? 'emerald' : 'cyan';
+            _spawnBeamBolt(c.idx, target.idx, sp, tgt, { palette: pal, dmg: 58, impact: 6, isRail: true, widthScale: 0.68, lenScale: 1.18, speed: 1200, pitch: 1.22 });
+          }
+        }
+        if (c.mods.hasGatlingShield || c.mods.hasRotaryShield) {
+          for (let v = 0; v < (c.mods.hasRotaryShield ? 4 : 3); v++) _spawnBallisticTracer(c.idx, target.idx, sp, tgt, 34);
+        }
       }
       if (c.mods.hasForearmRailgun && c.hasShield) {
-        c._fgPulse = ((c._fgPulse || 0) + 1) % 3;
+        c._fgPulse = ((c._fgPulse || 0) + 1) % 2;
         if (c._fgPulse === 0 && typeof _getForearmRailgunMuzzles === 'function') {
           if (c.zoneAnim) c.zoneAnim.aux_shield = 0.65;
           const muzzles = _getForearmRailgunMuzzles(c);
-          muzzles.forEach(mp => _spawnBeamBolt(c.idx, target.idx, mp, tgt, { palette: 'cyan', dmg: 52, impact: 5.5, isRail: true, widthScale: 0.64, lenScale: 1.15, speed: 1220, pitch: 1.24 }));
+          const pal = (c.id === 'enemy_sazabi' || c.unitCtx?.spec?.baseFamily === 'enemy_sazabi') ? 'emerald' : 'cyan';
+          muzzles.forEach(mp => _spawnBeamBolt(c.idx, target.idx, mp, tgt, { palette: pal, dmg: 52, impact: 5.5, isRail: true, widthScale: 0.68, lenScale: 1.18, speed: 1220, pitch: 1.24 }));
         }
       }
       if (!c.mods.hasChestBeam && c.mods.hasChestVulcan) {
