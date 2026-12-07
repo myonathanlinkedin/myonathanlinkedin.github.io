@@ -3757,6 +3757,23 @@ will-change: transform, opacity;
     }
     .ph-btn:hover { background: rgba(14, 165, 233, 0.28); border-color: #38bdf8; color: #ffffff; }
     .ph-btn.ph-btn-cam { border-color: rgba(56, 189, 248, 0.72); background: rgba(14, 165, 233, 0.22); color: #ffffff; }
+    .ph-btn.ph-btn-rec {
+      border-color: rgba(244, 63, 94, 0.72); border-left-color: #fb7185;
+      background: rgba(159, 18, 57, 0.44); color: #ffe4e6;
+    }
+    .ph-btn.ph-btn-rec:hover { background: rgba(225, 29, 72, 0.68); border-color: #fb7185; color: #ffffff; }
+    .ph-btn.ph-btn-rec.recording {
+      border-color: #ff4d6d; background: linear-gradient(135deg, rgba(225, 29, 72, 0.92), rgba(190, 18, 60, 0.92));
+      color: #ffffff; box-shadow: 0 0 14px rgba(244, 63, 94, 0.72);
+      animation: pilotRecPulse 1.1s ease-in-out infinite;
+    }
+    @keyframes pilotRecPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.74; } }
+    body.pilot-spectator-ko #pilot-crosshair,
+    body.pilot-spectator-ko #pilot-hitmarker,
+    body.pilot-spectator-ko #pilot-hit-arcs,
+    body.pilot-spectator-ko #pilot-lock-prompt,
+    body.pilot-spectator-ko #pilot-weapon-strip,
+    body.pilot-spectator-ko #pilot-touch-controls { display: none !important; }
 
     /* Subtle Bottom-Center Desktop Keybind Legend (Hidden on Mobile Touch) */
     #pilot-key-hints {
@@ -5635,10 +5652,11 @@ grid-template-columns: 1fr;
       </div>
       <div class="ph-actions-row">
         <button id="btn-pilot-hud-invite" class="ph-btn" style="display:none;" title="Copy Live Drop-In Multiplayer Invite Link (Friends Can Join Anytime!)">🌐 INVITE</button>
+        <button id="btn-pilot-rec" class="ph-btn ph-btn-rec" title="Record Compressed MP4 Video + BGM &amp; SFX Audio (Hotkey: R)">⏺ [R] REC MP4</button>
         <button id="btn-pilot-view" class="ph-btn ph-btn-cam" title="Switch 3rd Person ↔ 1st Person Camera (Press V)">📷 [V] 3RD PERSON</button>
-        <button id="btn-pilot-lock" class="ph-btn" title="Mouse Follow (Casual) ↔ FPS Cursor Lock (Press L)">🖱️ [L] MOUSE FOLLOW</button>
+        <button id="btn-pilot-lock" class="ph-btn" title="Mouse Follow / Lock Pointer (Press L)">🖱️ [L] LOCK AIM</button>
         <button id="btn-pilot-shoulder" class="ph-btn" title="Swap Left/Right Shoulder Camera (Press X)">[X] ⇄ R</button>
-        <button id="btn-pilot-pause" class="ph-btn" title="Pause / Controls &amp; Settings (Press P or Esc)">[P] PAUSE</button>
+        <button id="btn-pilot-pause" class="ph-btn" title="Pause / Controls &amp; Settings (Press P)">[P] PAUSE</button>
       </div>
     </div>
 
@@ -5684,6 +5702,7 @@ grid-template-columns: 1fr;
       <span><kbd>SPACE</kbd> Fly</span>
       <span class="pkh-cam"><kbd>V</kbd> 1st / 3rd Cam</span>
       <span><kbd>1-9</kbd> / <kbd>SCROLL</kbd> Weapons</span>
+      <span><kbd>R</kbd> Record MP4</span>
       <span><kbd>P</kbd> Pause</span>
     </div>
     <div id="pilot-touch-controls">
@@ -18171,8 +18190,8 @@ const _orionSavedLighting = {
   bloomRadius: 0.40
 };
 
-const _SHOWCASE_FOG_HEX = 0xb8d3ec;
-const _SHOWCASE_SUN_DIR = new THREE.Vector3(0.56, 0.62, -0.55).normalize();
+const _SHOWCASE_FOG_HEX = 0xc5ddf4;
+const _SHOWCASE_SUN_DIR = new THREE.Vector3(0.58, 0.56, -0.59).normalize();
 
 function applyOrionCityAtmosphere(enableOrion) {
   if (typeof scene === 'undefined' || !scene) return;
@@ -18326,39 +18345,51 @@ function _createOrionSkyDome(uTime) {
         float h = clamp(d.y, -0.1, 1.0);
         float hPos = max(0.0, h);
 
-        // Clear sunny afternoon Rayleigh azure sky gradient
-        vec3 colZenith = vec3(0.18, 0.44, 0.78);
-        vec3 colMid    = vec3(0.45, 0.69, 0.92);
-        vec3 colHoriz  = uFogColor * 1.04;
+        // Luminous Shinkai / Tokyo-Bay Clear Afternoon Rayleigh + Golden-Azure Horizon Scattering
+        vec3 colZenith = vec3(0.10, 0.36, 0.78);
+        vec3 colMid    = vec3(0.36, 0.66, 0.94);
+        vec3 colHoriz  = vec3(0.83, 0.91, 0.98);
 
-        vec3 sky = mix(colHoriz, colMid, smoothstep(0.0, 0.28, hPos));
-        sky = mix(sky, colZenith, smoothstep(0.22, 0.82, hPos));
+        vec3 sky = mix(colHoriz, colMid, smoothstep(0.0, 0.24, hPos));
+        sky = mix(sky, colZenith, smoothstep(0.18, 0.80, hPos));
 
-        // Crisp afternoon sun disc & subtle atmospheric Mie scattering halo
+        // Warm golden Mie atmospheric sun scattering & radiant solar corona
         float sunDot = max(0.0, dot(d, uSunDir));
-        float sunHalo = pow(sunDot, 12.0) * 0.22 + pow(sunDot, 96.0) * 0.42;
-        float sunDisc = smoothstep(0.9985, 0.9993, sunDot);
-        sky += vec3(1.0, 0.96, 0.86) * sunHalo;
-        sky = mix(sky, vec3(1.0, 0.99, 0.94), sunDisc * 0.85);
+        float wideScatter = pow(sunDot, 4.0) * 0.16 * (1.0 - smoothstep(0.0, 0.55, hPos));
+        float sunHalo = pow(sunDot, 14.0) * 0.26 + pow(sunDot, 110.0) * 0.52;
+        float sunDisc = smoothstep(0.9986, 0.9994, sunDot);
+        sky += vec3(1.0, 0.91, 0.76) * wideScatter + vec3(1.0, 0.96, 0.86) * sunHalo;
+        sky = mix(sky, vec3(1.0, 0.99, 0.95), sunDisc * 0.92);
 
-        // Fluffy sunlit white afternoon cumulus clouds (very slow natural drift)
-        if (hPos > 0.03) {
-          vec2 cuv = d.xz / (hPos + 0.28) * 0.92 + vec2(uTime * 0.0012, -uTime * 0.0007);
+        // High-altitude wispy sunlit cirrus streaks + volumetric afternoon cumulus towers!
+        if (hPos > 0.025) {
+          vec2 cuv = d.xz / (hPos + 0.25) * 0.88 + vec2(uTime * 0.0010, -uTime * 0.0006);
           float cl = fbm(cuv);
-          float detail = fbm(cuv * 2.5 - vec2(4.2, 1.9));
-          float density = cl * 0.72 + detail * 0.28;
-          float cMask = smoothstep(0.48, 0.78, density)
-                      * smoothstep(0.03, 0.16, hPos)
-                      * (1.0 - smoothstep(0.55, 0.90, hPos));
-          vec3 cloudShadow = vec3(0.68, 0.76, 0.85);
-          vec3 cloudLit    = vec3(0.97, 0.98, 0.99);
-          vec3 cloudCol = mix(cloudShadow, cloudLit, smoothstep(0.45, 0.78, density) * 0.82 + 0.18 * sunDot);
-          sky = mix(sky, cloudCol, cMask * 0.72);
+          float detail = fbm(cuv * 2.6 - vec2(4.2, 1.9));
+          float wisp = fbm(cuv * vec2(1.4, 3.8) + vec2(8.1, -3.4));
+          float density = cl * 0.68 + detail * 0.32;
+          float cMask = smoothstep(0.46, 0.76, density)
+                      * smoothstep(0.025, 0.15, hPos)
+                      * (1.0 - smoothstep(0.56, 0.92, hPos));
+          float cirrus = smoothstep(0.58, 0.84, wisp) * smoothstep(0.14, 0.45, hPos) * (1.0 - smoothstep(0.65, 0.95, hPos));
+          // Silver-gold sunlit cloud tops & cool azure atmospheric cloud bellies
+          float sunEdge = smoothstep(0.42, 0.78, density) * 0.78 + pow(sunDot, 5.0) * 0.34;
+          vec3 cloudShadow = vec3(0.66, 0.77, 0.90);
+          vec3 cloudLit    = mix(vec3(0.98, 0.99, 1.0), vec3(1.0, 0.96, 0.89), pow(sunDot, 4.0) * 0.55);
+          vec3 cloudCol = mix(cloudShadow, cloudLit, clamp(sunEdge, 0.0, 1.0));
+          sky = mix(sky, vec3(0.95, 0.97, 1.0), cirrus * 0.26);
+          sky = mix(sky, cloudCol, cMask * 0.82);
         }
 
-        // Seamless horizon haze matching city distance fog
-        float horizMist = exp(-abs(h) * 18.0);
-        sky = mix(sky, uFogColor, horizMist * 0.62);
+        // Distant softly-veiled Tokyo-Bay coastal mountain silhouette at horizon
+        float az = atan(d.z, d.x);
+        float mtnH = 0.014 + 0.012 * sin(az * 3.0 + 0.8) + 0.008 * sin(az * 7.0 - 1.2) + 0.004 * cos(az * 13.0);
+        float mtnMask = (1.0 - smoothstep(mtnH - 0.004, mtnH + 0.005, h)) * step(-0.02, h);
+        sky = mix(sky, mix(vec3(0.58, 0.72, 0.86), uFogColor, 0.55), mtnMask * 0.42);
+
+        // Seamless luminous azure horizon mist matching city distance fog
+        float horizMist = exp(-abs(h) * 16.0);
+        sky = mix(sky, uFogColor, horizMist * 0.68);
 
         gl_FragColor = vec4(sky, 1.0);
       }
@@ -18467,21 +18498,37 @@ function _createShowcaseSkyscraperMaterial() {
         float isFrame = clamp(mullionX + spandrelY + transBeam, 0.0, 1.0);
         float isMechFloor = step(11.5, mod(cellId.y, 12.0)) * step(2.0, cellId.y);
 
-        // 3 Iconic Tokyo-Bay / Odaiba Architectural Curtain-Wall Palettes per Tower!
+        // 5 Iconic Architectural Masterpiece Tower Palettes (Shinjuku / Roppongi / Odaiba / Aoyama / Marunouchi Diagrid!)
         float styleIdx = fract(vMeta.x * 7.31);
-        vec3 claddingA = vec3(0.76, 0.80, 0.85); // Brushed Silver Titanium
-        vec3 claddingB = vec3(0.80, 0.77, 0.72); // Warm Architectural Limestone
-        vec3 claddingC = vec3(0.46, 0.52, 0.59); // Anodized Slate Steel
-        vec3 frameTint = styleIdx < 0.36 ? claddingA : (styleIdx < 0.70 ? claddingB : claddingC);
+        float isDiagrid = step(0.80, styleIdx);
+        float isRibbon  = step(0.60, styleIdx) * (1.0 - isDiagrid);
+        vec3 claddingA = vec3(0.84, 0.88, 0.92); // Shinjuku Brushed Silver Titanium
+        vec3 claddingB = vec3(0.88, 0.84, 0.78); // Roppongi Warm Architectural Limestone
+        vec3 claddingC = vec3(0.50, 0.58, 0.66); // Odaiba Anodized Marine Slate
+        vec3 claddingD = vec3(0.92, 0.93, 0.95); // Aoyama Crisp White Terracotta
+        vec3 claddingE = vec3(0.36, 0.42, 0.50); // Marunouchi Graphite Diagrid Steel
+        vec3 frameTint = styleIdx < 0.22 ? claddingA : (styleIdx < 0.44 ? claddingB : (styleIdx < 0.60 ? claddingC : (styleIdx < 0.80 ? claddingD : claddingE)));
+
+        // Architectural Diagrid X-Bracing Truss overlay on Marunouchi landmark towers!
+        float diagMask = 0.0;
+        if (isDiagrid > 0.5) {
+          vec2 dp = fract(vec2(uCoord / 110.0, vCoord / 136.0));
+          float d1 = 1.0 - smoothstep(0.032, 0.056, abs(dp.x - dp.y));
+          float d2 = 1.0 - smoothstep(0.032, 0.056, abs((1.0 - dp.x) - dp.y));
+          diagMask = clamp(d1 + d2, 0.0, 1.0);
+        }
+        // Ribbon-window towers emphasize sleek continuous horizontal white ledges with slender mullions
+        float effFrame = isRibbon > 0.5
+          ? clamp(mullionX * 0.45 + spandrelY * 1.15, 0.0, 1.0)
+          : clamp(isFrame + diagMask, 0.0, 1.0);
 
         float nDotL = max(0.0, dot(N, uSunDir));
-        float skyBounce = 0.58 + 0.42 * N.y;
+        float skyBounce = 0.60 + 0.40 * N.y;
         vec3 H = normalize(uSunDir + V);
-        float finSpec = pow(max(0.0, dot(N, H)), 32.0) * 0.24 * (0.4 + 0.6 * mullionX);
-        // Subtle bevel shade across spandrel panel so cladding feels 3D machined
-        float spandrelBevel = 0.90 + 0.14 * smoothstep(0.0, spandrelBot, fUv.y);
-        vec3 frameCol = frameTint * spandrelBevel * (vec3(0.54, 0.63, 0.74) * skyBounce + vec3(1.0, 0.95, 0.86) * nDotL * 0.72)
-                      + vec3(0.98, 0.97, 0.95) * finSpec;
+        float finSpec = pow(max(0.0, dot(N, H)), 36.0) * 0.30 * (0.45 + 0.55 * max(mullionX, diagMask));
+        float spandrelBevel = 0.91 + 0.14 * smoothstep(0.0, spandrelBot, fUv.y);
+        vec3 frameCol = frameTint * spandrelBevel * (vec3(0.56, 0.66, 0.78) * skyBounce + vec3(1.0, 0.95, 0.85) * nDotL * 0.78)
+                      + vec3(1.0, 0.98, 0.94) * finSpec;
 
         // ANALYTICAL 3D RAY-BOX INTERIOR MAPPING INSIDE EACH DAYLIGHT GLASS WINDOW!
         vec3 T = xFacing ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0);
@@ -18499,37 +18546,43 @@ function _createShowcaseSkyscraperMaterial() {
 
         float bSeed = vMeta.x * 137.0;
         float roomRng = hash21(cellId + vec2(bSeed, bSeed * 0.37));
-        float isCeiling = smoothstep(0.88, 0.99, hitP.y);
+        float isCeiling = smoothstep(0.86, 0.99, hitP.y);
         float isFloor   = 1.0 - smoothstep(0.01, 0.12, hitP.y);
         float isBack    = 1.0 - smoothstep(0.01, 0.12, hitP.z);
-        float depthShade = mix(0.46, 1.0, hitP.z);
+        float depthShade = mix(0.48, 1.0, hitP.z);
 
-        // Warm daylight architectural office interiors (soft cove ceiling lights + crisp venetian blinds!)
-        vec3 officeBase = mix(vec3(0.24, 0.30, 0.38), vec3(0.48, 0.50, 0.52), roomRng);
-        vec3 ceilingLight = vec3(0.95, 0.92, 0.84) * isCeiling * (0.28 + 0.34 * step(0.45, roomRng));
-        vec3 roomCol = officeBase * (0.58 + 0.28 * isBack - 0.14 * isFloor) * depthShade + ceilingLight;
-        float hasBlinds = step(0.52, hash21(cellId + 9.1));
-        float blindMask = hasBlinds * step(0.62, winUv.y);
-        roomCol = mix(roomCol, vec3(0.68, 0.72, 0.76) * (0.68 + 0.32 * nDotL), blindMask * 0.78);
+        // Sunlit warm-white architectural office interiors + ground-floor glowing atrium lobby!
+        vec3 officeBase = mix(vec3(0.26, 0.34, 0.43), vec3(0.56, 0.58, 0.60), roomRng);
+        vec3 ceilingLight = vec3(1.0, 0.94, 0.82) * isCeiling * (0.34 + 0.40 * step(0.40, roomRng));
+        vec3 lobbyWarmth = vec3(0.95, 0.86, 0.68) * isLobby * 0.28;
+        vec3 roomCol = officeBase * (0.60 + 0.28 * isBack - 0.12 * isFloor) * depthShade + ceilingLight + lobbyWarmth;
+        float hasBlinds = step(0.52, hash21(cellId + 9.1)) * (1.0 - isLobby);
+        float blindMask = hasBlinds * step(0.60, winUv.y);
+        roomCol = mix(roomCol, vec3(0.76, 0.80, 0.84) * (0.72 + 0.28 * nDotL), blindMask * 0.78);
 
-        // Vivid sky-reflective architectural glass with subtle per-pane warble + Fresnel brilliance!
-        float paneTilt = (hash21(cellId + 3.7) - 0.5) * 0.045;
-        vec3 glassN = normalize(N + T * paneTilt + B * (paneTilt * 0.6));
+        // Photorealistic Architectural Curtain-Wall Glass: Sky/Cloud/Sun Reflection + Subtle Pane Warble + Horizon Band!
+        float paneTilt = (hash21(cellId + 3.7) - 0.5) * 0.048;
+        vec3 glassN = normalize(N + T * paneTilt + B * (paneTilt * 0.65));
         vec3 R = reflect(-V, glassN);
-        float fresnel = 0.32 + 0.62 * pow(1.0 - max(0.0, dot(glassN, V)), 2.8);
-        vec3 tintA = vec3(0.56, 0.76, 0.94); // Crystal Azure Glass
-        vec3 tintB = vec3(0.80, 0.78, 0.72); // Champagne Executive Glass
-        vec3 tintC = vec3(0.48, 0.74, 0.78); // Modernist Sea-Glass Teal
-        vec3 glassTint = styleIdx < 0.36 ? tintA : (styleIdx < 0.70 ? tintB : tintC);
-        vec3 glassRefl = sampleDaySky(R) * mix(vec3(1.0), glassTint * 1.18, 0.42);
+        float fresnel = 0.36 + 0.60 * pow(1.0 - max(0.0, dot(glassN, V)), 2.5);
+        vec3 tintA = vec3(0.58, 0.80, 0.98); // Shinjuku Crystal Azure
+        vec3 tintB = vec3(0.90, 0.83, 0.72); // Roppongi Champagne Gold
+        vec3 tintC = vec3(0.46, 0.78, 0.82); // Odaiba Marine Emerald-Teal
+        vec3 tintD = vec3(0.66, 0.82, 0.94); // Aoyama Ice Blue
+        vec3 tintE = vec3(0.52, 0.72, 0.90); // Marunouchi Steel Sapphire
+        vec3 glassTint = styleIdx < 0.22 ? tintA : (styleIdx < 0.44 ? tintB : (styleIdx < 0.60 ? tintC : (styleIdx < 0.80 ? tintD : tintE)));
+        vec3 glassRefl = sampleDaySky(R) * mix(vec3(1.0), glassTint * 1.22, 0.44);
+        // Bright subtle sunlit diagonal glare streak across glass panes
+        float sunGlare = pow(max(0.0, dot(R, uSunDir)), 42.0) * 0.95;
+        glassRefl += vec3(1.0, 0.97, 0.90) * sunGlare;
 
-        vec3 glassCol = mix(roomCol, glassRefl, clamp(fresnel * 0.88, 0.30, 0.94));
+        vec3 glassCol = mix(roomCol, glassRefl, clamp(fresnel * 0.90, 0.34, 0.95));
         if (isMechFloor > 0.5) {
-          float louver = 0.70 + 0.30 * sin(fUv.y * 46.0);
-          glassCol = frameCol * 0.72 * louver;
+          float louver = 0.72 + 0.28 * sin(fUv.y * 48.0);
+          glassCol = frameCol * 0.74 * louver;
         }
 
-        vec3 surfCol = mix(glassCol, frameCol, isFrame);
+        vec3 surfCol = mix(glassCol, frameCol, effFrame);
 
         // Soft street-level ambient occlusion + crisp architectural base plinth
         float groundAO = mix(0.78, 1.0, smoothstep(0.0, 95.0, vWorldPos.y));
@@ -18709,16 +18762,20 @@ function _createOrionWetAsphaltMaterial(uTime) {
         float swTileTone = 0.94 + hash(floor(p / 28.0)) * 0.09;
         vec3 sidewalkCol = vec3(0.44, 0.48, 0.53) * swTileTone * (1.0 - swSeam * 0.14);
 
-        // Crisp raised granite curbstone rim bordering every boulevard!
+        // Crisp raised granite curbstone + Japanese yellow tactile paving strips along sidewalk borders!
         float curbEdgeEW = smoothstep(12.0, 2.0, abs(abs(p.y) - 164.0)) * (1.0 - onRoadNS);
         float curbEdgeNS = smoothstep(12.0, 2.0, abs(abs(p.x) - 164.0)) * (1.0 - onRoadEW);
         float isCurb = clamp(curbEdgeEW + curbEdgeNS, 0.0, 1.0) * step(900.0, r);
+        float tactileEW = smoothstep(6.0, 2.0, abs(abs(p.y) - 188.0)) * (1.0 - onRoadNS) * step(930.0, r);
+        float tactileNS = smoothstep(6.0, 2.0, abs(abs(p.x) - 188.0)) * (1.0 - onRoadEW) * step(930.0, r);
+        float isTactile = clamp(tactileEW + tactileNS, 0.0, 1.0) * (1.0 - smoothstep(1400.0, 4200.0, dist));
 
         vec3 R = reflect(-V, vec3(0.0, 1.0, 0.0));
-        float sunGlint = pow(max(0.0, dot(R, uSunDir)), 26.0) * (0.12 + 0.08 * clamp(wheelTrack, 0.0, 1.0));
-        vec3 baseGround = mix(asphalt, sidewalkCol, isSidewalk * 0.85);
-        baseGround = mix(baseGround, vec3(0.68, 0.72, 0.77), isCurb * 0.82);
-        vec3 col = baseGround + vec3(0.58, 0.72, 0.88) * fresnel * 0.14 + vec3(1.0, 0.96, 0.88) * sunGlint;
+        float sunGlint = pow(max(0.0, dot(R, uSunDir)), 24.0) * (0.14 + 0.10 * clamp(wheelTrack, 0.0, 1.0));
+        vec3 baseGround = mix(asphalt, sidewalkCol, isSidewalk * 0.88);
+        baseGround = mix(baseGround, vec3(0.72, 0.76, 0.82), isCurb * 0.86);
+        baseGround = mix(baseGround, vec3(0.88, 0.74, 0.24), isTactile * 0.72);
+        vec3 col = baseGround + vec3(0.60, 0.75, 0.92) * fresnel * 0.16 + vec3(1.0, 0.96, 0.88) * sunGlint;
 
         // Crisp painted multi-lane markings + authentic Tokyo zebra crosswalks!
         float markFade = 1.0 - smoothstep(2200.0, 6500.0, dist);
@@ -28820,8 +28877,34 @@ window.__mixamoCatalog = {
       // Decay Trauma² shake smoothly at real-time 60fps in BOTH Pilot Mode & Spectator Mode (prevents infinite idle shake!)
       battleEngine.trauma = Math.max(0, battleEngine.trauma - 1.75 * rawDt);
       if (state.pilotMode && typeof updatePilotCamera === 'function') {
-        updatePilotCamera(rawDt);
-        return;
+        const p0 = battleEngine.combatants?.find(x => x && x.isPlayerControlled) || battleEngine.combatants?.[0];
+        if (p0 && p0.alive) {
+          if (window.pilotEngine?._spectatingAfterKo) {
+            window.pilotEngine._spectatingAfterKo = false;
+            document.body.classList.remove('pilot-spectator-ko');
+            if (typeof controls !== 'undefined' && controls) controls.enabled = false;
+          }
+          updatePilotCamera(rawDt);
+          return;
+        }
+        // Player unit destroyed (KO): automatically switch to Battle Royale Wide Spectator Camera to watch ALL remaining fighters!
+        if (window.pilotEngine && !window.pilotEngine._spectatingAfterKo) {
+          window.pilotEngine._spectatingAfterKo = true;
+          document.body.classList.add('pilot-spectator-ko');
+          try { if (document.pointerLockElement) document.exitPointerLock?.(); } catch (_) { }
+          if (window.pilotEngine.headHiddenFor && typeof setPilotSelfHeadVisible === 'function') {
+            setPilotSelfHeadVisible(window.pilotEngine.headHiddenFor, true);
+          }
+          camera.rotation.order = 'XYZ';
+          if (typeof controls !== 'undefined' && controls) controls.enabled = true;
+          battleEngine.autoCam = true;
+          battleEngine.userCamOverrideUntil = 0;
+          if (typeof showToast === 'function') {
+            showToast('💀 UNIT DESTROYED — Auto-Switched to Battle Royale Spectator Camera (Watching All Survivors)!', true);
+          }
+        }
+        // Keep HUD ALIVE/ZONE readout ticking while spectating!
+        if (p0 && typeof _syncPilotHud === 'function') _syncPilotHud(p0, rawDt);
       }
 
       if (!battleEngine.autoCam || performance.now() < battleEngine.userCamOverrideUntil) {
@@ -31751,7 +31834,9 @@ async function enterPilotMode(unitId, opts = {}) {
   state.pilotMode = true;
   pilotEngine.active = true;
   pilotEngine.paused = false;
+  pilotEngine._spectatingAfterKo = false;
   battleEngine.trauma = 0;
+  document.body.classList.remove('pilot-spectator-ko');
   document.body.classList.add('pilot-mode-active');
 
   if (typeof controls !== 'undefined' && controls) {
@@ -31818,7 +31903,9 @@ function exitPilotMode(restoreCamera = true) {
   state.pilotMode = false;
   pilotEngine.active = false;
   pilotEngine.paused = false;
+  pilotEngine._spectatingAfterKo = false;
   document.body.classList.remove('pilot-mode-active');
+  document.body.classList.remove('pilot-spectator-ko');
   document.getElementById('pilot-pause-overlay')?.classList.remove('open');
 
   if (pilotEngine.savedCam) {
@@ -33070,6 +33157,7 @@ window.pilotP2P = pilotP2P;
       function _syncUi() {
         const navBtn = document.getElementById('btn-nav-rec');
         const batBtn = document.getElementById('btn-battle-rec');
+        const pilotBtn = document.getElementById('btn-pilot-rec');
         const pill = document.getElementById('rec-status-pill');
         const timerEl = document.getElementById('rec-timer-label');
         const elapsedStr = isRecording ? _fmtTime(performance.now() - startMs) : '00:00';
@@ -33083,6 +33171,10 @@ window.pilotP2P = pilotP2P;
         if (batBtn) {
           batBtn.classList.toggle('recording', isRecording);
           batBtn.textContent = isRecording ? `⏹ STOP (${elapsedStr})` : '⏺ REC MP4';
+        }
+        if (pilotBtn) {
+          pilotBtn.classList.toggle('recording', isRecording);
+          pilotBtn.textContent = isRecording ? `⏹ REC ${elapsedStr}` : '⏺ [R] REC MP4';
         }
         if (pill) pill.classList.toggle('visible', isRecording);
         if (timerEl) timerEl.textContent = `MP4 ${recMode === 'screen' ? 'FULL' : '3D'} ${elapsedStr}`;
@@ -33501,6 +33593,7 @@ window.pilotP2P = pilotP2P;
       // Bind all universal REC / STOP buttons (DEFAULT = Full Presentation Compressed MP4!)
       document.getElementById('btn-nav-rec')?.addEventListener('click', () => toggle('screen'));
       document.getElementById('btn-battle-rec')?.addEventListener('click', () => toggle('screen'));
+      document.getElementById('btn-pilot-rec')?.addEventListener('click', () => toggle('screen'));
       document.getElementById('btn-rec-stop-pill')?.addEventListener('click', () => stop());
       window.addEventListener('keydown', (e) => {
         if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
@@ -34438,7 +34531,7 @@ function animate() {
     else if (avgFps < 24.0 && state.gpuTier === 'MED') applyGpuQualityTier('LOW');
   }
 
-  if (!state.pilotMode) controls.update();
+  if (!state.pilotMode || window.pilotEngine?._spectatingAfterKo) controls.update();
   if (state.showCallouts && !state.battleMode) updateCalloutLeaders(false);
   if (typeof updateLineupLabelPositions === 'function') updateLineupLabelPositions();
   if (typeof applyBattleCameraShakeBeforeRender === 'function') applyBattleCameraShakeBeforeRender();
