@@ -28246,7 +28246,7 @@ window.__mixamoCatalog = {
         } else {
           _bV1.copy(tr.vel).normalize();
           _bQuat.setFromUnitVectors(_bZAxis, _bV1);
-          _bMat4.compose(tr.pos, _bQuat, _bScale.set(1, 1, 1));
+          _bMat4.compose(tr.pos, _bQuat, _bScale.set(3.0, 3.0, 3.0));
           vfx.tracerInst.setMatrixAt(i, _bMat4);
         }
       }
