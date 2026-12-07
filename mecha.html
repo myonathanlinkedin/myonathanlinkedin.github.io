@@ -16549,7 +16549,7 @@ function _runUniversalCollisionSolver(slotGroup, mountedModels, part) {
             pros: ['+45% Boost Energy Regen', '+10% Speed & FP', '+3,200 HP'],
             cons: ['Lighter Frontal Plating'],
             effect: 'High-output GN/reactor chest vents supercharge boost energy regen, flight uptime & weapon power.',
-            flags: { hasChestArmor: true, hasChestEnergyCore: true, hasChestVulcan: true },
+            flags: { hasChestArmor: true, hasChestEnergyCore: true },
             stats
           };
         }
@@ -16566,7 +16566,7 @@ function _runUniversalCollisionSolver(slotGroup, mountedModels, part) {
           pros: ['+5,600 HP', '-22% Dmg & -36% Stagger', 'ERA Counter-Blast'],
           cons: ['-8% Speed', '-4% Evade'],
           effect: 'Reactive ERA Chobham plating absorbs hits, triggers close-range shockwave counter-blasts & fires Chest Vulcans.',
-          flags: { hasChestArmor: true, hasReactiveChest: true, hasChestVulcan: true },
+          flags: { hasChestArmor: true, hasReactiveChest: true },
           stats
         };
       }
@@ -16657,7 +16657,7 @@ function _runUniversalCollisionSolver(slotGroup, mountedModels, part) {
             pros: ['+14% Speed & +10% Evade', '+30% Boost Regen', isRecon ? '+12% Crit' : 'Quick Micro-Salvo'],
             cons: ['Lighter Pauldron Armor'],
             effect: 'High-output shoulder vernier pods supercharge boost energy recovery, evasion & quick micro-rockets.',
-            flags: { hasShoulderMissiles: true, hasHeadRecon: isRecon },
+            flags: { hasHeadRecon: isRecon },
             stats
           };
         }
@@ -17177,20 +17177,26 @@ function _runUniversalCollisionSolver(slotGroup, mountedModels, part) {
         if (/(salvo_cell|salvo_center|salvo_face)/.test(ns)) {
           mods.hasDorsalMissiles = true;
           mods.hasDorsalArtillery = false;
+          mods.hasDorsalFunnels = false;
         } else if (/(artillery_barrel|artillery_breech|artillery_cassette|mega_cannon_barrel)/.test(ns)) {
           mods.hasDorsalArtillery = true;
           mods.hasDorsalMissiles = false;
+          mods.hasDorsalFunnels = false;
         } else if (/(halo_funnel|halo_core|funnel_rack|funnel_container|fin_psycho)/.test(ns)) {
           mods.hasDorsalFunnels = true;
           mods.hasDorsalArtillery = false;
+          mods.hasDorsalMissiles = false;
         } else if (/(awacs_dish|awacs_center|rotodome_array)/.test(ns)) {
           mods.hasDorsalAero = true;
           mods.hasHeadRecon = true;
           mods.hasDorsalArtillery = false;
-        } else if (/(center_aero|seraph_wing|seraph_center|propellant_tank|main_booster|scramjet_cowl|booster_binder)/.test(ns)) {
+          mods.hasDorsalMissiles = false;
+          mods.hasDorsalFunnels = false;
+        } else if (/(center_aero|seraph_wing|seraph_center|propellant_tank|main_booster|scramjet_cowl|booster_binder|wing_blade|destiny_wing|wings_of_light)/.test(ns)) {
           mods.hasDorsalAero = true;
           mods.hasDorsalArtillery = false;
           mods.hasDorsalMissiles = false;
+          mods.hasDorsalFunnels = false;
         }
         return;
       }
@@ -29360,6 +29366,11 @@ window.__mixamoCatalog = {
       c.actionTag = 'DEFAULT WEAPON!';
       if (c.alive) {
         _spawnCombatCallout(_bV4.set(c.x, c.y + 168 * (u.heightScale || 1), c.z), '↩ DEFAULT WEAPON!', 'special');
+        if (c.isPlayerControlled && typeof _buildDynamic8ZonePilotSlots === 'function') {
+          c.pilotSlots = _buildDynamic8ZonePilotSlots(c);
+          c.pilotSlotIdx = Math.min(c.pilotSlotIdx || 0, Math.max(0, c.pilotSlots.length - 1));
+          if (typeof _renderPilotWeaponStrip === 'function') _renderPilotWeaponStrip(c);
+        }
       }
     }
 
@@ -31295,65 +31306,9 @@ function _firePilotActiveWeapon(c) {
     }
     if (hitEnemy) _triggerPilotHitmarker();
   } else if (slot.kind === 'melee') {
-    // 6-Hit Escalating Full-Body Gundam Sword Combo Chain (real animCtrl full-body sword clips + unique lunge/leap/spin!)
     const hs = c.unitCtx?.heightScale || 1.0;
-    const isShieldBash = Boolean((pilotEngine.mouseDownR || pilotEngine.touchAds) && c.hasShield);
-    const COMBO_CHAIN = [
-      { clip: 'Sword_Light_Combo',      tag: 'COMBO 1 · DIAGONAL CLEAVE',   dur: 0.48, lunge: 230, hop: 0,   dmg: 320, reach: 210, ringR: 52, spin360: false },
-      { clip: 'Sword_Backhand_Sweep',   tag: 'COMBO 2 · BACKHAND SWEEP',    dur: 0.50, lunge: 250, hop: 0,   dmg: 345, reach: 225, ringR: 60, spin360: false },
-      { clip: 'Sword_UpperCut',         tag: 'COMBO 3 · RISING UPPERCUT',   dur: 0.54, lunge: 195, hop: 135, dmg: 375, reach: 220, ringR: 64, spin360: false },
-      { clip: 'Sword_Piercing_Thrust',  tag: 'COMBO 4 · PIERCING THRUST',   dur: 0.46, lunge: 410, hop: 0,   dmg: 405, reach: 255, ringR: 58, spin360: false },
-      { clip: 'Sword_Whirlwind_360',    tag: 'COMBO 5 · CYCLONE 360°',      dur: 0.62, lunge: 210, hop: 45,  dmg: 430, reach: 265, ringR: 82, spin360: true  },
-      { clip: 'Sword_Jump_HelmBreaker', tag: 'COMBO 6 · HELM-BREAKER!',     dur: 0.68, lunge: 320, hop: 230, dmg: 510, reach: 265, ringR: 96, spin360: false }
-    ];
-    const comboWindowOpen = (now - (c.pilotMeleeLastAt || 0)) < 1450;
-    const stepIdx = comboWindowOpen ? ((c.pilotMeleeCombo || 0) % COMBO_CHAIN.length) : 0;
-    const step = isShieldBash
-      ? { clip: 'Sword_And_Shield_Attack', tag: 'SHIELD BASH · RIPOSTE', dur: 0.52, lunge: 270, hop: 0, dmg: 390, reach: 215, ringR: 68, spin360: false }
-      : COMBO_CHAIN[stepIdx];
-    c.pilotMeleeLastAt = now;
-    c.pilotMeleeCombo = isShieldBash ? 0 : ((stepIdx + 1) % COMBO_CHAIN.length);
-    c.pilotMeleeSwingDur = step.dur;
-    c.pilotMeleeSwingTimer = step.dur;
-    c.pilotMeleeSpin360 = step.spin360;
-    c.pilotMeleeClip = step.clip;
-    c.meleeTimer = step.dur;
-    c.vx += Math.sin(pilotEngine.aimYaw) * step.lunge;
-    c.vz += Math.cos(pilotEngine.aimYaw) * step.lunge;
-    if (step.hop > 0 && !battleEngine.noFlyMode) c.vy = Math.max(c.vy || 0, step.hop);
-    // Drive real full-body Mixamo / Procedural Gundam sword animation clip!
-    if (c.animCtrl) {
-      c.animCtrl._oneShotUntil = 0;
-      c.animCtrl.playOneShot?.(step.clip, 0.96);
-    }
-    if (typeof battleAudio !== 'undefined') battleAudio?.playMeleeSlash?.();
-    const trail = battleEngine.vfx?.swordTrails?.[c.idx];
-    if (trail) {
-      trail.count = 0;
-      trail.activeTimer = step.dur + 0.08;
-    }
-    const slashPos = new THREE.Vector3(
-      c.x + Math.sin(pilotEngine.aimYaw) * 72 * hs,
-      c.y + 114 * hs,
-      c.z + Math.cos(pilotEngine.aimYaw) * 72 * hs
-    );
-    const saberHex = stepIdx >= 4 ? 0xffd166 : (c.id === 'enemy_sazabi' ? 0x10b981 : (c.id === 'enemy_gouf' ? 0x38bdf8 : 0xff3d8b));
-    if (typeof _spawnShockRing === 'function') _spawnShockRing(slashPos, step.ringR * hs, saberHex);
-    if (typeof _spawnSparks === 'function') _spawnSparks(slashPos, stepIdx >= 4 ? 26 : 16, camDir, stepIdx >= 4 ? 1.35 : 1.1);
-    if (typeof _addTrauma === 'function') _addTrauma(stepIdx >= 4 ? 0.22 : 0.12);
-    if (typeof _spawnCombatCallout === 'function') {
-      _spawnCombatCallout(new THREE.Vector3(c.x, c.y + 185 * hs, c.z), step.tag, stepIdx >= 4 ? 'special' : 'normal');
-    }
-    for (const opp of (battleEngine.combatants || [])) {
-      if (!opp || !opp.alive || opp === c) continue;
-      if (Math.hypot(opp.x - c.x, opp.z - c.z) <= step.reach && Math.abs(opp.y - c.y) <= 155) {
-        if (typeof _applyCombatHit === 'function') {
-          _applyCombatHit(c, opp, step.dmg, 24 + stepIdx * 3, new THREE.Vector3(opp.x, opp.y + 96, opp.z), { explosionScale: stepIdx >= 4 ? 1.45 : 1.1, isMelee: true });
-        } else if (typeof _applyBattleDamage === 'function') {
-          _applyBattleDamage(opp, c, step.dmg, new THREE.Vector3(opp.x, opp.y + 96, opp.z), { isMelee: true, impact: 24 });
-        }
-        _triggerPilotHitmarker();
-      }
+    if (typeof _triggerPilotSwordStrike === 'function') {
+      _triggerPilotSwordStrike(c, camDir, hs);
     }
   } else if (slot.kind === 'zone_weapon') {
     if (typeof _firePilotZoneWeapon === 'function') {
@@ -31598,21 +31553,8 @@ function updatePilotCombatant(c, dt, elapsed) {
     let torsoDelta = ((pilotEngine.aimYaw - c.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
     torsoDelta = Math.max(-0.85, Math.min(0.85, torsoDelta));
 
-    if (c.pilotMeleeSwingTimer > 0) {
-      c.pilotMeleeSwingTimer = Math.max(0, c.pilotMeleeSwingTimer - dt);
-      const dur = c.pilotMeleeSwingDur || 0.50;
-      const p = 1.0 - (c.pilotMeleeSwingTimer / dur);
-      // Full-body 360° cyclone spin on Combo 5 (Sword_Whirlwind_360); otherwise let animCtrl full-body sword clip drive the entire rig!
-      if (c.pilotMeleeSpin360) {
-        u.holder.rotation.y = c.yaw + Math.sin(Math.min(1, p * 1.15) * Math.PI * 0.5) * Math.PI * 2.0;
-      }
-      // Fallback procedural cleave ONLY if animCtrl has no active one-shot clip
-      if (!c.animCtrl?.isFullBodyOneShotActive?.()) {
-        const ease = 1.0 - Math.pow(1.0 - p, 2.2);
-        if (rig.armR) rig.armR.rotation.set(-2.35 + ease * 1.95, 0.25 - ease * 0.65, -0.78 + ease * 1.55);
-        if (rig.forearmR) rig.forearmR.rotation.set(-0.35, 0, 0);
-      }
-      u.holder.updateMatrixWorld(true);
+    if (typeof _updatePilotSwordPose === 'function' && _updatePilotSwordPose(c, rig, dt)) {
+      // Driven by 15-Move AAA Kinetic-Chain Sword Choreography + 3D Plasma Slash-Arc VFX!
     } else {
       if (activeKind === 'melee') {
         if (rig.armR) rig.armR.rotation.set(-1.12 - pilotEngine.aimPitch * 0.45, 0.18, -0.24);
@@ -32393,6 +32335,14 @@ function _shortPilotPartLabel(c, slotGroup, fallback) {
   return clean.length > 18 ? `${clean.slice(0, 17)}…` : (clean || fallback);
 }
 
+function _pilotZoneHasMountedPart(c, slotGroup) {
+  const sr = c?.unitCtx?.socketRig?.[slotGroup];
+  if (!sr) return false;
+  return [sr.payloadContainer, sr.bilateralLeftContainer, sr.bilateralRightContainer].some(
+    ct => Boolean(ct && ct.visible && ct.children && ct.children.length > 0)
+  );
+}
+
 function _pilotZoneMeshMatches(c, slotGroup, regex) {
   const sr = c?.unitCtx?.socketRig?.[slotGroup];
   if (!sr) return false;
@@ -32411,8 +32361,15 @@ function _buildDynamic8ZonePilotSlots(c) {
   const mods = c?.mods || {};
   const wt = mods.weaponType || 'beam_rifle';
   const slots = [];
+  const seenZoneIds = new Set();
+  const seenLabels = new Set();
   const addSlot = (def) => {
     if (slots.length >= 10) return;
+    if (def.zoneId && seenZoneIds.has(def.zoneId)) return;
+    const dedupKey = `${def.zoneTag || ''}:${(def.label || '').toUpperCase()}`;
+    if (seenLabels.has(dedupKey)) return;
+    if (def.zoneId) seenZoneIds.add(def.zoneId);
+    seenLabels.add(dedupKey);
     slots.push({ ...def, key: slots.length === 9 ? '0' : String(slots.length + 1) });
   };
 
@@ -32421,7 +32378,7 @@ function _buildDynamic8ZonePilotSlots(c) {
     const mDef = wt === 'melee_whip' ? 'HEAT ROD' : (mods.meleeSubStyle === 'axe' ? 'HEAT HAWK' : 'BEAM SABER');
     addSlot({
       kind: 'melee', zoneTag: 'R-ARM', label: _shortPilotPartLabel(c, 'aux_weapon', mDef),
-      fireRateHz: 1.85, recoil: 0.014, reticle: 'melee'
+      fireRateHz: 2.35, recoil: 0.014, reticle: 'melee'
     });
   } else {
     const rDef = wt === 'bazooka' ? 'BAZOOKA' : (wt === 'autocannon' ? 'AUTOCANNON' : (wt === 'beam_shotgun' ? 'SHOT-RIFLE' : (wt === 'railgun' ? 'RAILGUN' : 'BEAM RIFLE')));
@@ -32432,7 +32389,7 @@ function _buildDynamic8ZonePilotSlots(c) {
       reticle: wt === 'bazooka' ? 'heavy' : 'ranged'
     });
     // Secondary Melee ONLY if this mecha ACTUALLY carries a visible melee weapon (left-hand axe, waist saber, or unreplaced stock melee)!
-    const hasMountedAuxWep = (c?.unitCtx?.socketRig?.aux_weapon?.payloadContainer?.children?.length || 0) > 0;
+    const hasMountedAuxWep = _pilotZoneHasMountedPart(c, 'aux_weapon');
     const hasActualSecondaryMelee = Boolean(
       mods.hasLeftHandMelee ||
       mods.hasWaistMelee ||
@@ -32440,17 +32397,16 @@ function _buildDynamic8ZonePilotSlots(c) {
     );
     if (hasActualSecondaryMelee) {
       const mLbl = mods.meleeSubStyle === 'whip' ? 'HEAT ROD' : ((mods.meleeSubStyle === 'axe' || mods.hasLeftHandMelee) ? 'HEAT HAWK' : 'BEAM SABER');
-      addSlot({ kind: 'melee', zoneTag: 'MELEE', label: mLbl, fireRateHz: 1.85, recoil: 0.014, reticle: 'melee' });
+      addSlot({ kind: 'melee', zoneTag: 'MELEE', label: mLbl, fireRateHz: 2.35, recoil: 0.014, reticle: 'melee' });
     }
   }
 
-  // 2. THROWABLE HAND ROCKET (if equipped)
-  if (mods.hasThrowableHandRocket) {
+  // 2. THROWABLE HAND ROCKET (ONLY if equipped AND not yet expended!)
+  if (mods.hasThrowableHandRocket && !c.handRocketThrown) {
     addSlot({ kind: 'zone_weapon', zoneId: 'hand_rocket_throw', zoneTag: 'R-ARM', label: 'HAND ROCKET', fireRateHz: 0.75, recoil: 0.032, reticle: 'heavy' });
   }
 
-  // 3. LEFT-ARM SHIELD WEAPONS (aux_shield) — STRICT AUDIT: ONLY shields with REAL offensive barrels/missiles!
-  //    Pure defensive shields (e.g. Tallgeese / RX-78 / CQC decorative viewport_optic) protect AP passively & never clutter weapon rack!
+  // 3. LEFT-ARM SHIELD WEAPONS (aux_shield) — STRICT: ONLY shields with REAL offensive barrels or missile bays!
   if (c.hasShield) {
     const shNm = _getPilotEquippedPartName(c, 'aux_shield');
     const shHasRealGun = Boolean(
@@ -32476,69 +32432,99 @@ function _buildDynamic8ZonePilotSlots(c) {
     }
   }
 
-  // 4. SHOULDER PODS (shoulder_pods)
-  if (mods.hasShoulderBeams || mods.hasShoulderBazooka) {
-    addSlot({ kind: 'zone_weapon', zoneId: 'shoulder_heavy', zoneTag: 'SHDR', label: _shortPilotPartLabel(c, 'shoulder_pods', mods.hasShoulderBazooka ? 'SHDR BAZOOKA' : 'SHDR CANNON'), fireRateHz: 0.65, recoil: 0.038, reticle: 'heavy' });
-  }
-  if (mods.hasShoulderMissiles) {
-    addSlot({ kind: 'zone_weapon', zoneId: 'shoulder_missile', zoneTag: 'SHDR', label: _shortPilotPartLabel(c, 'shoulder_pods', 'SHDR MISSILES'), fireRateHz: 0.8, recoil: 0.026, reticle: 'heavy' });
-  }
-  if (mods.hasShoulderAutocannon) {
-    addSlot({ kind: 'zone_weapon', zoneId: 'shoulder_aa', zoneTag: 'SHDR', label: 'SHDR AUTOCANNON', fireRateHz: 3.8, recoil: 0.015, reticle: 'ranged' });
+  // 4. SHOULDER PODS (shoulder_pods) — STRICT: ONLY mounted pods with physical weapon meshes (ZERO passive armor/verniers/radar!)
+  if (_pilotZoneHasMountedPart(c, 'shoulder_pods')) {
+    const shdrPhysBeam = _pilotZoneMeshMatches(c, 'shoulder_pods', /(beam_barrel|beam_muzzle|rail_cannon|cannon_barrel|bazooka)/i);
+    const shdrPhysMissile = _pilotZoneMeshMatches(c, 'shoulder_pods', /(missile_box|missile_cell|warhead_cluster|shoulder_missile|rocket_pod|launcher)/i);
+    const shdrPhysAA = _pilotZoneMeshMatches(c, 'shoulder_pods', /(ciws_barrel|ciws_drum|turret_breech|gatling|rotary|vulcan)/i);
+    if ((mods.hasShoulderBeams || mods.hasShoulderBazooka) && (shdrPhysBeam || !shdrPhysMissile)) {
+      addSlot({ kind: 'zone_weapon', zoneId: 'shoulder_heavy', zoneTag: 'SHDR', label: mods.hasShoulderBazooka ? 'SHDR BAZOOKA' : 'SHDR CANNON', fireRateHz: 0.65, recoil: 0.038, reticle: 'heavy' });
+    } else if (mods.hasShoulderAutocannon && shdrPhysAA) {
+      addSlot({ kind: 'zone_weapon', zoneId: 'shoulder_aa', zoneTag: 'SHDR', label: 'SHDR AUTOCANNON', fireRateHz: 3.8, recoil: 0.015, reticle: 'ranged' });
+    } else if (mods.hasShoulderMissiles && shdrPhysMissile) {
+      addSlot({ kind: 'zone_weapon', zoneId: 'shoulder_missile', zoneTag: 'SHDR', label: 'SHDR MISSILES', fireRateHz: 0.8, recoil: 0.026, reticle: 'heavy' });
+    }
   }
 
-  // 5. DORSAL BACKPACK — STRICTLY FIREABLE WEAPONS ONLY (Pure Aero/Wing Binders boost flight, NEVER clutter weapon rack!)
+  // 5. DORSAL BACKPACK — STRICT 3D PHYSICAL WEAPON AUDIT (ZERO passive wings/Destiny aero packs & ZERO duplicate slots!)
+  const hasMountedDorsal = _pilotZoneHasMountedPart(c, 'dorsal_pack');
   const dorsalNm = _getPilotEquippedPartName(c, 'dorsal_pack');
-  const isPureAeroWingPack = Boolean(
-    dorsalNm &&
-    /(wing|binder|aero|flight|thruster|booster|vernier|propellant|feather|zero)/i.test(dorsalNm) &&
-    !/(cannon|artillery|bazooka|missile|rocket|railgun|funnel|bit|dragoon|beam|gun|turret|launcher)/i.test(dorsalNm)
-  );
-  if (mods.hasDorsalArtillery && !isPureAeroWingPack) {
-    addSlot({ kind: 'zone_weapon', zoneId: 'dorsal_artillery', zoneTag: 'BACK', label: _shortPilotPartLabel(c, 'dorsal_pack', 'DORSAL CANNON'), fireRateHz: 0.6, recoil: 0.042, reticle: 'heavy' });
-  }
-  if (mods.hasNativeDorsalCannons) {
-    addSlot({ kind: 'zone_weapon', zoneId: 'dorsal_native_rail', zoneTag: 'BACK', label: 'DORSAL RAILGUN', fireRateHz: 1.35, recoil: 0.028, reticle: 'heavy' });
-  }
-  const stockSazDorsal = ((c.id === 'enemy_sazabi' || c.unitCtx?.spec?.baseFamily === 'enemy_sazabi') && !mods.hasDorsalMissiles && !mods.hasDorsalArtillery && !mods.hasDorsalFunnels && !mods.hasDorsalAero);
-  if (stockSazDorsal) {
-    addSlot({ kind: 'zone_weapon', zoneId: 'sazabi_punuk', zoneTag: 'BACK', label: 'PUNUK ROCKETS', fireRateHz: 0.8, recoil: 0.026, reticle: 'heavy' });
-    addSlot({ kind: 'zone_weapon', zoneId: 'dorsal_funnels', zoneTag: 'BACK', label: 'ORBIT FUNNELS', fireRateHz: 0.55, recoil: 0.014, reticle: 'heavy' });
-  } else if (!isPureAeroWingPack) {
-    if (mods.hasDorsalFunnels) addSlot({ kind: 'zone_weapon', zoneId: 'dorsal_funnels', zoneTag: 'BACK', label: _shortPilotPartLabel(c, 'dorsal_pack', 'ORBIT FUNNELS'), fireRateHz: 0.55, recoil: 0.014, reticle: 'heavy' });
-    if (mods.hasDorsalMissiles) addSlot({ kind: 'zone_weapon', zoneId: 'dorsal_missile', zoneTag: 'BACK', label: _shortPilotPartLabel(c, 'dorsal_pack', 'DORSAL MISSILES'), fireRateHz: 0.8, recoil: 0.026, reticle: 'heavy' });
-  }
-
-  // 6. CHEST WEAPON (chest_armor) — STRICT AUDIT: only list if part actually carries a chest beam/cannon or vulcan!
-  const chestNm = _getPilotEquippedPartName(c, 'chest_armor');
-  if (mods.hasChestBeam && (!chestNm || /(beam|mega|cannon|emitter|particle|laser|diffus|plasma|ion)/i.test(chestNm) || _pilotZoneMeshMatches(c, 'chest_armor', /(emitter|mega_cannon|beam_bore|particle)/i))) {
-    addSlot({ kind: 'zone_weapon', zoneId: 'chest_beam', zoneTag: 'CHST', label: _shortPilotPartLabel(c, 'chest_armor', 'CHEST MEGA BEAM'), fireRateHz: 0.55, recoil: 0.036, reticle: 'heavy' });
-  } else if (mods.hasChestVulcan && (!chestNm || /(vulcan|ciws|gatling|machine|autocannon|gun|turret)/i.test(chestNm) || _pilotZoneMeshMatches(c, 'chest_armor', /(vulcan|gatling|ciws|barrel)/i))) {
-    addSlot({ kind: 'zone_weapon', zoneId: 'chest_vulcan', zoneTag: 'CHST', label: 'CHEST VULCAN', fireRateHz: 5.5, recoil: 0.010, reticle: 'ranged' });
-  }
-
-  // 7. HEAD WEAPON (head_sensor) — STRICT AUDIT: only real head beam or head vulcan!
-  const headNm = _getPilotEquippedPartName(c, 'head_sensor');
-  if (mods.hasHeadBeam && /(beam|mega|cannon|laser|high_mega|hyper|particle)/i.test(headNm)) {
-    addSlot({ kind: 'zone_weapon', zoneId: 'head_beam', zoneTag: 'HEAD', label: _shortPilotPartLabel(c, 'head_sensor', 'HEAD BEAM'), fireRateHz: 1.5, recoil: 0.018, reticle: 'ranged' });
-  } else if (mods.hasHeadVulcan || (headNm && /(vulcan|ciws|60mm|gun|gatling)/i.test(headNm))) {
-    addSlot({ kind: 'zone_weapon', zoneId: 'head_vulcan', zoneTag: 'HEAD', label: 'HEAD VULCAN', fireRateHz: 6.5, recoil: 0.008, reticle: 'ranged' });
+  if (hasMountedDorsal) {
+    const physArtillery = _pilotZoneMeshMatches(c, 'dorsal_pack', /(artillery_barrel|artillery_breech|artillery_cassette|mega_cannon|beam_cannon|railgun|cannon_barrel)/i);
+    const physMissiles = _pilotZoneMeshMatches(c, 'dorsal_pack', /(salvo_cell|salvo_center|salvo_face|missile_bay|missile_cell|rocket_pod|warhead)/i);
+    const physFunnels = _pilotZoneMeshMatches(c, 'dorsal_pack', /(halo_funnel|halo_core|funnel_rack|funnel_container|fin_psycho|dragoon|bit_pod)/i);
+    const physAeroOnly = _pilotZoneMeshMatches(c, 'dorsal_pack', /(center_aero|seraph_wing|seraph_center|propellant_tank|main_booster|scramjet_cowl|booster_binder|awacs_dish|rotodome_array)/i)
+      || /(wing|binder|aero|flight|thruster|booster|vernier|propellant|feather|zero|destiny|awacs|radome|ewac|stabilizer)/i.test(dorsalNm);
+    // Pure aero/wing packs (Wing Zero, Destiny Wings, Boosters, AWACS) are passive flight enhancers -> NEVER clutter weapon rack!
+    if (physArtillery) {
+      addSlot({ kind: 'zone_weapon', zoneId: 'dorsal_artillery', zoneTag: 'BACK', label: 'DORSAL CANNON', fireRateHz: 0.6, recoil: 0.042, reticle: 'heavy' });
+    } else if (physFunnels) {
+      addSlot({ kind: 'zone_weapon', zoneId: 'dorsal_funnels', zoneTag: 'BACK', label: 'ORBIT FUNNELS', fireRateHz: 0.55, recoil: 0.014, reticle: 'heavy' });
+    } else if (physMissiles) {
+      addSlot({ kind: 'zone_weapon', zoneId: 'dorsal_missile', zoneTag: 'BACK', label: 'DORSAL MISSILES', fireRateHz: 0.8, recoil: 0.026, reticle: 'heavy' });
+    } else if (!physAeroOnly) {
+      // Non-aero dorsal weapon pack whose meshes didn't match standard tags: pick ONLY ONE primary weapon mode (never duplicates!)
+      if (mods.hasDorsalArtillery) addSlot({ kind: 'zone_weapon', zoneId: 'dorsal_artillery', zoneTag: 'BACK', label: 'DORSAL CANNON', fireRateHz: 0.6, recoil: 0.042, reticle: 'heavy' });
+      else if (mods.hasDorsalFunnels) addSlot({ kind: 'zone_weapon', zoneId: 'dorsal_funnels', zoneTag: 'BACK', label: 'ORBIT FUNNELS', fireRateHz: 0.55, recoil: 0.014, reticle: 'heavy' });
+      else if (mods.hasDorsalMissiles) addSlot({ kind: 'zone_weapon', zoneId: 'dorsal_missile', zoneTag: 'BACK', label: 'DORSAL MISSILES', fireRateHz: 0.8, recoil: 0.026, reticle: 'heavy' });
+    }
+  } else {
+    // Stock built-in dorsal weapons (ONLY when unreplaced by a modular dorsal pack!)
+    const hasNativeCannons = Boolean(mods.hasNativeDorsalCannons && typeof _getNativeDorsalCannonMuzzles === 'function' && _getNativeDorsalCannonMuzzles(c).length > 0);
+    if (hasNativeCannons) {
+      addSlot({ kind: 'zone_weapon', zoneId: 'dorsal_native_rail', zoneTag: 'BACK', label: 'DORSAL RAILGUN', fireRateHz: 1.35, recoil: 0.028, reticle: 'heavy' });
+    }
+    const isStockSazabi = (c.id === 'enemy_sazabi' || c.unitCtx?.spec?.baseFamily === 'enemy_sazabi');
+    if (isStockSazabi) {
+      addSlot({ kind: 'zone_weapon', zoneId: 'sazabi_punuk', zoneTag: 'BACK', label: 'PUNUK ROCKETS', fireRateHz: 0.8, recoil: 0.026, reticle: 'heavy' });
+      addSlot({ kind: 'zone_weapon', zoneId: 'dorsal_funnels', zoneTag: 'BACK', label: 'ORBIT FUNNELS', fireRateHz: 0.55, recoil: 0.014, reticle: 'heavy' });
+    }
   }
 
-  // 8. WAIST ORDNANCE (waist_ordnance)
-  if (mods.hasWaistRail) {
-    addSlot({ kind: 'zone_weapon', zoneId: 'waist_rail', zoneTag: 'HIP', label: _shortPilotPartLabel(c, 'waist_ordnance', 'WAIST RAILGUN'), fireRateHz: 1.4, recoil: 0.024, reticle: 'ranged' });
-  }
-  if (mods.hasWaistMissiles) {
-    addSlot({ kind: 'zone_weapon', zoneId: 'waist_missile', zoneTag: 'HIP', label: _shortPilotPartLabel(c, 'waist_ordnance', 'WAIST MISSILES'), fireRateHz: 0.85, recoil: 0.022, reticle: 'heavy' });
+  // 6. CHEST WEAPON (chest_armor) — STRICT: ONLY mounted chest packs with REAL beam emitter or vulcan barrels!
+  if (_pilotZoneHasMountedPart(c, 'chest_armor')) {
+    const chestNm = _getPilotEquippedPartName(c, 'chest_armor');
+    const hasPhysChestBeam = _pilotZoneMeshMatches(c, 'chest_armor', /(mega_emitter|callidus_plasma|beam_bore|mega_cannon|particle_emitter)/i);
+    const hasPhysChestGun = _pilotZoneMeshMatches(c, 'chest_armor', /(chest_barrel|gun_bay|vulcan_barrel|gatling|ciws)/i);
+    if (hasPhysChestBeam || (mods.hasChestBeam && /(callidus|mega|beam|particle|cannon|emitter|plasma)/i.test(chestNm))) {
+      addSlot({ kind: 'zone_weapon', zoneId: 'chest_beam', zoneTag: 'CHST', label: 'CHEST MEGA BEAM', fireRateHz: 0.55, recoil: 0.036, reticle: 'heavy' });
+    } else if (hasPhysChestGun || (mods.hasChestVulcan && /(vulcan|ciws|gatling|rotary|autocannon)/i.test(chestNm))) {
+      addSlot({ kind: 'zone_weapon', zoneId: 'chest_vulcan', zoneTag: 'CHST', label: 'CHEST VULCAN', fireRateHz: 5.5, recoil: 0.010, reticle: 'ranged' });
+    }
   }
 
-  // 9. LEG ORDNANCE (leg_thrusters)
-  if (mods.hasLegMissiles) {
-    addSlot({ kind: 'zone_weapon', zoneId: 'leg_missile', zoneTag: 'LEG', label: _shortPilotPartLabel(c, 'leg_thrusters', 'LEG MISSILES'), fireRateHz: 0.85, recoil: 0.022, reticle: 'heavy' });
+  // 7. HEAD WEAPON (head_sensor) — STRICT: ONLY mounted head packs with REAL head beam or vulcan barrels!
+  if (_pilotZoneHasMountedPart(c, 'head_sensor')) {
+    const headNm = _getPilotEquippedPartName(c, 'head_sensor');
+    const hasPhysHeadBeam = _pilotZoneMeshMatches(c, 'head_sensor', /(forehead_gem|unicorn_crest|psycho_sensor|high_mega|beam_emitter)/i);
+    const hasPhysHeadGun = _pilotZoneMeshMatches(c, 'head_sensor', /(cheek_vulcan|vulcan_barrel|ciws)/i);
+    if (hasPhysHeadBeam || (mods.hasHeadBeam && /(high_mega|hyper_mega|beam|cannon|laser|particle)/i.test(headNm))) {
+      addSlot({ kind: 'zone_weapon', zoneId: 'head_beam', zoneTag: 'HEAD', label: 'HEAD BEAM', fireRateHz: 1.5, recoil: 0.018, reticle: 'ranged' });
+    } else if (hasPhysHeadGun || (mods.hasHeadVulcan && /(vulcan|ciws|60mm|gatling)/i.test(headNm))) {
+      addSlot({ kind: 'zone_weapon', zoneId: 'head_vulcan', zoneTag: 'HEAD', label: 'HEAD VULCAN', fireRateHz: 6.5, recoil: 0.008, reticle: 'ranged' });
+    }
   }
 
-  // 10. FINAL SLOT — OVERDRIVE SURGE (always available as boost/ultimate finisher)
+  // 8. WAIST ORDNANCE (waist_ordnance) — STRICT: ONLY mounted hip weapons with REAL railguns or missile launchers (ZERO passive thruster/E-Pac skirts!)
+  if (_pilotZoneHasMountedPart(c, 'waist_ordnance')) {
+    const waistNm = _getPilotEquippedPartName(c, 'waist_ordnance');
+    const isPassiveWaistSkirt = /(thruster|binder|propellant|subtank|e-pac|epac|armor|stabilizer)/i.test(waistNm)
+      && !/(rail|beam|cannon|plasma|gun|missile|rocket|grenade|mortar)/i.test(waistNm);
+    const hasPhysHipRail = _pilotZoneMeshMatches(c, 'waist_ordnance', /(beam_muzzle|waist_rail|waist_plasma|cannon_casing|railgun)/i);
+    const hasPhysHipMissile = _pilotZoneMeshMatches(c, 'waist_ordnance', /(hip_launch|hip_cell|grenade_can|grenade_hood|missile|rocket)/i);
+    if (!isPassiveWaistSkirt && mods.hasWaistRail && hasPhysHipRail) {
+      addSlot({ kind: 'zone_weapon', zoneId: 'waist_rail', zoneTag: 'HIP', label: 'HIP RAILGUN', fireRateHz: 1.4, recoil: 0.024, reticle: 'ranged' });
+    } else if (!isPassiveWaistSkirt && mods.hasWaistMissiles && hasPhysHipMissile) {
+      addSlot({ kind: 'zone_weapon', zoneId: 'waist_missile', zoneTag: 'HIP', label: 'HIP MISSILES', fireRateHz: 0.85, recoil: 0.022, reticle: 'heavy' });
+    }
+  }
+
+  // 9. LEG ORDNANCE (leg_thrusters) — STRICT: ONLY mounted leg pods with REAL calf missile cells!
+  if (_pilotZoneHasMountedPart(c, 'leg_thrusters') && mods.hasLegMissiles && _pilotZoneMeshMatches(c, 'leg_thrusters', /(leg_missile|leg_cell|calf_missile|missile|rocket)/i)) {
+    addSlot({ kind: 'zone_weapon', zoneId: 'leg_missile', zoneTag: 'LEG', label: 'LEG MISSILES', fireRateHz: 0.85, recoil: 0.022, reticle: 'heavy' });
+  }
+
+  // 10. FINAL SLOT — OVERDRIVE SURGE (Always functional once charged to 100%!)
   addSlot({ kind: 'overdrive', zoneTag: 'ULT', label: 'MEGA OVERDRIVE', fireRateHz: 0.35, recoil: 0.042, reticle: 'heavy' });
   return slots;
 }
@@ -32665,6 +32651,301 @@ function _firePilotZoneWeapon(c, slot, aimTarget, fallbackTarget, tgtIdx) {
     if (c.zoneAnim) c.zoneAnim.leg_thrusters = 1.0;
     _queueItanoSalvo?.(c.idx, tgtIdx, 'leg_thrusters', 4, false, aimTarget);
   }
+}
+
+// =========================================================================
+// AAA FLUID 14-STYLE KINETIC-CHAIN MECHA SWORD CHOREOGRAPHY & SLASH-ARC VFX
+// Grounded in Sekiro / DMC / Gundam EXVS biomechanics:
+//   Anticipation Coil -> Staggered Pelvis/Torso/Shoulder/Wrist Whip-Snap ->
+//   Alternating-Momentum Follow-Through + Contextual Dash/Side/Back/Air/Plunge
+// =========================================================================
+const _PILOT_SLASH_ARCS = [];
+
+function _spawnPilotSlashArc(origin, yaw, pitch, tiltRad, radius, hexColor, opts = {}) {
+  const vfxGroup = battleEngine.vfx?.group;
+  if (!vfxGroup) return;
+  const rBase = Math.min(82, radius * 0.86);
+  const makeArc = (tRad, arcLen, rScale, isCone) => {
+    const grp = new THREE.Group();
+    grp.position.copy(origin);
+    grp.rotation.order = 'YXZ';
+    grp.rotation.set(pitch * 0.42, yaw, 0);
+    const geo = isCone
+      ? new THREE.ConeGeometry(rBase * 0.22, rBase * 1.95, 16, 1, true)
+      : new THREE.RingGeometry(rBase * 0.84 * rScale, rBase * 1.02 * rScale, 32, 1, -arcLen * 0.5, arcLen);
+    const mat = new THREE.MeshBasicMaterial({
+      color: hexColor, transparent: true, opacity: 0.62,
+      side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    if (isCone) {
+      mesh.rotation.x = Math.PI * 0.5;
+      mesh.position.z = rBase * 0.65;
+    } else {
+      mesh.rotation.x = Math.PI * 0.5;
+      mesh.rotation.y = tRad;
+    }
+    grp.add(mesh);
+    if (!isCone) {
+      const coreGeo = new THREE.RingGeometry(rBase * 0.91 * rScale, rBase * 0.96 * rScale, 32, 1, -arcLen * 0.44, arcLen * 0.88);
+      const coreMat = new THREE.MeshBasicMaterial({
+        color: 0xffffff, transparent: true, opacity: 0.58,
+        side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false
+      });
+      const core = new THREE.Mesh(coreGeo, coreMat);
+      core.rotation.copy(mesh.rotation);
+      grp.add(core);
+    }
+    vfxGroup.add(grp);
+    const fwd = new THREE.Vector3(Math.sin(yaw), Math.sin(pitch) * 0.35, Math.cos(yaw)).normalize();
+    _PILOT_SLASH_ARCS.push({ grp, mesh, mat, fwd, age: 0, maxAge: opts.dur || 0.22, spinDir: opts.spinDir || 1, isCone });
+  };
+  if (opts.isCrossX) {
+    makeArc(-0.74, Math.PI * 0.95, 1.0, false);
+    makeArc(+0.74, Math.PI * 0.95, 1.0, false);
+  } else if (opts.isThrust) {
+    makeArc(0, Math.PI, 1.0, true);
+  } else if (opts.spin360) {
+    makeArc(0.06, Math.PI * 1.85, 1.12, false);
+  } else {
+    makeArc(tiltRad, Math.PI * 1.05, 1.0, false);
+  }
+}
+
+function _tickPilotSlashArcs(dt) {
+  const vfxGroup = battleEngine.vfx?.group;
+  for (let i = _PILOT_SLASH_ARCS.length - 1; i >= 0; i--) {
+    const a = _PILOT_SLASH_ARCS[i];
+    a.age += dt;
+    const u = Math.min(1, a.age / a.maxAge);
+    a.grp.position.addScaledVector(a.fwd, dt * (a.isCone ? 360 : 155));
+    const sc = 0.85 + u * (a.isCone ? 0.55 : 0.42);
+    a.grp.scale.set(sc, sc, sc);
+    if (!a.isCone) a.mesh.rotation.z += dt * 4.8 * a.spinDir;
+    const op = Math.max(0, (1 - u) * (1 - u) * 0.62);
+    a.grp.traverse(n => { if (n.material) n.material.opacity = op; });
+    if (a.age >= a.maxAge) {
+      vfxGroup?.remove(a.grp);
+      a.grp.traverse(n => { n.geometry?.dispose?.(); n.material?.dispose?.(); });
+      _PILOT_SLASH_ARCS.splice(i, 1);
+    }
+  }
+}
+
+// 15 Distinct Biomechanical Sword Arts (windup -> snap -> follow-through pose keyframes: [pelY, torY, torX, armX, armY, armZ, foreX, legCrouch])
+const _PILOT_SWORD_MOVES = {
+  kesa_giri:      { tag: '1 · KESA-GIRI CLEAVE',     mix: 'saber_combo', dur: 0.44, lunge: 240, hop: 0,   dmg: 325, reach: 215, ringR: 56, tilt: -0.68, spinDir: 1,
+    w: [-0.40, -0.44, -0.14, -2.55, -0.22, -0.62, -0.95, 0.22], s: [0.46, 0.52, 0.22, -0.32, 0.68, 0.72, -0.14, 0.34], f: [0.34, 0.36, 0.14, -0.48, 0.52, 0.55, -0.26, 0.18] },
+  gyaku_kesa:     { tag: '2 · GYAKU-KESA RISING',    mix: 'backhand',    dur: 0.44, lunge: 255, hop: 0,   dmg: 345, reach: 225, ringR: 60, tilt: 0.72,  spinDir: -1,
+    w: [0.44, 0.48, 0.18, -0.28, 0.72, 0.68, -0.82, 0.28],     s: [-0.46, -0.50, -0.18, -2.42, -0.34, -0.78, -0.16, 0.16], f: [-0.32, -0.36, -0.10, -2.05, -0.24, -0.56, -0.32, 0.12] },
+  flash_horiz:    { tag: '3 · HORIZONTAL FLASH-CUT', mix: 'backhand',    dur: 0.46, lunge: 270, hop: 0,   dmg: 365, reach: 240, ringR: 68, tilt: 0.04,  spinDir: 1,
+    w: [-0.52, -0.56, 0.08, -1.45, -0.92, -1.08, -0.78, 0.34], s: [0.54, 0.58, 0.14, -1.42, 0.96, 0.88, -0.12, 0.36], f: [0.38, 0.42, 0.08, -1.32, 0.74, 0.64, -0.28, 0.20] },
+  stinger_thrust: { tag: '4 · STINGER PIERCE!',      mix: 'thrust',      dur: 0.42, lunge: 440, hop: 0,   dmg: 395, reach: 265, ringR: 58, tilt: 0, isThrust: true,
+    w: [-0.46, -0.52, 0.16, -0.22, -0.36, -0.22, -1.68, 0.42], s: [0.36, 0.44, 0.28, -1.56, 0.16, -0.04, -0.06, 0.48], f: [0.24, 0.28, 0.18, -1.38, 0.12, -0.06, -0.18, 0.24] },
+  cross_x:        { tag: '5 · TWIN CROSS X-SLASH!',  mix: 'cross_slash', dur: 0.50, lunge: 290, hop: 25,  dmg: 430, reach: 245, ringR: 78, tilt: -0.78, isCrossX: true,
+    w: [-0.48, -0.52, -0.12, -2.48, -0.45, -0.82, -0.88, 0.26], s: [0.48, 0.52, 0.22, -0.38, 0.78, 0.84, -0.12, 0.32], f: [-0.28, -0.32, 0.10, -1.85, -0.42, -0.62, -0.32, 0.16] },
+  dragon_upper:   { tag: '6 · DRAGON SKY-UPPERCUT',  mix: 'uppercut',    dur: 0.52, lunge: 210, hop: 165, dmg: 410, reach: 230, ringR: 70, tilt: 1.35,  spinDir: -1,
+    w: [-0.36, -0.40, 0.34, 0.42, -0.18, -0.32, -1.15, 0.56],  s: [0.38, 0.44, -0.26, -2.82, 0.24, 0.28, -0.14, -0.08], f: [0.24, 0.28, -0.14, -2.35, 0.16, 0.18, -0.36, 0.04] },
+  cyclone_360:    { tag: '7 · CYCLONE 360° TORNADO', mix: 'heavy_chop',  dur: 0.58, lunge: 230, hop: 55,  dmg: 455, reach: 275, ringR: 94, tilt: 0.06,  spin360: true,
+    w: [-0.50, -0.54, 0.14, -1.52, -0.88, -1.18, -0.45, 0.32], s: [0.50, 0.54, 0.16, -1.54, 0.82, -1.24, -0.08, 0.28], f: [0.22, 0.24, 0.08, -1.18, 0.35, -0.52, -0.32, 0.16] },
+  valkyrie_slam:  { tag: '8 · VALKYRIE HELM-BREAKER!', mix: 'helm',      dur: 0.62, lunge: 340, hop: 215, dmg: 530, reach: 275, ringR: 102, tilt: 1.56, spinDir: 1,
+    w: [-0.18, -0.22, -0.32, -2.98, 0.08, -0.18, -1.02, 0.48], s: [0.24, 0.28, 0.38, -0.14, 0.22, 0.18, -0.10, 0.58], f: [0.16, 0.18, 0.26, -0.32, 0.16, 0.12, -0.24, 0.32] },
+  dash_iai:       { tag: '⚡ FLASH IAI PHANTOM-CUT!', mix: 'thrust',     dur: 0.42, lunge: 480, hop: 0,   dmg: 410, reach: 265, ringR: 76, tilt: -0.10, spinDir: 1,
+    w: [0.48, 0.54, 0.28, -0.42, 0.88, 0.74, -1.18, 0.46],     s: [-0.52, -0.56, 0.18, -1.48, -0.96, -1.04, -0.08, 0.38], f: [-0.36, -0.40, 0.12, -1.32, -0.68, -0.72, -0.24, 0.20] },
+  dash_slide:     { tag: '⚡ SLIDING LOW SWEEP!',     mix: 'low_sweep',  dur: 0.46, lunge: 440, hop: 0,   dmg: 385, reach: 250, ringR: 72, tilt: 0.44,  spinDir: -1,
+    w: [-0.44, -0.48, 0.36, 0.28, -0.42, -0.64, -0.92, 0.62],  s: [0.46, 0.52, 0.14, -1.86, 0.64, 0.72, -0.14, 0.42], f: [0.30, 0.34, 0.10, -1.58, 0.48, 0.52, -0.28, 0.24] },
+  side_crescent:  { tag: '🌀 ORBITAL SIDE-SLASH',     mix: 'backhand',   dur: 0.44, lunge: 260, hop: 35,  dmg: 370, reach: 245, ringR: 72, tilt: 0.34,  spinDir: 1, sideBoost: 340,
+    w: [-0.46, -0.52, 0.12, -1.62, -0.78, -0.96, -0.76, 0.28], s: [0.52, 0.56, 0.16, -1.18, 0.88, 0.84, -0.10, 0.24], f: [0.34, 0.38, 0.08, -1.08, 0.62, 0.58, -0.26, 0.14] },
+  backstep_fang:  { tag: '🌙 BACKSTEP MOON-FANG',     mix: 'uppercut',   dur: 0.46, lunge: -260, hop: 95, dmg: 365, reach: 235, ringR: 68, tilt: 0.92,  spinDir: -1,
+    w: [0.32, 0.36, 0.22, -0.18, 0.54, 0.42, -0.96, 0.38],     s: [-0.42, -0.46, -0.22, -2.52, -0.28, -0.62, -0.14, 0.12], f: [-0.26, -0.28, -0.10, -2.02, -0.18, -0.42, -0.30, 0.10] },
+  air_rave:       { tag: '☁️ SKY-CROSS AIR SLASH',    mix: 'cross_slash', dur: 0.44, lunge: 280, hop: 75, dmg: 390, reach: 245, ringR: 74, tilt: -0.54, isCrossX: true,
+    w: [-0.44, -0.48, -0.16, -2.44, -0.32, -0.76, -0.82, 0.14], s: [0.46, 0.52, 0.22, -0.46, 0.72, 0.78, -0.12, 0.22], f: [0.28, 0.32, 0.12, -0.78, 0.48, 0.54, -0.26, 0.16] },
+  air_plunge:     { tag: '☄️ METEOR PLUNGE DIVE!',    mix: 'helm',       dur: 0.58, lunge: 240, hop: -520, dmg: 520, reach: 280, ringR: 112, tilt: 1.56, plunge: true,
+    w: [-0.14, -0.18, -0.28, -3.02, 0.04, -0.14, -0.96, 0.26], s: [0.18, 0.22, 0.42, -0.12, 0.14, 0.10, -0.08, 0.52], f: [0.12, 0.14, 0.30, -0.26, 0.12, 0.08, -0.20, 0.36] },
+  shield_riposte: { tag: '🛡️ AEGIS SHIELD RIPOSTE',  mix: 'shield_slash', dur: 0.46, lunge: 295, hop: 0, dmg: 415, reach: 230, ringR: 72, tilt: -0.28, shieldBash: true,
+    w: [-0.42, -0.46, 0.14, -0.58, -0.48, -0.44, -1.12, 0.32], s: [0.44, 0.50, 0.22, -1.52, 0.42, 0.26, -0.08, 0.34], f: [0.28, 0.32, 0.14, -1.32, 0.28, 0.18, -0.22, 0.18] }
+};
+const _GROUND_SWORD_CHAIN = ['kesa_giri', 'gyaku_kesa', 'flash_horiz', 'stinger_thrust', 'cross_x', 'dragon_upper', 'cyclone_360', 'valkyrie_slam'];
+
+function _triggerPilotSwordStrike(c, camDir, hs) {
+  const now = performance.now();
+  const supportY = Number.isFinite(c.supportGroundY) ? c.supportGroundY : 0;
+  const isAirborne = !battleEngine.noFlyMode && (c.y > supportY + 26);
+  const hSpd = Math.hypot(c.vx || 0, c.vz || 0);
+  const keys = pilotEngine.keys || {};
+  const codes = pilotEngine.codes || {};
+  const inFwd = ((codes.KeyW || codes.ArrowUp || keys.w || keys.arrowup) ? 1 : 0) - ((codes.KeyS || codes.ArrowDown || keys.s || keys.arrowdown) ? 1 : 0);
+  const inRight = ((codes.KeyD || codes.ArrowRight || keys.d || keys.arrowright) ? 1 : 0) - ((codes.KeyA || codes.ArrowLeft || keys.a || keys.arrowleft) ? 1 : 0);
+  const isSprint = Boolean(codes.ShiftLeft || codes.ShiftRight || keys.shift || pilotEngine.touchSprint) || hSpd > 255;
+  const isShieldBash = Boolean((pilotEngine.mouseDownR || pilotEngine.touchAds) && c.hasShield);
+  const comboOpen = (now - (c.pilotMeleeLastAt || 0)) < 1550;
+
+  let moveKey = 'kesa_giri';
+  if (isShieldBash) {
+    moveKey = 'shield_riposte';
+    c.pilotMeleeCombo = 0;
+  } else if (isAirborne) {
+    const airStep = comboOpen ? ((c.pilotAirMeleeStep || 0) % 3) : 0;
+    moveKey = (inFwd < 0 || airStep === 2) ? 'air_plunge' : (airStep === 1 ? 'cyclone_360' : 'air_rave');
+    c.pilotAirMeleeStep = (airStep + 1) % 3;
+  } else if (isSprint && inFwd >= 0 && !comboOpen) {
+    moveKey = (c._dashSlashFlip = !c._dashSlashFlip) ? 'dash_iai' : 'dash_slide';
+    c.pilotMeleeCombo = 1;
+  } else if (Math.abs(inRight) > 0 && inFwd === 0 && !comboOpen) {
+    moveKey = 'side_crescent';
+    c.pilotMeleeSideDir = Math.sign(inRight);
+    c.pilotMeleeCombo = 1;
+  } else if (inFwd < 0 && !comboOpen) {
+    moveKey = 'backstep_fang';
+    c.pilotMeleeCombo = 1;
+  } else {
+    const idx = comboOpen ? ((c.pilotMeleeCombo || 0) % _GROUND_SWORD_CHAIN.length) : 0;
+    moveKey = _GROUND_SWORD_CHAIN[idx];
+    c.pilotMeleeCombo = (idx + 1) % _GROUND_SWORD_CHAIN.length;
+  }
+
+  const move = _PILOT_SWORD_MOVES[moveKey] || _PILOT_SWORD_MOVES.kesa_giri;
+  c.pilotMeleeLastAt = now;
+  c.pilotMeleeMoveKey = moveKey;
+  c.pilotMeleeMove = move;
+  c.pilotMeleeSwingDur = move.dur;
+  c.pilotMeleeSwingTimer = move.dur;
+  c.pilotMeleeSpin360 = Boolean(move.spin360);
+  c.pilotPlungeActive = Boolean(move.plunge);
+  c.meleeTimer = move.dur;
+
+  const sy = Math.sin(pilotEngine.aimYaw), cy = Math.cos(pilotEngine.aimYaw);
+  c.vx += sy * move.lunge + (move.sideBoost ? cy * move.sideBoost * (c.pilotMeleeSideDir || 1) : 0);
+  c.vz += cy * move.lunge - (move.sideBoost ? sy * move.sideBoost * (c.pilotMeleeSideDir || 1) : 0);
+  if (move.hop > 0 && !battleEngine.noFlyMode) c.vy = Math.max(c.vy || 0, move.hop);
+  else if (move.hop < 0 && !battleEngine.noFlyMode) c.vy = move.hop;
+
+  // Drive real full-body Mixamo sword motion so legs/hips/shoulders engage with zero stiff idle bleed!
+  if (c.animCtrl) {
+    c.animCtrl._oneShotUntil = 0;
+    const mixOk = window.__mixamoCatalog?.playByStyle?.(c, 'melee_sword', move.mix, 0.06, { oneShot: true, fullBody: true, weight: 0.92 });
+    if (!mixOk) c.animCtrl.playOneShot?.('Sword_Light_Combo', 0.92);
+  }
+  if (typeof battleAudio !== 'undefined') battleAudio?.playMeleeSlash?.();
+  const trail = battleEngine.vfx?.swordTrails?.[c.idx];
+  if (trail) { trail.count = 0; trail.activeTimer = move.dur + 0.10; }
+
+  const slashPos = new THREE.Vector3(c.x + sy * 92 * hs, c.y + 114 * hs, c.z + cy * 92 * hs);
+  const isFinisher = Boolean(move.spin360 || move.plunge || move.isCrossX || moveKey === 'valkyrie_slam');
+  const saberHex = isFinisher ? 0xffd166 : (move.shieldBash ? 0x38bdf8 : (c.id === 'enemy_sazabi' ? 0x10b981 : (c.id === 'enemy_gouf' ? 0x38bdf8 : 0xff3d8b)));
+  _spawnPilotSlashArc(slashPos, pilotEngine.aimYaw, pilotEngine.aimPitch, move.tilt || 0, move.ringR * 1.15 * hs, saberHex, {
+    dur: 0.26, isCrossX: move.isCrossX, isThrust: move.isThrust, spin360: move.spin360, spinDir: move.spinDir || 1
+  });
+  _spawnShockRing?.(slashPos, move.ringR * hs, saberHex);
+  _spawnSparks?.(slashPos, isFinisher ? 28 : 16, camDir, isFinisher ? 1.4 : 1.12);
+  _addTrauma?.(isFinisher ? 0.20 : 0.10);
+  _spawnCombatCallout?.(new THREE.Vector3(c.x, c.y + 188 * hs, c.z), move.tag, isFinisher ? 'special' : 'normal');
+
+  for (const opp of (battleEngine.combatants || [])) {
+    if (!opp || !opp.alive || opp === c) continue;
+    if (Math.hypot(opp.x - c.x, opp.z - c.z) <= move.reach && Math.abs(opp.y - c.y) <= 165) {
+      if (typeof _applyCombatHit === 'function') {
+        _applyCombatHit(c, opp, move.dmg, 24 + (isFinisher ? 14 : 0), new THREE.Vector3(opp.x, opp.y + 96, opp.z), { explosionScale: isFinisher ? 1.5 : 1.12, isMelee: true });
+      }
+      _triggerPilotHitmarker?.();
+    }
+  }
+}
+
+function _updatePilotSwordPose(c, rig, dt) {
+  _tickPilotSlashArcs(dt);
+  const supportY = Number.isFinite(c.supportGroundY) ? c.supportGroundY : 0;
+  // Meteor Plunge Dive ground-impact crater shockwave!
+  if (c.pilotPlungeActive && c.y <= supportY + 10) {
+    c.pilotPlungeActive = false;
+    const hs = c.unitCtx?.heightScale || 1.0;
+    const imp = new THREE.Vector3(c.x, supportY + 8, c.z);
+    _spawnShockRing?.(imp, 128 * hs, 0xffd166);
+    _spawnShockRing?.(imp, 84 * hs, 0xff3d8b);
+    _spawnSparks?.(imp, 34, new THREE.Vector3(0, 1, 0), 1.6);
+    _spawnSmoke?.(imp, 6, 1.8);
+    for (const opp of (battleEngine.combatants || [])) {
+      if (!opp || !opp.alive || opp === c) continue;
+      if (Math.hypot(opp.x - c.x, opp.z - c.z) <= 265 && Math.abs(opp.y - c.y) <= 130) {
+        _applyCombatHit?.(c, opp, 420, 36, new THREE.Vector3(opp.x, opp.y + 84, opp.z), { explosionScale: 1.65, isMelee: true });
+        _triggerPilotHitmarker?.();
+      }
+    }
+  }
+  if (!rig || !c.pilotMeleeSwingTimer || c.pilotMeleeSwingTimer <= 0) return false;
+
+  c.pilotMeleeSwingTimer = Math.max(0, c.pilotMeleeSwingTimer - dt);
+  const move = c.pilotMeleeMove || _PILOT_SWORD_MOVES.kesa_giri;
+  const dur = c.pilotMeleeSwingDur || move.dur || 0.46;
+  const p = 1.0 - (c.pilotMeleeSwingTimer / dur);
+
+  // Staggered 3-Phase Kinetic Chain: Anticipation Coil (0..0.22) -> Whip-Snap Slash (0.22..0.56) -> Follow-Through (0.56..1.0)
+  const evalChain = (phase, wV, sV, fV) => {
+    const q = Math.max(0, Math.min(1, phase));
+    if (q < 0.22) {
+      const u = q / 0.22;
+      const ease = u * u * (3 - 2 * u);
+      return wV * ease;
+    }
+    if (q < 0.56) {
+      const u = (q - 0.22) / 0.34;
+      const snap = 1.0 - Math.pow(1.0 - u, 3.3);
+      return wV + (sV - wV) * snap;
+    }
+    const u = (q - 0.56) / 0.44;
+    const settle = 1.0 - Math.pow(1.0 - u, 2.2);
+    return sV + (fV - sV) * settle;
+  };
+
+  const w = move.w, s = move.s, f = move.f;
+  const rs = rig.rSign || -1;
+  // Pelvis leads (-0.04), Torso follows (0), Shoulder whips (+0.03), Forearm/Wrist snaps (+0.06)!
+  const pelYaw  = evalChain(p + 0.04, w[0], s[0], f[0]);
+  const torYaw  = evalChain(p + 0.01, w[1], s[1], f[1]);
+  const torPit  = evalChain(p,        w[2], s[2], f[2]);
+  const armX    = evalChain(p - 0.02, w[3], s[3], f[3]);
+  const armY    = evalChain(p - 0.03, w[4], s[4], f[4]);
+  const armZ    = evalChain(p - 0.03, w[5], s[5], f[5]);
+  const foreX   = evalChain(p - 0.05, w[6], s[6], f[6]);
+  const crouch  = evalChain(p + 0.02, w[7], s[7], f[7]);
+
+  if (move.spin360) {
+    c.unitCtx.holder.rotation.y = c.yaw + (1.0 - Math.pow(1.0 - Math.min(1, p * 1.12), 2.4)) * Math.PI * 2.0;
+  }
+  if (rig.pelvis) {
+    rig.pelvis.rotation.set(torPit * 0.42, pelYaw, -pelYaw * 0.16);
+  }
+  if (rig.torso) {
+    rig.torso.rotation.set(torPit, torYaw, -torYaw * 0.14);
+  }
+  if (rig.head) {
+    rig.head.rotation.set(-torPit * 0.45, -(pelYaw + torYaw) * 0.45, 0);
+  }
+  if (rig.armR) {
+    rig.armR.rotation.set(armX, armY, armZ);
+  }
+  if (rig.forearmR) {
+    rig.forearmR.rotation.set(foreX, 0, 0);
+  }
+  if (rig.armL) {
+    if (move.shieldBash) {
+      const bashE = evalChain(p + 0.02, -0.35, -1.62, -1.05);
+      rig.armL.rotation.set(bashE, -0.38 * rs, 0.18 * rs);
+      if (rig.forearmL) rig.forearmL.rotation.set(-0.22, 0, 0);
+    } else {
+      // Dynamic athletic off-hand counterweight opposing torso whip!
+      rig.armL.rotation.set(-0.55 - torYaw * 0.65, -0.25 * rs - torYaw * 0.4, (0.28 + Math.abs(torYaw) * 0.45) * rs);
+      if (rig.forearmL) rig.forearmL.rotation.set(-0.68, 0, 0);
+    }
+  }
+  if (rig.legR && rig.shinR && rig.legL && rig.shinL) {
+    rig.legR.rotation.set(-crouch * 0.78 - pelYaw * 0.35, 0, -0.08);
+    rig.shinR.rotation.set(Math.max(0.18, crouch * 1.45), 0, 0);
+    rig.legL.rotation.set(crouch * 0.38 + pelYaw * 0.35, 0, 0.08);
+    rig.shinL.rotation.set(Math.max(0.18, crouch * 0.85), 0, 0);
+  }
+  c.unitCtx.holder.updateMatrixWorld(true);
+  return true;
 }
 // =========================================================================
 // 09L2. SERVERLESS WEBRTC P2P MULTIPLAYER ENGINE (TAHAP 5)
