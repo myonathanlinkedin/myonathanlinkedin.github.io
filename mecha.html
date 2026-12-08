@@ -30341,6 +30341,15 @@ window.__mixamoCatalog = {
         // Unlimited N-Unit Battle Royale: every loaded fighter in battlePool enters the orbital arena!
         participating = [...allPool];
       }
+      // Guarantee Pilot Mode's local player unit ALWAYS stays at index 0 across rematches (NEVER swap player body!)
+      if (state.pilotMode && participating.length > 0) {
+        const wantId = battleEngine.pilotFocusUnitId || window.pilotEngine?.selectedUnitId || state.activeUnitId;
+        const pIdx = wantId ? participating.findIndex(u => u && u.id === wantId) : 0;
+        if (pIdx > 0) {
+          const [picked] = participating.splice(pIdx, 1);
+          participating.unshift(picked);
+        }
+      }
 
       // Dynamically expand per-combatant VFX pools (swordTrails, shieldDomes, whips, jetPlumes, lockLines, groundAnchors)
       battleEngine.vfx?.ensureCombatantCapacity?.(participating.length);
@@ -30352,14 +30361,16 @@ window.__mixamoCatalog = {
         : BATTLE_SPAWN_SLOTS;
       const shuffledSlots = [...dynSlots].sort(() => Math.random() - 0.5);
 
-      // Strictly show ONLY participating combatants; hide any other lineup holders!
+      // Strictly show ONLY participating combatants; hide ALL other lineup & extra P2P swapped holders (ZERO ghost stagnant bodies!)
       const partSet = new Set(participating);
-      const everyLoaded = new Set([...(state.lineupUnits || []), ...allPool]);
+      const everyLoaded = new Set([...(state.lineupUnits || []), ...allPool, ...(battleEngine.extraBattleUnits || [])]);
       everyLoaded.forEach(u => {
         const inMatch = partSet.has(u);
         if (u.holder) u.holder.visible = inMatch;
         if (u.badgeEl) u.badgeEl.style.display = inMatch ? '' : 'none';
       });
+      const peLayer = document.getElementById('pilot-enemy-bars');
+      if (peLayer) peLayer.innerHTML = '';
 
       const isCityStage = typeof getBattleStagePreset === 'function' ? (getBattleStagePreset() === 'futuristic_city') : true;
       const duelSpan = isCityStage ? 1450 : 720;
@@ -30825,12 +30836,60 @@ window.__mixamoCatalog = {
           await synthesizeLiveAgenticPart('unique');
           await yieldFrame();
         }
+        const prevProtectedAi = Array.isArray(battleEngine.combatants)
+          ? battleEngine.combatants.filter(c => c && !c.isPlayerControlled && !c.waitingForHuman && !c.isRemoteHuman).length
+          : 0;
+        const hadDropIn = Boolean(window.pilotP2P?.roomCode || window.pilotP2P?.allowDropIn || battleEngine.pilotAllHumans || (battleEngine.combatants || []).some(c => c && c.waitingForHuman));
+        if (typeof _syncPilotHeldWeaponVisual === 'function' && Array.isArray(battleEngine.combatants)) {
+          battleEngine.combatants.forEach(c => { if (c) _syncPilotHeldWeaponVisual(c, true); });
+        }
+        if (window.pilotP2P?.peers) {
+          for (const peer of window.pilotP2P.peers.values()) {
+            peer.slotIdx = null;
+            peer._hasInitPos = false;
+            peer.ring = [];
+          }
+        }
         if (lbl) lbl.textContent = 'DEPLOYING MECHA UNITS INTO COMBAT...';
         await yieldFrame();
         _startNewBattleRound();
         if (state.pilotMode && battleEngine.combatants?.[0]) {
-          battleEngine.combatants[0].isPlayerControlled = true;
-          if (typeof buildPilotWeaponSlots === 'function') buildPilotWeaponSlots(battleEngine.combatants[0]);
+          const p0 = battleEngine.combatants[0];
+          p0.isPlayerControlled = true;
+          p0.faction = 'ALPHA';
+          if (state.pilotConfig?.callsign) {
+            p0.displayName = state.pilotConfig.callsign;
+            if (p0.unitCtx?.badgeEl) p0.unitCtx.badgeEl.textContent = state.pilotConfig.callsign;
+          }
+          if (window.pilotEngine) {
+            window.pilotEngine.aimYaw = p0.yaw || 0;
+            window.pilotEngine.aimPitch = -0.04;
+            window.pilotEngine.lastHp = p0.hp;
+            window.pilotEngine._spectatingAfterKo = false;
+          }
+          document.body.classList.remove('pilot-spectator-ko');
+          if (typeof buildPilotWeaponSlots === 'function') buildPilotWeaponSlots(p0);
+          if (hadDropIn && Array.isArray(battleEngine.combatants)) {
+            const wantAi = battleEngine.pilotAllHumans ? 0 : prevProtectedAi;
+            const startReserveIdx = 1 + Math.max(0, Math.min(19, wantAi));
+            for (let i = 1; i < battleEngine.combatants.length; i++) {
+              const bot = battleEngine.combatants[i];
+              if (!bot) continue;
+              if (i < startReserveIdx) {
+                bot.isProtectedAi = true;
+              } else {
+                bot.waitingForHuman = true;
+                bot._reservedHumanOnly = true;
+                bot.alive = false;
+                if (bot.unitCtx?.holder) bot.unitCtx.holder.visible = false;
+                if (bot.unitCtx?.badgeEl) bot.unitCtx.badgeEl.style.display = 'none';
+              }
+            }
+            battleEngine.roundOver = false;
+          }
+          if (window.pilotP2P?.roomCode && typeof window.pilotP2P.bindPeersToCombatants === 'function') {
+            window.pilotP2P.bindPeersToCombatants();
+          }
         }
         if (typeof battleAudio !== 'undefined' && battleAudio?.startBattleWarBGM) {
           battleAudio.startBattleWarBGM().catch(() => { });
@@ -31893,6 +31952,7 @@ function buildPilotWeaponSlots(c) {
   c.pilotLastFireAt = 0;
   c.pilotEquipLockUntil = 0;
   _renderPilotWeaponStrip(c);
+  if (typeof _syncPilotHeldWeaponVisual === 'function') _syncPilotHeldWeaponVisual(c);
 }
 
 function _renderPilotWeaponStrip(c) {
@@ -31933,6 +31993,7 @@ function switchPilotWeaponSlot(c, targetIdx) {
   c.pilotSlotIdx = next;
   c.pilotEquipLockUntil = performance.now() + 180;
   _renderPilotWeaponStrip(c);
+  if (typeof _syncPilotHeldWeaponVisual === 'function') _syncPilotHeldWeaponVisual(c);
   if (typeof battleAudio !== 'undefined') battleAudio?.playGunplaSnapClick?.();
   if (typeof window.pilotP2P?.broadcastWeaponSwap === 'function') {
     window.pilotP2P.broadcastWeaponSwap(next, c.pilotSlots[next].kind);
@@ -32023,7 +32084,7 @@ function _firePilotActiveWeapon(c) {
     c.specialGauge = Math.min(100, (c.specialGauge || 0) + (hitEnemy ? 14 : 4));
   }
   if (slot.kind === 'primary_ranged') {
-    const wt = c.mods?.weaponType || 'beam_rifle';
+    const wt = slot.weaponType || c.mods?.weaponType || 'beam_rifle';
     const pal = (c.id === 'enemy_sazabi' || c.unitCtx?.spec?.baseFamily === 'enemy_sazabi') ? 'emerald' : 'cyan';
     if (wt === 'autocannon') {
       for (let i = 0; i < 3; i++) {
@@ -32127,7 +32188,7 @@ function _firePilotActiveWeapon(c) {
   }
 
   if (typeof window.pilotP2P?.broadcastFire === 'function') {
-    window.pilotP2P.broadcastFire(slot.kind, muzzle, camDir, c.mods?.weaponType || 'beam_rifle', aimTarget, {
+    window.pilotP2P.broadcastFire(slot.kind, muzzle, camDir, slot.weaponType || c.mods?.weaponType || 'beam_rifle', aimTarget, {
       moveKey: c.pilotMeleeMoveKey || null,
       moveDur: c.pilotMeleeSwingDur || 0.44,
       moveMix: c.pilotMeleeMove?.mix || null,
@@ -32367,6 +32428,9 @@ function updateRemoteHumanVisualPose(c, dt, elapsed) {
   const u = c.unitCtx;
   if (!u || !u.holder) return;
   window.pilotP2P?.sampleRemotePeerState?.(c, dt);
+  if (c._lastSyncedVisSlot !== (c.pilotSlotIdx || 0) && typeof _syncPilotHeldWeaponVisual === 'function') {
+    _syncPilotHeldWeaponVisual(c);
+  }
   const supportY = c.supportGroundY || 0;
   const hSpd = Math.hypot(c.vx || 0, c.vz || 0);
   const fSin = Math.sin(c.yaw || 0), fCos = Math.cos(c.yaw || 0);
@@ -32653,6 +32717,9 @@ function exitPilotMode(restoreCamera = true) {
   try { if (document.pointerLockElement) document.exitPointerLock?.(); } catch (_) { }
   _pilotClearInputs();
   if (pilotEngine.headHiddenFor) setPilotSelfHeadVisible(pilotEngine.headHiddenFor, true);
+  if (typeof _syncPilotHeldWeaponVisual === 'function' && Array.isArray(battleEngine.combatants)) {
+    battleEngine.combatants.forEach(c => { if (c) _syncPilotHeldWeaponVisual(c, true); });
+  }
   if (typeof window.pilotP2P?.leaveRoom === 'function') window.pilotP2P.leaveRoom();
 
   state.pilotMode = false;
@@ -33390,6 +33457,8 @@ function _pilotZoneMeshMatches(c, slotGroup, regex) {
 function _buildDynamic8ZonePilotSlots(c) {
   const mods = c?.mods || {};
   const wt = mods.weaponType || 'beam_rifle';
+  const hasMountedAuxWep = _pilotZoneHasMountedPart(c, 'aux_weapon');
+  const nativeSlot = _resolveNativeRightWeaponSlot(c);
   const slots = [];
   const seenZoneIds = new Set();
   const seenLabels = new Set();
@@ -33403,32 +33472,39 @@ function _buildDynamic8ZonePilotSlots(c) {
     slots.push({ ...def, key: slots.length === 9 ? '0' : String(slots.length + 1) });
   };
 
-  // 1. RIGHT-HAND PRIMARY WEAPON (Strictly obeys actual equipped hand weapon — ZERO phantom rifle on pure melee!)
+  // 1. RIGHT-HAND PRIMARY WEAPON (Equipped Custom aux_weapon OR Stock Native Weapon)
   if (wt === 'melee' || wt === 'melee_whip') {
     const mDef = wt === 'melee_whip' ? 'HEAT ROD' : (mods.meleeSubStyle === 'axe' ? 'HEAT HAWK' : 'BEAM SABER');
     addSlot({
-      kind: 'melee', zoneTag: 'R-ARM', label: _shortPilotPartLabel(c, 'aux_weapon', mDef),
+      kind: 'melee', weaponType: wt, zoneTag: 'R-ARM', label: _shortPilotPartLabel(c, 'aux_weapon', mDef),
+      handMeshMode: hasMountedAuxWep ? 'aux' : 'native',
       fireRateHz: 2.75, recoil: 0.012, reticle: 'melee'
     });
   } else {
     const rDef = wt === 'bazooka' ? 'BAZOOKA' : (wt === 'autocannon' ? 'AUTOCANNON' : (wt === 'beam_shotgun' ? 'SHOT-RIFLE' : (wt === 'railgun' ? 'RAILGUN' : 'BEAM RIFLE')));
     addSlot({
-      kind: 'primary_ranged', zoneTag: 'R-ARM', label: _shortPilotPartLabel(c, 'aux_weapon', rDef),
+      kind: 'primary_ranged', weaponType: wt, zoneTag: 'R-ARM', label: _shortPilotPartLabel(c, 'aux_weapon', rDef),
+      handMeshMode: hasMountedAuxWep ? 'aux' : 'native',
       fireRateHz: wt === 'autocannon' ? 7.5 : (wt === 'bazooka' ? 1.15 : (wt === 'beam_shotgun' ? 2.2 : 3.2)),
       recoil: wt === 'bazooka' ? 0.045 : (wt === 'autocannon' ? 0.012 : 0.022),
       reticle: wt === 'bazooka' ? 'heavy' : 'ranged'
     });
-    // Secondary Melee ONLY if this mecha ACTUALLY carries a visible melee weapon (left-hand axe, waist saber, or unreplaced stock melee)!
-    const hasMountedAuxWep = _pilotZoneHasMountedPart(c, 'aux_weapon');
-    const hasActualSecondaryMelee = Boolean(
-      mods.hasLeftHandMelee ||
-      mods.hasWaistMelee ||
-      (!hasMountedAuxWep && c?.base?.stockMelee)
-    );
-    if (hasActualSecondaryMelee) {
-      const mLbl = mods.meleeSubStyle === 'whip' ? 'HEAT ROD' : ((mods.meleeSubStyle === 'axe' || mods.hasLeftHandMelee) ? 'HEAT HAWK' : 'BEAM SABER');
-      addSlot({ kind: 'melee', zoneTag: 'MELEE', label: mLbl, fireRateHz: 2.75, recoil: 0.012, reticle: 'melee' });
-    }
+  }
+
+  // 1B. +1 DEFAULT STOCK WEAPON OPTION (Always selectable alongside custom aux_weapon — swaps real 3D mesh in hand!)
+  if (hasMountedAuxWep && nativeSlot) {
+    addSlot(nativeSlot);
+  }
+  // Secondary Melee backup (left-hand Heat Hawk, waist Beam Saber, or stock melee if not already added)
+  const alreadyHasMelee = slots.some(s => s.kind === 'melee');
+  if (!alreadyHasMelee && (mods.hasLeftHandMelee || mods.hasWaistMelee || c?.base?.stockMelee)) {
+    const isLeftAxe = Boolean(mods.hasLeftHandMelee && !mods.hasWaistMelee);
+    const mLbl = mods.meleeSubStyle === 'whip' ? 'HEAT ROD' : (isLeftAxe ? 'HEAT HAWK' : 'BEAM SABER');
+    addSlot({
+      kind: 'melee', weaponType: 'melee', zoneTag: 'MELEE', label: mLbl,
+      handMeshMode: isLeftAxe ? 'left_melee' : 'dynamic_saber',
+      fireRateHz: 2.75, recoil: 0.012, reticle: 'melee'
+    });
   }
 
   // 2. THROWABLE HAND ROCKET (ONLY if equipped AND not yet expended!)
@@ -34407,6 +34483,160 @@ function _updatePilotSwordPose(c, rig, dt) {
     }
   }
   return true;
+}
+
+// =========================================================================
+// REAL 3D HAND WEAPON SWAP ENGINE (CUSTOM AUX <-> DEFAULT STOCK <-> BEAM SABER)
+// =========================================================================
+function _resolveNativeRightWeaponSlot(c) {
+  const nw = (c?.unitCtx?.kinematicRig?.nativeRightWeaponMeshes || []).filter(m => {
+    if (!m) return false;
+    const ln = (m.name || '').toLowerCase();
+    return !m.userData?.isStaticHeatRodCable && !(ln.includes('heat_rod') && !ln.includes('emitter'));
+  });
+  const joined = nw.map(m => (m.name || '').toLowerCase()).join(' ');
+  const bWt = c?.base?.stockWeaponType || (c?.base?.stockMelee ? 'melee' : 'beam_rifle');
+  if (/(rx78_stock_saber|beam_saber|saber_blade|saber_hilt)/.test(joined)) {
+    return { kind: 'melee', weaponType: 'melee', zoneTag: 'MELEE', label: 'BEAM SABER', handMeshMode: 'native', fireRateHz: 2.75, recoil: 0.012, reticle: 'melee' };
+  }
+  if (/(gouf_saber|gouf_heat_saber)/.test(joined) || bWt === 'melee_whip') {
+    return { kind: 'melee', weaponType: 'melee', zoneTag: 'MELEE', label: 'HEAT SABER', handMeshMode: 'native', fireRateHz: 2.75, recoil: 0.012, reticle: 'melee' };
+  }
+  if (/(greatsword|halberd|axe|hawk|lance)/.test(joined)) {
+    const lbl = joined.includes('halberd') ? 'HALBERD' : (joined.includes('greatsword') ? 'GREATSWORD' : 'BEAM SABER');
+    return { kind: 'melee', weaponType: 'melee', zoneTag: 'MELEE', label: lbl, handMeshMode: 'native', fireRateHz: 2.75, recoil: 0.012, reticle: 'melee' };
+  }
+  if (/(zaku_mg|autocannon|machinegun)/.test(joined) || bWt === 'autocannon') {
+    return { kind: 'primary_ranged', weaponType: 'autocannon', zoneTag: 'STOCK', label: 'ZAKU MG', handMeshMode: 'native', fireRateHz: 7.5, recoil: 0.012, reticle: 'ranged' };
+  }
+  if (/(bazooka)/.test(joined) || bWt === 'bazooka') {
+    return { kind: 'primary_ranged', weaponType: 'bazooka', zoneTag: 'STOCK', label: 'STOCK BAZOOKA', handMeshMode: 'native', fireRateHz: 1.15, recoil: 0.045, reticle: 'heavy' };
+  }
+  if (/(sazabi_rifle|shotgun)/.test(joined) || bWt === 'beam_shotgun') {
+    return { kind: 'primary_ranged', weaponType: 'beam_shotgun', zoneTag: 'STOCK', label: 'SHOT-RIFLE', handMeshMode: 'native', fireRateHz: 2.2, recoil: 0.022, reticle: 'ranged' };
+  }
+  if (bWt === 'melee' || c?.base?.stockMelee) {
+    return { kind: 'melee', weaponType: 'melee', zoneTag: 'MELEE', label: 'BEAM SABER', handMeshMode: nw.length > 0 ? 'native' : 'dynamic_saber', fireRateHz: 2.75, recoil: 0.012, reticle: 'melee' };
+  }
+  if (nw.length > 0) {
+    return { kind: 'primary_ranged', weaponType: 'beam_rifle', zoneTag: 'STOCK', label: 'STOCK RIFLE', handMeshMode: 'native', fireRateHz: 3.2, recoil: 0.022, reticle: 'ranged' };
+  }
+  return null;
+}
+
+function _ensurePilotDynamicBeamSaber(c) {
+  const u = c?.unitCtx;
+  const parent = u?.socketRig?.aux_weapon?.socketRoot || u?.kinematicRig?.handR || u?.kinematicRig?.forearmR;
+  if (!parent) return null;
+  if (c._pilotDynamicSaber && c._pilotDynamicSaber.parent === parent) return c._pilotDynamicSaber;
+  const grp = new THREE.Group();
+  grp.name = 'pilot_dynamic_beam_saber';
+  const fam = u?.spec?.baseFamily || c?.id || '';
+  const bladeHex = fam === 'enemy_sazabi' ? 0x10b981 : (fam === 'enemy_gouf' ? 0x38bdf8 : (fam === 'enemy_zaku' ? 0xf59e0b : 0xff3d8b));
+  const hiltMat = new THREE.MeshStandardMaterial({ color: 0xdbe2ec, roughness: 0.32, metalness: 0.72 });
+  const gripMat = new THREE.MeshStandardMaterial({ color: 0x263140, roughness: 0.45, metalness: 0.55 });
+  const coreMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const auraMat = new THREE.MeshBasicMaterial({ color: bladeHex, transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending, depthWrite: false });
+
+  // Cylindrical titanium beam saber hilt aligned along +Z forward blade axis in aux_weapon socket space
+  const hilt = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.35, 19.0, 12), hiltMat);
+  hilt.rotation.x = Math.PI * 0.5;
+  hilt.position.z = 3.5;
+  const grip = new THREE.Mesh(new THREE.CylinderGeometry(1.58, 1.58, 9.5, 12), gripMat);
+  grip.rotation.x = Math.PI * 0.5;
+  grip.position.z = 0.0;
+  const emitter = new THREE.Mesh(new THREE.CylinderGeometry(2.05, 1.65, 3.2, 12), gripMat);
+  emitter.rotation.x = Math.PI * 0.5;
+  emitter.position.z = 13.4;
+
+  const bladeLen = 68.0;
+  const core = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.92, bladeLen, 10), coreMat);
+  core.rotation.x = Math.PI * 0.5;
+  core.position.z = 15.0 + bladeLen * 0.5;
+  const aura = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 2.25, bladeLen + 3.0, 12), auraMat);
+  aura.rotation.x = Math.PI * 0.5;
+  aura.position.z = 15.0 + (bladeLen + 3.0) * 0.5;
+
+  grp.add(hilt, grip, emitter, core, aura);
+  grp.visible = false;
+  parent.add(grp);
+  c._pilotDynamicSaber = grp;
+  return grp;
+}
+
+function _syncPilotHeldWeaponVisual(c, forceRestore = false) {
+  const u = c?.unitCtx;
+  const rig = u?.kinematicRig;
+  if (!u || !rig) return;
+  const auxCont = u.socketRig?.aux_weapon?.payloadContainer || null;
+  const hasAuxMounted = Boolean(auxCont && auxCont.children.length > 0);
+  const nativeRight = Array.isArray(rig.nativeRightWeaponMeshes) ? rig.nativeRightWeaponMeshes : [];
+  const isStaticRod = (m) => {
+    const ln = (m?.name || '').toLowerCase();
+    return Boolean(m?.userData?.isStaticHeatRodCable || (ln.includes('heat_rod') && !ln.includes('emitter')));
+  };
+  const hasNativeMelee = nativeRight.some(m => !isStaticRod(m) && /(saber|sword|halberd|lance)/i.test(m?.name || ''));
+  const dpCont = u.socketRig?.dorsal_pack?.payloadContainer;
+  const hasVisibleDorsal = Boolean(dpCont && dpCont.visible && dpCont.children.length > 0);
+  const bpR = rig.backpackSaberHilts?.r || null;
+
+  if (forceRestore) {
+    if (c._pilotDynamicSaber) c._pilotDynamicSaber.visible = false;
+    if (auxCont) auxCont.visible = true;
+    nativeRight.forEach(m => {
+      if (!m) return;
+      m.userData.hiddenBySwap = hasAuxMounted;
+      m.visible = !hasAuxMounted && !isStaticRod(m);
+    });
+    if (bpR) bpR.visible = !hasVisibleDorsal && (hasAuxMounted || !hasNativeMelee);
+    c._lastHandMeshMode = null;
+    c._lastSyncedVisSlot = -1;
+    return;
+  }
+
+  const slot = c.pilotSlots?.[c.pilotSlotIdx || 0] || null;
+  let mode = slot?.handMeshMode || null;
+  if (!mode) {
+    if (slot?.kind === 'melee') mode = hasNativeMelee ? 'native' : 'dynamic_saber';
+    else if (slot?.kind === 'primary_ranged') mode = hasAuxMounted ? 'aux' : 'native';
+    else mode = c._lastHandMeshMode || (hasAuxMounted ? 'aux' : 'native');
+  }
+  // If melee slot requests dynamic_saber on a unit that already carries a native CAD saber, use the native CAD saber!
+  if (mode === 'dynamic_saber' && hasNativeMelee) mode = 'native';
+  if (mode === 'aux' && !hasAuxMounted) mode = 'native';
+
+  c._lastHandMeshMode = mode;
+  c._lastSyncedVisSlot = c.pilotSlotIdx || 0;
+
+  if (mode === 'native') {
+    if (auxCont) auxCont.visible = false;
+    if (c._pilotDynamicSaber) c._pilotDynamicSaber.visible = false;
+    nativeRight.forEach(m => {
+      if (!m) return;
+      const show = !isStaticRod(m);
+      m.userData.hiddenBySwap = !show;
+      m.visible = show;
+    });
+    if (bpR) bpR.visible = !hasVisibleDorsal && !hasNativeMelee;
+  } else if (mode === 'dynamic_saber') {
+    if (auxCont) auxCont.visible = false;
+    nativeRight.forEach(m => { if (m) { m.userData.hiddenBySwap = true; m.visible = false; } });
+    const sab = _ensurePilotDynamicBeamSaber(c);
+    if (sab) sab.visible = true;
+    if (bpR) bpR.visible = false;
+  } else if (mode === 'left_melee') {
+    if (auxCont) auxCont.visible = false;
+    if (c._pilotDynamicSaber) c._pilotDynamicSaber.visible = false;
+    nativeRight.forEach(m => { if (m) { m.userData.hiddenBySwap = true; m.visible = false; } });
+    if (bpR) bpR.visible = !hasVisibleDorsal;
+  } else {
+    // 'aux' — custom mounted R-ARM weapon active
+    if (auxCont) auxCont.visible = true;
+    if (c._pilotDynamicSaber) c._pilotDynamicSaber.visible = false;
+    nativeRight.forEach(m => { if (m) { m.userData.hiddenBySwap = true; m.visible = false; } });
+    const isAuxMelee = slot?.kind === 'melee';
+    if (bpR) bpR.visible = !hasVisibleDorsal && !isAuxMelee;
+  }
 }
 // =========================================================================
 // 09L1D. PILOT HUD VISOR, COMPASS TAPE, MINIMAP RADAR & 3D UNIT HP BARS
