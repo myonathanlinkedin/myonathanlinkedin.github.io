@@ -31205,6 +31205,9 @@ window.__mixamoCatalog = {
       if (typeof battleEngine.pilotAiCount !== 'number') {
         battleEngine.pilotAiCount = Math.max(1, Math.min(19, totalN - 1));
       }
+      if (window.pilotP2P?.roomCode && !window.pilotP2P?.isHost && window.pilotP2P?.hostSettingsSynced) {
+        battleEngine.pilotAiCount = Math.max(0, Math.min(19, Math.floor(Number(window.pilotP2P.hostAiCount) || 0)));
+      }
       const aiCount = pm === 'pilot_human_only' ? 0 : Math.max(0, Math.min(19, Math.floor(battleEngine.pilotAiCount)));
       const isClientJoined = Boolean(window.pilotP2P?.roomCode && !window.pilotP2P?.isHost);
       const decBtn = document.getElementById('btn-pilot-ai-dec');
@@ -31402,6 +31405,10 @@ window.__mixamoCatalog = {
 
     document.querySelectorAll('#battle-play-mode-tabs .bplay-tab').forEach(btn => {
       btn.addEventListener('click', () => {
+        if (window.pilotP2P?.roomCode && !window.pilotP2P?.isHost) {
+          showToast('🔒 Only the Room Host can change Battle Mode & AI Bots', false);
+          return;
+        }
         battleEngine.playMode = btn.dataset.bplay || 'all_ai';
         _syncBattleModeMenuUi();
       });
@@ -31441,9 +31448,12 @@ window.__mixamoCatalog = {
         const m = battleEngine.matchMode || 'ffa';
         const totalN = m === '1v1' ? 2 : (m === '2v2' ? 4 : Math.max(2, Math.floor(Number(battleEngine.ffaCount) || 4)));
         const chosenId = (m === '1v1' ? battleEngine.duelP1 : (battleEngine.ffaRoster?.[0] || state.activeUnitId)) || 'vanguard_rx';
-        const chosenAi = pm === 'pilot_human_only'
-          ? 0
-          : Math.max(0, Math.min(19, Math.floor(typeof battleEngine.pilotAiCount === 'number' ? battleEngine.pilotAiCount : (totalN - 1))));
+        const isClientJoined = Boolean(window.pilotP2P?.roomCode && !window.pilotP2P?.isHost);
+        const chosenAi = isClientJoined
+          ? (window.pilotP2P?.hostSettingsSynced ? Math.max(0, Math.min(19, Math.floor(Number(window.pilotP2P.hostAiCount) || 0))) : 0)
+          : (pm === 'pilot_human_only'
+            ? 0
+            : Math.max(0, Math.min(19, Math.floor(typeof battleEngine.pilotAiCount === 'number' ? battleEngine.pilotAiCount : (totalN - 1)))));
         const isOnline = pm === 'pilot_mp' || pm === 'pilot_human_only';
         if ((isOnline || pm === 'pilot_ai') && typeof window.pilotP2P?.validateCallsign === 'function') {
           window.pilotP2P.ensureReady?.();
@@ -32755,25 +32765,41 @@ window.switchPilotWeaponSlot = switchPilotWeaponSlot;
   const totalLbl = document.getElementById('lbl-pilot-total-players');
   const capHint = document.getElementById('lbl-pilot-capacity-hint');
   const syncTotalPlayersBadge = () => {
-    const pm = modeSel?.value || 'pilot_mp';
-    const aiVal = pm === 'pilot_human_only' ? 0 : Math.max(0, Math.min(19, Math.floor(Number(aiInp?.value ?? 19))));
     const p2p = window.pilotP2P;
     const isClientJoined = Boolean(p2p?.roomCode && !p2p?.isHost);
     const stageSel = document.getElementById('sel-pilot-stage');
     const lockBtn = document.getElementById('btn-p2p-lock');
+
+    if (isClientJoined) {
+      if (p2p.hostSettingsSynced && Number.isFinite(Number(p2p.hostAiCount))) {
+        const hAi = Math.max(0, Math.min(19, Math.floor(Number(p2p.hostAiCount))));
+        if (aiInp && aiInp.value !== String(hAi)) aiInp.value = String(hAi);
+        if (modeSel) modeSel.value = hAi === 0 ? 'pilot_human_only' : 'pilot_mp';
+        if (stageSel && p2p.hostStagePreset) stageSel.value = p2p.hostStagePreset;
+      } else if (aiInp) {
+        aiInp.value = '';
+        aiInp.placeholder = '…';
+      }
+    }
+
+    const pm = modeSel?.value || 'pilot_mp';
+    const aiVal = isClientJoined
+      ? (p2p.hostSettingsSynced ? Math.max(0, Math.min(19, Math.floor(Number(p2p.hostAiCount) || 0))) : 0)
+      : (pm === 'pilot_human_only' ? 0 : Math.max(0, Math.min(19, Math.floor(Number(aiInp?.value ?? 19)))));
+
     if (aiInp) {
       aiInp.disabled = isClientJoined || pm === 'pilot_human_only';
       aiInp.readOnly = isClientJoined;
-      aiInp.style.opacity = isClientJoined ? '0.58' : '';
+      aiInp.style.opacity = isClientJoined ? '0.52' : '';
       aiInp.title = isClientJoined ? 'Controlled by Room Host — Joined clients cannot edit AI Bots' : 'Total 20 players default (1 You + 19 AI)';
     }
     if (stageSel) {
       stageSel.disabled = isClientJoined;
-      stageSel.style.opacity = isClientJoined ? '0.62' : '';
+      stageSel.style.opacity = isClientJoined ? '0.58' : '';
     }
     if (modeSel) {
       modeSel.disabled = isClientJoined;
-      modeSel.style.opacity = isClientJoined ? '0.62' : '';
+      modeSel.style.opacity = isClientJoined ? '0.58' : '';
     }
     if (lockBtn) {
       lockBtn.disabled = isClientJoined;
@@ -32781,7 +32807,9 @@ window.switchPilotWeaponSlot = switchPilotWeaponSlot;
       lockBtn.title = isClientJoined ? 'Only the Room Host can lock/unlock the room' : 'Lock / Unlock Room';
     }
     if (totalLbl) {
-      if (pm === 'pilot_human_only') {
+      if (isClientJoined && !p2p.hostSettingsSynced) {
+        totalLbl.textContent = 'SYNCING HOST…';
+      } else if (pm === 'pilot_human_only' || (isClientJoined && aiVal === 0)) {
         totalLbl.textContent = '20P HUMANS (0 AI)';
       } else if (pm === 'all_ai') {
         totalLbl.textContent = `${aiVal + 1}P ALL AI`;
@@ -32793,12 +32821,17 @@ window.switchPilotWeaponSlot = switchPilotWeaponSlot;
       }
     }
     if (capHint) {
-      const p2p = window.pilotP2P;
       const inClientRoom = Boolean(p2p?.roomCode && p2p?.peers?.size > 0 && !p2p?.isHost);
-      if (inClientRoom && p2p?.remoteRoomFull) {
+      if (isClientJoined && !p2p.hostSettingsSynced) {
+        capHint.className = 'pl-cap-hint open show';
+        capHint.textContent = `⏳ Joined Room ${p2p.roomCode} as CLIENT — Waiting for Host settings (AI Bots, Mode & Stage are locked to Host).`;
+      } else if (inClientRoom && p2p?.remoteRoomFull) {
         const m = p2p.remoteRoomMeta || {};
         capHint.className = 'pl-cap-hint full show';
         capHint.textContent = `⛔ Room ${p2p.roomCode} is 20/20 FULL (${m.humanCount ?? 1} Player + ${m.aiCount ?? 19} AI = 0 Open Slots). Other players cannot join unless Host reduces AI BOTS before starting!`;
+      } else if (isClientJoined && aiVal === 0) {
+        capHint.className = 'pl-cap-hint open show';
+        capHint.textContent = `🔒 Host Settings Synced (${p2p.roomCode}): 0 AI (All Humans) · 19 open player slots (20 max — only Host edits AI Bots).`;
       } else if (pm === 'pilot_mp' || pm === 'pilot_ai') {
         const openSlots = Math.max(0, 19 - aiVal);
         const peerCnt = p2p?.peers?.size || 0;
@@ -32831,7 +32864,12 @@ window.switchPilotWeaponSlot = switchPilotWeaponSlot;
   aiInp?.addEventListener('input', () => {
     if (window.pilotP2P?.roomCode && !window.pilotP2P?.isHost) { syncTotalPlayersBadge(); return; }
     syncTotalPlayersBadge();
-    if (window.pilotP2P?.roomHandle && window.pilotP2P?.isHost) window.pilotP2P.broadcastCallsignUpdate?.();
+    if (window.pilotP2P?.roomHandle && window.pilotP2P?.isHost) window.pilotP2P.broadcastRoomState?.();
+  });
+  document.getElementById('sel-pilot-stage')?.addEventListener('change', () => {
+    if (window.pilotP2P?.roomCode && !window.pilotP2P?.isHost) { syncTotalPlayersBadge(); return; }
+    state.pilotConfig.stagePreset = document.getElementById('sel-pilot-stage')?.value || 'futuristic_city';
+    if (window.pilotP2P?.roomHandle && window.pilotP2P?.isHost) window.pilotP2P.broadcastRoomState?.();
   });
   modeSel?.addEventListener('change', () => {
     if (!aiInp) return;
@@ -32841,10 +32879,10 @@ window.switchPilotWeaponSlot = switchPilotWeaponSlot;
       aiInp.disabled = true;
     } else {
       aiInp.disabled = false;
-      if (Number(aiInp.value) < 1) aiInp.value = '19';
+      if (aiInp.value === '' || Number(aiInp.value) < 0) aiInp.value = '19';
     }
     syncTotalPlayersBadge();
-    if (window.pilotP2P?.roomHandle && window.pilotP2P?.isHost) window.pilotP2P.broadcastCallsignUpdate?.();
+    if (window.pilotP2P?.roomHandle && window.pilotP2P?.isHost) window.pilotP2P.broadcastRoomState?.();
   });
 
   document.getElementById('btn-nav-pilot')?.addEventListener('click', () => {
@@ -32853,7 +32891,11 @@ window.switchPilotWeaponSlot = switchPilotWeaponSlot;
     modal?.querySelectorAll('.pl-tab').forEach(b => b.classList.toggle('active', b.dataset.ptab === 'p2p'));
     document.getElementById('pilot-p2p-panel')?.classList.add('active');
     const isClientJoined = Boolean(window.pilotP2P?.roomCode && !window.pilotP2P?.isHost);
-    if (!isClientJoined && modeSel) { modeSel.value = 'pilot_mp'; if (aiInp) { aiInp.disabled = false; if (!aiInp.value) aiInp.value = '19'; } }
+    if (!isClientJoined && modeSel && !window.pilotP2P?.roomCode && aiInp && aiInp.value === '') {
+      modeSel.value = 'pilot_mp';
+      aiInp.disabled = false;
+      aiInp.value = '19';
+    }
     syncTotalPlayersBadge();
     if (typeof window.pilotP2P?.ensureReady === 'function') window.pilotP2P.ensureReady();
     modal?.classList.add('open');
@@ -32902,10 +32944,18 @@ window.switchPilotWeaponSlot = switchPilotWeaponSlot;
   });
 
   document.getElementById('btn-pilot-launch')?.addEventListener('click', () => {
-    state.pilotConfig.stagePreset = document.getElementById('sel-pilot-stage')?.value || 'futuristic_city';
+    const p2p = window.pilotP2P;
+    const isClientJoined = Boolean(p2p?.roomCode && !p2p?.isHost);
+    state.pilotConfig.stagePreset = (isClientJoined && p2p?.hostStagePreset)
+      ? p2p.hostStagePreset
+      : (document.getElementById('sel-pilot-stage')?.value || 'futuristic_city');
     const pMode = modeSel?.value || 'pilot_mp';
-    const rawAi = Math.floor(Number(aiInp?.value));
-    const allHumans = pMode === 'pilot_human_only' || (pMode === 'pilot_mp' && rawAi === 0);
+    const rawAi = isClientJoined
+      ? (p2p?.hostSettingsSynced ? Math.max(0, Math.min(19, Math.floor(Number(p2p.hostAiCount) || 0))) : 0)
+      : Math.floor(Number(aiInp?.value));
+    const allHumans = isClientJoined
+      ? (rawAi === 0)
+      : (pMode === 'pilot_human_only' || (pMode === 'pilot_mp' && rawAi === 0));
     const aiCount = allHumans ? 0 : Math.max(1, Math.min(19, Number.isFinite(rawAi) ? rawAi : 19));
     state.pilotConfig.bringCustomParts = Boolean(document.getElementById('chk-pilot-custom')?.checked);
     const isOnlineFlow = pMode === 'pilot_mp' || allHumans || Boolean(window.pilotP2P?.roomCode) || document.getElementById('pilot-p2p-panel')?.classList.contains('active');
@@ -34924,6 +34974,56 @@ function _pilotP2PSampleRemotePeer(p2p, c, dt) {
   c.bodyRoll = (c.bodyRoll || 0) + (targetRollLean - (c.bodyRoll || 0)) * lAlpha;
   return true;
 }
+
+async function _pilotP2PCreateManualSdpOffer(p2p, iceServers) {
+  p2p.leaveRoom();
+  const pc = new RTCPeerConnection({ iceServers });
+  p2p.manualPc = pc;
+  p2p.manualDc = pc.createDataChannel('pilot_state', { ordered: false, maxRetransmits: 0 });
+  p2p.manualDc.binaryType = 'arraybuffer';
+  p2p.manualDc.onopen = () => {
+    if (!p2p.peers.has('manual')) p2p.peers.set('manual', { peerId: 'manual', callsign: 'SDP-PEER', unitId: 'vanguard_rx', partIds: [], slotIdx: null, inArena: true, rejectedFull: false, ring: [], lastSeen: performance.now(), rttMs: 0 });
+  };
+  p2p.manualDc.onmessage = (e) => { if (e.data instanceof ArrayBuffer) p2p._onRemoteSnapshot('manual', e.data); };
+  const offer = await pc.createOffer();
+  await pc.setLocalDescription(offer);
+  await new Promise(r => setTimeout(r, 900));
+  const txt = document.getElementById('txt-p2p-sdp');
+  if (txt) txt.value = btoa(JSON.stringify(pc.localDescription));
+  p2p._setStatus('Manual Offer generated — Copy & send to peer');
+}
+
+async function _pilotP2PAcceptManualSdp(p2p, iceServers) {
+  const raw = (document.getElementById('txt-p2p-sdp')?.value || '').trim();
+  if (!raw) return;
+  try {
+    const desc = JSON.parse(atob(raw));
+    if (desc.type === 'offer') {
+      const pc = new RTCPeerConnection({ iceServers });
+      p2p.manualPc = pc;
+      pc.ondatachannel = (ev) => {
+        p2p.manualDc = ev.channel;
+        p2p.manualDc.binaryType = 'arraybuffer';
+        p2p.manualDc.onopen = () => {
+          if (!p2p.peers.has('manual')) p2p.peers.set('manual', { peerId: 'manual', callsign: 'SDP-HOST', unitId: 'vanguard_rx', partIds: [], slotIdx: null, inArena: true, rejectedFull: false, ring: [], lastSeen: performance.now(), rttMs: 0 });
+        };
+        p2p.manualDc.onmessage = (e) => { if (e.data instanceof ArrayBuffer) p2p._onRemoteSnapshot('manual', e.data); };
+      };
+      await pc.setRemoteDescription(desc);
+      const ans = await pc.createAnswer();
+      await pc.setLocalDescription(ans);
+      await new Promise(r => setTimeout(r, 900));
+      const txt = document.getElementById('txt-p2p-sdp');
+      if (txt) txt.value = btoa(JSON.stringify(pc.localDescription));
+      p2p._setStatus('Answer generated — Send back to Host');
+    } else if (desc.type === 'answer' && p2p.manualPc) {
+      await p2p.manualPc.setRemoteDescription(desc);
+      p2p._setStatus('Manual WebRTC P2P Connected!');
+    }
+  } catch (_) {
+    p2p._setStatus('Invalid SDP payload');
+  }
+}
 // =========================================================================
 // 09L2. SERVERLESS WEBRTC P2P MULTIPLAYER ENGINE
 //       - Clean Public Internet Signaling (Verified MQTT WSS + Nostr Fallback)
@@ -34940,7 +35040,7 @@ const PILOT_MQTT_RELAYS = [
 const PILOT_NOSTR_RELAYS = [
   'wss://relay.nostr.net',
   'wss://relay.snort.social',
-  'wss://a.nos.lol',
+  'wss://nos.lol',
   'wss://nostr.mom'
 ];
 const PILOT_P2P_ICE_SERVERS = [
@@ -34963,6 +35063,11 @@ const pilotP2P = {
   allowDropIn: true,
   remoteRoomFull: false,
   remoteRoomMeta: null,
+  hostSettingsSynced: false,
+  hostAiCount: null,
+  hostStagePreset: null,
+  _retryTimer: null,
+  _retryCount: 0,
   roomHandle: null,
   sendStateFn: null,
   sendEventFn: null,
@@ -34995,9 +35100,27 @@ const pilotP2P = {
     if (!jb) return;
     const typed = (document.getElementById('input-pilot-room')?.value || '').trim().toUpperCase();
     const sameActive = Boolean((this.roomHandle || this.connectingRoomCode === typed) && typed && typed === this.roomCode);
-    jb.textContent = sameActive ? '✅ JOINED' : 'JOIN ROOM';
-    jb.style.borderColor = sameActive ? 'rgba(52, 211, 153, 0.78)' : '';
-    jb.style.color = sameActive ? '#6ee7b7' : '';
+    if (sameActive && this.peers.size > 0) {
+      jb.textContent = '✅ CONNECTED';
+      jb.style.borderColor = 'rgba(52, 211, 153, 0.78)';
+      jb.style.color = '#6ee7b7';
+    } else if (sameActive && this.connectingRoomCode === typed) {
+      jb.textContent = '⏳ JOINING…';
+      jb.style.borderColor = 'rgba(56, 189, 248, 0.72)';
+      jb.style.color = '#7dd3fc';
+    } else if (sameActive && !this.isHost) {
+      jb.textContent = '🔄 RETRY JOIN';
+      jb.style.borderColor = 'rgba(251, 191, 36, 0.75)';
+      jb.style.color = '#fde68a';
+    } else if (sameActive) {
+      jb.textContent = '✅ ROOM LIVE';
+      jb.style.borderColor = 'rgba(52, 211, 153, 0.78)';
+      jb.style.color = '#6ee7b7';
+    } else {
+      jb.textContent = 'JOIN ROOM';
+      jb.style.borderColor = '';
+      jb.style.color = '';
+    }
   },
 
   _setStatus(msg) {
@@ -35015,6 +35138,15 @@ const pilotP2P = {
     this._syncJoinBtnUi();
   },
 
+  getAuthoritativeHostPeerId() {
+    if (this.isHost) return null;
+    for (const [pid, p] of this.peers.entries()) {
+      if (p?.roleIntent === 'host') return pid;
+    }
+    const ids = [...this.peers.keys()].sort();
+    return ids[0] || null;
+  },
+
   _recomputeHostAuthority() {
     if (this.peers.size === 0) {
       this.isHost = (this.intendedRole === 'host');
@@ -35022,6 +35154,7 @@ const pilotP2P = {
         ? (this.isHost ? `Online Room ${this.roomCode} Ready (Share Invite Link!)` : `Joined Room ${this.roomCode} — Waiting for Host…`)
         : 'Idle';
       this._setStatus(hint);
+      window._syncPilotCapacityUi?.();
       return;
     }
     const localAuthId = this.trysteroSelfId || this.selfId;
@@ -35041,6 +35174,7 @@ const pilotP2P = {
       showToast('👑 Host migrated — You are now match Host!', true);
     }
     this._setStatus(`Connected via ${this.transportName || 'P2P'} (${this.isHost ? 'Host' : 'Client'}) · ${this.peers.size} peer(s)`);
+    window._syncPilotCapacityUi?.();
   },
 
   getRawCallsignInput() {
@@ -35121,40 +35255,72 @@ const pilotP2P = {
     return Array.from(state.equippedPacks?.values?.() || []).map(e => e?.part?.part_id).filter(Boolean).slice(0, 12);
   },
 
+  broadcastRoomState() {
+    if (!this.roomHandle || !this.sendEventFn) return;
+    const cs = this.getRawCallsignInput() || state.pilotConfig.callsign || `HOST-${this.selfId.slice(-4)}`;
+    const cap = this.getLocalCapacityMeta();
+    const partIds = this.getLocalCustomPartIds();
+    const stagePreset = document.getElementById('sel-pilot-stage')?.value || state.pilotConfig.stagePreset || 'futuristic_city';
+    for (const [pid, peer] of this.peers.entries()) {
+      const peerFull = this.isHost ? this._isPeerRejectedFull(pid) : false;
+      peer.rejectedFull = peerFull;
+      this.sendEventFn({
+        type: 'HELLO_LOADOUT',
+        callsign: cs,
+        roleIntent: this.intendedRole,
+        unitId: battleEngine.combatants?.[0]?.id || pilotEngine.selectedUnitId || state.activeUnitId || 'vanguard_rx',
+        partIds,
+        stagePreset,
+        inProgress: Boolean(state.battleMode),
+        assignedSlot: peer.slotIdx,
+        aiCount: cap.aiCount,
+        maxSlots: cap.maxSlots,
+        humanCount: cap.humanCount,
+        openSlots: cap.openSlots,
+        roomFull: peerFull,
+        zoneRadius: battleEngine.cityStageMeta?.bluezoneRadius || 10000
+      }, pid);
+    }
+    window._syncPilotCapacityUi?.();
+  },
+
+  _enforceHostAiCountInArena(hostAi) {
+    if (this.isHost || !state.battleMode || !Array.isArray(battleEngine.combatants)) return;
+    const list = battleEngine.combatants;
+    const wantAi = Math.max(0, Math.min(19, Math.floor(Number(hostAi) || 0)));
+    battleEngine.pilotAllHumans = (wantAi === 0);
+    let keptAi = 0;
+    for (let i = 1; i < list.length; i++) {
+      const c = list[i];
+      if (!c || c.isPlayerControlled || c.isRemoteHuman) continue;
+      if (keptAi < wantAi) {
+        keptAi++;
+        c.isProtectedAi = true;
+      } else {
+        c.isProtectedAi = false;
+        c.waitingForHuman = true;
+        c._reservedHumanOnly = true;
+        c.alive = false;
+        if (c.unitCtx?.holder) c.unitCtx.holder.visible = false;
+        if (c.unitCtx?.badgeEl) c.unitCtx.badgeEl.style.display = 'none';
+        if (c._peBarEl) c._peBarEl.style.display = 'none';
+      }
+    }
+  },
+
   broadcastCallsignUpdate() {
     const v = this.validateCallsign({ quiet: true });
-    if (!v.ok) return;
+    if (!v.ok) {
+      if (this.isHost && this.roomHandle) this.broadcastRoomState();
+      return;
+    }
     state.pilotConfig.callsign = v.callsign;
     try { localStorage.setItem('mecha_pilot_callsign', v.callsign); } catch (_) { }
     if (state.battleMode && battleEngine.combatants?.[0]) {
       battleEngine.combatants[0].displayName = v.callsign;
       if (battleEngine.combatants[0].unitCtx?.badgeEl) battleEngine.combatants[0].unitCtx.badgeEl.textContent = v.callsign;
     }
-    if (this.roomHandle && this.sendEventFn) {
-      const cap = this.getLocalCapacityMeta();
-      const partIds = this.getLocalCustomPartIds();
-      for (const [pid, peer] of this.peers.entries()) {
-        const peerFull = this.isHost ? this._isPeerRejectedFull(pid) : false;
-        peer.rejectedFull = peerFull;
-        this.sendEventFn({
-          type: 'HELLO_LOADOUT',
-          callsign: v.callsign,
-          roleIntent: this.intendedRole,
-          unitId: battleEngine.combatants?.[0]?.id || pilotEngine.selectedUnitId || state.activeUnitId || 'vanguard_rx',
-          partIds,
-          stagePreset: state.pilotConfig.stagePreset,
-          inProgress: Boolean(state.battleMode),
-          assignedSlot: peer.slotIdx,
-          aiCount: cap.aiCount,
-          maxSlots: cap.maxSlots,
-          humanCount: cap.humanCount,
-          openSlots: cap.openSlots,
-          roomFull: peerFull,
-          zoneRadius: battleEngine.cityStageMeta?.bluezoneRadius || 10000
-        }, pid);
-      }
-    }
-    window._syncPilotCapacityUi?.();
+    this.broadcastRoomState();
   },
 
   getLocalCapacityMeta() {
@@ -35359,16 +35525,14 @@ const pilotP2P = {
     if (!v.ok && !opts.allowPending) return false;
 
     const rc = (code || this.generateRoomCode()).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
-    // Idempotent guard: NEVER drop an active / in-flight connection when user clicks JOIN ROOM on the room they already joined!
-    if (!asHost && rc && this.roomCode === rc && (this.roomHandle || this.connectingRoomCode === rc)) {
+    // Idempotent guard ONLY when already connected to peer(s) OR actively mid-connect; if Peers == 0, allow clean RETRY!
+    if (!asHost && rc && this.roomCode === rc && (this.connectingRoomCode === rc || (this.roomHandle && this.peers.size > 0))) {
       if (v.ok) this.broadcastCallsignUpdate();
       this._setStatus(this.peers.size > 0
         ? `Connected via ${this.transportName || 'P2P'} — Click 🚀 LAUNCH ARENA below!`
-        : `Already connected to Room ${rc} (${this.peers.size} peer(s))…`);
-      if (typeof showToast === 'function') {
-        showToast(this.peers.size > 0
-          ? `✅ Connected to Room ${rc} (${this.peers.size} peer)! Click 🚀 LAUNCH ARENA to enter!`
-          : `✅ Room ${rc} active — waiting for Host or click 🚀 LAUNCH ARENA!`, true);
+        : `Still connecting to Room ${rc}…`);
+      if (typeof showToast === 'function' && this.peers.size > 0) {
+        showToast(`✅ Connected to Room ${rc} (${this.peers.size} peer)! Click 🚀 LAUNCH ARENA to enter!`, true);
       }
       document.getElementById('btn-pilot-launch')?.focus?.();
       return true;
@@ -35381,6 +35545,10 @@ const pilotP2P = {
     this.intendedRole = asHost ? 'host' : 'client';
     this.isHost = asHost;
     this.transportName = '';
+    this.hostSettingsSynced = false;
+    this.hostAiCount = null;
+    this.hostStagePreset = null;
+    if (!opts.isAutoRetry) this._retryCount = 0;
     const inp = document.getElementById('input-pilot-room');
     if (inp) inp.value = rc;
     const cs = v.ok ? v.callsign : `JOINING-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
@@ -35390,24 +35558,31 @@ const pilotP2P = {
     }
 
     this._setStatus(`Connecting public signaling for ${rc}...`);
+    window._syncPilotCapacityUi?.();
     let joined = false;
     const adapters = [
-      { label: 'MQTT', url: 'https://esm.sh/trystero@0.20.0/mqtt', relays: PILOT_MQTT_RELAYS },
-      { label: 'Nostr', url: 'https://esm.sh/trystero@0.20.0/nostr', relays: PILOT_NOSTR_RELAYS }
+      { label: 'MQTT', urls: ['https://esm.sh/trystero@0.20.0/mqtt', 'https://cdn.jsdelivr.net/npm/trystero@0.20.0/mqtt/+esm'], relays: PILOT_MQTT_RELAYS },
+      { label: 'Nostr', urls: ['https://esm.sh/trystero@0.20.0/nostr', 'https://cdn.jsdelivr.net/npm/trystero@0.20.0/nostr/+esm'], relays: PILOT_NOSTR_RELAYS }
     ];
 
     for (const ad of adapters) {
       if (this.joinAttemptId !== attemptId) return;
-      try {
-        const timeoutP = new Promise((_, rej) => setTimeout(() => rej(new Error('Signaling import timeout')), 8000));
-        const mod = await Promise.race([import(ad.url), timeoutP]);
+      let mod = null;
+      for (const u of ad.urls) {
         if (this.joinAttemptId !== attemptId) return;
-        if (typeof mod?.joinRoom !== 'function') continue;
-
+        try {
+          const timeoutP = new Promise((_, rej) => setTimeout(() => rej(new Error('Signaling import timeout')), 15000));
+          const cand = await Promise.race([import(u), timeoutP]);
+          if (typeof cand?.joinRoom === 'function') { mod = cand; break; }
+        } catch (_) { /* try mirror CDN */ }
+      }
+      if (!mod || this.joinAttemptId !== attemptId) continue;
+      try {
         this.trysteroSelfId = mod.selfId || '';
         const room = mod.joinRoom({
           appId: 'mecha-kits-pilot-arena-v2',
           relayUrls: ad.relays,
+          relayRedundancy: ad.relays.length,
           rtcConfig: { iceServers: PILOT_P2P_ICE_SERVERS, iceCandidatePoolSize: 6 }
         }, `ORION_${rc}`);
         this.roomHandle = room;
@@ -35421,6 +35596,7 @@ const pilotP2P = {
         room.onPeerJoin((pid) => {
           if (this.joinAttemptId !== attemptId) return;
           if (this.locked && this.isHost) return;
+          this._retryCount = 0;
           const peer = { peerId: pid, callsign: pid.slice(0, 8), unitId: 'vanguard_rx', partIds: [], slotIdx: null, inArena: false, rejectedFull: false, ring: [], lastSeen: performance.now(), rttMs: 0 };
           this.peers.set(pid, peer);
           this._recomputeHostAuthority();
@@ -35433,7 +35609,7 @@ const pilotP2P = {
             roleIntent: this.intendedRole,
             unitId: battleEngine.combatants?.[0]?.id || pilotEngine.selectedUnitId || state.activeUnitId || 'vanguard_rx',
             partIds: this.getLocalCustomPartIds(),
-            stagePreset: state.pilotConfig.stagePreset,
+            stagePreset: document.getElementById('sel-pilot-stage')?.value || state.pilotConfig.stagePreset,
             inProgress: Boolean(state.battleMode),
             assignedSlot: peer.slotIdx,
             aiCount: cap.aiCount,
@@ -35470,11 +35646,15 @@ const pilotP2P = {
         getState((data, pid) => this._onRemoteSnapshot(pid, data));
         getEvt((evt, pid) => this._onRemoteEvent(pid, evt));
 
-        // Verify at least 1 signaling relay socket connected within 2.5s; if blocked, fallback to next adapter
-        await new Promise(r => setTimeout(r, 2500));
-        if (this.joinAttemptId !== attemptId) { try { room.leave?.(); } catch (_) { } return; }
-        const socks = Object.values(mod.getRelaySockets?.() || {});
-        const anyOpen = socks.some(s => s && s.readyState === 1);
+        // Poll quickly (every 250ms up to 4.5s) so fast MQTT finishes in ~400ms AND slower internet avoids split-brain!
+        let anyOpen = false;
+        for (let w = 0; w < 18; w++) {
+          await new Promise(r => setTimeout(r, 250));
+          if (this.joinAttemptId !== attemptId) { try { room.leave?.(); } catch (_) { } return; }
+          const socks = Object.values(mod.getRelaySockets?.() || {});
+          anyOpen = socks.some(s => s && s.readyState === 1);
+          if (anyOpen || this.peers.size > 0) break;
+        }
         if (!anyOpen && this.peers.size === 0 && ad !== adapters[adapters.length - 1]) {
           try { room.leave?.(); } catch (_) { }
           this.roomHandle = null;
@@ -35490,6 +35670,16 @@ const pilotP2P = {
         if (invBtn) {
           invBtn.style.display = 'inline-block';
           invBtn.textContent = window.innerWidth <= 960 ? '🌐 INV' : `🌐 INVITE (${rc})`;
+        }
+        // Auto-retry watchdog for Clients stuck at Peers: 0 (handles late Host / transient broker drops over internet)
+        if (!asHost && this.peers.size === 0 && this._retryCount < 4) {
+          clearTimeout(this._retryTimer);
+          this._retryTimer = setTimeout(() => {
+            if (this.joinAttemptId === attemptId && this.roomCode === rc && this.peers.size === 0 && !this.isHost) {
+              this._retryCount++;
+              this.joinOrCreateRoom(rc, false, { allowPending: true, isAutoRetry: true });
+            }
+          }, 14000);
         }
         break;
       } catch (_) { /* Try next adapter */ }
@@ -35522,19 +35712,27 @@ const pilotP2P = {
       const wasInArena = Boolean(p.inArena);
       if (evt.inProgress) p.inArena = true;
       this._recomputeHostAuthority();
-      if (evt.stagePreset && !state.battleMode) {
-        const stgSel = document.getElementById('sel-pilot-stage');
-        if (stgSel && stgSel.value !== evt.stagePreset) stgSel.value = evt.stagePreset;
-        state.pilotConfig.stagePreset = evt.stagePreset;
-      }
-      if (!this.isHost && !state.battleMode && Number.isFinite(Number(evt.aiCount))) {
-        const aiEl = document.getElementById('input-pilot-ai-count');
-        const modeEl = document.getElementById('sel-pilot-mode');
-        const hostAi = Math.max(0, Math.min(19, Math.floor(Number(evt.aiCount))));
-        battleEngine.pilotAiCount = hostAi;
-        if (modeEl && hostAi === 0) modeEl.value = 'pilot_human_only';
-        else if (modeEl && modeEl.value === 'pilot_human_only' && hostAi > 0) modeEl.value = 'pilot_mp';
-        if (aiEl) { aiEl.value = String(hostAi); aiEl.disabled = true; }
+      const fromHost = (evt.roleIntent === 'host') || (!this.isHost && this.getAuthoritativeHostPeerId() === pid);
+      if (!this.isHost && fromHost) {
+        if (evt.stagePreset) {
+          this.hostStagePreset = evt.stagePreset;
+          if (!state.battleMode) {
+            const stgSel = document.getElementById('sel-pilot-stage');
+            if (stgSel && stgSel.value !== evt.stagePreset) stgSel.value = evt.stagePreset;
+            state.pilotConfig.stagePreset = evt.stagePreset;
+          }
+        }
+        if (Number.isFinite(Number(evt.aiCount))) {
+          const aiEl = document.getElementById('input-pilot-ai-count');
+          const modeEl = document.getElementById('sel-pilot-mode');
+          const hostAi = Math.max(0, Math.min(19, Math.floor(Number(evt.aiCount))));
+          this.hostSettingsSynced = true;
+          this.hostAiCount = hostAi;
+          battleEngine.pilotAiCount = hostAi;
+          if (modeEl) modeEl.value = hostAi === 0 ? 'pilot_human_only' : 'pilot_mp';
+          if (aiEl) { aiEl.value = String(hostAi); aiEl.disabled = true; aiEl.readOnly = true; }
+          if (state.battleMode) this._enforceHostAiCountInArena(hostAi);
+        }
       }
       if (state.battleMode && p.inArena && !Number.isInteger(p.slotIdx) && !p.rejectedFull) {
         if (this._bindPeerToSlot(pid, p) && !wasInArena) {
@@ -35549,7 +35747,7 @@ const pilotP2P = {
         if (c.id !== p.unitId || c._remotePartKey !== pKey) this._applyPeerChosenChassis(c, pid, p);
       }
       this.validateCallsign({ initial: !this.getRawCallsignInput(), focus: false });
-      if (!this.isHost && typeof evt.roomFull === 'boolean') {
+      if (!this.isHost && fromHost && typeof evt.roomFull === 'boolean') {
         this.remoteRoomFull = evt.roomFull;
         this.remoteRoomMeta = { maxSlots: evt.maxSlots || 20, aiCount: evt.aiCount ?? 19, humanCount: evt.humanCount ?? 1, openSlots: evt.openSlots ?? 0 };
       } else if (this.isHost) {
@@ -35720,53 +35918,18 @@ const pilotP2P = {
     } catch (_) { }
   },
 
-  async createManualSdpOffer() {
-    this.leaveRoom();
-    const pc = new RTCPeerConnection({ iceServers: PILOT_P2P_ICE_SERVERS });
-    this.manualPc = pc;
-    this.manualDc = pc.createDataChannel('pilot_state', { ordered: false, maxRetransmits: 0 });
-    this.manualDc.binaryType = 'arraybuffer';
-    this.manualDc.onmessage = (e) => { if (e.data instanceof ArrayBuffer) this._onRemoteSnapshot('manual', e.data); };
-    const offer = await pc.createOffer();
-    await pc.setLocalDescription(offer);
-    await new Promise(r => setTimeout(r, 900));
-    const encoded = btoa(JSON.stringify(pc.localDescription));
-    const txt = document.getElementById('txt-p2p-sdp');
-    if (txt) txt.value = encoded;
-    this._setStatus('Manual Offer generated — Copy & send to peer');
+  createManualSdpOffer() {
+    return typeof _pilotP2PCreateManualSdpOffer === 'function' ? _pilotP2PCreateManualSdpOffer(this, PILOT_P2P_ICE_SERVERS) : undefined;
   },
 
-  async acceptManualSdp() {
-    const raw = (document.getElementById('txt-p2p-sdp')?.value || '').trim();
-    if (!raw) return;
-    try {
-      const desc = JSON.parse(atob(raw));
-      if (desc.type === 'offer') {
-        const pc = new RTCPeerConnection({ iceServers: PILOT_P2P_ICE_SERVERS });
-        this.manualPc = pc;
-        pc.ondatachannel = (ev) => {
-          this.manualDc = ev.channel;
-          this.manualDc.binaryType = 'arraybuffer';
-          this.manualDc.onmessage = (e) => { if (e.data instanceof ArrayBuffer) this._onRemoteSnapshot('manual', e.data); };
-        };
-        await pc.setRemoteDescription(desc);
-        const ans = await pc.createAnswer();
-        await pc.setLocalDescription(ans);
-        await new Promise(r => setTimeout(r, 900));
-        const txt = document.getElementById('txt-p2p-sdp');
-        if (txt) txt.value = btoa(JSON.stringify(pc.localDescription));
-        this._setStatus('Answer generated — Send back to Host');
-      } else if (desc.type === 'answer' && this.manualPc) {
-        await this.manualPc.setRemoteDescription(desc);
-        this._setStatus('Manual WebRTC P2P Connected!');
-      }
-    } catch (_) {
-      this._setStatus('Invalid SDP payload');
-    }
+  acceptManualSdp() {
+    return typeof _pilotP2PAcceptManualSdp === 'function' ? _pilotP2PAcceptManualSdp(this, PILOT_P2P_ICE_SERVERS) : undefined;
   },
 
   leaveRoom(bumpToken = true) {
     if (bumpToken) this.joinAttemptId++;
+    clearTimeout(this._retryTimer);
+    this._retryTimer = null;
     try { this.roomHandle?.leave?.(); } catch (_) { }
     try { this.manualDc?.close?.(); } catch (_) { }
     try { this.manualPc?.close?.(); } catch (_) { }
@@ -35779,6 +35942,9 @@ const pilotP2P = {
     this.transportName = '';
     this.remoteRoomFull = false;
     this.remoteRoomMeta = null;
+    this.hostSettingsSynced = false;
+    this.hostAiCount = null;
+    this.hostStagePreset = null;
     this.peers.clear();
     this._syncJoinBtnUi();
     window._syncPilotCapacityUi?.();
