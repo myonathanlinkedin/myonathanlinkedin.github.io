@@ -3729,42 +3729,48 @@ will-change: transform, opacity;
     }
     .pc-caret { width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-bottom: 5px solid #38bdf8; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.9)); }
 
-    /* 2. TOP-RIGHT FRAMELESS TELEMETRY + MINIMAL TACTICAL CONTROLS */
+    /* 2. TOP-RIGHT FRAMELESS TELEMETRY + AAA GLASSMORPHIC TACTICAL CONTROLS */
     #pilot-top-hud {
       position: fixed; top: 12px; right: 16px;
       display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
-      pointer-events: auto;
+      pointer-events: auto; z-index: 440;
     }
     .ph-stats-row {
       display: flex; align-items: center; gap: 14px;
-      padding: 4px 10px;
-      background: linear-gradient(90deg, transparent, rgba(8, 13, 24, 0.52) 22%, rgba(8, 13, 24, 0.68));
-      border-right: 2px solid #38bdf8;
+      padding: 5px 12px;
+      background: linear-gradient(90deg, rgba(6, 12, 24, 0.36), rgba(8, 16, 32, 0.78) 24%, rgba(6, 12, 24, 0.88));
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(56, 189, 248, 0.24); border-right: 2.5px solid #38bdf8;
+      clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%, 0 8px);
+      box-shadow: 0 6px 20px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92);
     }
-    .ph-stat { display: inline-flex; align-items: baseline; gap: 5px; font-size: 9px; font-weight: 700; letter-spacing: 0.9px; color: rgba(226, 232, 240, 0.76); }
-    .ph-stat strong { font-family: var(--font-display); font-size: 14px; font-weight: 900; color: #ffffff; letter-spacing: 0.4px; }
-    .ph-stat.zone strong { color: #bae6fd; font-size: 12px; }
-    .ph-actions-row { display: flex; align-items: center; gap: 5px; }
+    .ph-stat { display: inline-flex; align-items: baseline; gap: 5px; font-size: 9px; font-weight: 700; letter-spacing: 0.9px; color: rgba(203, 213, 225, 0.80); white-space: nowrap; }
+    .ph-stat strong { font-family: var(--font-display); font-size: 13.5px; font-weight: 900; color: #ffffff; letter-spacing: 0.4px; font-variant-numeric: tabular-nums; }
+    .ph-stat.zone strong { color: #7dd3fc; font-size: 12px; }
+    .ph-actions-row { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; }
     .ph-btn {
-      padding: 3px 8px; cursor: pointer;
-      border: 1px solid rgba(241, 245, 249, 0.24); border-left: 2px solid rgba(56, 189, 248, 0.8);
-      background: rgba(8, 13, 24, 0.48); backdrop-filter: blur(4px);
-      color: #f1f5f9; font-family: var(--font-mono); font-size: 9px; font-weight: 700; letter-spacing: 0.7px;
+      padding: 4px 9px; cursor: pointer; white-space: nowrap;
+      border: 1px solid rgba(148, 163, 184, 0.28); border-left: 2px solid rgba(56, 189, 248, 0.85);
+      background: linear-gradient(180deg, rgba(15, 26, 48, 0.78), rgba(6, 12, 24, 0.86));
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      color: #f1f5f9; font-family: var(--font-mono); font-size: 9px; font-weight: 800; letter-spacing: 0.65px;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+      box-shadow: 0 4px 12px rgba(2, 6, 23, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.10);
       clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
-      transition: background 0.14s ease, border-color 0.14s ease;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
     }
-    .ph-btn:hover { background: rgba(14, 165, 233, 0.28); border-color: #38bdf8; color: #ffffff; }
-    .ph-btn.ph-btn-cam { border-color: rgba(56, 189, 248, 0.72); background: rgba(14, 165, 233, 0.22); color: #ffffff; }
+    .ph-btn:hover { background: rgba(14, 165, 233, 0.30); border-color: #38bdf8; color: #ffffff; }
+    .ph-btn:active { transform: scale(0.96); }
+    .ph-btn.ph-btn-cam { border-color: rgba(56, 189, 248, 0.65); background: linear-gradient(180deg, rgba(14, 116, 144, 0.52), rgba(8, 47, 73, 0.78)); color: #e0f2fe; }
     .ph-btn.ph-btn-rec {
-      border-color: rgba(244, 63, 94, 0.72); border-left-color: #fb7185;
-      background: rgba(159, 18, 57, 0.44); color: #ffe4e6;
+      border-color: rgba(244, 63, 94, 0.68); border-left-color: #fb7185;
+      background: linear-gradient(180deg, rgba(159, 18, 57, 0.62), rgba(88, 12, 34, 0.82)); color: #ffe4e6;
     }
-    .ph-btn.ph-btn-rec:hover { background: rgba(225, 29, 72, 0.68); border-color: #fb7185; color: #ffffff; }
+    .ph-btn.ph-btn-rec:hover { background: rgba(225, 29, 72, 0.76); border-color: #fb7185; color: #ffffff; }
     .ph-btn.ph-btn-rec.recording {
-      border-color: #ff4d6d; background: linear-gradient(135deg, rgba(225, 29, 72, 0.92), rgba(190, 18, 60, 0.92));
-      color: #ffffff; box-shadow: 0 0 14px rgba(244, 63, 94, 0.72);
+      border-color: #ff4d6d; background: linear-gradient(135deg, rgba(225, 29, 72, 0.95), rgba(190, 18, 60, 0.95));
+      color: #ffffff; box-shadow: 0 0 16px rgba(244, 63, 94, 0.78);
       animation: pilotRecPulse 1.1s ease-in-out infinite;
     }
     @keyframes pilotRecPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.74; } }
@@ -3854,9 +3860,12 @@ will-change: transform, opacity;
     }
     #pilot-minimap { width: 116px; height: 116px; display: block; border-radius: 50%; }
     .pv-bars {
-      width: 248px; padding: 6px 10px 6px 12px;
-      background: linear-gradient(90deg, rgba(8, 13, 24, 0.66) 0%, rgba(8, 13, 24, 0.34) 72%, transparent 100%);
-      border-left: 2.5px solid #f8fafc;
+      width: 254px; padding: 8px 12px 8px 14px;
+      background: linear-gradient(110deg, rgba(6, 12, 26, 0.84) 0%, rgba(10, 20, 40, 0.56) 76%, rgba(8, 14, 28, 0.22) 100%);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(56, 189, 248, 0.22); border-left: 3px solid #38bdf8;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+      box-shadow: 0 8px 24px rgba(2, 6, 23, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.08);
       display: flex; flex-direction: column; gap: 5px;
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
     }
@@ -3930,31 +3939,70 @@ will-change: transform, opacity;
     }
     .pw-slot.overdrive.active .pw-key { border-color: #fbbf24; background: #fbbf24; color: #020617; }
 
-    /* Mobile Touch Controls (Thumbstick + Look Pad + Action Cluster) */
+    /* Mobile Touch Controls — AAA Mecha Cockpit Glassmorphic Controls (1:1 Parity with Desktop!) */
     #pilot-touch-controls { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 430; }
-    #pilot-look-zone { position: fixed; top: 58px; right: 0; width: 54vw; bottom: 0; pointer-events: auto; touch-action: none; }
+    #pilot-look-zone { position: fixed; top: 96px; right: 0; width: 58vw; bottom: 54px; pointer-events: auto; touch-action: none; }
     #pilot-stick-left {
-      position: fixed; left: 16px; bottom: 118px; width: 110px; height: 110px; border-radius: 50%;
-      border: 1.5px solid rgba(241, 245, 249, 0.42); background: rgba(8, 13, 24, 0.32);
+      position: fixed; left: 16px; bottom: 62px; width: 108px; height: 108px; border-radius: 50%;
+      border: 1.5px solid rgba(56, 189, 248, 0.52);
+      background: radial-gradient(circle, rgba(14, 165, 233, 0.14) 0%, rgba(6, 12, 24, 0.58) 68%, rgba(6, 12, 24, 0.78) 100%);
+      box-shadow: 0 0 18px rgba(14, 165, 233, 0.22), inset 0 0 14px rgba(56, 189, 248, 0.16);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
       pointer-events: auto; touch-action: none;
+    }
+    #pilot-stick-left::before {
+      content: ''; position: absolute; inset: 14px; border-radius: 50%;
+      border: 1px dashed rgba(125, 211, 252, 0.30); pointer-events: none;
     }
     #pilot-stick-knob {
       position: absolute; left: 50%; top: 50%; width: 42px; height: 42px; border-radius: 50%;
-      transform: translate(-50%, -50%); background: rgba(241, 245, 249, 0.62); border: 2px solid #ffffff;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle at 35% 32%, #e0f2fe 0%, #38bdf8 48%, #0284c7 100%);
+      border: 2px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.75), 0 4px 10px rgba(0, 0, 0, 0.55);
     }
     .pt-actions {
-      position: fixed; right: 12px; bottom: 84px; display: grid; grid-template-columns: repeat(2, 54px);
-      gap: 8px; pointer-events: auto;
+      position: fixed; right: 12px; bottom: 62px;
+      display: grid; grid-template-columns: 64px 64px; grid-template-rows: 54px 66px;
+      gap: 8px; align-items: end; justify-items: end;
+      pointer-events: auto;
     }
     .pt-act-btn {
-      width: 54px; height: 54px; border-radius: 50%; border: 1.5px solid rgba(241, 245, 249, 0.48);
-      background: rgba(8, 13, 24, 0.58); color: #f8fafc; font-size: 9px; font-weight: 800; letter-spacing: 0.6px;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+      width: 62px; height: 52px; padding: 4px 2px;
+      display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      border: 1px solid rgba(148, 163, 184, 0.42);
+      background: linear-gradient(160deg, rgba(15, 26, 48, 0.84), rgba(6, 12, 24, 0.90));
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      color: #f8fafc; font-family: var(--font-display); font-size: 8.5px; font-weight: 800; letter-spacing: 0.75px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+      clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
+      box-shadow: 0 6px 16px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
       touch-action: manipulation; cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.14s ease, border-color 0.14s ease;
     }
-    .pt-act-btn.fire { border-color: #f43f5e; background: rgba(225, 29, 72, 0.46); }
-    .pt-act-btn.ult { border-color: #f59e0b; background: rgba(217, 119, 6, 0.42); }
+    .pt-act-btn .pt-ic { font-size: 14px; line-height: 1; }
+    .pt-act-btn .pt-lbl { font-size: 8px; font-weight: 800; letter-spacing: 0.8px; line-height: 1; }
+    .pt-act-btn:active, .pt-act-btn.pressed { transform: scale(0.93); }
+    .pt-act-btn.fire {
+      width: 66px; height: 64px;
+      border-color: rgba(251, 113, 133, 0.88);
+      background: linear-gradient(155deg, rgba(225, 29, 72, 0.86), rgba(136, 19, 55, 0.92));
+      box-shadow: 0 0 20px rgba(244, 63, 94, 0.52), inset 0 1px 0 rgba(255, 228, 230, 0.32);
+    }
+    .pt-act-btn.fly {
+      border-color: rgba(56, 189, 248, 0.82);
+      background: linear-gradient(155deg, rgba(2, 132, 199, 0.72), rgba(7, 45, 76, 0.88));
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.34), inset 0 1px 0 rgba(224, 242, 254, 0.25);
+    }
+    .pt-act-btn.boost {
+      border-color: rgba(251, 191, 36, 0.82);
+      background: linear-gradient(155deg, rgba(217, 119, 6, 0.72), rgba(92, 45, 6, 0.88));
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.34), inset 0 1px 0 rgba(254, 243, 199, 0.25);
+    }
+    .pt-act-btn.guard {
+      border-color: rgba(148, 163, 184, 0.72);
+      background: linear-gradient(155deg, rgba(51, 65, 85, 0.82), rgba(15, 23, 42, 0.92));
+    }
 
     /* Pilot Pause Overlay */
     #pilot-pause-overlay {
@@ -3971,25 +4019,49 @@ will-change: transform, opacity;
 
     @media (max-width: 960px), (pointer: coarse) {
       body.pilot-mode-active #pilot-touch-controls { display: block; }
-      #pilot-key-hints, #pilot-lock-prompt { display: none !important; }
-      #pilot-compass-wrap { top: 6px; width: 62vw; }
-      #pilot-top-hud { top: 44px; right: 8px; gap: 4px; }
-      .ph-stats-row { gap: 8px; padding: 3px 6px; }
-      .ph-stat strong { font-size: 11.5px; }
-      .pv-radar-wrap { display: none; }
-      #pilot-vitals-hud { left: 8px; top: 44px; bottom: auto; }
-      .pv-bars { width: 166px; padding: 4px 7px; gap: 3px; }
-      .pv-ap-val { font-size: 13.5px; }
-      .pv-row-head { font-size: 7.4px; letter-spacing: 0.3px; white-space: nowrap; gap: 4px; }
-      .pv-sub-grid { gap: 7px; }
-      #pilot-stick-left { left: 16px; bottom: 76px; width: 112px; height: 112px; }
-      #pilot-weapon-strip {
-        left: 50%; right: auto; bottom: 10px; transform: translateX(-50%);
-        max-width: calc(100vw - 12px);
-        flex-direction: row; align-items: center; gap: 4px;
+      #pilot-key-hints, #pilot-lock-prompt, #btn-pilot-lock, #btn-pilot-shoulder, #ph-rtt-wrap { display: none !important; }
+      /* Band 1 (Top 4px..32px): Single-Row Full-Width Telemetry + Compact Actions (ZERO overlap!) */
+      #pilot-top-hud {
+        top: 6px; left: 8px; right: 8px;
+        flex-direction: row; align-items: center; justify-content: space-between; gap: 6px;
       }
-      .pw-slot { min-width: 0; padding: 5px 8px; font-size: 8px; gap: 5px; white-space: nowrap; }
-      .pw-slot.active { transform: translateY(-3px); }
+      .ph-stats-row { gap: 7px; padding: 4px 8px; flex: 0 1 auto; overflow: hidden; }
+      .ph-stat { font-size: 7.5px; gap: 3px; letter-spacing: 0.4px; }
+      .ph-stat strong { font-size: 10.5px; }
+      .ph-stat.zone strong { font-size: 10px; }
+      .ph-actions-row { gap: 4px; flex: 0 0 auto; }
+      .ph-btn { padding: 4px 7px; font-size: 8px; letter-spacing: 0.4px; }
+      /* Band 2 (Top 40px): Left = Compact Vitals Card, Right = Compact Heading Pill (ZERO overlap!) */
+      .pv-radar-wrap { display: none; }
+      #pilot-vitals-hud { left: 8px; top: 40px; bottom: auto; z-index: 435; }
+      .pv-bars { width: 174px; padding: 5px 8px 5px 10px; gap: 3px; }
+      .pv-ap-lbl { font-size: 7.2px; letter-spacing: 0.8px; }
+      .pv-ap-val { font-size: 14px; }
+      .pv-row-head { font-size: 7.2px; letter-spacing: 0.3px; white-space: nowrap; gap: 4px; }
+      .pv-bar-track { height: 4px; }
+      .pv-bar-track.ap-track { height: 6px; }
+      .pv-sub-grid { gap: 6px; margin-top: 1px; }
+      #pilot-compass-wrap {
+        top: 40px; right: 8px; left: auto; transform: none;
+        width: 112px; height: auto; align-items: flex-end; z-index: 435;
+      }
+      .pc-viewport { display: none; }
+      .pc-center-readout {
+        margin-top: 0; padding: 3px 8px; font-size: 9px;
+        background: rgba(6, 12, 26, 0.78); backdrop-filter: blur(8px);
+        border: 1px solid rgba(56, 189, 248, 0.34); border-right: 2px solid #38bdf8;
+        clip-path: polygon(5px 0, 100% 0, 100% 100%, 0 100%, 0 5px);
+      }
+      /* Bottom Controls cleanly stacked ABOVE bottom Weapon Dock (ZERO overlap!) */
+      #pilot-stick-left { left: 14px; bottom: 58px; width: 102px; height: 102px; }
+      .pt-actions { right: 10px; bottom: 58px; gap: 7px; }
+      #pilot-weapon-strip {
+        left: 8px; right: 8px; bottom: 8px; transform: none; max-height: 44px;
+        overflow-x: auto; overflow-y: hidden; padding-left: 0;
+        flex-direction: row; align-items: center; justify-content: center; gap: 5px;
+      }
+      .pw-slot { min-width: 0; padding: 6px 9px; font-size: 8.4px; gap: 5px; white-space: nowrap; }
+      .pw-slot.active { transform: translateY(-2px); }
     }
 
     /* Battle Royale 3-Mode Control Bar (All AI / Shooter + AI / Full-Width Glowing Online Multiplayer + AI) */
@@ -5651,12 +5723,12 @@ grid-template-columns: 1fr;
         <span class="ph-stat" id="ph-rtt-wrap" style="display:none;">RTT <strong id="ph-rtt">0ms</strong></span>
       </div>
       <div class="ph-actions-row">
-        <button id="btn-pilot-hud-invite" class="ph-btn" style="display:none;" title="Copy Live Drop-In Multiplayer Invite Link (Friends Can Join Anytime!)">🌐 INVITE</button>
-        <button id="btn-pilot-rec" class="ph-btn ph-btn-rec" title="Record Compressed MP4 Video + BGM &amp; SFX Audio (Hotkey: R)">⏺ [R] REC MP4</button>
-        <button id="btn-pilot-view" class="ph-btn ph-btn-cam" title="Switch 3rd Person ↔ 1st Person Camera (Press V)">📷 [V] 3RD PERSON</button>
-        <button id="btn-pilot-lock" class="ph-btn" title="Mouse Follow / Lock Pointer (Press L)">🖱️ [L] LOCK AIM</button>
+        <button id="btn-pilot-hud-invite" class="ph-btn" style="display:none;" title="Copy Live Drop-In Multiplayer Invite Link">🌐 INVITE</button>
+        <button id="btn-pilot-rec" class="ph-btn ph-btn-rec" title="Record Compressed MP4 Video + Audio (Hotkey: R)">⏺ REC</button>
+        <button id="btn-pilot-view" class="ph-btn ph-btn-cam" title="Switch 3rd Person ↔ 1st Person Camera (Press V)">📷 3RD</button>
+        <button id="btn-pilot-lock" class="ph-btn" title="Mouse Follow / Lock Pointer (Press L)">🖱️ [L] LOCK</button>
         <button id="btn-pilot-shoulder" class="ph-btn" title="Swap Left/Right Shoulder Camera (Press X)">[X] ⇄ R</button>
-        <button id="btn-pilot-pause" class="ph-btn" title="Pause / Controls &amp; Settings (Press P)">[P] PAUSE</button>
+        <button id="btn-pilot-pause" class="ph-btn" title="Pause / Controls &amp; Settings (Press P)">⏸ PAUSE</button>
       </div>
     </div>
 
@@ -5709,12 +5781,10 @@ grid-template-columns: 1fr;
       <div id="pilot-look-zone"></div>
       <div id="pilot-stick-left"><div id="pilot-stick-knob"></div></div>
       <div class="pt-actions">
-        <button id="btn-pt-fire" class="pt-act-btn fire">FIRE</button>
-        <button id="btn-pt-ads" class="pt-act-btn">ADS</button>
-        <button id="btn-pt-boost" class="pt-act-btn">BOOST</button>
-        <button id="btn-pt-evade" class="pt-act-btn">EVADE</button>
-        <button id="btn-pt-ult" class="pt-act-btn ult">ULT</button>
-        <button id="btn-pilot-swap-weapon" class="pt-act-btn">SWAP</button>
+        <button id="btn-pt-fly" class="pt-act-btn fly" title="Fly Up (Same as Desktop SPACE)"><span class="pt-ic">▲</span><span class="pt-lbl">FLY</span></button>
+        <button id="btn-pt-boost" class="pt-act-btn boost" title="Boost Dash / Sprint (Same as Desktop SHIFT)"><span class="pt-ic">⚡</span><span class="pt-lbl">BOOST</span></button>
+        <button id="btn-pt-guard" class="pt-act-btn guard" title="Shield Guard / Aim Zoom (Same as Desktop RMB)"><span class="pt-ic">🛡</span><span class="pt-lbl" id="lbl-pt-guard">GUARD</span></button>
+        <button id="btn-pt-fire" class="pt-act-btn fire" title="Attack / Fire Active Weapon (Same as Desktop LMB)"><span class="pt-ic">⚔</span><span class="pt-lbl" id="lbl-pt-fire">SLASH</span></button>
       </div>
     </div>
     <div id="pilot-pause-overlay">
@@ -24409,6 +24479,11 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       ['Getting Up',17,'hit_body',0.44,0.27,0.33,0.044,0],
       ['Standing Block Idle',17,'shield_block',0.52,0.19,0.25,0.042,0],
       ['Standing React Death Right',17,'ko_fall',1.68,0.18,0.24,0.043,0],
+      ['Standing React Death Left',18,'ko_fall',1.66,0.18,0.24,0.043,0],
+      ['Kneel Poweroff Death',19,'ko_fall',1.64,0.16,0.22,0.042,0],
+      ['One Knee Slump Death',20,'ko_fall',1.62,0.18,0.24,0.043,0],
+      ['Sit Crumple Death',21,'ko_fall',1.65,0.20,0.26,0.044,0],
+      ['Spiral Twist Death',22,'ko_fall',1.60,0.24,0.30,0.045,0],
       ['Turn To Knocked Unconscious',17,'hit_body',0.45,0.2,0.26,0.04,0],
       ['Hit To Body',18,'hit_body',0.5,0.16,0.22,0.045,0],
       ['Knocked Down',18,'hit_body',0.53,0.25,0.31,0.042,0],
@@ -24444,7 +24519,6 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       ['Shove Reaction',36,'hit_body',0.49,0.27,0.33,0.044,0],
       ['Side Hit',37,'hit_side',0.45,0.18,0.24,0.043,0],
       ['Dying Backwards',39,'ko_fall',1.61,0.25,0.31,0.041,0],
-      ['Falling Back Death',41,'ko_fall',1.66,0.2,0.26,0.04,0],
       ['Hit On The Back',41,'hit_back',0.54,0.21,0.27,0.039,0],
       ['Prone Death',41,'ko_fall',1.57,0.16,0.22,0.045,0],
       ['Getting Hit',42,'hit_back',0.44,0.22,0.28,0.038,0],
@@ -26215,14 +26289,19 @@ function _compileMixamoDescriptor(entry, s, pelvisRestY) {
       _makeBoneQuatTrack('Rig_Shin_L', t, [[0.32, 0, 0], [0.68, 0, 0], isKick ? [1.26, 0, 0] : [0.66, 0, 0], [0.46, 0, 0], [0.30, 0, 0]])
     ];
   } else if (style === 'ko_fall') {
-    // Full 23-bone articulated Mixamo KO collapses (ZERO stiff upright drops!)
+    // 10 Dramatically Varied Full-Body KO Death Poses: Prone Faceplant, Right/Left Flank, Gundam Kneel Power-Off,
+    // One-Knee Slump, Seated Back-Arch Crumple, Spiral Twist Ragdoll, Crouch Slump, & Supine Back-Fall!
     const t = T([0, 0.20, 0.48, 0.78, 1.0]);
-    const isBack = nl.includes('back');
-    const isProne = nl.includes('flat') || nl.includes('prone');
+    const isBack   = nl.includes('back');
+    const isProne  = nl.includes('flat') || nl.includes('prone');
+    const isKneel  = nl.includes('kneel') && !nl.includes('one knee');
+    const isOneKn  = nl.includes('one knee');
+    const isSit    = nl.includes('sit crumple');
+    const isSpiral = nl.includes('spiral');
     const isCrouch = nl.includes('crouch');
-    const dirSide = nl.includes('right') ? 1 : -1;
+    const dirSide  = nl.includes('left') ? -1 : 1;
     if (isBack) {
-      // Falling Back Death / Dying Backwards: violent supine backward blast launch -> full flat sprawl!
+      // 1. Supine Backward Sprawl (Terlentang — only 1 of 10 poses!)
       tracks = [
         _makePelvisYTrack(pelvisRestY, t, [0, -10.0, -44.0, -76.0, -82.0]),
         _makeBoneQuatTrack('Rig_Pelvis', t, [[0.04, 0, 0], [-0.46, -s * 0.14, s * 0.08], [-1.06, -s * 0.20, s * 0.14], [-1.46, -s * 0.22, s * 0.18], [-1.42, -s * 0.22, s * 0.16]], 'ko'),
@@ -26238,7 +26317,7 @@ function _compileMixamoDescriptor(entry, s, pelvisRestY) {
         _makeBoneQuatTrack('Rig_Shin_L', t, [[0.28, 0, 0], [0.76, 0, 0], [0.46, 0, 0], [0.34, 0, 0], [0.28, 0, 0]])
       ];
     } else if (isProne) {
-      // Fall Flat / Prone Death: knees give out -> heavy forward faceplant onto deck!
+      // 2. Face-Down Prone Faceplant (Tengkurap penuh!)
       tracks = [
         _makePelvisYTrack(pelvisRestY, t, [0, -18.0, -54.0, -78.0, -82.0]),
         _makeBoneQuatTrack('Rig_Pelvis', t, [[0.08, 0, 0], [0.54, s * 0.10, -s * 0.06], [1.14, s * 0.16, -s * 0.12], [1.46, s * 0.18, -s * 0.14], [1.44, s * 0.18, -s * 0.14]], 'ko'),
@@ -26253,8 +26332,41 @@ function _compileMixamoDescriptor(entry, s, pelvisRestY) {
         _makeBoneQuatTrack('Rig_Leg_L', t, [[-0.18, 0, -s * 0.04], [-0.52, 0, -s * 0.08], [-0.22, 0, -s * 0.12], [0.12, 0, -s * 0.14], [0.14, 0, -s * 0.14]]),
         _makeBoneQuatTrack('Rig_Shin_L', t, [[0.30, 0, 0], [1.08, 0, 0], [0.54, 0, 0], [0.36, 0, 0], [0.34, 0, 0]])
       ];
+    } else if (isKneel || isOneKn) {
+      // 3 & 4. Iconic Gundam Kneel Power-Off / One-Knee Slump (Berlutut tertunduk / satu lutut miring!)
+      const tiltZ = isOneKn ? s * 0.48 : s * 0.12;
+      tracks = [
+        _makePelvisYTrack(pelvisRestY, t, [0, -28.0, -50.0, -58.0, -60.0]),
+        _makeBoneQuatTrack('Rig_Pelvis', t, [[0.08, 0, 0], [0.32, s * 0.10, tiltZ * 0.3], [0.56, s * 0.16, tiltZ * 0.7], [0.76, s * 0.20, tiltZ], [0.78, s * 0.20, tiltZ]], 'ko'),
+        _makeBoneQuatTrack('Rig_Torso', t, [[0.10, 0, 0], [0.42, 0, tiltZ * 0.2], [0.68, -s * 0.12, tiltZ * 0.3], [0.84, -s * 0.16, tiltZ * 0.35], [0.86, -s * 0.16, tiltZ * 0.35]]),
+        _makeBoneQuatTrack('Rig_Head', t, [[0, 0, 0], [0.46, 0, 0.12], [0.68, s * 0.16, 0.22], [0.78, s * 0.22, 0.26], [0.78, s * 0.22, 0.26]]),
+        _makeBoneQuatTrack('Rig_Arm_R', t, [[-0.40, 0, s * 0.14], [-0.14, 0, s * 0.26], [0.22, 0, s * 0.36], [0.36, 0, s * 0.42], [0.38, 0, s * 0.42]]),
+        _makeBoneQuatTrack('Rig_Forearm_R', t, [[-0.48, 0, 0], [-0.32, 0, 0], [-0.22, 0, 0], [-0.18, 0, 0], [-0.18, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Arm_L', t, [[-0.40, 0, -s * 0.14], [-0.18, 0, -s * 0.28], [0.16, 0, -s * 0.38], [0.32, 0, -s * 0.44], [0.34, 0, -s * 0.44]]),
+        _makeBoneQuatTrack('Rig_Forearm_L', t, [[-0.46, 0, 0], [-0.30, 0, 0], [-0.24, 0, 0], [-0.20, 0, 0], [-0.20, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Leg_R', t, [[-0.22, 0, s * 0.06], [-1.06, 0, s * 0.12], [-1.36, 0, s * 0.14], [-1.42, 0, s * 0.16], [-1.42, 0, s * 0.16]]),
+        _makeBoneQuatTrack('Rig_Shin_R', t, [[0.38, 0, 0], [1.82, 0, 0], [2.18, 0, 0], [2.26, 0, 0], [2.26, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Leg_L', t, [[-0.18, 0, -s * 0.06], isOneKn ? [-0.42, 0, -s * 0.12] : [-1.02, 0, -s * 0.10], isOneKn ? [-0.62, 0, -s * 0.16] : [-1.32, 0, -s * 0.14], isOneKn ? [-0.68, 0, -s * 0.18] : [-1.38, 0, -s * 0.16], isOneKn ? [-0.68, 0, -s * 0.18] : [-1.38, 0, -s * 0.16]]),
+        _makeBoneQuatTrack('Rig_Shin_L', t, [[0.34, 0, 0], isOneKn ? [0.92, 0, 0] : [1.76, 0, 0], isOneKn ? [1.22, 0, 0] : [2.12, 0, 0], isOneKn ? [1.28, 0, 0] : [2.22, 0, 0], isOneKn ? [1.28, 0, 0] : [2.22, 0, 0]])
+      ];
+    } else if (isSit) {
+      // 5. Seated Back-Arch Crumple (Duduk tergeletak miring — legs splayed forward!)
+      tracks = [
+        _makePelvisYTrack(pelvisRestY, t, [0, -26.0, -56.0, -74.0, -76.0]),
+        _makeBoneQuatTrack('Rig_Pelvis', t, [[0.04, 0, 0], [-0.34, s * 0.18, s * 0.24], [-0.68, s * 0.28, s * 0.44], [-0.88, s * 0.34, s * 0.56], [-0.86, s * 0.34, s * 0.54]], 'ko'),
+        _makeBoneQuatTrack('Rig_Torso', t, [[0.06, 0, 0], [-0.18, -s * 0.16, s * 0.16], [0.24, -s * 0.22, s * 0.26], [0.36, -s * 0.26, s * 0.32], [0.38, -s * 0.26, s * 0.32]]),
+        _makeBoneQuatTrack('Rig_Head', t, [[0, 0, 0], [-0.22, s * 0.24, 0.20], [0.34, s * 0.38, 0.36], [0.48, s * 0.44, 0.42], [0.48, s * 0.44, 0.42]]),
+        _makeBoneQuatTrack('Rig_Arm_R', t, [[-0.42, 0, s * 0.16], [-0.64, 0, s * 0.54], [-0.18, 0, s * 0.86], [0.16, 0, s * 0.94], [0.18, 0, s * 0.92]]),
+        _makeBoneQuatTrack('Rig_Forearm_R', t, [[-0.48, 0, 0], [-0.42, 0, 0], [-0.34, 0, 0], [-0.28, 0, 0], [-0.28, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Arm_L', t, [[-0.42, 0, -s * 0.16], [-0.58, 0, -s * 0.52], [-0.12, 0, -s * 0.82], [0.12, 0, -s * 0.88], [0.14, 0, -s * 0.86]]),
+        _makeBoneQuatTrack('Rig_Forearm_L', t, [[-0.46, 0, 0], [-0.38, 0, 0], [-0.30, 0, 0], [-0.24, 0, 0], [-0.24, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Leg_R', t, [[-0.18, 0, s * 0.08], [-0.68, 0, s * 0.18], [-1.06, 0, s * 0.28], [-1.18, 0, s * 0.34], [-1.16, 0, s * 0.34]]),
+        _makeBoneQuatTrack('Rig_Shin_R', t, [[0.32, 0, 0], [0.58, 0, 0], [0.34, 0, 0], [0.22, 0, 0], [0.22, 0, 0]]),
+        _makeBoneQuatTrack('Rig_Leg_L', t, [[-0.16, 0, -s * 0.08], [-0.56, 0, -s * 0.16], [-0.88, 0, -s * 0.26], [-0.98, 0, -s * 0.30], [-0.96, 0, -s * 0.30]]),
+        _makeBoneQuatTrack('Rig_Shin_L', t, [[0.28, 0, 0], [0.64, 0, 0], [0.52, 0, 0], [0.46, 0, 0], [0.46, 0, 0]])
+      ];
     } else if (isCrouch) {
-      // Crouch Death: drops hard to both knees, reactor fails, slumps forward-sideways!
+      // 6. Crouch Side-Forward Collapse (Berlutut jatuh miring ke depan!)
       tracks = [
         _makePelvisYTrack(pelvisRestY, t, [0, -32.0, -52.0, -72.0, -78.0]),
         _makeBoneQuatTrack('Rig_Pelvis', t, [[0.10, 0, 0], [0.26, s * 0.12, s * 0.10], [0.58, s * 0.18, s * 0.36], [1.04, s * 0.24, s * 0.68], [1.14, s * 0.24, s * 0.74]], 'ko'),
@@ -26270,12 +26382,13 @@ function _compileMixamoDescriptor(entry, s, pelvisRestY) {
         _makeBoneQuatTrack('Rig_Shin_L', t, [[0.34, 0, 0], [1.56, 0, 0], [1.68, 0, 0], [1.38, 0, 0], [1.34, 0, 0]])
       ];
     } else {
-      // Standing React Death Right / Mutant Dying: dramatic sideways-spiral crumple onto flank!
+      // 7, 8, 9, 10. Right Flank / Left Flank / Twisted Spiral Collapse (Jatuh miring kanan / miring kiri / terpelintir!)
       const sd = dirSide * s;
+      const pitchEnd = isSpiral ? 0.96 : 0.36;
       tracks = [
         _makePelvisYTrack(pelvisRestY, t, [0, -14.0, -48.0, -76.0, -82.0]),
-        _makeBoneQuatTrack('Rig_Pelvis', t, [[0.06, 0, 0], [-0.22, sd * 0.24, sd * 0.44], [0.16, sd * 0.34, sd * 1.06], [0.34, sd * 0.38, sd * 1.38], [0.36, sd * 0.38, sd * 1.36]], 'ko'),
-        _makeBoneQuatTrack('Rig_Torso', t, [[0.06, 0, 0], [-0.28, -sd * 0.22, sd * 0.24], [0.18, -sd * 0.16, sd * 0.18], [0.14, -sd * 0.12, sd * 0.10], [0.14, -sd * 0.12, sd * 0.10]]),
+        _makeBoneQuatTrack('Rig_Pelvis', t, [[0.06, 0, 0], [-0.22, sd * 0.28, sd * 0.46], [pitchEnd * 0.55, sd * 0.42, sd * 1.12], [pitchEnd, sd * 0.46, sd * 1.44], [pitchEnd, sd * 0.46, sd * 1.42]], 'ko'),
+        _makeBoneQuatTrack('Rig_Torso', t, [[0.06, 0, 0], [-0.28, -sd * 0.24, sd * 0.26], [0.22, -sd * 0.20, sd * 0.18], [0.16, -sd * 0.16, sd * 0.12], [0.16, -sd * 0.16, sd * 0.12]]),
         _makeBoneQuatTrack('Rig_Head', t, [[0, 0, 0], [-0.36, -sd * 0.28, sd * 0.24], [0.14, sd * 0.22, sd * 0.30], [0.22, sd * 0.28, sd * 0.34], [0.22, sd * 0.28, sd * 0.34]]),
         _makeBoneQuatTrack('Rig_Arm_R', t, [[-0.44, 0, s * 0.14], [-1.18, 0, s * 0.78], [-0.84, 0, s * 1.04], [-0.38, 0, s * 0.96], [-0.32, 0, s * 0.92]]),
         _makeBoneQuatTrack('Rig_Forearm_R', t, [[-0.50, 0, 0], [-0.46, 0, 0], [-0.72, 0, 0], [-0.58, 0, 0], [-0.54, 0, 0]]),
@@ -26513,15 +26626,17 @@ function _playMixamoByStyle(c, packKey, styleOrPred = null, fadeDur = 0.14, opts
   const activeList = list.length > 0 ? list : rawList;
   if (activeList.length === 0) return null;
   const bagKey = opts.tag || (typeof styleOrPred === 'string' ? `${packKey}:${styleOrPred}` : packKey);
-  if (!c._mixBags) c._mixBags = {};
-  if (!c._mixBags[bagKey] || c._mixBags[bagKey].length === 0) {
-    c._mixBags[bagKey] = activeList.map((_, idx) => idx);
-    for (let k = c._mixBags[bagKey].length - 1; k > 0; k--) {
+  // Global shared no-repeat shuffle bag for `ko_fall` so consecutive deaths across ALL units NEVER repeat the same pose!
+  const bagOwner = (styleOrPred === 'ko_fall') ? window : c;
+  if (!bagOwner._mixBags) bagOwner._mixBags = {};
+  if (!bagOwner._mixBags[bagKey] || bagOwner._mixBags[bagKey].length === 0) {
+    bagOwner._mixBags[bagKey] = activeList.map((_, idx) => idx);
+    for (let k = bagOwner._mixBags[bagKey].length - 1; k > 0; k--) {
       const j = Math.floor(Math.random() * (k + 1));
-      const tmp = c._mixBags[bagKey][k]; c._mixBags[bagKey][k] = c._mixBags[bagKey][j]; c._mixBags[bagKey][j] = tmp;
+      const tmp = bagOwner._mixBags[bagKey][k]; bagOwner._mixBags[bagKey][k] = bagOwner._mixBags[bagKey][j]; bagOwner._mixBags[bagKey][j] = tmp;
     }
   }
-  const entry = activeList[c._mixBags[bagKey].pop()];
+  const entry = activeList[bagOwner._mixBags[bagKey].pop()];
   if (!entry) return null;
   const clip = _compileMixamoDescriptor(entry, rig.rSign || -1, rig.pelvis.userData?.restPos?.y ?? 102.0);
   const key = clip.name;
@@ -31086,6 +31201,8 @@ const pilotEngine = {
   stickX: 0,
   stickY: 0,
   stickSprint: false,
+  touchFly: false,
+  touchSprint: false,
   touchBoost: false,
   touchAds: false,
   lastWheelAt: 0,
@@ -31106,7 +31223,7 @@ function _pilotClearInputs() {
   pilotEngine.keys = {}; pilotEngine.codes = {};
   pilotEngine.mouseDownL = false; pilotEngine.mouseDownR = false;
   pilotEngine.stickX = 0; pilotEngine.stickY = 0;
-  pilotEngine.stickSprint = false; pilotEngine.touchBoost = false; pilotEngine.touchAds = false;
+  pilotEngine.stickSprint = false; pilotEngine.touchFly = false; pilotEngine.touchSprint = false; pilotEngine.touchBoost = false; pilotEngine.touchAds = false;
 }
 
 function setPilotSelfHeadVisible(c, visible) {
@@ -31175,6 +31292,11 @@ function _renderPilotWeaponStrip(c) {
     ch.classList.toggle('melee', cur.reticle === 'melee');
     ch.classList.toggle('heavy', cur.reticle === 'heavy');
   }
+  const fireLbl = document.getElementById('lbl-pt-fire');
+  const guardLbl = document.getElementById('lbl-pt-guard');
+  const isMeleeNow = cur?.kind === 'melee';
+  if (fireLbl) fireLbl.textContent = isMeleeNow ? 'SLASH' : 'FIRE';
+  if (guardLbl) guardLbl.textContent = isMeleeNow ? 'GUARD' : 'AIM';
 }
 
 let _compassBuilt = false;
@@ -31419,8 +31541,8 @@ function updatePilotCombatant(c, dt, elapsed) {
   const mag = Math.hypot(inFwd, inRight);
   if (mag > 1) { inFwd /= mag; inRight /= mag; }
 
-  const wantSprint = Boolean(cd.ShiftLeft || cd.ShiftRight || k.shift || pilotEngine.stickSprint) && c.boostEnergy > 6;
-  const wantFly = Boolean(cd.Space || k[' '] || pilotEngine.touchBoost) && c.boostEnergy > 8 && !battleEngine.noFlyMode;
+  const wantSprint = Boolean(cd.ShiftLeft || cd.ShiftRight || k.shift || pilotEngine.stickSprint || pilotEngine.touchSprint) && c.boostEnergy > 6;
+  const wantFly = Boolean(cd.Space || k[' '] || pilotEngine.touchFly || pilotEngine.touchBoost) && c.boostEnergy > 8 && !battleEngine.noFlyMode;
   const wantGuard = Boolean(pilotEngine.mouseDownR || pilotEngine.touchAds) && c.pilotSlots?.[c.pilotSlotIdx]?.kind === 'melee' && c.hasShield;
 
   // Camera-aligned flat horizontal basis (Three.js +Y up: fwd = [sin(yaw), cos(yaw)], right = [-cos(yaw), sin(yaw)])
@@ -31891,7 +32013,7 @@ async function enterPilotMode(unitId, opts = {}) {
     }
     if (invBtn) {
       invBtn.style.display = 'inline-block';
-      invBtn.textContent = `🌐 INVITE (${window.pilotP2P.roomCode || 'LIVE'})`;
+      invBtn.textContent = window.innerWidth <= 960 ? '🌐 INV' : `🌐 INVITE (${window.pilotP2P.roomCode || 'LIVE'})`;
     }
   } else if (invBtn) {
     invBtn.style.display = window.pilotP2P?.roomCode ? 'inline-block' : 'none';
@@ -31957,8 +32079,15 @@ function togglePilotPause(forceState) {
 }
 
 function _syncPilotViewUi() {
+  const compact = window.innerWidth <= 960;
   const vb = document.getElementById('btn-pilot-view');
-  if (vb) vb.textContent = state.pilotConfig.view === 'fpp' ? '📷 [V] 1ST PERSON' : '📷 [V] 3RD PERSON';
+  if (vb) {
+    vb.textContent = state.pilotConfig.view === 'fpp'
+      ? (compact ? '📷 1ST' : '📷 [V] 1ST PERSON')
+      : (compact ? '📷 3RD' : '📷 [V] 3RD PERSON');
+  }
+  const pb = document.getElementById('btn-pilot-pause');
+  if (pb) pb.textContent = compact ? '⏸' : '[P] PAUSE';
   const sb = document.getElementById('btn-pilot-shoulder');
   if (sb) sb.textContent = pilotEngine.shoulderSide > 0 ? '[X] ⇄ R' : '[X] ⇄ L';
   const lb = document.getElementById('btn-pilot-lock');
@@ -32247,7 +32376,13 @@ window.switchPilotWeaponSlot = switchPilotWeaponSlot;
   strip?.addEventListener('click', (e) => {
     const b = e.target?.closest?.('.pw-slot');
     const c = battleEngine.combatants?.[0];
-    if (b && c) switchPilotWeaponSlot(c, Number(b.dataset.pslot));
+    if (!b || !c) return;
+    const idx = Number(b.dataset.pslot);
+    switchPilotWeaponSlot(c, idx);
+    if (c.pilotSlots?.[idx]?.kind === 'overdrive' && (c.specialGauge || 0) >= 100) {
+      c.pilotEquipLockUntil = 0;
+      _firePilotActiveWeapon(c);
+    }
   });
   strip?.addEventListener('touchstart', (e) => { if (e.touches[0]) swipeX0 = e.touches[0].clientX; }, { passive: true });
   strip?.addEventListener('touchend', (e) => {
@@ -32291,25 +32426,17 @@ window.switchPilotWeaponSlot = switchPilotWeaponSlot;
 
   const bindHold = (id, onDown, onUp) => {
     const el = document.getElementById(id); if (!el) return;
-    el.addEventListener('pointerdown', (e) => { e.stopPropagation(); onDown(); });
-    el.addEventListener('pointerup', (e) => { e.stopPropagation(); onUp(); });
-    el.addEventListener('pointercancel', onUp);
+    el.addEventListener('pointerdown', (e) => { e.stopPropagation(); el.classList.add('pressed'); onDown(); });
+    const release = (e) => { e?.stopPropagation?.(); el.classList.remove('pressed'); onUp(); };
+    el.addEventListener('pointerup', release);
+    el.addEventListener('pointercancel', release);
+    el.addEventListener('pointerleave', release);
   };
-  bindHold('btn-pt-fire', () => { pilotEngine.mouseDownL = true; }, () => { pilotEngine.mouseDownL = false; });
-  bindHold('btn-pt-ads', () => { pilotEngine.touchAds = true; }, () => { pilotEngine.touchAds = false; });
-  bindHold('btn-pt-boost', () => { pilotEngine.touchBoost = true; }, () => { pilotEngine.touchBoost = false; });
-  document.getElementById('btn-pt-evade')?.addEventListener('click', () => {
-    const c = battleEngine.combatants?.[0];
-    if (c && c.boostEnergy >= 18) { c.boostEnergy -= 18; c.vx += Math.sin(pilotEngine.aimYaw) * 340; c.vz += Math.cos(pilotEngine.aimYaw) * 340; }
-  });
-  document.getElementById('btn-pt-ult')?.addEventListener('click', () => {
-    const c = battleEngine.combatants?.[0];
-    if (c && c.pilotSlots) { switchPilotWeaponSlot(c, c.pilotSlots.length - 1); _firePilotActiveWeapon(c); }
-  });
-  document.getElementById('btn-pilot-swap-weapon')?.addEventListener('click', () => {
-    const c = battleEngine.combatants?.[0];
-    if (c) switchPilotWeaponSlot(c, c.pilotSlotIdx + 1);
-  });
+  // 1:1 Desktop Parity Touch Bindings: SLASH/FIRE (LMB), FLY (SPACE), BOOST (SHIFT), GUARD/AIM (RMB)
+  bindHold('btn-pt-fire',  () => { pilotEngine.mouseDownL = true; },  () => { pilotEngine.mouseDownL = false; });
+  bindHold('btn-pt-fly',   () => { pilotEngine.touchFly = true; },    () => { pilotEngine.touchFly = false; });
+  bindHold('btn-pt-boost', () => { pilotEngine.touchSprint = true; }, () => { pilotEngine.touchSprint = false; });
+  bindHold('btn-pt-guard', () => { pilotEngine.touchAds = true; },    () => { pilotEngine.touchAds = false; });
 })();
 
 // =========================================================================
@@ -32652,44 +32779,177 @@ function _firePilotZoneWeapon(c, slot, aimTarget, fallbackTarget, tgtIdx) {
     _queueItanoSalvo?.(c.idx, tgtIdx, 'leg_thrusters', 4, false, aimTarget);
   }
 }
-
 // =========================================================================
-// AAA FLUID 14-STYLE KINETIC-CHAIN MECHA SWORD CHOREOGRAPHY & SLASH-ARC VFX
-// Grounded in Sekiro / DMC / Gundam EXVS biomechanics:
-//   Anticipation Coil -> Staggered Pelvis/Torso/Shoulder/Wrist Whip-Snap ->
-//   Alternating-Momentum Follow-Through + Contextual Dash/Side/Back/Air/Plunge
+// 09L1C. THREE.JS FLUID 34-STYLE COMBINED MECHA SWORD CHOREOGRAPHY ENGINE
+// Engineered from Three.js AAA Combat Principles:
+//   1. Zero-Pop Inertial Quaternion.slerp Blending between consecutive combo strikes
+//      + Smooth 0.24s Inertial Recovery Slerp back to Idle/Locomotion
+//   2. Cubic Bezier Non-Linear Timing (Anticipation Coil -> Whip-Snap -> Follow-Through)
+//   3. Hooke's Law Spring-Damper Secondary Recoil & Weight Physics on Torso/Blade
+//   4. World-Space CatmullRomCurve3 + Custom GLSL ShaderMaterial Plasma Ribbon Trail
+//   5. Seamless Combo Input Buffering (DMC/Sekiro cancel window at p >= 0.45)
+//   6. 34 Distinct Contextual Sword Arts (16 Ground + 4 Dash + 4 Side + 3 Back + 5 Air + 2 Shield)
 // =========================================================================
 const _PILOT_SLASH_ARCS = [];
+const _SW_EULER = new THREE.Euler(0, 0, 0, 'XYZ');
+const _SW_TGT_Q = new THREE.Quaternion();
+const _SW_TMP_V1 = new THREE.Vector3();
+const _SW_TMP_V2 = new THREE.Vector3();
+
+// True Cubic Bezier Easing Solver (matches CSS/AAA curve evaluation)
+function _evalCubicBezier(x, p1x, p1y, p2x, p2y) {
+  const cx = 3 * p1x, bx = 3 * (p2x - p1x) - cx, ax = 1 - cx - bx;
+  const cy = 3 * p1y, by = 3 * (p2y - p1y) - cy, ay = 1 - cy - by;
+  let t = Math.max(0, Math.min(1, x));
+  for (let i = 0; i < 6; i++) {
+    const sx = ((ax * t + bx) * t + cx) * t - x;
+    if (Math.abs(sx) < 1e-4) break;
+    const dx = (3 * ax * t + 2 * bx) * t + cx;
+    if (Math.abs(dx) < 1e-5) break;
+    t = Math.max(0, Math.min(1, t - sx / dx));
+  }
+  return ((ay * t + by) * t + cy) * t;
+}
+
+// Hooke's Law Spring-Damper for organic blade inertia & impact weight recoil
+function _stepPilotSpring(sp, dt) {
+  const cdt = Math.min(dt, 0.033);
+  const acc = -sp.k * (sp.p - sp.t) - sp.c * sp.v;
+  sp.v += acc * cdt;
+  sp.p += sp.v * cdt;
+  return sp.p;
+}
+
+// Three.js CatmullRomCurve3 + Custom GLSL ShaderMaterial World-Space Sword Ribbon Trail
+const _PILOT_RIBBON_VERT = `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+const _PILOT_RIBBON_FRAG = `
+  uniform vec3 uColor;
+  uniform float uTime;
+  uniform float uAlpha;
+  varying vec2 vUv;
+  void main() {
+    float headFade = smoothstep(0.0, 0.16, vUv.x) * pow(1.0 - vUv.x, 1.35);
+    float edgeSoft = sin(clamp(vUv.y, 0.0, 1.0) * 3.14159265);
+    float core = pow(edgeSoft, 2.2) * (0.85 + 0.15 * sin(vUv.x * 26.0 - uTime * 22.0));
+    float tipEdge = smoothstep(0.68, 1.0, vUv.y);
+    vec3 col = mix(uColor * 1.15, vec3(1.0, 0.98, 1.0), tipEdge * 0.65 + core * 0.35);
+    float a = headFade * (0.28 * edgeSoft + 0.72 * core) * uAlpha;
+    gl_FragColor = vec4(col, clamp(a, 0.0, 0.92));
+  }
+`;
+
+function _ensurePilotBladeRibbon(c) {
+  const vfxGroup = battleEngine.vfx?.group;
+  if (!vfxGroup) return null;
+  if (c._pilotBladeRibbon && c._pilotBladeRibbon.mesh.parent === vfxGroup) return c._pilotBladeRibbon;
+  const sub = 26;
+  const vertCount = (sub + 1) * 2;
+  const posArr = new Float32Array(vertCount * 3);
+  const uvArr = new Float32Array(vertCount * 2);
+  const idxArr = [];
+  for (let i = 0; i <= sub; i++) {
+    const u = i / sub;
+    uvArr[i * 4] = u; uvArr[i * 4 + 1] = 0;
+    uvArr[i * 4 + 2] = u; uvArr[i * 4 + 3] = 1;
+    if (i < sub) {
+      const b = i * 2;
+      idxArr.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(uvArr, 2));
+  geo.setIndex(idxArr);
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { uColor: { value: new THREE.Color(0xff3d8b) }, uTime: { value: 0 }, uAlpha: { value: 0 } },
+    vertexShader: _PILOT_RIBBON_VERT,
+    fragmentShader: _PILOT_RIBBON_FRAG,
+    side: THREE.DoubleSide, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.frustumCulled = false;
+  mesh.visible = false;
+  vfxGroup.add(mesh);
+  c._pilotBladeRibbon = { mesh, geo, mat, posArr, sub, histBase: [], histTip: [], fade: 0 };
+  return c._pilotBladeRibbon;
+}
+
+function _samplePilotBladeWorldPoints(c, outBase, outTip) {
+  const rig = c?.unitCtx?.kinematicRig;
+  const hs = c?.unitCtx?.heightScale || 1.0;
+  const hand = rig?.handR || rig?.forearmR;
+  if (!hand) return false;
+  hand.updateWorldMatrix(true, false);
+  outBase.set(0, -6 * hs, 8 * hs).applyMatrix4(hand.matrixWorld);
+  outTip.set(0, -24 * hs, 108 * hs).applyMatrix4(hand.matrixWorld);
+  return true;
+}
+
+function _updatePilotBladeRibbon(c, dt, isActive, hexColor) {
+  const rb = _ensurePilotBladeRibbon(c);
+  if (!rb) return;
+  rb.mat.uniforms.uTime.value += dt;
+  if (hexColor !== undefined && isActive) rb.mat.uniforms.uColor.value.setHex(hexColor);
+  if (isActive && _samplePilotBladeWorldPoints(c, _SW_TMP_V1, _SW_TMP_V2)) {
+    rb.histBase.unshift(_SW_TMP_V1.clone());
+    rb.histTip.unshift(_SW_TMP_V2.clone());
+    if (rb.histBase.length > 14) { rb.histBase.pop(); rb.histTip.pop(); }
+    rb.fade = Math.min(1.0, rb.fade + dt * 16.0);
+  } else {
+    rb.fade = Math.max(0, rb.fade - dt * 5.8);
+    if (rb.fade <= 0.01) {
+      rb.histBase.length = 0; rb.histTip.length = 0;
+      rb.mesh.visible = false;
+      return;
+    }
+  }
+  if (rb.histBase.length < 2) { rb.mesh.visible = false; return; }
+  const cBase = new THREE.CatmullRomCurve3(rb.histBase);
+  const cTip = new THREE.CatmullRomCurve3(rb.histTip);
+  const pBase = cBase.getPoints(rb.sub);
+  const pTip = cTip.getPoints(rb.sub);
+  const arr = rb.posArr;
+  for (let i = 0; i <= rb.sub; i++) {
+    const o = i * 6;
+    arr[o] = pBase[i].x; arr[o + 1] = pBase[i].y; arr[o + 2] = pBase[i].z;
+    arr[o + 3] = pTip[i].x; arr[o + 4] = pTip[i].y; arr[o + 5] = pTip[i].z;
+  }
+  rb.geo.attributes.position.needsUpdate = true;
+  rb.mat.uniforms.uAlpha.value = rb.fade * 0.88;
+  rb.mesh.visible = true;
+}
 
 function _spawnPilotSlashArc(origin, yaw, pitch, tiltRad, radius, hexColor, opts = {}) {
   const vfxGroup = battleEngine.vfx?.group;
   if (!vfxGroup) return;
-  const rBase = Math.min(82, radius * 0.86);
-  const makeArc = (tRad, arcLen, rScale, isCone) => {
+  const rBase = Math.min(82, radius * 0.84);
+  const makeArc = (tRad, arcLen, rScale, isCone, yOff = 0) => {
     const grp = new THREE.Group();
     grp.position.copy(origin);
+    grp.position.y += yOff;
     grp.rotation.order = 'YXZ';
     grp.rotation.set(pitch * 0.42, yaw, 0);
     const geo = isCone
       ? new THREE.ConeGeometry(rBase * 0.22, rBase * 1.95, 16, 1, true)
-      : new THREE.RingGeometry(rBase * 0.84 * rScale, rBase * 1.02 * rScale, 32, 1, -arcLen * 0.5, arcLen);
+      : new THREE.RingGeometry(rBase * 0.85 * rScale, rBase * 1.02 * rScale, 32, 1, -arcLen * 0.5, arcLen);
     const mat = new THREE.MeshBasicMaterial({
-      color: hexColor, transparent: true, opacity: 0.62,
+      color: hexColor, transparent: true, opacity: 0.60,
       side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false
     });
     const mesh = new THREE.Mesh(geo, mat);
-    if (isCone) {
-      mesh.rotation.x = Math.PI * 0.5;
-      mesh.position.z = rBase * 0.65;
-    } else {
-      mesh.rotation.x = Math.PI * 0.5;
-      mesh.rotation.y = tRad;
-    }
+    if (isCone) { mesh.rotation.x = Math.PI * 0.5; mesh.position.z = rBase * 0.65; }
+    else { mesh.rotation.x = Math.PI * 0.5; mesh.rotation.y = tRad; }
     grp.add(mesh);
     if (!isCone) {
       const coreGeo = new THREE.RingGeometry(rBase * 0.91 * rScale, rBase * 0.96 * rScale, 32, 1, -arcLen * 0.44, arcLen * 0.88);
       const coreMat = new THREE.MeshBasicMaterial({
-        color: 0xffffff, transparent: true, opacity: 0.58,
+        color: 0xffffff, transparent: true, opacity: 0.56,
         side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false
       });
       const core = new THREE.Mesh(coreGeo, coreMat);
@@ -32701,14 +32961,18 @@ function _spawnPilotSlashArc(origin, yaw, pitch, tiltRad, radius, hexColor, opts
     _PILOT_SLASH_ARCS.push({ grp, mesh, mat, fwd, age: 0, maxAge: opts.dur || 0.22, spinDir: opts.spinDir || 1, isCone });
   };
   if (opts.isCrossX) {
-    makeArc(-0.74, Math.PI * 0.95, 1.0, false);
-    makeArc(+0.74, Math.PI * 0.95, 1.0, false);
+    makeArc(-0.74, Math.PI * 0.96, 1.0, false);
+    makeArc(+0.74, Math.PI * 0.96, 1.0, false);
+  } else if (opts.isTriple) {
+    makeArc(-0.62, Math.PI * 0.88, 0.94, false, -10);
+    makeArc(0.0,   Math.PI * 1.04, 1.04, false, 0);
+    makeArc(+0.62, Math.PI * 0.88, 0.94, false, +10);
   } else if (opts.isThrust) {
     makeArc(0, Math.PI, 1.0, true);
   } else if (opts.spin360) {
-    makeArc(0.06, Math.PI * 1.85, 1.12, false);
+    makeArc(0.06, Math.PI * 1.88, 1.12, false);
   } else {
-    makeArc(tiltRad, Math.PI * 1.05, 1.0, false);
+    makeArc(tiltRad, Math.PI * 1.06, 1.0, false);
   }
 }
 
@@ -32719,10 +32983,10 @@ function _tickPilotSlashArcs(dt) {
     a.age += dt;
     const u = Math.min(1, a.age / a.maxAge);
     a.grp.position.addScaledVector(a.fwd, dt * (a.isCone ? 360 : 155));
-    const sc = 0.85 + u * (a.isCone ? 0.55 : 0.42);
+    const sc = 0.85 + u * (a.isCone ? 0.55 : 0.40);
     a.grp.scale.set(sc, sc, sc);
     if (!a.isCone) a.mesh.rotation.z += dt * 4.8 * a.spinDir;
-    const op = Math.max(0, (1 - u) * (1 - u) * 0.62);
+    const op = Math.max(0, (1 - u) * (1 - u) * 0.60);
     a.grp.traverse(n => { if (n.material) n.material.opacity = op; });
     if (a.age >= a.maxAge) {
       vfxGroup?.remove(a.grp);
@@ -32732,74 +32996,177 @@ function _tickPilotSlashArcs(dt) {
   }
 }
 
-// 15 Distinct Biomechanical Sword Arts (windup -> snap -> follow-through pose keyframes: [pelY, torY, torX, armX, armY, armZ, foreX, legCrouch])
+// 34 Distinct Biomechanical Sword Arts
+// Keyframe schema: [pelYaw, torYaw, torPitch, armX, armY, armZ, foreX, legCrouch]
 const _PILOT_SWORD_MOVES = {
-  kesa_giri:      { tag: '1 · KESA-GIRI CLEAVE',     mix: 'saber_combo', dur: 0.44, lunge: 240, hop: 0,   dmg: 325, reach: 215, ringR: 56, tilt: -0.68, spinDir: 1,
+  // --- A. 16 GROUND ALTERNATING-MOMENTUM CHAIN ARTS ---
+  kesa_giri:        { tag: '1 · KESA-GIRI CLEAVE',        mix: 'saber_combo', dur: 0.42, lunge: 235, hop: 0,   dmg: 325, reach: 215, ringR: 56, tilt: -0.68, spinDir: 1,
     w: [-0.40, -0.44, -0.14, -2.55, -0.22, -0.62, -0.95, 0.22], s: [0.46, 0.52, 0.22, -0.32, 0.68, 0.72, -0.14, 0.34], f: [0.34, 0.36, 0.14, -0.48, 0.52, 0.55, -0.26, 0.18] },
-  gyaku_kesa:     { tag: '2 · GYAKU-KESA RISING',    mix: 'backhand',    dur: 0.44, lunge: 255, hop: 0,   dmg: 345, reach: 225, ringR: 60, tilt: 0.72,  spinDir: -1,
+  gyaku_kesa:       { tag: '2 · GYAKU-KESA RISING',       mix: 'backhand',    dur: 0.42, lunge: 250, hop: 0,   dmg: 340, reach: 225, ringR: 60, tilt: 0.72,  spinDir: -1,
     w: [0.44, 0.48, 0.18, -0.28, 0.72, 0.68, -0.82, 0.28],     s: [-0.46, -0.50, -0.18, -2.42, -0.34, -0.78, -0.16, 0.16], f: [-0.32, -0.36, -0.10, -2.05, -0.24, -0.56, -0.32, 0.12] },
-  flash_horiz:    { tag: '3 · HORIZONTAL FLASH-CUT', mix: 'backhand',    dur: 0.46, lunge: 270, hop: 0,   dmg: 365, reach: 240, ringR: 68, tilt: 0.04,  spinDir: 1,
+  flash_horiz:      { tag: '3 · HORIZONTAL FLASH-CUT',    mix: 'backhand',    dur: 0.44, lunge: 265, hop: 0,   dmg: 360, reach: 240, ringR: 68, tilt: 0.04,  spinDir: 1,
     w: [-0.52, -0.56, 0.08, -1.45, -0.92, -1.08, -0.78, 0.34], s: [0.54, 0.58, 0.14, -1.42, 0.96, 0.88, -0.12, 0.36], f: [0.38, 0.42, 0.08, -1.32, 0.74, 0.64, -0.28, 0.20] },
-  stinger_thrust: { tag: '4 · STINGER PIERCE!',      mix: 'thrust',      dur: 0.42, lunge: 440, hop: 0,   dmg: 395, reach: 265, ringR: 58, tilt: 0, isThrust: true,
+  rev_horiz:        { tag: '4 · REVERSE ECLIPSE SWEEP',   mix: 'backhand',    dur: 0.44, lunge: 270, hop: 0,   dmg: 365, reach: 242, ringR: 70, tilt: -0.06, spinDir: -1,
+    w: [0.54, 0.58, 0.12, -1.38, 0.94, 0.86, -0.84, 0.36],     s: [-0.54, -0.58, 0.10, -1.52, -0.98, -1.12, -0.10, 0.32], f: [-0.36, -0.40, 0.08, -1.38, -0.72, -0.78, -0.26, 0.18] },
+  stinger_thrust:   { tag: '5 · STINGER PIERCE!',         mix: 'thrust',      dur: 0.40, lunge: 440, hop: 0,   dmg: 395, reach: 268, ringR: 58, tilt: 0, isThrust: true,
     w: [-0.46, -0.52, 0.16, -0.22, -0.36, -0.22, -1.68, 0.42], s: [0.36, 0.44, 0.28, -1.56, 0.16, -0.04, -0.06, 0.48], f: [0.24, 0.28, 0.18, -1.38, 0.12, -0.06, -0.18, 0.24] },
-  cross_x:        { tag: '5 · TWIN CROSS X-SLASH!',  mix: 'cross_slash', dur: 0.50, lunge: 290, hop: 25,  dmg: 430, reach: 245, ringR: 78, tilt: -0.78, isCrossX: true,
+  cross_x:          { tag: '6 · TWIN CROSS X-SLASH!',     mix: 'cross_slash', dur: 0.48, lunge: 285, hop: 25,  dmg: 425, reach: 248, ringR: 78, tilt: -0.78, isCrossX: true,
     w: [-0.48, -0.52, -0.12, -2.48, -0.45, -0.82, -0.88, 0.26], s: [0.48, 0.52, 0.22, -0.38, 0.78, 0.84, -0.12, 0.32], f: [-0.28, -0.32, 0.10, -1.85, -0.42, -0.62, -0.32, 0.16] },
-  dragon_upper:   { tag: '6 · DRAGON SKY-UPPERCUT',  mix: 'uppercut',    dur: 0.52, lunge: 210, hop: 165, dmg: 410, reach: 230, ringR: 70, tilt: 1.35,  spinDir: -1,
+  dragon_upper:     { tag: '7 · DRAGON SKY-UPPERCUT',     mix: 'uppercut',    dur: 0.48, lunge: 215, hop: 165, dmg: 410, reach: 232, ringR: 70, tilt: 1.35,  spinDir: -1,
     w: [-0.36, -0.40, 0.34, 0.42, -0.18, -0.32, -1.15, 0.56],  s: [0.38, 0.44, -0.26, -2.82, 0.24, 0.28, -0.14, -0.08], f: [0.24, 0.28, -0.14, -2.35, 0.16, 0.18, -0.36, 0.04] },
-  cyclone_360:    { tag: '7 · CYCLONE 360° TORNADO', mix: 'heavy_chop',  dur: 0.58, lunge: 230, hop: 55,  dmg: 455, reach: 275, ringR: 94, tilt: 0.06,  spin360: true,
+  crimson_crescent: { tag: '8 · CRIMSON HALF-MOON',       mix: 'low_sweep',   dur: 0.44, lunge: 280, hop: 0,   dmg: 380, reach: 245, ringR: 72, tilt: 0.48,  spinDir: 1,
+    w: [-0.46, -0.50, 0.32, 0.32, -0.52, -0.68, -0.88, 0.54],  s: [0.50, 0.54, -0.12, -2.18, 0.68, 0.62, -0.12, 0.18], f: [0.32, 0.36, -0.04, -1.88, 0.48, 0.44, -0.28, 0.14] },
+  viper_flurry:     { tag: '9 · VIPER DOUBLE-STAB',       mix: 'thrust',      dur: 0.40, lunge: 390, hop: 0,   dmg: 405, reach: 265, ringR: 62, tilt: 0.12, isThrust: true,
+    w: [0.38, 0.42, 0.18, -0.48, 0.42, 0.24, -1.62, 0.38],     s: [-0.34, -0.40, 0.24, -1.62, -0.18, -0.12, -0.06, 0.44], f: [-0.20, -0.24, 0.14, -1.42, -0.12, -0.08, -0.22, 0.22] },
+  lotus_spin:       { tag: '10 · LOTUS REVERSE SPIN',     mix: 'low_sweep',   dur: 0.54, lunge: 250, hop: 30,  dmg: 440, reach: 270, ringR: 88, tilt: -0.16, spin360: true, spinDir: -1,
+    w: [0.48, 0.52, 0.24, -1.18, 0.86, 0.96, -0.52, 0.48],     s: [-0.52, -0.56, 0.20, -1.24, -0.88, -1.10, -0.08, 0.42], f: [-0.24, -0.28, 0.10, -1.04, -0.42, -0.48, -0.30, 0.20] },
+  heaven_cleave:    { tag: '11 · HEAVEN SPLITTER!',       mix: 'heavy_chop',  dur: 0.50, lunge: 300, hop: 80,  dmg: 465, reach: 255, ringR: 84, tilt: 1.54,  spinDir: 1,
+    w: [-0.14, -0.18, -0.34, -3.02, 0.04, -0.12, -1.08, 0.42], s: [0.22, 0.26, 0.36, -0.08, 0.18, 0.12, -0.08, 0.56], f: [0.14, 0.16, 0.24, -0.26, 0.12, 0.08, -0.24, 0.32] },
+  thunder_draw:     { tag: '12 · THUNDER IAI DRAW!',      mix: 'thrust',      dur: 0.42, lunge: 430, hop: 0,   dmg: 435, reach: 265, ringR: 78, tilt: -0.18, spinDir: -1,
+    w: [0.54, 0.58, 0.32, -0.18, 0.96, 0.78, -1.28, 0.54],     s: [-0.56, -0.60, 0.16, -1.58, -1.02, -1.14, -0.06, 0.36], f: [-0.38, -0.42, 0.10, -1.42, -0.74, -0.78, -0.22, 0.20] },
+  tempest_cross:    { tag: '13 · TEMPEST TRIPLE-FAN!',    mix: 'cross_slash', dur: 0.52, lunge: 310, hop: 45,  dmg: 475, reach: 265, ringR: 86, tilt: 0.62, isTriple: true,
+    w: [0.48, 0.52, 0.22, -0.32, 0.84, 0.76, -0.94, 0.40],     s: [-0.50, -0.54, -0.16, -2.52, -0.48, -0.88, -0.10, 0.22], f: [0.24, 0.28, 0.12, -1.12, 0.56, 0.58, -0.26, 0.18] },
+  cyclone_360:      { tag: '14 · CYCLONE 360° TORNADO',   mix: 'heavy_chop',  dur: 0.56, lunge: 235, hop: 55,  dmg: 460, reach: 278, ringR: 94, tilt: 0.06,  spin360: true, spinDir: 1,
     w: [-0.50, -0.54, 0.14, -1.52, -0.88, -1.18, -0.45, 0.32], s: [0.50, 0.54, 0.16, -1.54, 0.82, -1.24, -0.08, 0.28], f: [0.22, 0.24, 0.08, -1.18, 0.35, -0.52, -0.32, 0.16] },
-  valkyrie_slam:  { tag: '8 · VALKYRIE HELM-BREAKER!', mix: 'helm',      dur: 0.62, lunge: 340, hop: 215, dmg: 530, reach: 275, ringR: 102, tilt: 1.56, spinDir: 1,
+  phantom_fang:     { tag: '15 · PHANTOM CORKSCREW!',     mix: 'uppercut',    dur: 0.52, lunge: 260, hop: 195, dmg: 485, reach: 255, ringR: 84, tilt: 1.24,  spin360: true, spinDir: -1,
+    w: [-0.38, -0.42, 0.36, 0.48, -0.26, -0.42, -1.18, 0.58],  s: [0.44, 0.48, -0.28, -2.86, 0.34, 0.42, -0.12, -0.10], f: [0.22, 0.26, -0.12, -2.28, 0.20, 0.22, -0.32, 0.06] },
+  valkyrie_slam:    { tag: '16 · VALKYRIE HELM-BREAKER!', mix: 'helm',        dur: 0.60, lunge: 345, hop: 220, dmg: 545, reach: 280, ringR: 102, tilt: 1.56, isTriple: true, spinDir: 1,
     w: [-0.18, -0.22, -0.32, -2.98, 0.08, -0.18, -1.02, 0.48], s: [0.24, 0.28, 0.38, -0.14, 0.22, 0.18, -0.10, 0.58], f: [0.16, 0.18, 0.26, -0.32, 0.16, 0.12, -0.24, 0.32] },
-  dash_iai:       { tag: '⚡ FLASH IAI PHANTOM-CUT!', mix: 'thrust',     dur: 0.42, lunge: 480, hop: 0,   dmg: 410, reach: 265, ringR: 76, tilt: -0.10, spinDir: 1,
+
+  // --- B. 4 HIGH-SPEED BOOST DASH ARTS ---
+  dash_iai:         { tag: '⚡ FLASH IAI PHANTOM-CUT!',   mix: 'thrust',     dur: 0.40, lunge: 490, hop: 0,   dmg: 415, reach: 268, ringR: 78, tilt: -0.10, spinDir: 1,
     w: [0.48, 0.54, 0.28, -0.42, 0.88, 0.74, -1.18, 0.46],     s: [-0.52, -0.56, 0.18, -1.48, -0.96, -1.04, -0.08, 0.38], f: [-0.36, -0.40, 0.12, -1.32, -0.68, -0.72, -0.24, 0.20] },
-  dash_slide:     { tag: '⚡ SLIDING LOW SWEEP!',     mix: 'low_sweep',  dur: 0.46, lunge: 440, hop: 0,   dmg: 385, reach: 250, ringR: 72, tilt: 0.44,  spinDir: -1,
+  dash_slide:       { tag: '⚡ SLIDING LOW SWEEP!',       mix: 'low_sweep',  dur: 0.44, lunge: 455, hop: 0,   dmg: 395, reach: 255, ringR: 74, tilt: 0.44,  spinDir: -1,
     w: [-0.44, -0.48, 0.36, 0.28, -0.42, -0.64, -0.92, 0.62],  s: [0.46, 0.52, 0.14, -1.86, 0.64, 0.72, -0.14, 0.42], f: [0.30, 0.34, 0.10, -1.58, 0.48, 0.52, -0.28, 0.24] },
-  side_crescent:  { tag: '🌀 ORBITAL SIDE-SLASH',     mix: 'backhand',   dur: 0.44, lunge: 260, hop: 35,  dmg: 370, reach: 245, ringR: 72, tilt: 0.34,  spinDir: 1, sideBoost: 340,
+  dash_drill:       { tag: '⚡ JET SPIRAL LANCE!',        mix: 'thrust',     dur: 0.46, lunge: 520, hop: 20,  dmg: 445, reach: 278, ringR: 72, tilt: 0, isThrust: true, spin360: true, spinDir: 1,
+    w: [-0.42, -0.48, 0.26, -0.34, -0.28, -0.18, -1.66, 0.44], s: [0.40, 0.46, 0.32, -1.60, 0.12, -0.04, -0.04, 0.42], f: [0.22, 0.26, 0.18, -1.36, 0.08, -0.04, -0.20, 0.22] },
+  dash_blink:       { tag: '⚡ BLINK-STEP CROSS CUT!',    mix: 'cross_slash', dur: 0.44, lunge: 505, hop: 15, dmg: 455, reach: 272, ringR: 84, tilt: -0.72, isCrossX: true,
+    w: [-0.52, -0.56, 0.24, -2.42, -0.52, -0.84, -0.86, 0.48], s: [0.52, 0.56, 0.20, -0.36, 0.84, 0.88, -0.10, 0.36], f: [-0.24, -0.28, 0.12, -1.72, -0.38, -0.54, -0.28, 0.18] },
+
+  // --- C. 4 DIRECTIONAL SIDE-STEP FLANKING ARTS ---
+  side_crescent:    { tag: '🌀 ORBITAL SIDE-SLASH',       mix: 'backhand',   dur: 0.42, lunge: 265, hop: 35,  dmg: 375, reach: 245, ringR: 72, tilt: 0.34,  spinDir: 1,  sideBoost: 350,
     w: [-0.46, -0.52, 0.12, -1.62, -0.78, -0.96, -0.76, 0.28], s: [0.52, 0.56, 0.16, -1.18, 0.88, 0.84, -0.10, 0.24], f: [0.34, 0.38, 0.08, -1.08, 0.62, 0.58, -0.26, 0.14] },
-  backstep_fang:  { tag: '🌙 BACKSTEP MOON-FANG',     mix: 'uppercut',   dur: 0.46, lunge: -260, hop: 95, dmg: 365, reach: 235, ringR: 68, tilt: 0.92,  spinDir: -1,
+  side_whirl:       { tag: '🌀 SIDE-STEP VORTEX 360°',    mix: 'heavy_chop', dur: 0.50, lunge: 245, hop: 45,  dmg: 430, reach: 265, ringR: 88, tilt: -0.14, spin360: true, spinDir: -1, sideBoost: 370,
+    w: [0.46, 0.50, 0.16, -1.48, 0.84, 0.92, -0.54, 0.34],     s: [-0.48, -0.52, 0.14, -1.52, -0.88, -1.08, -0.08, 0.28], f: [-0.22, -0.26, 0.08, -1.16, -0.38, -0.46, -0.28, 0.16] },
+  side_hook:        { tag: '🌀 HOOKING RIP-SLASH',        mix: 'saber_combo', dur: 0.42, lunge: 290, hop: 20, dmg: 390, reach: 248, ringR: 70, tilt: -0.58, spinDir: 1,  sideBoost: 340,
+    w: [-0.52, -0.56, -0.08, -2.38, -0.58, -0.88, -0.92, 0.32], s: [0.48, 0.54, 0.20, -0.42, 0.78, 0.76, -0.12, 0.30], f: [0.30, 0.34, 0.12, -0.62, 0.54, 0.52, -0.28, 0.18] },
+  side_feint:       { tag: '🌀 FEINT RISING ARC',         mix: 'uppercut',   dur: 0.44, lunge: 240, hop: 115, dmg: 400, reach: 242, ringR: 74, tilt: 1.12,  spinDir: -1, sideBoost: 320,
+    w: [0.42, 0.46, 0.30, 0.36, 0.44, 0.38, -1.08, 0.48],      s: [-0.44, -0.48, -0.22, -2.68, -0.28, -0.54, -0.12, 0.06], f: [-0.26, -0.30, -0.10, -2.18, -0.18, -0.38, -0.30, 0.10] },
+
+  // --- D. 3 RETREATING BACKSTEP COUNTER ARTS ---
+  backstep_fang:    { tag: '🌙 BACKSTEP MOON-FANG',       mix: 'uppercut',   dur: 0.44, lunge: -265, hop: 95, dmg: 375, reach: 238, ringR: 70, tilt: 0.92,  spinDir: -1,
     w: [0.32, 0.36, 0.22, -0.18, 0.54, 0.42, -0.96, 0.38],     s: [-0.42, -0.46, -0.22, -2.52, -0.28, -0.62, -0.14, 0.12], f: [-0.26, -0.28, -0.10, -2.02, -0.18, -0.42, -0.30, 0.10] },
-  air_rave:       { tag: '☁️ SKY-CROSS AIR SLASH',    mix: 'cross_slash', dur: 0.44, lunge: 280, hop: 75, dmg: 390, reach: 245, ringR: 74, tilt: -0.54, isCrossX: true,
+  backstep_sweep:   { tag: '🌙 RETREATING WIDE REAPER',   mix: 'backhand',   dur: 0.46, lunge: -285, hop: 40, dmg: 390, reach: 255, ringR: 82, tilt: 0.08,  spinDir: 1,
+    w: [-0.54, -0.58, 0.18, -1.36, -0.94, -1.08, -0.72, 0.42], s: [0.54, 0.58, 0.12, -1.44, 0.98, 0.92, -0.10, 0.30], f: [0.34, 0.38, 0.08, -1.26, 0.68, 0.62, -0.26, 0.18] },
+  backstep_vault:   { tag: '🌙 ACROBATIC BACK-VAULT CUT', mix: 'helm',       dur: 0.52, lunge: -230, hop: 185, dmg: 430, reach: 250, ringR: 84, tilt: 1.48, isCrossX: true, spinDir: 1,
+    w: [-0.24, -0.28, -0.28, -2.92, 0.12, -0.24, -0.98, 0.44], s: [0.28, 0.32, 0.32, -0.24, 0.28, 0.22, -0.10, 0.24], f: [0.16, 0.18, 0.18, -0.48, 0.18, 0.14, -0.26, 0.16] },
+
+  // --- E. 5 AERIAL AIR-RAVE & PLUNGE DIVE ARTS ---
+  air_rave:         { tag: '☁️ SKY-CROSS AIR SLASH',      mix: 'cross_slash', dur: 0.42, lunge: 280, hop: 75,  dmg: 395, reach: 248, ringR: 76, tilt: -0.54, isCrossX: true,
     w: [-0.44, -0.48, -0.16, -2.44, -0.32, -0.76, -0.82, 0.14], s: [0.46, 0.52, 0.22, -0.46, 0.72, 0.78, -0.12, 0.22], f: [0.28, 0.32, 0.12, -0.78, 0.48, 0.54, -0.26, 0.16] },
-  air_plunge:     { tag: '☄️ METEOR PLUNGE DIVE!',    mix: 'helm',       dur: 0.58, lunge: 240, hop: -520, dmg: 520, reach: 280, ringR: 112, tilt: 1.56, plunge: true,
+  air_crescent:     { tag: '☁️ STRATO HORIZONTAL ARC',    mix: 'backhand',   dur: 0.42, lunge: 295, hop: 65,  dmg: 405, reach: 255, ringR: 80, tilt: 0.12,  spinDir: -1,
+    w: [0.50, 0.54, 0.10, -1.42, 0.88, 0.86, -0.76, 0.18],     s: [-0.52, -0.56, 0.12, -1.48, -0.92, -1.04, -0.10, 0.20], f: [-0.32, -0.36, 0.08, -1.28, -0.64, -0.68, -0.24, 0.14] },
+  air_upper:        { tag: '☁️ ZERO-G RISING SPIRAL',     mix: 'uppercut',   dur: 0.44, lunge: 240, hop: 145, dmg: 425, reach: 250, ringR: 78, tilt: 1.28,  spinDir: 1,
+    w: [-0.38, -0.42, 0.28, 0.34, -0.28, -0.38, -1.06, 0.26],  s: [0.42, 0.46, -0.28, -2.76, 0.30, 0.34, -0.12, 0.04], f: [0.24, 0.28, -0.14, -2.26, 0.18, 0.20, -0.32, 0.08] },
+  air_cyclone:      { tag: '☁️ SKY-VORTEX 360°',          mix: 'heavy_chop', dur: 0.52, lunge: 260, hop: 75,  dmg: 465, reach: 275, ringR: 94, tilt: -0.08, spin360: true, spinDir: 1,
+    w: [-0.48, -0.52, 0.12, -1.50, -0.84, -1.14, -0.42, 0.20], s: [0.48, 0.52, 0.16, -1.52, 0.84, -1.20, -0.08, 0.22], f: [0.22, 0.24, 0.08, -1.16, 0.36, -0.50, -0.30, 0.14] },
+  air_plunge:       { tag: '☄️ METEOR PLUNGE DIVE!',      mix: 'helm',       dur: 0.58, lunge: 240, hop: -520, dmg: 535, reach: 285, ringR: 112, tilt: 1.56, plunge: true, isTriple: true,
     w: [-0.14, -0.18, -0.28, -3.02, 0.04, -0.14, -0.96, 0.26], s: [0.18, 0.22, 0.42, -0.12, 0.14, 0.10, -0.08, 0.52], f: [0.12, 0.14, 0.30, -0.26, 0.12, 0.08, -0.20, 0.36] },
-  shield_riposte: { tag: '🛡️ AEGIS SHIELD RIPOSTE',  mix: 'shield_slash', dur: 0.46, lunge: 295, hop: 0, dmg: 415, reach: 230, ringR: 72, tilt: -0.28, shieldBash: true,
-    w: [-0.42, -0.46, 0.14, -0.58, -0.48, -0.44, -1.12, 0.32], s: [0.44, 0.50, 0.22, -1.52, 0.42, 0.26, -0.08, 0.34], f: [0.28, 0.32, 0.14, -1.32, 0.28, 0.18, -0.22, 0.18] }
+
+  // --- F. 2 SHIELD GUARD RIPOSTE ARTS ---
+  shield_riposte:   { tag: '🛡️ AEGIS SHIELD RIPOSTE',    mix: 'shield_slash', dur: 0.44, lunge: 295, hop: 0, dmg: 415, reach: 235, ringR: 72, tilt: -0.28, shieldBash: true, isThrust: true,
+    w: [-0.42, -0.46, 0.14, -0.58, -0.48, -0.44, -1.12, 0.32], s: [0.44, 0.50, 0.22, -1.52, 0.42, 0.26, -0.08, 0.34], f: [0.28, 0.32, 0.14, -1.32, 0.28, 0.18, -0.22, 0.18] },
+  shield_cleave:    { tag: '🛡️ BASTION GUARD-BREAKER!',  mix: 'shield_slash', dur: 0.48, lunge: 315, hop: 30, dmg: 455, reach: 250, ringR: 84, tilt: 1.42, shieldBash: true, spinDir: 1,
+    w: [-0.26, -0.30, -0.22, -2.84, 0.08, -0.24, -0.96, 0.38], s: [0.32, 0.36, 0.32, -0.18, 0.28, 0.22, -0.10, 0.48], f: [0.20, 0.22, 0.20, -0.38, 0.18, 0.14, -0.24, 0.26] }
 };
-const _GROUND_SWORD_CHAIN = ['kesa_giri', 'gyaku_kesa', 'flash_horiz', 'stinger_thrust', 'cross_x', 'dragon_upper', 'cyclone_360', 'valkyrie_slam'];
+
+const _GROUND_SWORD_CHAIN = [
+  'kesa_giri', 'gyaku_kesa', 'flash_horiz', 'rev_horiz',
+  'stinger_thrust', 'cross_x', 'dragon_upper', 'crimson_crescent',
+  'viper_flurry', 'lotus_spin', 'heaven_cleave', 'thunder_draw',
+  'tempest_cross', 'cyclone_360', 'phantom_fang', 'valkyrie_slam'
+];
+const _DASH_SWORD_POOL   = ['dash_iai', 'dash_slide', 'dash_drill', 'dash_blink'];
+const _SIDE_SWORD_POOL   = ['side_crescent', 'side_whirl', 'side_hook', 'side_feint'];
+const _BACK_SWORD_POOL   = ['backstep_fang', 'backstep_sweep', 'backstep_vault'];
+const _AIR_SWORD_CHAIN   = ['air_rave', 'air_crescent', 'air_upper', 'air_cyclone', 'air_plunge'];
+const _SHIELD_SWORD_POOL = ['shield_riposte', 'shield_cleave'];
+const _SW_BONE_KEYS      = ['pelvis', 'torso', 'head', 'armR', 'forearmR', 'armL', 'forearmL', 'legR', 'shinR', 'legL', 'shinL'];
+
+function _snapshotSwordBoneQuats(c) {
+  const rig = c?.unitCtx?.kinematicRig;
+  if (!rig) return;
+  if (!c._swordStartQuats) c._swordStartQuats = {};
+  for (const k of _SW_BONE_KEYS) {
+    if (rig[k]) {
+      if (!c._swordStartQuats[k]) c._swordStartQuats[k] = new THREE.Quaternion();
+      c._swordStartQuats[k].copy(rig[k].quaternion);
+    }
+  }
+}
+
+function _applyInertialBoneEuler(bone, startQ, blendIn, ex, ey, ez) {
+  if (!bone) return;
+  _SW_EULER.set(ex, ey, ez, 'XYZ');
+  _SW_TGT_Q.setFromEuler(_SW_EULER);
+  if (startQ && blendIn < 0.999) {
+    bone.quaternion.copy(startQ).slerp(_SW_TGT_Q, blendIn);
+  } else {
+    bone.quaternion.copy(_SW_TGT_Q);
+  }
+}
 
 function _triggerPilotSwordStrike(c, camDir, hs) {
   const now = performance.now();
+  // Snapshot live bone quaternions BEFORE switching strike -> Zero-Pop Inertial Quaternion.slerp!
+  _snapshotSwordBoneQuats(c);
+  if (!c._swordSpring) c._swordSpring = { p: 0, v: 0, t: 0, k: 240, c: 16 };
+  c._swordSpring.v += 5.2;
+  c._swordRecoverTimer = 0;
+
   const supportY = Number.isFinite(c.supportGroundY) ? c.supportGroundY : 0;
   const isAirborne = !battleEngine.noFlyMode && (c.y > supportY + 26);
   const hSpd = Math.hypot(c.vx || 0, c.vz || 0);
   const keys = pilotEngine.keys || {};
   const codes = pilotEngine.codes || {};
-  const inFwd = ((codes.KeyW || codes.ArrowUp || keys.w || keys.arrowup) ? 1 : 0) - ((codes.KeyS || codes.ArrowDown || keys.s || keys.arrowdown) ? 1 : 0);
-  const inRight = ((codes.KeyD || codes.ArrowRight || keys.d || keys.arrowright) ? 1 : 0) - ((codes.KeyA || codes.ArrowLeft || keys.a || keys.arrowleft) ? 1 : 0);
-  const isSprint = Boolean(codes.ShiftLeft || codes.ShiftRight || keys.shift || pilotEngine.touchSprint) || hSpd > 255;
+  const inFwd = ((codes.KeyW || codes.ArrowUp || keys.w || keys.arrowup) ? 1 : 0)
+    - ((codes.KeyS || codes.ArrowDown || keys.s || keys.arrowdown) ? 1 : 0)
+    - (pilotEngine.stickY || 0);
+  const inRight = ((codes.KeyD || codes.ArrowRight || keys.d || keys.arrowright) ? 1 : 0)
+    - ((codes.KeyA || codes.ArrowLeft || keys.a || keys.arrowleft) ? 1 : 0)
+    + (pilotEngine.stickX || 0);
+  const isSprint = Boolean(codes.ShiftLeft || codes.ShiftRight || keys.shift || pilotEngine.touchSprint || pilotEngine.stickSprint) || hSpd > 265;
   const isShieldBash = Boolean((pilotEngine.mouseDownR || pilotEngine.touchAds) && c.hasShield);
-  const comboOpen = (now - (c.pilotMeleeLastAt || 0)) < 1550;
+  const comboOpen = (now - (c.pilotMeleeLastAt || 0)) < 1650;
 
   let moveKey = 'kesa_giri';
   if (isShieldBash) {
-    moveKey = 'shield_riposte';
+    const si = (c._shieldSlashIdx = ((c._shieldSlashIdx || 0) + 1) % _SHIELD_SWORD_POOL.length);
+    moveKey = _SHIELD_SWORD_POOL[si];
     c.pilotMeleeCombo = 0;
   } else if (isAirborne) {
-    const airStep = comboOpen ? ((c.pilotAirMeleeStep || 0) % 3) : 0;
-    moveKey = (inFwd < 0 || airStep === 2) ? 'air_plunge' : (airStep === 1 ? 'cyclone_360' : 'air_rave');
-    c.pilotAirMeleeStep = (airStep + 1) % 3;
-  } else if (isSprint && inFwd >= 0 && !comboOpen) {
-    moveKey = (c._dashSlashFlip = !c._dashSlashFlip) ? 'dash_iai' : 'dash_slide';
-    c.pilotMeleeCombo = 1;
-  } else if (Math.abs(inRight) > 0 && inFwd === 0 && !comboOpen) {
-    moveKey = 'side_crescent';
-    c.pilotMeleeSideDir = Math.sign(inRight);
-    c.pilotMeleeCombo = 1;
-  } else if (inFwd < 0 && !comboOpen) {
-    moveKey = 'backstep_fang';
-    c.pilotMeleeCombo = 1;
+    const airStep = comboOpen ? ((c.pilotAirMeleeStep || 0) % _AIR_SWORD_CHAIN.length) : 0;
+    moveKey = (inFwd < -0.35) ? 'air_plunge' : _AIR_SWORD_CHAIN[airStep];
+    c.pilotAirMeleeStep = (airStep + 1) % _AIR_SWORD_CHAIN.length;
+  } else if (isSprint && inFwd >= -0.15 && !comboOpen) {
+    const di = (c._dashSlashIdx || 0) % _DASH_SWORD_POOL.length;
+    c._dashSlashIdx = (di + 1) % _DASH_SWORD_POOL.length;
+    moveKey = _DASH_SWORD_POOL[di];
+    c.pilotMeleeCombo = (c.pilotMeleeCombo || 1) % _GROUND_SWORD_CHAIN.length;
+  } else if (Math.abs(inRight) > 0.35 && Math.abs(inFwd) < 0.35 && !comboOpen) {
+    const li = (c._sideSlashIdx || 0) % _SIDE_SWORD_POOL.length;
+    c._sideSlashIdx = (li + 1) % _SIDE_SWORD_POOL.length;
+    moveKey = _SIDE_SWORD_POOL[li];
+    c.pilotMeleeSideDir = Math.sign(inRight) || 1;
+    c.pilotMeleeCombo = (c.pilotMeleeCombo || 1) % _GROUND_SWORD_CHAIN.length;
+  } else if (inFwd < -0.35 && !comboOpen) {
+    const bi = (c._backSlashIdx || 0) % _BACK_SWORD_POOL.length;
+    c._backSlashIdx = (bi + 1) % _BACK_SWORD_POOL.length;
+    moveKey = _BACK_SWORD_POOL[bi];
+    c.pilotMeleeCombo = (c.pilotMeleeCombo || 1) % _GROUND_SWORD_CHAIN.length;
   } else {
-    const idx = comboOpen ? ((c.pilotMeleeCombo || 0) % _GROUND_SWORD_CHAIN.length) : 0;
+    const idx = comboOpen ? ((c.pilotMeleeCombo || 0) % _GROUND_SWORD_CHAIN.length) : ((c._groundStanceOffset || 0) % _GROUND_SWORD_CHAIN.length);
+    if (!comboOpen) c._groundStanceOffset = ((c._groundStanceOffset || 0) + 4) % _GROUND_SWORD_CHAIN.length;
     moveKey = _GROUND_SWORD_CHAIN[idx];
     c.pilotMeleeCombo = (idx + 1) % _GROUND_SWORD_CHAIN.length;
   }
@@ -32820,21 +33187,22 @@ function _triggerPilotSwordStrike(c, camDir, hs) {
   if (move.hop > 0 && !battleEngine.noFlyMode) c.vy = Math.max(c.vy || 0, move.hop);
   else if (move.hop < 0 && !battleEngine.noFlyMode) c.vy = move.hop;
 
-  // Drive real full-body Mixamo sword motion so legs/hips/shoulders engage with zero stiff idle bleed!
+  // Cross-fade Mixamo full-body sword motion smoothly via AnimationMixer
   if (c.animCtrl) {
     c.animCtrl._oneShotUntil = 0;
-    const mixOk = window.__mixamoCatalog?.playByStyle?.(c, 'melee_sword', move.mix, 0.06, { oneShot: true, fullBody: true, weight: 0.92 });
-    if (!mixOk) c.animCtrl.playOneShot?.('Sword_Light_Combo', 0.92);
+    const mixOk = window.__mixamoCatalog?.playByStyle?.(c, 'melee_sword', move.mix, 0.12, { oneShot: true, fullBody: true, weight: 0.90 });
+    if (!mixOk) c.animCtrl.playOneShot?.('Sword_Light_Combo', 0.90);
   }
   if (typeof battleAudio !== 'undefined') battleAudio?.playMeleeSlash?.();
   const trail = battleEngine.vfx?.swordTrails?.[c.idx];
-  if (trail) { trail.count = 0; trail.activeTimer = move.dur + 0.10; }
+  if (trail) { trail.count = 0; trail.activeTimer = move.dur + 0.08; }
 
   const slashPos = new THREE.Vector3(c.x + sy * 92 * hs, c.y + 114 * hs, c.z + cy * 92 * hs);
-  const isFinisher = Boolean(move.spin360 || move.plunge || move.isCrossX || moveKey === 'valkyrie_slam');
+  const isFinisher = Boolean(move.spin360 || move.plunge || move.isCrossX || move.isTriple || moveKey === 'valkyrie_slam');
   const saberHex = isFinisher ? 0xffd166 : (move.shieldBash ? 0x38bdf8 : (c.id === 'enemy_sazabi' ? 0x10b981 : (c.id === 'enemy_gouf' ? 0x38bdf8 : 0xff3d8b)));
-  _spawnPilotSlashArc(slashPos, pilotEngine.aimYaw, pilotEngine.aimPitch, move.tilt || 0, move.ringR * 1.15 * hs, saberHex, {
-    dur: 0.26, isCrossX: move.isCrossX, isThrust: move.isThrust, spin360: move.spin360, spinDir: move.spinDir || 1
+  c._pilotSwordHex = saberHex;
+  _spawnPilotSlashArc(slashPos, pilotEngine.aimYaw, pilotEngine.aimPitch, move.tilt || 0, move.ringR * 1.06 * hs, saberHex, {
+    dur: 0.24, isCrossX: move.isCrossX, isTriple: move.isTriple, isThrust: move.isThrust, spin360: move.spin360, spinDir: move.spinDir || 1
   });
   _spawnShockRing?.(slashPos, move.ringR * hs, saberHex);
   _spawnSparks?.(slashPos, isFinisher ? 28 : 16, camDir, isFinisher ? 1.4 : 1.12);
@@ -32844,6 +33212,7 @@ function _triggerPilotSwordStrike(c, camDir, hs) {
   for (const opp of (battleEngine.combatants || [])) {
     if (!opp || !opp.alive || opp === c) continue;
     if (Math.hypot(opp.x - c.x, opp.z - c.z) <= move.reach && Math.abs(opp.y - c.y) <= 165) {
+      c._swordSpring.v -= 7.5; // Tactile contact resistance recoil on Spring-Damper!
       if (typeof _applyCombatHit === 'function') {
         _applyCombatHit(c, opp, move.dmg, 24 + (isFinisher ? 14 : 0), new THREE.Vector3(opp.x, opp.y + 96, opp.z), { explosionScale: isFinisher ? 1.5 : 1.12, isMelee: true });
       }
@@ -32872,79 +33241,93 @@ function _updatePilotSwordPose(c, rig, dt) {
       }
     }
   }
-  if (!rig || !c.pilotMeleeSwingTimer || c.pilotMeleeSwingTimer <= 0) return false;
+
+  const swinging = Boolean(rig && c.pilotMeleeSwingTimer && c.pilotMeleeSwingTimer > 0);
+  if (!swinging) {
+    _updatePilotBladeRibbon(c, dt, false, c._pilotSwordHex);
+    // Smooth 0.24s Inertial Recovery Slerp from end of combo back into neutral stance (ZERO snap!)
+    if (rig && c._swordRecoverTimer && c._swordRecoverTimer > 0 && c._swordEndQuats) {
+      c._swordRecoverTimer = Math.max(0, c._swordRecoverTimer - dt);
+      const u = 1.0 - (c._swordRecoverTimer / 0.24);
+      const ease = _evalCubicBezier(u, 0.25, 0.1, 0.25, 1.0);
+      for (const k of ['pelvis', 'torso', 'head', 'armR', 'forearmR', 'armL', 'forearmL']) {
+        if (rig[k] && c._swordEndQuats[k]) {
+          _SW_TGT_Q.copy(rig[k].quaternion);
+          rig[k].quaternion.copy(c._swordEndQuats[k]).slerp(_SW_TGT_Q, ease);
+        }
+      }
+    }
+    return false;
+  }
 
   c.pilotMeleeSwingTimer = Math.max(0, c.pilotMeleeSwingTimer - dt);
   const move = c.pilotMeleeMove || _PILOT_SWORD_MOVES.kesa_giri;
-  const dur = c.pilotMeleeSwingDur || move.dur || 0.46;
+  const dur = c.pilotMeleeSwingDur || move.dur || 0.44;
   const p = 1.0 - (c.pilotMeleeSwingTimer / dur);
 
-  // Staggered 3-Phase Kinetic Chain: Anticipation Coil (0..0.22) -> Whip-Snap Slash (0.22..0.56) -> Follow-Through (0.56..1.0)
+  // Cubic Bezier 3-Phase Kinetic Chain: Anticipation Coil (0..0.22) -> Explosive Whip-Snap (0.22..0.56) -> Decelerated Follow-Through (0.56..1.0)
   const evalChain = (phase, wV, sV, fV) => {
     const q = Math.max(0, Math.min(1, phase));
-    if (q < 0.22) {
-      const u = q / 0.22;
-      const ease = u * u * (3 - 2 * u);
-      return wV * ease;
-    }
-    if (q < 0.56) {
-      const u = (q - 0.22) / 0.34;
-      const snap = 1.0 - Math.pow(1.0 - u, 3.3);
-      return wV + (sV - wV) * snap;
-    }
-    const u = (q - 0.56) / 0.44;
-    const settle = 1.0 - Math.pow(1.0 - u, 2.2);
-    return sV + (fV - sV) * settle;
+    if (q < 0.22) return wV * _evalCubicBezier(q / 0.22, 0.42, 0.0, 0.58, 1.0);
+    if (q < 0.56) return wV + (sV - wV) * _evalCubicBezier((q - 0.22) / 0.34, 0.18, 0.96, 0.32, 1.0);
+    return sV + (fV - sV) * _evalCubicBezier((q - 0.56) / 0.44, 0.22, 1.0, 0.36, 1.0);
   };
+
+  // Zero-Pop Inertial Quaternion Slerp blend-in over first 18% of every chained strike!
+  const blendIn = p < 0.18 ? _evalCubicBezier(p / 0.18, 0.25, 0.1, 0.25, 1.0) : 1.0;
+  const springOff = c._swordSpring ? _stepPilotSpring(c._swordSpring, dt) * 0.055 : 0;
 
   const w = move.w, s = move.s, f = move.f;
   const rs = rig.rSign || -1;
-  // Pelvis leads (-0.04), Torso follows (0), Shoulder whips (+0.03), Forearm/Wrist snaps (+0.06)!
-  const pelYaw  = evalChain(p + 0.04, w[0], s[0], f[0]);
-  const torYaw  = evalChain(p + 0.01, w[1], s[1], f[1]);
-  const torPit  = evalChain(p,        w[2], s[2], f[2]);
-  const armX    = evalChain(p - 0.02, w[3], s[3], f[3]);
-  const armY    = evalChain(p - 0.03, w[4], s[4], f[4]);
-  const armZ    = evalChain(p - 0.03, w[5], s[5], f[5]);
-  const foreX   = evalChain(p - 0.05, w[6], s[6], f[6]);
-  const crouch  = evalChain(p + 0.02, w[7], s[7], f[7]);
+  const sq = c._swordStartQuats || {};
+  const pelYaw = evalChain(p + 0.04, w[0], s[0], f[0]);
+  const torYaw = evalChain(p + 0.01, w[1], s[1], f[1]);
+  const torPit = evalChain(p,        w[2], s[2], f[2]) + springOff * 0.35;
+  const armX   = evalChain(p - 0.02, w[3], s[3], f[3]) + springOff;
+  const armY   = evalChain(p - 0.03, w[4], s[4], f[4]);
+  const armZ   = evalChain(p - 0.03, w[5], s[5], f[5]);
+  const foreX  = evalChain(p - 0.05, w[6], s[6], f[6]) + springOff * 0.6;
+  const crouch = evalChain(p + 0.02, w[7], s[7], f[7]);
 
   if (move.spin360) {
-    c.unitCtx.holder.rotation.y = c.yaw + (1.0 - Math.pow(1.0 - Math.min(1, p * 1.12), 2.4)) * Math.PI * 2.0;
+    const dir = move.spinDir || 1;
+    c.unitCtx.holder.rotation.y = c.yaw + dir * _evalCubicBezier(Math.min(1, p * 1.12), 0.18, 0.94, 0.34, 1.0) * Math.PI * 2.0;
   }
-  if (rig.pelvis) {
-    rig.pelvis.rotation.set(torPit * 0.42, pelYaw, -pelYaw * 0.16);
-  }
-  if (rig.torso) {
-    rig.torso.rotation.set(torPit, torYaw, -torYaw * 0.14);
-  }
-  if (rig.head) {
-    rig.head.rotation.set(-torPit * 0.45, -(pelYaw + torYaw) * 0.45, 0);
-  }
-  if (rig.armR) {
-    rig.armR.rotation.set(armX, armY, armZ);
-  }
-  if (rig.forearmR) {
-    rig.forearmR.rotation.set(foreX, 0, 0);
-  }
+  _applyInertialBoneEuler(rig.pelvis,   sq.pelvis,   blendIn, torPit * 0.42, pelYaw, -pelYaw * 0.16);
+  _applyInertialBoneEuler(rig.torso,    sq.torso,    blendIn, torPit, torYaw, -torYaw * 0.14);
+  _applyInertialBoneEuler(rig.head,     sq.head,     blendIn, -torPit * 0.45, -(pelYaw + torYaw) * 0.45, 0);
+  _applyInertialBoneEuler(rig.armR,     sq.armR,     blendIn, armX, armY, armZ);
+  _applyInertialBoneEuler(rig.forearmR, sq.forearmR, blendIn, foreX, 0, 0);
   if (rig.armL) {
     if (move.shieldBash) {
       const bashE = evalChain(p + 0.02, -0.35, -1.62, -1.05);
-      rig.armL.rotation.set(bashE, -0.38 * rs, 0.18 * rs);
-      if (rig.forearmL) rig.forearmL.rotation.set(-0.22, 0, 0);
+      _applyInertialBoneEuler(rig.armL, sq.armL, blendIn, bashE, -0.38 * rs, 0.18 * rs);
+      _applyInertialBoneEuler(rig.forearmL, sq.forearmL, blendIn, -0.22, 0, 0);
     } else {
-      // Dynamic athletic off-hand counterweight opposing torso whip!
-      rig.armL.rotation.set(-0.55 - torYaw * 0.65, -0.25 * rs - torYaw * 0.4, (0.28 + Math.abs(torYaw) * 0.45) * rs);
-      if (rig.forearmL) rig.forearmL.rotation.set(-0.68, 0, 0);
+      _applyInertialBoneEuler(rig.armL, sq.armL, blendIn, -0.55 - torYaw * 0.65, -0.25 * rs - torYaw * 0.4, (0.28 + Math.abs(torYaw) * 0.45) * rs);
+      _applyInertialBoneEuler(rig.forearmL, sq.forearmL, blendIn, -0.68, 0, 0);
     }
   }
   if (rig.legR && rig.shinR && rig.legL && rig.shinL) {
-    rig.legR.rotation.set(-crouch * 0.78 - pelYaw * 0.35, 0, -0.08);
-    rig.shinR.rotation.set(Math.max(0.18, crouch * 1.45), 0, 0);
-    rig.legL.rotation.set(crouch * 0.38 + pelYaw * 0.35, 0, 0.08);
-    rig.shinL.rotation.set(Math.max(0.18, crouch * 0.85), 0, 0);
+    _applyInertialBoneEuler(rig.legR,  sq.legR,  blendIn, -crouch * 0.78 - pelYaw * 0.35, 0, -0.08);
+    _applyInertialBoneEuler(rig.shinR, sq.shinR, blendIn, Math.max(0.18, crouch * 1.45), 0, 0);
+    _applyInertialBoneEuler(rig.legL,  sq.legL,  blendIn, crouch * 0.38 + pelYaw * 0.35, 0, 0.08);
+    _applyInertialBoneEuler(rig.shinL, sq.shinL, blendIn, Math.max(0.18, crouch * 0.85), 0, 0);
   }
   c.unitCtx.holder.updateMatrixWorld(true);
+  _updatePilotBladeRibbon(c, dt, p >= 0.14 && p <= 0.82, c._pilotSwordHex);
+
+  // Snapshot final bone quaternions right as swing finishes so recovery slerps smoothly back to Idle!
+  if (c.pilotMeleeSwingTimer <= 0.001) {
+    c._swordRecoverTimer = 0.24;
+    if (!c._swordEndQuats) c._swordEndQuats = {};
+    for (const k of ['pelvis', 'torso', 'head', 'armR', 'forearmR', 'armL', 'forearmL']) {
+      if (rig[k]) {
+        if (!c._swordEndQuats[k]) c._swordEndQuats[k] = new THREE.Quaternion();
+        c._swordEndQuats[k].copy(rig[k].quaternion);
+      }
+    }
+  }
   return true;
 }
 // =========================================================================
@@ -33157,7 +33540,7 @@ const pilotP2P = {
         const invBtn = document.getElementById('btn-pilot-hud-invite');
         if (invBtn) {
           invBtn.style.display = 'inline-block';
-          invBtn.textContent = `🌐 INVITE (${rc})`;
+          invBtn.textContent = window.innerWidth <= 960 ? '🌐 INV' : `🌐 INVITE (${rc})`;
         }
         break;
       } catch (_) { /* Try next adapter */ }
@@ -33525,8 +33908,11 @@ window.pilotP2P = pilotP2P;
           batBtn.textContent = isRecording ? `⏹ STOP (${elapsedStr})` : '⏺ REC MP4';
         }
         if (pilotBtn) {
+          const compact = window.innerWidth <= 960;
           pilotBtn.classList.toggle('recording', isRecording);
-          pilotBtn.textContent = isRecording ? `⏹ REC ${elapsedStr}` : '⏺ [R] REC MP4';
+          pilotBtn.textContent = isRecording
+            ? (compact ? `⏹ ${elapsedStr}` : `⏹ REC ${elapsedStr}`)
+            : (compact ? '⏺ REC' : '⏺ [R] REC MP4');
         }
         if (pill) pill.classList.toggle('visible', isRecording);
         if (timerEl) timerEl.textContent = `MP4 ${recMode === 'screen' ? 'FULL' : '3D'} ${elapsedStr}`;
