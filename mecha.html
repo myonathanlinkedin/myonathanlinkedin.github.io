@@ -10293,7 +10293,7 @@ function setIsolatedZone(zoneKey) {
         const vTag = encodeURIComponent((state.catalog?.last_synthesized_utc || Date.now()) + '_v20261201_r99');
         const bustUrl = spec.glbUrl.includes('?') ? spec.glbUrl : `${spec.glbUrl}?v=${vTag}`;
         const onGltfReady = async (gltf) => {
-          if (state.unitLoadToken !== myUnitToken) {
+          if (state.unitLoadToken !== myUnitToken || state.lineupMode || state.battleMode || state.pilotMode) {
             gltf.scene?.traverse?.(n => { if (n.geometry) n.geometry.dispose(); });
             resolve(null);
             return;
@@ -11213,7 +11213,10 @@ function setIsolatedZone(zoneKey) {
         }
         return;
       }
+      state.unitLoadToken++;
       state.lineupMode = true;
+      mechaRoot.visible = false;
+      setTurntableHiddenForLineup(true);
       if (typeof pageIdx === 'number') state.lineupPage = pageIdx;
       syncLineupButtons();
       try {
@@ -14479,7 +14482,7 @@ function _runUniversalCollisionSolver(slotGroup, mountedModels, part) {
     document.getElementById('btn-lineup')?.addEventListener('click', toggleLineupMode);
     document.getElementById('btn-nav-lineup')?.addEventListener('click', toggleLineupMode);
     document.getElementById('btn-nav-battle')?.addEventListener('click', async () => {
-      if (typeof battleEngine !== 'undefined' && battleEngine.active) return;
+      if (state.battleMode || state._enteringBattle || state.pilotMode) return;
       if (!state.lineupMode && typeof enterLineup === 'function') {
         await enterLineup();
       }
@@ -30599,7 +30602,8 @@ window.__mixamoCatalog = {
           showToast('⚠️ Load All Mecha Units first before starting Battle Royale');
           return;
         }
-        // Guarantee clean runway layout before snapshotting lineup coordinates
+        // Guarantee single-unit hangar chassis is hidden & clean runway layout before snapshotting lineup coordinates
+        if (typeof mechaRoot !== 'undefined' && mechaRoot) mechaRoot.visible = false;
         if (typeof layoutLineup === 'function') layoutLineup(state.lineupUnits);
 
         const battlePool = await _syncBattleRosterPoolForMode();
@@ -30749,8 +30753,18 @@ window.__mixamoCatalog = {
         }
         state.lineupUnits.forEach(u => { u.holder?.updateMatrixWorld?.(true); });
       }
+      // Purge ANY stray/orphaned holders still sitting inside lineupRoot (guarantees zero (0,0,0) ghost overlap!)
       if (typeof lineupRoot !== 'undefined' && lineupRoot) {
+        const keepHolders = new Set((state.lineupUnits || []).map(u => u?.holder).filter(Boolean));
+        if (typeof lineupRunwayGroup !== 'undefined' && lineupRunwayGroup) keepHolders.add(lineupRunwayGroup);
+        for (let i = lineupRoot.children.length - 1; i >= 0; i--) {
+          const ch = lineupRoot.children[i];
+          if (!keepHolders.has(ch)) lineupRoot.remove(ch);
+        }
         lineupRoot.visible = Boolean(state.lineupMode);
+      }
+      if (typeof mechaRoot !== 'undefined' && mechaRoot) {
+        mechaRoot.visible = !state.lineupMode;
       }
       if (typeof lineupRunwayGroup !== 'undefined' && lineupRunwayGroup) {
         lineupRunwayGroup.visible = true;
@@ -34345,8 +34359,11 @@ function _applyPilotMeleeIdleGuard(c, rig, aimPitch, wantGuard, dt) {
   const chain = _WEAPON_COMBO_CHAINS[cls] || _WEAPON_COMBO_CHAINS.saber;
   const guard = chain.idle || _ST.sbGuard;
   const s = rig.rSign || -1;
-  const damp = Math.min(1, (dt || 0.016) * 11.0);
+  // Persistent quaternion cache eliminates frame-by-frame jitter against AnimationMixer.update(dt)!
+  const damp = 1.0 - Math.exp(-Math.min(dt || 0.016, 0.05) * 14.0);
   const keys = ['armR', 'forearmR', 'handR', 'armL', 'forearmL'];
+  const cache = c._meleeIdleQuats || (c._meleeIdleQuats = {});
+  const breath = Math.sin((performance.now() * 0.0022) + (c.idx || 0)) * 0.014;
   for (const k of keys) {
     if (!rig[k]) continue;
     if (wantGuard && (k === 'armL' || k === 'forearmL') && !useLeft) {
@@ -34354,15 +34371,21 @@ function _applyPilotMeleeIdleGuard(c, rig, aimPitch, wantGuard, dt) {
     } else {
       const m = useLeft ? -1 : 1;
       const ap = aimPitch || 0;
-      if (k === (useLeft ? 'armL' : 'armR')) _SW_EULER.set(guard.aX - ap * 0.42, guard.aY * m, guard.aZ * m, 'XYZ');
-      else if (k === (useLeft ? 'forearmL' : 'forearmR')) _SW_EULER.set(guard.fX, guard.fY * m, 0, 'XYZ');
+      if (k === (useLeft ? 'armL' : 'armR')) _SW_EULER.set(guard.aX - ap * 0.42 + breath, guard.aY * m, guard.aZ * m, 'XYZ');
+      else if (k === (useLeft ? 'forearmL' : 'forearmR')) _SW_EULER.set(guard.fX - breath * 0.5, guard.fY * m, 0, 'XYZ');
       else if (k === 'handR') _SW_EULER.set(guard.wX, guard.wY * m, guard.wZ * m, 'XYZ');
-      else if (k === (useLeft ? 'armR' : 'armL')) _SW_EULER.set(guard.lX, guard.lY * s * m, guard.lZ * s * m, 'XYZ');
+      else if (k === (useLeft ? 'armR' : 'armL')) _SW_EULER.set(guard.lX + breath * 0.6, guard.lY * s * m, guard.lZ * s * m, 'XYZ');
       else _SW_EULER.set(guard.lfX, 0, 0, 'XYZ');
     }
     _SW_TGT_Q.setFromEuler(_SW_EULER);
-    rig[k].quaternion.slerp(_SW_TGT_Q, damp);
+    if (!cache[k] || c._meleeIdleReset) {
+      cache[k] = cache[k] ? cache[k].copy(_SW_TGT_Q) : _SW_TGT_Q.clone();
+    } else {
+      cache[k].slerp(_SW_TGT_Q, damp);
+    }
+    rig[k].quaternion.copy(cache[k]);
   }
+  c._meleeIdleReset = false;
 }
 
 function _drawNextKataIdx(c, cls, katas, deckField) {
@@ -34651,7 +34674,14 @@ function _updatePilotSwordPose(c, rig, dt) {
       if (rig.pelvis?.userData?.restPos) {
         rig.pelvis.position.y = rig.pelvis.userData.restPos.y - (c._swordEndDip || 0) * (1 - ease);
       }
-      return c._swordRecoverTimer > 0.005;
+      if (c._swordRecoverTimer <= 0.005) {
+        c._meleeIdleQuats = c._meleeIdleQuats || {};
+        for (const k of ['armR', 'forearmR', 'handR', 'armL', 'forearmL']) {
+          if (rig[k]) c._meleeIdleQuats[k] = c._meleeIdleQuats[k] ? c._meleeIdleQuats[k].copy(rig[k].quaternion) : rig[k].quaternion.clone();
+        }
+        return false;
+      }
+      return true;
     }
     return false;
   }
@@ -37664,6 +37694,14 @@ function animate() {
   if (document.hidden) return; // Zero GPU/battery waste when phone screen or tab is backgrounded
   const delta = Math.min(clock.getDelta(), 0.05);
   const elapsed = clock.getElapsedTime();
+  // Ironclad scene mutual-exclusion guard: single-unit mechaRoot and multi-unit lineupRoot can NEVER overlap!
+  const inMultiMode = Boolean(state.lineupMode || state.battleMode || state.pilotMode);
+  if (typeof mechaRoot !== 'undefined' && mechaRoot && mechaRoot.visible === inMultiMode) {
+    mechaRoot.visible = !inMultiMode;
+  }
+  if (typeof lineupRoot !== 'undefined' && lineupRoot && !inMultiMode && lineupRoot.visible) {
+    lineupRoot.visible = false;
+  }
 
   // 1. Live 11-Bone Hierarchical Kinematic Combat Stance Animation (Battle Arena, 4-Unit Lineup, OR Single Unit!)
   if (state.battleMode && typeof updateBattleArena === 'function') {
