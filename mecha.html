@@ -31914,24 +31914,6 @@ function _renderPilotWeaponStrip(c) {
   if (guardLbl) guardLbl.textContent = isMeleeNow ? 'GUARD' : 'AIM';
 }
 
-let _compassBuilt = false;
-function _ensurePilotCompassTape() {
-  if (_compassBuilt) return;
-  const track = document.getElementById('pilot-compass-track');
-  if (!track) return;
-  _compassBuilt = true;
-  const labels = { 0: 'N', 45: 'NE', 90: 'E', 135: 'SE', 180: 'S', 225: 'SW', 270: 'W', 315: 'NW' };
-  let html = '';
-  for (let rep = 0; rep < 3; rep++) {
-    for (let deg = 0; deg < 360; deg += 15) {
-      const lbl = labels[deg] || (deg % 30 === 0 ? String(deg) : '');
-      const cls = labels[deg] ? (deg === 0 ? 'pc-tick cardinal north' : 'pc-tick cardinal') : 'pc-tick';
-      html += `<span class="${cls}"><span class="pc-tick-lbl">${lbl}</span><span class="pc-tick-mark"></span></span>`;
-    }
-  }
-  track.innerHTML = html;
-}
-
 function switchPilotWeaponSlot(c, targetIdx) {
   if (!c || !Array.isArray(c.pilotSlots) || c.pilotSlots.length === 0) return;
   const n = c.pilotSlots.length;
@@ -32554,123 +32536,6 @@ function updatePilotCamera(rawDt) {
     camera.updateProjectionMatrix();
   }
   if (typeof _updatePilotEnemyBars === 'function') _updatePilotEnemyBars();
-}
-
-function _syncPilotHud(c, dt) {
-  if (pilotEngine.hitMarkerTimer > 0) {
-    pilotEngine.hitMarkerTimer -= dt;
-    if (pilotEngine.hitMarkerTimer <= 0) document.getElementById('pilot-hitmarker')?.classList.remove('show');
-  }
-  if (pilotEngine.hitArcTimer > 0) {
-    pilotEngine.hitArcTimer -= dt;
-    const arc = document.getElementById('pilot-hit-arcs');
-    if (arc) {
-      arc.style.opacity = String(Math.max(0, Math.min(1, pilotEngine.hitArcTimer)));
-      arc.style.transform = `translate(-50%,-50%) rotate(${Math.round(pilotEngine.hitArcAngle * 180 / Math.PI)}deg)`;
-    }
-  }
-  pilotEngine.hudAcc += dt;
-  if (pilotEngine.hudAcc < 0.08) return;
-  pilotEngine.hudAcc = 0;
-
-  const alive = (battleEngine.combatants || []).filter(x => x && x.alive).length;
-  const setTxt = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
-  setTxt('ph-alive', String(alive));
-  setTxt('ph-kills', String(c.kills || 0));
-  window._renderPilotRosterPanel?.(false);
-  const deg = (((-pilotEngine.aimYaw * 180 / Math.PI) % 360) + 360) % 360;
-  const degInt = Math.round(deg) % 360;
-  const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
-  setTxt('ph-hdg', `${String(degInt).padStart(3, '0')}° ${dirs[Math.round(degInt / 45) % 8]}`);
-
-  _ensurePilotCompassTape();
-  const track = document.getElementById('pilot-compass-track');
-  const vp = track?.parentElement;
-  if (track && vp) {
-    const pxPerDeg = 24 / 15;
-    const tx = (vp.clientWidth * 0.5) - ((360 + deg) * pxPerDeg) - 12;
-    track.style.transform = `translate3d(${tx.toFixed(1)}px, 0, 0)`;
-  }
-
-  const zr = Math.round(battleEngine.cityStageMeta?.bluezoneRadius || getActiveArenaPlayRadius?.() || 10000);
-  setTxt('ph-zone', `${Math.round(zr / 10)}m`);
-
-  const setBar = (fillId, txtId, val, maxVal, fmt) => {
-    const pct = Math.max(0, Math.min(100, (val / Math.max(1, maxVal)) * 100));
-    const f = document.getElementById(fillId);
-    if (f) f.style.width = `${pct.toFixed(1)}%`;
-    setTxt(txtId, fmt);
-  };
-  const hpPct = (c.hp / Math.max(1, c.maxHp || 24500));
-  const hpFill = document.getElementById('pv-hp-fill');
-  if (hpFill) hpFill.style.background = hpPct < 0.28 ? '#ef4444' : (hpPct < 0.55 ? '#f59e0b' : '#f8fafc');
-  setBar('pv-hp-fill', 'pv-hp-txt', c.hp, c.maxHp || 24500, Math.round(c.hp).toLocaleString());
-  setBar('pv-sh-fill', 'pv-sh-txt', c.shieldHp || 0, c.maxShieldHp || 22000, Math.round(c.shieldHp || 0).toLocaleString());
-  setBar('pv-bs-fill', 'pv-bs-txt', c.boostEnergy || 0, 100, `${Math.round(c.boostEnergy || 0)}%`);
-  const odPct = Math.min(100, Math.round(c.specialGauge || 0));
-  const odTxt = (c.pilotOverdriveTimer > 0) ? `ACTIVE ${c.pilotOverdriveTimer.toFixed(1)}s` : (odPct >= 100 ? 'READY 100%' : `${odPct}%`);
-  setBar('pv-ul-fill', 'pv-ul-txt', c.specialGauge || 0, 100, odTxt);
-  const odBtn = document.querySelector('#pilot-weapon-strip .pw-slot.overdrive');
-  if (odBtn) {
-    const isReady = (c.pilotOverdriveTimer || 0) <= 0 && odPct >= 100;
-    odBtn.classList.toggle('ready', isReady);
-    const lblEl = odBtn.querySelector('.pw-lbl');
-    if (lblEl) lblEl.textContent = (c.pilotOverdriveTimer > 0) ? `ACTIVE ${c.pilotOverdriveTimer.toFixed(1)}s` : (isReady ? '⚡ OVERDRIVE READY' : `OVERDRIVE ${odPct}%`);
-  }
-
-  // AAA Heading-Up Tactical Fighter-Jet Radar (Concentric Range Rings + FOV Cone + Helipad + Enemy Blips)
-  const cv = document.getElementById('pilot-minimap');
-  if (cv && cv.offsetParent !== null) {
-    const g = cv.getContext('2d');
-    const W = cv.width, H = cv.height, cx = W * 0.5, cy = H * 0.5, R = cx - 3;
-    g.clearRect(0, 0, W, H);
-    g.strokeStyle = 'rgba(241, 245, 249, 0.16)';
-    g.lineWidth = 1;
-    [0.35, 0.68, 0.98].forEach(k => {
-      g.beginPath(); g.arc(cx, cy, R * k, 0, Math.PI * 2); g.stroke();
-    });
-    g.beginPath();
-    g.moveTo(cx - R, cy); g.lineTo(cx + R, cy);
-    g.moveTo(cx, cy - R); g.lineTo(cx, cy + R);
-    g.stroke();
-
-    g.fillStyle = 'rgba(56, 189, 248, 0.14)';
-    g.beginPath();
-    g.moveTo(cx, cy);
-    g.arc(cx, cy, R * 0.88, -Math.PI * 0.72, -Math.PI * 0.28);
-    g.closePath();
-    g.fill();
-
-    const rangeU = 4200;
-    const sc = R / rangeU;
-    const cosH = Math.cos(pilotEngine.aimYaw), sinH = Math.sin(pilotEngine.aimYaw);
-    const toRadar = (wx, wz) => {
-      const dx = wx - c.x, dz = wz - c.z;
-      const fwd = dx * sinH + dz * cosH;
-      const rgt = -dx * cosH + dz * sinH;
-      return [cx + rgt * sc, cy - fwd * sc];
-    };
-
-    const [hx, hy] = toRadar(0, 0);
-    g.strokeStyle = 'rgba(241, 245, 249, 0.30)';
-    g.lineWidth = 1.2;
-    g.beginPath(); g.arc(hx, hy, 880 * sc, 0, Math.PI * 2); g.stroke();
-    g.strokeStyle = 'rgba(56, 189, 248, 0.55)';
-    g.beginPath(); g.arc(hx, hy, zr * sc, 0, Math.PI * 2); g.stroke();
-
-    for (const act of (battleEngine.combatants || [])) {
-      if (!act || !act.alive || act.isPlayerControlled) continue;
-      let [mx, my] = toRadar(act.x, act.z);
-      const dm = Math.hypot(mx - cx, my - cy);
-      if (dm > R - 4) { mx = cx + (mx - cx) * ((R - 4) / dm); my = cy + (my - cy) * ((R - 4) / dm); }
-      g.fillStyle = '#ef4444';
-      g.beginPath(); g.arc(mx, my, 3.2, 0, Math.PI * 2); g.fill();
-    }
-    g.fillStyle = '#ffffff';
-    g.beginPath();
-    g.moveTo(cx, cy - 5); g.lineTo(cx + 4, cy + 4); g.lineTo(cx, cy + 2); g.lineTo(cx - 4, cy + 4);
-    g.closePath(); g.fill();
-  }
 }
 
 async function enterPilotMode(unitId, opts = {}) {
@@ -33763,90 +33628,6 @@ function _firePilotZoneWeapon(c, slot, aimTarget, fallbackTarget, tgtIdx) {
     _queueItanoSalvo?.(c.idx, tgtIdx, 'leg_thrusters', 4, false, aimTarget);
   }
 }
-
-const _peProjVec = new THREE.Vector3();
-function _updatePilotEnemyBars() {
-  const layer = document.getElementById('pilot-enemy-bars');
-  if (!layer) return;
-  const active = Boolean(state.pilotMode && window.pilotEngine?.active && Array.isArray(battleEngine?.combatants));
-  if (!active) {
-    if (layer.childElementCount > 0) layer.innerHTML = '';
-    const rp = document.getElementById('pilot-roster-panel');
-    if (rp?.classList.contains('open')) window.togglePilotRoster?.(false);
-    return;
-  }
-  const w = window.innerWidth, h = window.innerHeight;
-  camera.updateMatrixWorld();
-  const isFppView = state.pilotConfig.view === 'fpp' || (window.pilotEngine?.fppBlend || 0) > 0.45;
-  for (const opp of battleEngine.combatants) {
-    if (!opp) continue;
-    const isYou = Boolean(opp.isPlayerControlled || opp.idx === 0);
-    const hide = opp.waitingForHuman || !opp.alive || (isYou && isFppView);
-    if (hide) {
-      if (opp._peBarEl) opp._peBarEl.style.display = 'none';
-      continue;
-    }
-    const peer = opp.remotePeerId ? window.pilotP2P?.peers?.get?.(opp.remotePeerId) : null;
-    const isHuman = isYou || Boolean(opp.isRemoteHuman);
-    const rawNm = isYou
-      ? (state.pilotConfig.callsign || opp.displayName || 'YOU').trim()
-      : (peer?.callsign || opp.displayName || opp.base?.shortName || opp.base?.name || opp.id || 'UNIT').replace(/^VANGUARD\s+/i, '').trim();
-    if (!opp._peBarEl || opp._peBarEl.parentNode !== layer) {
-      const el = document.createElement('div');
-      el.className = 'pe-bar-wrap';
-      el.innerHTML =
-        `<div class="pe-head"><span class="pe-id-wrap"><span class="pe-tag"></span><span class="pe-name"></span></span><span class="pe-pct">100%</span></div>` +
-        `<div class="pe-sh-track"><div class="pe-sh-fill"></div></div>` +
-        `<div class="pe-hp-track"><div class="pe-hp-trail"></div><div class="pe-hp-fill"></div></div>`;
-      layer.appendChild(el);
-      opp._peBarEl = el;
-      opp._peTagEl = el.querySelector('.pe-tag');
-      opp._peNameEl = el.querySelector('.pe-name');
-      opp._peLastNm = '';
-      opp._pePct = el.querySelector('.pe-pct');
-      opp._peShFill = el.querySelector('.pe-sh-fill');
-      opp._peShTrack = el.querySelector('.pe-sh-track');
-      opp._peHpTrail = el.querySelector('.pe-hp-trail');
-      opp._peHpFill = el.querySelector('.pe-hp-fill');
-    }
-    opp._peBarEl.classList.toggle('is-you', isYou);
-    opp._peBarEl.classList.toggle('is-human', !isYou && isHuman);
-    if (opp._peTagEl) opp._peTagEl.textContent = isYou ? 'YOU' : (isHuman ? 'PILOT' : '');
-    if (opp._peNameEl && opp._peLastNm !== rawNm) {
-      opp._peNameEl.textContent = rawNm;
-      opp._peLastNm = rawNm;
-    }
-    const uH = (opp.unitCtx?.scaledHeight || 180) + 22;
-    _peProjVec.set(opp.x, opp.y + uH, opp.z);
-    const dist = _peProjVec.distanceTo(camera.position);
-    _peProjVec.project(camera);
-    if (_peProjVec.z > 1.0 || _peProjVec.z < -1.0 || dist > 4200) {
-      opp._peBarEl.style.display = 'none';
-      continue;
-    }
-    const sx = (_peProjVec.x * 0.5 + 0.5) * w;
-    const sy = (-_peProjVec.y * 0.5 + 0.5) * h;
-    if (sx < -60 || sx > w + 60 || sy < 24 || sy > h - 24) {
-      opp._peBarEl.style.display = 'none';
-      continue;
-    }
-    const hpPct = Math.max(0, Math.min(100, (opp.hp / Math.max(1, opp.maxHp || 1)) * 100));
-    const shMax = opp.maxShieldHp || 0;
-    const shPct = shMax > 0 ? Math.max(0, Math.min(100, ((opp.shieldHp || 0) / shMax) * 100)) : 0;
-    opp._peBarEl.style.display = 'flex';
-    opp._peBarEl.style.opacity = dist > 2800 ? String(Math.max(0.25, 1 - (dist - 2800) / 1400).toFixed(2)) : '1';
-    opp._peBarEl.style.left = `${sx.toFixed(1)}px`;
-    opp._peBarEl.style.top = `${Math.max(72, sy).toFixed(1)}px`;
-    if (opp._pePct) opp._pePct.textContent = `${Math.ceil(hpPct)}%`;
-    if (opp._peShTrack) opp._peShTrack.style.display = shMax > 0 && (opp.shieldHp || 0) > 0 ? 'block' : 'none';
-    if (opp._peShFill) opp._peShFill.style.width = `${shPct.toFixed(1)}%`;
-    if (opp._peHpTrail) opp._peHpTrail.style.width = `${hpPct.toFixed(1)}%`;
-    if (opp._peHpFill) {
-      opp._peHpFill.style.width = `${hpPct.toFixed(1)}%`;
-      opp._peHpFill.style.background = hpPct <= 25 ? '#ef4444' : (hpPct <= 55 ? '#f59e0b' : '#22c55e');
-    }
-  }
-}
 // =========================================================================
 // 09L1C. THREE.JS FLUID 72-STYLE MULTI-WAYPOINT MECHA SWORD CHOREOGRAPHY ENGINE
 // Engineered from Three.js AAA Combat Principles:
@@ -34574,32 +34355,235 @@ function _updatePilotSwordPose(c, rig, dt) {
   return true;
 }
 // =========================================================================
-// 09L2. SERVERLESS WEBRTC P2P MULTIPLAYER ENGINE
-//       - Clean Public Internet Signaling (Verified MQTT WSS + Nostr Fallback)
-//       - Deterministic Single-Host Authority via Shared Trystero selfId
-//       - Auto-Join URL Invite (?mode=pilot&room=XXXXXX) & Pre-Launch Peer Binding
-//       - 40-Byte Binary Snapshots (20Hz) + Reliable FIRE / HIT_CONFIRM / PING
+// 09L1D. PILOT HUD VISOR, COMPASS TAPE, MINIMAP RADAR & 3D UNIT HP BARS
 // =========================================================================
 
-const PILOT_MQTT_RELAYS = [
-  'wss://broker.emqx.io:8084/mqtt',
-  'wss://broker.hivemq.com:8884/mqtt',
-  'wss://test.mosquitto.org:8081/mqtt'
-];
-const PILOT_NOSTR_RELAYS = [
-  'wss://relay.nostr.net',
-  'wss://relay.snort.social',
-  'wss://a.nos.lol',
-  'wss://nostr.mom'
-];
-const PILOT_P2P_ICE_SERVERS = [
-  { urls: 'stun:stun.l.google.com:19302' },
-  { urls: 'stun:stun1.l.google.com:19302' },
-  { urls: 'stun:stun2.l.google.com:19302' },
-  { urls: 'stun:stun.cloudflare.com:3478' },
-  { urls: 'stun:global.stun.twilio.com:3478' }
-];
-const _ROOM_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+let _compassBuilt = false;
+function _ensurePilotCompassTape() {
+  if (_compassBuilt) return;
+  const track = document.getElementById('pilot-compass-track');
+  if (!track) return;
+  _compassBuilt = true;
+  const labels = { 0: 'N', 45: 'NE', 90: 'E', 135: 'SE', 180: 'S', 225: 'SW', 270: 'W', 315: 'NW' };
+  let html = '';
+  for (let rep = 0; rep < 3; rep++) {
+    for (let deg = 0; deg < 360; deg += 15) {
+      const lbl = labels[deg] || (deg % 30 === 0 ? String(deg) : '');
+      const cls = labels[deg] ? (deg === 0 ? 'pc-tick cardinal north' : 'pc-tick cardinal') : 'pc-tick';
+      html += `<span class="${cls}"><span class="pc-tick-lbl">${lbl}</span><span class="pc-tick-mark"></span></span>`;
+    }
+  }
+  track.innerHTML = html;
+}
+
+function _syncPilotHud(c, dt) {
+  if (pilotEngine.hitMarkerTimer > 0) {
+    pilotEngine.hitMarkerTimer -= dt;
+    if (pilotEngine.hitMarkerTimer <= 0) document.getElementById('pilot-hitmarker')?.classList.remove('show');
+  }
+  if (pilotEngine.hitArcTimer > 0) {
+    pilotEngine.hitArcTimer -= dt;
+    const arc = document.getElementById('pilot-hit-arcs');
+    if (arc) {
+      arc.style.opacity = String(Math.max(0, Math.min(1, pilotEngine.hitArcTimer)));
+      arc.style.transform = `translate(-50%,-50%) rotate(${Math.round(pilotEngine.hitArcAngle * 180 / Math.PI)}deg)`;
+    }
+  }
+  pilotEngine.hudAcc += dt;
+  if (pilotEngine.hudAcc < 0.08) return;
+  pilotEngine.hudAcc = 0;
+
+  const alive = (battleEngine.combatants || []).filter(x => x && x.alive).length;
+  const setTxt = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+  setTxt('ph-alive', String(alive));
+  setTxt('ph-kills', String(c.kills || 0));
+  window._renderPilotRosterPanel?.(false);
+  const deg = (((-pilotEngine.aimYaw * 180 / Math.PI) % 360) + 360) % 360;
+  const degInt = Math.round(deg) % 360;
+  const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+  setTxt('ph-hdg', `${String(degInt).padStart(3, '0')}° ${dirs[Math.round(degInt / 45) % 8]}`);
+
+  _ensurePilotCompassTape();
+  const track = document.getElementById('pilot-compass-track');
+  const vp = track?.parentElement;
+  if (track && vp) {
+    const pxPerDeg = 24 / 15;
+    const tx = (vp.clientWidth * 0.5) - ((360 + deg) * pxPerDeg) - 12;
+    track.style.transform = `translate3d(${tx.toFixed(1)}px, 0, 0)`;
+  }
+
+  const zr = Math.round(battleEngine.cityStageMeta?.bluezoneRadius || getActiveArenaPlayRadius?.() || 10000);
+  setTxt('ph-zone', `${Math.round(zr / 10)}m`);
+
+  const setBar = (fillId, txtId, val, maxVal, fmt) => {
+    const pct = Math.max(0, Math.min(100, (val / Math.max(1, maxVal)) * 100));
+    const f = document.getElementById(fillId);
+    if (f) f.style.width = `${pct.toFixed(1)}%`;
+    setTxt(txtId, fmt);
+  };
+  const hpPct = (c.hp / Math.max(1, c.maxHp || 24500));
+  const hpFill = document.getElementById('pv-hp-fill');
+  if (hpFill) hpFill.style.background = hpPct < 0.28 ? '#ef4444' : (hpPct < 0.55 ? '#f59e0b' : '#f8fafc');
+  setBar('pv-hp-fill', 'pv-hp-txt', c.hp, c.maxHp || 24500, Math.round(c.hp).toLocaleString());
+  setBar('pv-sh-fill', 'pv-sh-txt', c.shieldHp || 0, c.maxShieldHp || 22000, Math.round(c.shieldHp || 0).toLocaleString());
+  setBar('pv-bs-fill', 'pv-bs-txt', c.boostEnergy || 0, 100, `${Math.round(c.boostEnergy || 0)}%`);
+  const odPct = Math.min(100, Math.round(c.specialGauge || 0));
+  const odTxt = (c.pilotOverdriveTimer > 0) ? `ACTIVE ${c.pilotOverdriveTimer.toFixed(1)}s` : (odPct >= 100 ? 'READY 100%' : `${odPct}%`);
+  setBar('pv-ul-fill', 'pv-ul-txt', c.specialGauge || 0, 100, odTxt);
+  const odBtn = document.querySelector('#pilot-weapon-strip .pw-slot.overdrive');
+  if (odBtn) {
+    const isReady = (c.pilotOverdriveTimer || 0) <= 0 && odPct >= 100;
+    odBtn.classList.toggle('ready', isReady);
+    const lblEl = odBtn.querySelector('.pw-lbl');
+    if (lblEl) lblEl.textContent = (c.pilotOverdriveTimer > 0) ? `ACTIVE ${c.pilotOverdriveTimer.toFixed(1)}s` : (isReady ? '⚡ OVERDRIVE READY' : `OVERDRIVE ${odPct}%`);
+  }
+
+  // AAA Heading-Up Tactical Fighter-Jet Radar (Concentric Range Rings + FOV Cone + Helipad + Enemy Blips)
+  const cv = document.getElementById('pilot-minimap');
+  if (cv && cv.offsetParent !== null) {
+    const g = cv.getContext('2d');
+    const W = cv.width, H = cv.height, cx = W * 0.5, cy = H * 0.5, R = cx - 3;
+    g.clearRect(0, 0, W, H);
+    g.strokeStyle = 'rgba(241, 245, 249, 0.16)';
+    g.lineWidth = 1;
+    [0.35, 0.68, 0.98].forEach(k => {
+      g.beginPath(); g.arc(cx, cy, R * k, 0, Math.PI * 2); g.stroke();
+    });
+    g.beginPath();
+    g.moveTo(cx - R, cy); g.lineTo(cx + R, cy);
+    g.moveTo(cx, cy - R); g.lineTo(cx, cy + R);
+    g.stroke();
+
+    g.fillStyle = 'rgba(56, 189, 248, 0.14)';
+    g.beginPath();
+    g.moveTo(cx, cy);
+    g.arc(cx, cy, R * 0.88, -Math.PI * 0.72, -Math.PI * 0.28);
+    g.closePath();
+    g.fill();
+
+    const rangeU = 4200;
+    const sc = R / rangeU;
+    const cosH = Math.cos(pilotEngine.aimYaw), sinH = Math.sin(pilotEngine.aimYaw);
+    const toRadar = (wx, wz) => {
+      const dx = wx - c.x, dz = wz - c.z;
+      const fwd = dx * sinH + dz * cosH;
+      const rgt = -dx * cosH + dz * sinH;
+      return [cx + rgt * sc, cy - fwd * sc];
+    };
+
+    const [hx, hy] = toRadar(0, 0);
+    g.strokeStyle = 'rgba(241, 245, 249, 0.30)';
+    g.lineWidth = 1.2;
+    g.beginPath(); g.arc(hx, hy, 880 * sc, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+    g.beginPath(); g.arc(hx, hy, zr * sc, 0, Math.PI * 2); g.stroke();
+
+    for (const act of (battleEngine.combatants || [])) {
+      if (!act || !act.alive || act.isPlayerControlled) continue;
+      let [mx, my] = toRadar(act.x, act.z);
+      const dm = Math.hypot(mx - cx, my - cy);
+      if (dm > R - 4) { mx = cx + (mx - cx) * ((R - 4) / dm); my = cy + (my - cy) * ((R - 4) / dm); }
+      g.fillStyle = '#ef4444';
+      g.beginPath(); g.arc(mx, my, 3.2, 0, Math.PI * 2); g.fill();
+    }
+    g.fillStyle = '#ffffff';
+    g.beginPath();
+    g.moveTo(cx, cy - 5); g.lineTo(cx + 4, cy + 4); g.lineTo(cx, cy + 2); g.lineTo(cx - 4, cy + 4);
+    g.closePath(); g.fill();
+  }
+}
+
+const _peProjVec = new THREE.Vector3();
+function _updatePilotEnemyBars() {
+  const layer = document.getElementById('pilot-enemy-bars');
+  if (!layer) return;
+  const active = Boolean(state.pilotMode && window.pilotEngine?.active && Array.isArray(battleEngine?.combatants));
+  if (!active) {
+    if (layer.childElementCount > 0) layer.innerHTML = '';
+    const rp = document.getElementById('pilot-roster-panel');
+    if (rp?.classList.contains('open')) window.togglePilotRoster?.(false);
+    return;
+  }
+  const w = window.innerWidth, h = window.innerHeight;
+  camera.updateMatrixWorld();
+  const isFppView = state.pilotConfig.view === 'fpp' || (window.pilotEngine?.fppBlend || 0) > 0.45;
+  for (const opp of battleEngine.combatants) {
+    if (!opp) continue;
+    const isYou = Boolean(opp.isPlayerControlled || opp.idx === 0);
+    const hide = opp.waitingForHuman || !opp.alive || (isYou && isFppView);
+    if (hide) {
+      if (opp._peBarEl) opp._peBarEl.style.display = 'none';
+      continue;
+    }
+    const peer = opp.remotePeerId ? window.pilotP2P?.peers?.get?.(opp.remotePeerId) : null;
+    const isHuman = isYou || Boolean(opp.isRemoteHuman);
+    const rawNm = isYou
+      ? (state.pilotConfig.callsign || opp.displayName || 'YOU').trim()
+      : (peer?.callsign || opp.displayName || opp.base?.shortName || opp.base?.name || opp.id || 'UNIT').replace(/^VANGUARD\s+/i, '').trim();
+    if (!opp._peBarEl || opp._peBarEl.parentNode !== layer) {
+      const el = document.createElement('div');
+      el.className = 'pe-bar-wrap';
+      el.innerHTML =
+        `<div class="pe-head"><span class="pe-id-wrap"><span class="pe-tag"></span><span class="pe-name"></span></span><span class="pe-pct">100%</span></div>` +
+        `<div class="pe-sh-track"><div class="pe-sh-fill"></div></div>` +
+        `<div class="pe-hp-track"><div class="pe-hp-trail"></div><div class="pe-hp-fill"></div></div>`;
+      layer.appendChild(el);
+      opp._peBarEl = el;
+      opp._peTagEl = el.querySelector('.pe-tag');
+      opp._peNameEl = el.querySelector('.pe-name');
+      opp._peLastNm = '';
+      opp._pePct = el.querySelector('.pe-pct');
+      opp._peShFill = el.querySelector('.pe-sh-fill');
+      opp._peShTrack = el.querySelector('.pe-sh-track');
+      opp._peHpTrail = el.querySelector('.pe-hp-trail');
+      opp._peHpFill = el.querySelector('.pe-hp-fill');
+    }
+    opp._peBarEl.classList.toggle('is-you', isYou);
+    opp._peBarEl.classList.toggle('is-human', !isYou && isHuman);
+    if (opp._peTagEl) opp._peTagEl.textContent = isYou ? 'YOU' : (isHuman ? 'PILOT' : '');
+    if (opp._peNameEl && opp._peLastNm !== rawNm) {
+      opp._peNameEl.textContent = rawNm;
+      opp._peLastNm = rawNm;
+    }
+    const uH = (opp.unitCtx?.scaledHeight || 180) + 22;
+    _peProjVec.set(opp.x, opp.y + uH, opp.z);
+    const dist = _peProjVec.distanceTo(camera.position);
+    _peProjVec.project(camera);
+    if (_peProjVec.z > 1.0 || _peProjVec.z < -1.0 || dist > 4200) {
+      opp._peBarEl.style.display = 'none';
+      continue;
+    }
+    const sx = (_peProjVec.x * 0.5 + 0.5) * w;
+    const sy = (-_peProjVec.y * 0.5 + 0.5) * h;
+    if (sx < -60 || sx > w + 60 || sy < 24 || sy > h - 24) {
+      opp._peBarEl.style.display = 'none';
+      continue;
+    }
+    const hpPct = Math.max(0, Math.min(100, (opp.hp / Math.max(1, opp.maxHp || 1)) * 100));
+    const shMax = opp.maxShieldHp || 0;
+    const shPct = shMax > 0 ? Math.max(0, Math.min(100, ((opp.shieldHp || 0) / shMax) * 100)) : 0;
+    opp._peBarEl.style.display = 'flex';
+    opp._peBarEl.style.opacity = dist > 2800 ? String(Math.max(0.25, 1 - (dist - 2800) / 1400).toFixed(2)) : '1';
+    opp._peBarEl.style.left = `${sx.toFixed(1)}px`;
+    opp._peBarEl.style.top = `${Math.max(72, sy).toFixed(1)}px`;
+    if (opp._pePct) opp._pePct.textContent = `${Math.ceil(hpPct)}%`;
+    if (opp._peShTrack) opp._peShTrack.style.display = shMax > 0 && (opp.shieldHp || 0) > 0 ? 'block' : 'none';
+    if (opp._peShFill) opp._peShFill.style.width = `${shPct.toFixed(1)}%`;
+    if (opp._peHpTrail) opp._peHpTrail.style.width = `${hpPct.toFixed(1)}%`;
+    if (opp._peHpFill) {
+      opp._peHpFill.style.width = `${hpPct.toFixed(1)}%`;
+      opp._peHpFill.style.background = hpPct <= 25 ? '#ef4444' : (hpPct <= 55 ? '#f59e0b' : '#22c55e');
+    }
+  }
+}
+
+// =========================================================================
+// 09L2A. PILOT P2P BINARY SNAPSHOT CODEC & ADAPTIVE HERMITE NETCODE INTERP
+//        - V1 (40B) / V2 (44B with velY + input axes) lossless DataView codec
+//        - Monotonic 16-bit sequence guard + uint32 wall-clock unwrapping
+//        - Adaptive Jitter Buffer + Phase-Locked Loop (PLL) playback clock
+//        - Cubic Hermite Spline + Dead-Reckoning Extrapolation + Banking
+// =========================================================================
 
 function encodePilotSnapshot40B(s) {
   const buf = new ArrayBuffer(44);
@@ -34659,6 +34643,314 @@ function decodePilotSnapshot40B(buf) {
     inRight: hasV2 ? (dv.getInt8(43) / 127) : null
   };
 }
+
+function _pilotP2PIngestSnapshot(p2p, pid, raw) {
+  const snap = decodePilotSnapshot40B(raw);
+  if (!snap) return;
+  let p = p2p.peers.get(pid);
+  if (!p) return;
+  const nowMs = performance.now();
+  p.lastSeen = nowMs;
+
+  // Monotonic 16-bit sequence guard: drop stale/reordered bursts so they never rewind the Hermite buffer!
+  if (Number.isInteger(p.lastSeq)) {
+    const seqDiff = (snap.seq - p.lastSeq + 65536) & 65535;
+    if (seqDiff === 0 || seqDiff > 32768) return;
+  }
+  p.lastSeq = snap.seq;
+
+  // Normalize uint32 sender wall clock linearly per peer for jitter & playout estimation
+  let srvMs = snap.serverTimeMs >>> 0;
+  if (Number.isFinite(p.prevRawSrvMs)) {
+    let dSrv = srvMs - p.prevRawSrvMs;
+    if (dSrv < -2147483648) dSrv += 4294967296;
+    if (dSrv > 2147483648) dSrv -= 4294967296;
+    srvMs = p.prevUnwrappedSrvMs + Math.max(1, dSrv);
+  }
+  p.prevRawSrvMs = snap.serverTimeMs >>> 0;
+  p.prevUnwrappedSrvMs = srvMs;
+
+  const sampleOffset = nowMs - srvMs;
+  if (!Number.isFinite(p.minOffsetMs)) {
+    p.minOffsetMs = sampleOffset;
+  } else if (sampleOffset < p.minOffsetMs) {
+    // Smooth downward pull avoids abrupt jumps in clock offset on burst arrivals
+    p.minOffsetMs = p.minOffsetMs * 0.72 + sampleOffset * 0.28;
+  } else {
+    p.minOffsetMs += (sampleOffset - p.minOffsetMs) * 0.015;
+  }
+  const netDelaySpike = Math.max(0, sampleOffset - p.minOffsetMs);
+  const interArrivalVar = (Number.isFinite(p.prevRecvMs) && p.ring.length > 0)
+    ? Math.abs((nowMs - p.prevRecvMs) - Math.max(1, srvMs - p.ring[p.ring.length - 1].srvMs))
+    : 0;
+  const instJit = Math.max(interArrivalVar, netDelaySpike * 0.85);
+  const curJit = Number.isFinite(p.jitterMs) ? p.jitterMs : 14;
+  p.jitterMs = (instJit > curJit) ? (curJit * 0.65 + instJit * 0.35) : (curJit * 0.96 + instJit * 0.04);
+  p.targetPlayoutDelayMs = Math.max(58, Math.min(340, 52 + p.jitterMs * 2.1));
+  if (!Number.isFinite(p.playoutDelayMs)) p.playoutDelayMs = p.targetPlayoutDelayMs;
+  p.prevRecvMs = nowMs;
+
+  p.ring.push({ t: nowMs, srvMs, snap });
+  if (p.ring.length > 28) p.ring.shift();
+
+  if (!p2p.isHost && battleEngine.cityStageMeta && snap.zoneRadius > 0) {
+    battleEngine.cityStageMeta.bluezoneRadius = snap.zoneRadius;
+  }
+  let c = Number.isInteger(p.slotIdx) ? battleEngine.combatants?.[p.slotIdx] : null;
+  if (!c && state.battleMode && battleEngine.combatants?.length >= 2) {
+    p.inArena = true;
+    if (p2p._bindPeerToSlot(pid, p)) c = battleEngine.combatants?.[p.slotIdx];
+  }
+  if (!c || c.isPlayerControlled) return;
+
+  const prevAlive = c.alive;
+  const remoteAlive = Boolean(snap.stateFlags & 32) && snap.hp > 0;
+  if (remoteAlive && !c.alive && c.waitingForHuman) {
+    c.waitingForHuman = false;
+    c.alive = true;
+    if (c.unitCtx?.holder) c.unitCtx.holder.visible = true;
+  }
+  // Immediate snap ONLY on first valid packet after spawn/bind so hero doesn't lerp 2000m across the map!
+  if (!p._hasInitPos && p.ring.length === 1) {
+    p._hasInitPos = true;
+    c.x = snap.posX; c.y = snap.posY; c.z = snap.posZ;
+    c.vx = snap.velX; c.vy = snap.velY || 0; c.vz = snap.velZ;
+    c.yaw = snap.pelvisYaw;
+    c._remoteAimYaw = snap.aimYaw;
+    c._remoteAimPitch = snap.aimPitch;
+  }
+  c._remoteGuard = Boolean(snap.stateFlags & 16);
+  c._remoteFly = Boolean(snap.stateFlags & 64);
+  c._remoteBoost = Boolean(snap.stateFlags & 128);
+  c.pilotSlotIdx = snap.stateFlags & 3;
+  c.hp = snap.hp;
+  c.shieldHp = snap.shieldHp;
+  c.boostEnergy = snap.boostPct;
+  c.specialGauge = snap.specialPct;
+  const hSpd = Math.hypot(c.vx || 0, c.vz || 0);
+  c.aiState = c._remoteGuard ? 'SHIELD_GUARD' : ((c._remoteFly || c.y > (c.supportGroundY || 0) + 14) ? 'AERIAL_SOAR' : ((c._remoteBoost || hSpd > 120) ? 'BOOST_SKATE' : 'GROUND_STRIDE'));
+  if (prevAlive && !remoteAlive && typeof _handleUnitKO === 'function') {
+    _handleUnitKO(c, battleEngine.combatants?.[0] || c);
+  }
+}
+
+function _pilotP2PSampleRemotePeer(p2p, c, dt) {
+  const pid = c?.remotePeerId;
+  if (!pid || c.isPlayerControlled) return false;
+  const p = p2p.peers.get(pid);
+  if (!p || !p.ring || p.ring.length === 0) return false;
+  const ring = p.ring;
+  const clampedDt = Math.max(0.001, Math.min(0.05, dt || 0.016));
+
+  // Smoothly slew adaptive playout delay to prevent rubber-banding when network quality fluctuates
+  const tgtDelay = Number.isFinite(p.targetPlayoutDelayMs) ? p.targetPlayoutDelayMs : 85;
+  if (!Number.isFinite(p.playoutDelayMs)) p.playoutDelayMs = tgtDelay;
+  const maxStep = 140 * clampedDt;
+  const dDel = Math.max(-maxStep, Math.min(maxStep, tgtDelay - p.playoutDelayMs));
+  p.playoutDelayMs += dDel;
+
+  // Monotonic Phase-Locked Loop (PLL) playback clock so clock-offset or jitter-buffer shifts never snap time
+  const nowMs = performance.now();
+  const minOff = Number.isFinite(p.minOffsetMs) ? p.minOffsetMs : (nowMs - ring[ring.length - 1].srvMs);
+  const targetRenderSrvMs = (nowMs - minOff) - p.playoutDelayMs;
+  if (!Number.isFinite(p.renderSrvMs) || Math.abs(targetRenderSrvMs - p.renderSrvMs) > 650) {
+    p.renderSrvMs = targetRenderSrvMs;
+  } else {
+    const prevRenderMs = p.renderSrvMs;
+    const steppedMs = prevRenderMs + clampedDt * 1000;
+    const pllErr = targetRenderSrvMs - steppedMs;
+    const maxNudge = 320 * clampedDt;
+    const nudge = Math.max(-maxNudge, Math.min(maxNudge, pllErr * Math.min(1, 3.6 * clampedDt)));
+    p.renderSrvMs = Math.max(prevRenderMs, steppedMs + nudge);
+  }
+  const renderSrvMs = p.renderSrvMs;
+
+  const slerpAng = (a, b, t) => {
+    const diff = ((b - a + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+    return a + diff * t;
+  };
+
+  let tx = c.x, ty = c.y, tz = c.z;
+  let tvx = 0, tvy = 0, tvz = 0;
+  let tYaw = c.yaw || 0, tAimYaw = Number.isFinite(c._remoteAimYaw) ? c._remoteAimYaw : tYaw, tAimPitch = c._remoteAimPitch || 0;
+  let tFwd = null, tRight = null;
+
+  const first = ring[0];
+  const last = ring[ring.length - 1];
+
+  if (renderSrvMs <= first.srvMs || ring.length === 1) {
+    // Single snapshot or start of buffer: brief dead-reckoning only if beyond latest timestamp
+    const ref = ring.length === 1 ? last : first;
+    const s = ref.snap;
+    const extSec = ring.length === 1 ? Math.max(0, Math.min(0.45, (renderSrvMs - ref.srvMs) / 1000)) : 0;
+    const drag = Math.exp(-2.0 * Math.max(0, extSec - 0.12));
+    tx = s.posX + s.velX * extSec * drag;
+    ty = s.posY + (s.velY || 0) * extSec * drag;
+    tz = s.posZ + s.velZ * extSec * drag;
+    tvx = s.velX * drag; tvy = (s.velY || 0) * drag; tvz = s.velZ * drag;
+    tYaw = s.pelvisYaw; tAimYaw = s.aimYaw; tAimPitch = s.aimPitch;
+    tFwd = s.inFwd; tRight = s.inRight;
+  } else if (renderSrvMs <= last.srvMs) {
+    // Normal / Delayed Playback inside ring -> Cubic Hermite Spline between [A, B]!
+    let idxA = 0;
+    for (let i = ring.length - 2; i >= 0; i--) {
+      if (ring[i].srvMs <= renderSrvMs) { idxA = i; break; }
+    }
+    const A = ring[idxA];
+    const B = ring[idxA + 1] || A;
+    const sA = A.snap, sB = B.snap;
+    const spanMs = Math.max(1, B.srvMs - A.srvMs);
+    const u = Math.max(0, Math.min(1, (renderSrvMs - A.srvMs) / spanMs));
+    const dtSec = Math.min(0.35, spanMs / 1000);
+    const jumpSq = (sB.posX - sA.posX) ** 2 + (sB.posY - sA.posY) ** 2 + (sB.posZ - sA.posZ) ** 2;
+
+    if (jumpSq > 900 * 900 || dtSec <= 0.012) {
+      tx = sA.posX + (sB.posX - sA.posX) * u;
+      ty = sA.posY + (sB.posY - sA.posY) * u;
+      tz = sA.posZ + (sB.posZ - sA.posZ) * u;
+      tvx = sA.velX + (sB.velX - sA.velX) * u;
+      tvy = (sA.velY || 0) + ((sB.velY || 0) - (sA.velY || 0)) * u;
+      tvz = sA.velZ + (sB.velZ - sA.velZ) * u;
+    } else {
+      const u2 = u * u, u3 = u2 * u;
+      const h00 = 2 * u3 - 3 * u2 + 1;
+      const h10 = u3 - 2 * u2 + u;
+      const h01 = -2 * u3 + 3 * u2;
+      const h11 = u3 - u2;
+      const dh00 = 6 * (u2 - u);
+      const dh10 = 3 * u2 - 4 * u + 1;
+      const dh01 = 6 * (u - u2);
+      const dh11 = 3 * u2 - 2 * u;
+
+      const vyA = sA.velY || 0, vyB = sB.velY || 0;
+      tx = h00 * sA.posX + h10 * dtSec * sA.velX + h01 * sB.posX + h11 * dtSec * sB.velX;
+      ty = h00 * sA.posY + h10 * dtSec * vyA     + h01 * sB.posY + h11 * dtSec * vyB;
+      tz = h00 * sA.posZ + h10 * dtSec * sA.velZ + h01 * sB.posZ + h11 * dtSec * sB.velZ;
+
+      const invDt = 1 / dtSec;
+      tvx = (dh00 * sA.posX + dh01 * sB.posX) * invDt + dh10 * sA.velX + dh11 * sB.velX;
+      tvy = (dh00 * sA.posY + dh01 * sB.posY) * invDt + dh10 * vyA     + dh11 * vyB;
+      tvz = (dh00 * sA.posZ + dh01 * sB.posZ) * invDt + dh10 * sA.velZ + dh11 * sB.velZ;
+    }
+    tYaw = slerpAng(sA.pelvisYaw, sB.pelvisYaw, u);
+    tAimYaw = slerpAng(sA.aimYaw, sB.aimYaw, u);
+    tAimPitch = sA.aimPitch + (sB.aimPitch - sA.aimPitch) * u;
+    if (Number.isFinite(sA.inFwd) && Number.isFinite(sB.inFwd)) tFwd = sA.inFwd + (sB.inFwd - sA.inFwd) * u;
+    if (Number.isFinite(sA.inRight) && Number.isFinite(sB.inRight)) tRight = sA.inRight + (sB.inRight - sA.inRight) * u;
+  } else {
+    // Packet Starvation / Weak Signal Dead Reckoning with acceleration decay & velocity damping!
+    const extSec = Math.max(0, Math.min(0.60, (renderSrvMs - last.srvMs) / 1000));
+    const sB = last.snap;
+    const prev = ring[ring.length - 2];
+    const dtAB = Math.max(0.015, (last.srvMs - prev.srvMs) / 1000);
+    const ax = Math.max(-420, Math.min(420, (sB.velX - prev.snap.velX) / dtAB));
+    const ay = Math.max(-420, Math.min(420, ((sB.velY || 0) - (prev.snap.velY || 0)) / dtAB));
+    const az = Math.max(-420, Math.min(420, (sB.velZ - prev.snap.velZ) / dtAB));
+    const accFade = Math.exp(-4.8 * extSec);
+    const velDrag = Math.exp(-2.1 * Math.max(0, extSec - 0.14));
+    const effVelMult = extSec * (0.55 + 0.45 * velDrag);
+    const effAccMult = 0.5 * extSec * extSec * accFade;
+
+    tx = sB.posX + sB.velX * effVelMult + ax * effAccMult;
+    ty = sB.posY + (sB.velY || 0) * effVelMult + ay * effAccMult;
+    tz = sB.posZ + sB.velZ * effVelMult + az * effAccMult;
+    tvx = sB.velX * velDrag;
+    tvy = (sB.velY || 0) * velDrag;
+    tvz = sB.velZ * velDrag;
+
+    // Predict rotational momentum lightly (clamped to <= 0.45 rad)
+    const yawVel = Math.max(-3.5, Math.min(3.5, (((sB.pelvisYaw - prev.snap.pelvisYaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI) / dtAB));
+    const aimVel = Math.max(-3.5, Math.min(3.5, (((sB.aimYaw - prev.snap.aimYaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI) / dtAB));
+    tYaw = sB.pelvisYaw + yawVel * Math.min(0.18, extSec) * accFade;
+    tAimYaw = sB.aimYaw + aimVel * Math.min(0.18, extSec) * accFade;
+    tAimPitch = sB.aimPitch;
+    tFwd = sB.inFwd; tRight = sB.inRight;
+  }
+
+  // Respect stage floor support height during extrapolation
+  const floorY = c.supportGroundY || 0;
+  if (ty < floorY) ty = floorY;
+
+  // Frame-rate independent exponential smoothing + smooth velocity-capped catch-up (zero pop after blackouts!)
+  const errX = tx - c.x, errY = ty - c.y, errZ = tz - c.z;
+  const errDist = Math.hypot(errX, errY, errZ);
+  if (errDist > 900) {
+    c.x = tx; c.y = ty; c.z = tz;
+  } else if (errDist > 0.0001) {
+    const kPos = errDist > 55 ? 9.5 : 22.0;
+    const pAlpha = 1 - Math.exp(-kPos * clampedDt);
+    let stepX = errX * pAlpha, stepY = errY * pAlpha, stepZ = errZ * pAlpha;
+    const stepMag = Math.hypot(stepX, stepY, stepZ);
+    const tSpd = Math.min(520, Math.hypot(tvx, tvy, tvz));
+    const baseSpd = Math.max(Math.min(520, Math.hypot(c.vx || 0, c.vy || 0, c.vz || 0)), tSpd);
+    const maxVisualStep = Math.max(5.5, (baseSpd * 1.25 + Math.min(180, errDist * 2.2)) * clampedDt);
+    if (stepMag > maxVisualStep) {
+      const sc = maxVisualStep / stepMag;
+      stepX *= sc; stepY *= sc; stepZ *= sc;
+    }
+    c.x += stepX;
+    c.y += stepY;
+    c.z += stepZ;
+  }
+
+  const vAlpha = 1 - Math.exp(-16.0 * clampedDt);
+  const oldVx = c.vx || 0, oldVz = c.vz || 0;
+  c.vx = oldVx + (tvx - oldVx) * vAlpha;
+  c.vy = (c.vy || 0) + (tvy - (c.vy || 0)) * vAlpha;
+  c.vz = oldVz + (tvz - oldVz) * vAlpha;
+
+  const aAlpha = 1 - Math.exp(-22.0 * clampedDt);
+  if (nowMs >= (c._remoteCombatAimLockUntil || 0)) {
+    c.yaw = slerpAng(c.yaw || tYaw, tYaw, aAlpha);
+    c._remoteAimYaw = slerpAng(Number.isFinite(c._remoteAimYaw) ? c._remoteAimYaw : tAimYaw, tAimYaw, aAlpha);
+    c._remoteAimPitch = (Number.isFinite(c._remoteAimPitch) ? c._remoteAimPitch : tAimPitch) + (tAimPitch - (Number.isFinite(c._remoteAimPitch) ? c._remoteAimPitch : tAimPitch)) * aAlpha;
+  }
+
+  // Dynamic inertia lean & banking (bodyPitch + bodyRoll) for natural mecha weight even on sparse packets!
+  const fSin = Math.sin(c.yaw), fCos = Math.cos(c.yaw);
+  const locFwdVel = (c.vx * fSin + c.vz * fCos);
+  const locSideVel = (c.vx * -fCos + c.vz * fSin);
+  const hSpd = Math.hypot(c.vx, c.vz);
+  const tgtFwd = Number.isFinite(tFwd) ? tFwd : Math.max(-1, Math.min(1, locFwdVel / 260));
+  const tgtRgt = Number.isFinite(tRight) ? tRight : Math.max(-1, Math.min(1, locSideVel / 260));
+  c._remoteFwd = (Number.isFinite(c._remoteFwd) ? c._remoteFwd : tgtFwd) + (tgtFwd - (Number.isFinite(c._remoteFwd) ? c._remoteFwd : tgtFwd)) * vAlpha;
+  c._remoteRight = (Number.isFinite(c._remoteRight) ? c._remoteRight : tgtRgt) + (tgtRgt - (Number.isFinite(c._remoteRight) ? c._remoteRight : tgtRgt)) * vAlpha;
+
+  const isAir = c._remoteFly || c.y > floorY + 14;
+  const targetPitchLean = isAir ? (c._remoteFwd * 0.19) : (hSpd > 220 && c._remoteFwd > 0.2 ? 0.12 : 0);
+  const targetRollLean = Math.max(-0.18, Math.min(0.18, -locSideVel * 0.00042));
+  const lAlpha = 1 - Math.exp(-10.0 * clampedDt);
+  c.bodyPitch = (c.bodyPitch || 0) + (targetPitchLean - (c.bodyPitch || 0)) * lAlpha;
+  c.bodyRoll = (c.bodyRoll || 0) + (targetRollLean - (c.bodyRoll || 0)) * lAlpha;
+  return true;
+}
+// =========================================================================
+// 09L2. SERVERLESS WEBRTC P2P MULTIPLAYER ENGINE
+//       - Clean Public Internet Signaling (Verified MQTT WSS + Nostr Fallback)
+//       - Deterministic Single-Host Authority via Shared Trystero selfId
+//       - Auto-Join URL Invite (?mode=pilot&room=XXXXXX) & Pre-Launch Peer Binding
+//       - 40-Byte Binary Snapshots (20Hz) + Reliable FIRE / HIT_CONFIRM / PING
+// =========================================================================
+
+const PILOT_MQTT_RELAYS = [
+  'wss://broker.emqx.io:8084/mqtt',
+  'wss://broker.hivemq.com:8884/mqtt',
+  'wss://test.mosquitto.org:8081/mqtt'
+];
+const PILOT_NOSTR_RELAYS = [
+  'wss://relay.nostr.net',
+  'wss://relay.snort.social',
+  'wss://a.nos.lol',
+  'wss://nostr.mom'
+];
+const PILOT_P2P_ICE_SERVERS = [
+  { urls: 'stun:stun.l.google.com:19302' },
+  { urls: 'stun:stun1.l.google.com:19302' },
+  { urls: 'stun:stun2.l.google.com:19302' },
+  { urls: 'stun:stun.cloudflare.com:3478' },
+  { urls: 'stun:global.stun.twilio.com:3478' }
+];
+const _ROOM_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 
 const pilotP2P = {
   roomCode: '',
@@ -35212,284 +35504,11 @@ const pilotP2P = {
   },
 
   _onRemoteSnapshot(pid, raw) {
-    const snap = decodePilotSnapshot40B(raw);
-    if (!snap) return;
-    let p = this.peers.get(pid);
-    if (!p) return;
-    const nowMs = performance.now();
-    p.lastSeen = nowMs;
-
-    // Monotonic 16-bit sequence guard: drop stale/reordered bursts so they never rewind the Hermite buffer!
-    if (Number.isInteger(p.lastSeq)) {
-      const seqDiff = (snap.seq - p.lastSeq + 65536) & 65535;
-      if (seqDiff === 0 || seqDiff > 32768) return;
-    }
-    p.lastSeq = snap.seq;
-
-    // Normalize uint32 sender wall clock linearly per peer for jitter & playout estimation
-    let srvMs = snap.serverTimeMs >>> 0;
-    if (Number.isFinite(p.prevRawSrvMs)) {
-      let dSrv = srvMs - p.prevRawSrvMs;
-      if (dSrv < -2147483648) dSrv += 4294967296;
-      if (dSrv > 2147483648) dSrv -= 4294967296;
-      srvMs = p.prevUnwrappedSrvMs + Math.max(1, dSrv);
-    }
-    p.prevRawSrvMs = snap.serverTimeMs >>> 0;
-    p.prevUnwrappedSrvMs = srvMs;
-
-    const sampleOffset = nowMs - srvMs;
-    if (!Number.isFinite(p.minOffsetMs)) {
-      p.minOffsetMs = sampleOffset;
-    } else if (sampleOffset < p.minOffsetMs) {
-      // Smooth downward pull avoids abrupt jumps in clock offset on burst arrivals
-      p.minOffsetMs = p.minOffsetMs * 0.72 + sampleOffset * 0.28;
-    } else {
-      p.minOffsetMs += (sampleOffset - p.minOffsetMs) * 0.015;
-    }
-    const netDelaySpike = Math.max(0, sampleOffset - p.minOffsetMs);
-    const interArrivalVar = (Number.isFinite(p.prevRecvMs) && p.ring.length > 0)
-      ? Math.abs((nowMs - p.prevRecvMs) - Math.max(1, srvMs - p.ring[p.ring.length - 1].srvMs))
-      : 0;
-    const instJit = Math.max(interArrivalVar, netDelaySpike * 0.85);
-    const curJit = Number.isFinite(p.jitterMs) ? p.jitterMs : 14;
-    p.jitterMs = (instJit > curJit) ? (curJit * 0.65 + instJit * 0.35) : (curJit * 0.96 + instJit * 0.04);
-    p.targetPlayoutDelayMs = Math.max(58, Math.min(340, 52 + p.jitterMs * 2.1));
-    if (!Number.isFinite(p.playoutDelayMs)) p.playoutDelayMs = p.targetPlayoutDelayMs;
-    p.prevRecvMs = nowMs;
-
-    p.ring.push({ t: nowMs, srvMs, snap });
-    if (p.ring.length > 28) p.ring.shift();
-
-    if (!this.isHost && battleEngine.cityStageMeta && snap.zoneRadius > 0) {
-      battleEngine.cityStageMeta.bluezoneRadius = snap.zoneRadius;
-    }
-    let c = Number.isInteger(p.slotIdx) ? battleEngine.combatants?.[p.slotIdx] : null;
-    if (!c && state.battleMode && battleEngine.combatants?.length >= 2) {
-      p.inArena = true;
-      if (this._bindPeerToSlot(pid, p)) c = battleEngine.combatants?.[p.slotIdx];
-    }
-    if (!c || c.isPlayerControlled) return;
-
-    const prevAlive = c.alive;
-    const remoteAlive = Boolean(snap.stateFlags & 32) && snap.hp > 0;
-    if (remoteAlive && !c.alive && c.waitingForHuman) {
-      c.waitingForHuman = false;
-      c.alive = true;
-      if (c.unitCtx?.holder) c.unitCtx.holder.visible = true;
-    }
-    // Immediate snap ONLY on first valid packet after spawn/bind so hero doesn't lerp 2000m across the map!
-    if (!p._hasInitPos && p.ring.length === 1) {
-      p._hasInitPos = true;
-      c.x = snap.posX; c.y = snap.posY; c.z = snap.posZ;
-      c.vx = snap.velX; c.vy = snap.velY || 0; c.vz = snap.velZ;
-      c.yaw = snap.pelvisYaw;
-      c._remoteAimYaw = snap.aimYaw;
-      c._remoteAimPitch = snap.aimPitch;
-    }
-    c._remoteGuard = Boolean(snap.stateFlags & 16);
-    c._remoteFly = Boolean(snap.stateFlags & 64);
-    c._remoteBoost = Boolean(snap.stateFlags & 128);
-    c.pilotSlotIdx = snap.stateFlags & 3;
-    c.hp = snap.hp;
-    c.shieldHp = snap.shieldHp;
-    c.boostEnergy = snap.boostPct;
-    c.specialGauge = snap.specialPct;
-    const hSpd = Math.hypot(c.vx || 0, c.vz || 0);
-    c.aiState = c._remoteGuard ? 'SHIELD_GUARD' : ((c._remoteFly || c.y > (c.supportGroundY || 0) + 14) ? 'AERIAL_SOAR' : ((c._remoteBoost || hSpd > 120) ? 'BOOST_SKATE' : 'GROUND_STRIDE'));
-    if (prevAlive && !remoteAlive && typeof _handleUnitKO === 'function') {
-      _handleUnitKO(c, battleEngine.combatants?.[0] || c);
-    }
+    return typeof _pilotP2PIngestSnapshot === 'function' ? _pilotP2PIngestSnapshot(this, pid, raw) : undefined;
   },
 
   sampleRemotePeerState(c, dt) {
-    const pid = c?.remotePeerId;
-    if (!pid || c.isPlayerControlled) return false;
-    const p = this.peers.get(pid);
-    if (!p || !p.ring || p.ring.length === 0) return false;
-    const ring = p.ring;
-    const clampedDt = Math.max(0.001, Math.min(0.05, dt || 0.016));
-
-    // Smoothly slew adaptive playout delay to prevent rubber-banding when network quality fluctuates
-    const tgtDelay = Number.isFinite(p.targetPlayoutDelayMs) ? p.targetPlayoutDelayMs : 85;
-    if (!Number.isFinite(p.playoutDelayMs)) p.playoutDelayMs = tgtDelay;
-    const maxStep = 140 * clampedDt;
-    const dDel = Math.max(-maxStep, Math.min(maxStep, tgtDelay - p.playoutDelayMs));
-    p.playoutDelayMs += dDel;
-
-    // Monotonic Phase-Locked Loop (PLL) playback clock so clock-offset or jitter-buffer shifts never snap time
-    const nowMs = performance.now();
-    const minOff = Number.isFinite(p.minOffsetMs) ? p.minOffsetMs : (nowMs - ring[ring.length - 1].srvMs);
-    const targetRenderSrvMs = (nowMs - minOff) - p.playoutDelayMs;
-    if (!Number.isFinite(p.renderSrvMs) || Math.abs(targetRenderSrvMs - p.renderSrvMs) > 650) {
-      p.renderSrvMs = targetRenderSrvMs;
-    } else {
-      const prevRenderMs = p.renderSrvMs;
-      const steppedMs = prevRenderMs + clampedDt * 1000;
-      const pllErr = targetRenderSrvMs - steppedMs;
-      const maxNudge = 320 * clampedDt;
-      const nudge = Math.max(-maxNudge, Math.min(maxNudge, pllErr * Math.min(1, 3.6 * clampedDt)));
-      p.renderSrvMs = Math.max(prevRenderMs, steppedMs + nudge);
-    }
-    const renderSrvMs = p.renderSrvMs;
-
-    const slerpAng = (a, b, t) => {
-      const diff = ((b - a + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-      return a + diff * t;
-    };
-
-    let tx = c.x, ty = c.y, tz = c.z;
-    let tvx = 0, tvy = 0, tvz = 0;
-    let tYaw = c.yaw || 0, tAimYaw = Number.isFinite(c._remoteAimYaw) ? c._remoteAimYaw : tYaw, tAimPitch = c._remoteAimPitch || 0;
-    let tFwd = null, tRight = null;
-
-    const first = ring[0];
-    const last = ring[ring.length - 1];
-
-    if (renderSrvMs <= first.srvMs || ring.length === 1) {
-      // Single snapshot or start of buffer: brief dead-reckoning only if beyond latest timestamp
-      const ref = ring.length === 1 ? last : first;
-      const s = ref.snap;
-      const extSec = ring.length === 1 ? Math.max(0, Math.min(0.45, (renderSrvMs - ref.srvMs) / 1000)) : 0;
-      const drag = Math.exp(-2.0 * Math.max(0, extSec - 0.12));
-      tx = s.posX + s.velX * extSec * drag;
-      ty = s.posY + (s.velY || 0) * extSec * drag;
-      tz = s.posZ + s.velZ * extSec * drag;
-      tvx = s.velX * drag; tvy = (s.velY || 0) * drag; tvz = s.velZ * drag;
-      tYaw = s.pelvisYaw; tAimYaw = s.aimYaw; tAimPitch = s.aimPitch;
-      tFwd = s.inFwd; tRight = s.inRight;
-    } else if (renderSrvMs <= last.srvMs) {
-      // Normal / Delayed Playback inside ring -> Cubic Hermite Spline between [A, B]!
-      let idxA = 0;
-      for (let i = ring.length - 2; i >= 0; i--) {
-        if (ring[i].srvMs <= renderSrvMs) { idxA = i; break; }
-      }
-      const A = ring[idxA];
-      const B = ring[idxA + 1] || A;
-      const sA = A.snap, sB = B.snap;
-      const spanMs = Math.max(1, B.srvMs - A.srvMs);
-      const u = Math.max(0, Math.min(1, (renderSrvMs - A.srvMs) / spanMs));
-      const dtSec = Math.min(0.35, spanMs / 1000);
-      const jumpSq = (sB.posX - sA.posX) ** 2 + (sB.posY - sA.posY) ** 2 + (sB.posZ - sA.posZ) ** 2;
-
-      if (jumpSq > 900 * 900 || dtSec <= 0.012) {
-        tx = sA.posX + (sB.posX - sA.posX) * u;
-        ty = sA.posY + (sB.posY - sA.posY) * u;
-        tz = sA.posZ + (sB.posZ - sA.posZ) * u;
-        tvx = sA.velX + (sB.velX - sA.velX) * u;
-        tvy = (sA.velY || 0) + ((sB.velY || 0) - (sA.velY || 0)) * u;
-        tvz = sA.velZ + (sB.velZ - sA.velZ) * u;
-      } else {
-        const u2 = u * u, u3 = u2 * u;
-        const h00 = 2 * u3 - 3 * u2 + 1;
-        const h10 = u3 - 2 * u2 + u;
-        const h01 = -2 * u3 + 3 * u2;
-        const h11 = u3 - u2;
-        const dh00 = 6 * (u2 - u);
-        const dh10 = 3 * u2 - 4 * u + 1;
-        const dh01 = 6 * (u - u2);
-        const dh11 = 3 * u2 - 2 * u;
-
-        const vyA = sA.velY || 0, vyB = sB.velY || 0;
-        tx = h00 * sA.posX + h10 * dtSec * sA.velX + h01 * sB.posX + h11 * dtSec * sB.velX;
-        ty = h00 * sA.posY + h10 * dtSec * vyA     + h01 * sB.posY + h11 * dtSec * vyB;
-        tz = h00 * sA.posZ + h10 * dtSec * sA.velZ + h01 * sB.posZ + h11 * dtSec * sB.velZ;
-
-        const invDt = 1 / dtSec;
-        tvx = (dh00 * sA.posX + dh01 * sB.posX) * invDt + dh10 * sA.velX + dh11 * sB.velX;
-        tvy = (dh00 * sA.posY + dh01 * sB.posY) * invDt + dh10 * vyA     + dh11 * vyB;
-        tvz = (dh00 * sA.posZ + dh01 * sB.posZ) * invDt + dh10 * sA.velZ + dh11 * sB.velZ;
-      }
-      tYaw = slerpAng(sA.pelvisYaw, sB.pelvisYaw, u);
-      tAimYaw = slerpAng(sA.aimYaw, sB.aimYaw, u);
-      tAimPitch = sA.aimPitch + (sB.aimPitch - sA.aimPitch) * u;
-      if (Number.isFinite(sA.inFwd) && Number.isFinite(sB.inFwd)) tFwd = sA.inFwd + (sB.inFwd - sA.inFwd) * u;
-      if (Number.isFinite(sA.inRight) && Number.isFinite(sB.inRight)) tRight = sA.inRight + (sB.inRight - sA.inRight) * u;
-    } else {
-      // Packet Starvation / Weak Signal Dead Reckoning with acceleration decay & velocity damping!
-      const extSec = Math.max(0, Math.min(0.60, (renderSrvMs - last.srvMs) / 1000));
-      const sB = last.snap;
-      const prev = ring[ring.length - 2];
-      const dtAB = Math.max(0.015, (last.srvMs - prev.srvMs) / 1000);
-      const ax = Math.max(-420, Math.min(420, (sB.velX - prev.snap.velX) / dtAB));
-      const ay = Math.max(-420, Math.min(420, ((sB.velY || 0) - (prev.snap.velY || 0)) / dtAB));
-      const az = Math.max(-420, Math.min(420, (sB.velZ - prev.snap.velZ) / dtAB));
-      const accFade = Math.exp(-4.8 * extSec);
-      const velDrag = Math.exp(-2.1 * Math.max(0, extSec - 0.14));
-      const effVelMult = extSec * (0.55 + 0.45 * velDrag);
-      const effAccMult = 0.5 * extSec * extSec * accFade;
-
-      tx = sB.posX + sB.velX * effVelMult + ax * effAccMult;
-      ty = sB.posY + (sB.velY || 0) * effVelMult + ay * effAccMult;
-      tz = sB.posZ + sB.velZ * effVelMult + az * effAccMult;
-      tvx = sB.velX * velDrag;
-      tvy = (sB.velY || 0) * velDrag;
-      tvz = sB.velZ * velDrag;
-
-      // Predict rotational momentum lightly (clamped to <= 0.45 rad)
-      const yawVel = Math.max(-3.5, Math.min(3.5, (((sB.pelvisYaw - prev.snap.pelvisYaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI) / dtAB));
-      const aimVel = Math.max(-3.5, Math.min(3.5, (((sB.aimYaw - prev.snap.aimYaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI) / dtAB));
-      tYaw = sB.pelvisYaw + yawVel * Math.min(0.18, extSec) * accFade;
-      tAimYaw = sB.aimYaw + aimVel * Math.min(0.18, extSec) * accFade;
-      tAimPitch = sB.aimPitch;
-      tFwd = sB.inFwd; tRight = sB.inRight;
-    }
-
-    // Respect stage floor support height during extrapolation
-    const floorY = c.supportGroundY || 0;
-    if (ty < floorY) ty = floorY;
-
-    // Frame-rate independent exponential smoothing + smooth velocity-capped catch-up (zero pop after blackouts!)
-    const errX = tx - c.x, errY = ty - c.y, errZ = tz - c.z;
-    const errDist = Math.hypot(errX, errY, errZ);
-    if (errDist > 900) {
-      c.x = tx; c.y = ty; c.z = tz;
-    } else if (errDist > 0.0001) {
-      const kPos = errDist > 55 ? 9.5 : 22.0;
-      const pAlpha = 1 - Math.exp(-kPos * clampedDt);
-      let stepX = errX * pAlpha, stepY = errY * pAlpha, stepZ = errZ * pAlpha;
-      const stepMag = Math.hypot(stepX, stepY, stepZ);
-      const tSpd = Math.min(520, Math.hypot(tvx, tvy, tvz));
-      const baseSpd = Math.max(Math.min(520, Math.hypot(c.vx || 0, c.vy || 0, c.vz || 0)), tSpd);
-      const maxVisualStep = Math.max(5.5, (baseSpd * 1.25 + Math.min(180, errDist * 2.2)) * clampedDt);
-      if (stepMag > maxVisualStep) {
-        const sc = maxVisualStep / stepMag;
-        stepX *= sc; stepY *= sc; stepZ *= sc;
-      }
-      c.x += stepX;
-      c.y += stepY;
-      c.z += stepZ;
-    }
-
-    const vAlpha = 1 - Math.exp(-16.0 * clampedDt);
-    const oldVx = c.vx || 0, oldVz = c.vz || 0;
-    c.vx = oldVx + (tvx - oldVx) * vAlpha;
-    c.vy = (c.vy || 0) + (tvy - (c.vy || 0)) * vAlpha;
-    c.vz = oldVz + (tvz - oldVz) * vAlpha;
-
-    const aAlpha = 1 - Math.exp(-22.0 * clampedDt);
-    if (nowMs >= (c._remoteCombatAimLockUntil || 0)) {
-      c.yaw = slerpAng(c.yaw || tYaw, tYaw, aAlpha);
-      c._remoteAimYaw = slerpAng(Number.isFinite(c._remoteAimYaw) ? c._remoteAimYaw : tAimYaw, tAimYaw, aAlpha);
-      c._remoteAimPitch = (Number.isFinite(c._remoteAimPitch) ? c._remoteAimPitch : tAimPitch) + (tAimPitch - (Number.isFinite(c._remoteAimPitch) ? c._remoteAimPitch : tAimPitch)) * aAlpha;
-    }
-
-    // Dynamic inertia lean & banking (bodyPitch + bodyRoll) for natural mecha weight even on sparse packets!
-    const fSin = Math.sin(c.yaw), fCos = Math.cos(c.yaw);
-    const locFwdVel = (c.vx * fSin + c.vz * fCos);
-    const locSideVel = (c.vx * -fCos + c.vz * fSin);
-    const hSpd = Math.hypot(c.vx, c.vz);
-    const tgtFwd = Number.isFinite(tFwd) ? tFwd : Math.max(-1, Math.min(1, locFwdVel / 260));
-    const tgtRgt = Number.isFinite(tRight) ? tRight : Math.max(-1, Math.min(1, locSideVel / 260));
-    c._remoteFwd = (Number.isFinite(c._remoteFwd) ? c._remoteFwd : tgtFwd) + (tgtFwd - (Number.isFinite(c._remoteFwd) ? c._remoteFwd : tgtFwd)) * vAlpha;
-    c._remoteRight = (Number.isFinite(c._remoteRight) ? c._remoteRight : tgtRgt) + (tgtRgt - (Number.isFinite(c._remoteRight) ? c._remoteRight : tgtRgt)) * vAlpha;
-
-    const isAir = c._remoteFly || c.y > floorY + 14;
-    const targetPitchLean = isAir ? (c._remoteFwd * 0.19) : (hSpd > 220 && c._remoteFwd > 0.2 ? 0.12 : 0);
-    const targetRollLean = Math.max(-0.18, Math.min(0.18, -locSideVel * 0.00042));
-    const lAlpha = 1 - Math.exp(-10.0 * clampedDt);
-    c.bodyPitch = (c.bodyPitch || 0) + (targetPitchLean - (c.bodyPitch || 0)) * lAlpha;
-    c.bodyRoll = (c.bodyRoll || 0) + (targetRollLean - (c.bodyRoll || 0)) * lAlpha;
-    return true;
+    return typeof _pilotP2PSampleRemotePeer === 'function' ? _pilotP2PSampleRemotePeer(this, c, dt) : false;
   },
 
   _onRemoteEvent(pid, evt) {
