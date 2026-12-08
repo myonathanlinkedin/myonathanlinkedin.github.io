@@ -31382,8 +31382,14 @@ function _firePilotActiveWeapon(c) {
   if (now < (c.pilotEquipLockUntil || 0)) return;
   const slot = c.pilotSlots[c.pilotSlotIdx] || c.pilotSlots[0];
   const fireMult = (c.pilotOverdriveTimer > 0) ? 1.5 : 1.0;
-  const minMs = 1000 / Math.max(0.2, slot.fireRateHz * fireMult);
-  if (now - (slot._lastFireAt || 0) < minMs) return;
+  if (slot.kind === 'melee') {
+    const dur = c.pilotMeleeSwingDur || 0.44;
+    if ((c.pilotMeleeSwingTimer || 0) > dur * 0.28) return;
+  } else {
+    const minMs = 1000 / Math.max(0.2, slot.fireRateHz * fireMult);
+    if (now - (slot._lastFireAt || 0) < minMs) return;
+  }
+  c._pilotMeleeBuffered = false;
   slot._lastFireAt = now;
   c.pilotLastFireAt = now;
 
@@ -31637,8 +31643,8 @@ function updatePilotCombatant(c, dt, elapsed) {
   u.holder.rotation.set(c.bodyPitch, c.yaw, 0, 'YXZ');
 
   c.fireRecoil = Math.max(0, (c.fireRecoil || 0) - dt * 6.5);
-  // Trigger continuous firing while LMB / Touch FIRE held BEFORE mixer update so full-body melee combo clips start on frame 0!
-  if ((pilotEngine.mouseDownL) && !pilotEngine.paused) {
+  // Trigger continuous firing while LMB / Touch SLASH held OR buffered melee click reaches 72% cancel window!
+  if ((pilotEngine.mouseDownL || c._pilotMeleeBuffered) && !pilotEngine.paused) {
     _firePilotActiveWeapon(c);
   }
   // 8-Way Ground Strafe/Backpedal Locomotion vs Iconic Gundam Aerial Flight Stance (ZERO air-pedaling while flying!)
@@ -32339,7 +32345,11 @@ window.switchPilotWeaponSlot = switchPilotWeaponSlot;
     if (window.innerWidth > 960 && document.pointerLockElement !== canvas) {
       lockPointerNow();
     }
-    if (e.button === 0) pilotEngine.mouseDownL = true;
+    if (e.button === 0) {
+      pilotEngine.mouseDownL = true;
+      const p0 = battleEngine.combatants?.[0];
+      if (p0 && p0.pilotSlots?.[p0.pilotSlotIdx]?.kind === 'melee') p0._pilotMeleeBuffered = true;
+    }
     if (e.button === 2) pilotEngine.mouseDownR = true;
   });
   window.addEventListener('contextmenu', (e) => { if (state.pilotMode) e.preventDefault(); });
@@ -32433,7 +32443,11 @@ window.switchPilotWeaponSlot = switchPilotWeaponSlot;
     el.addEventListener('pointerleave', release);
   };
   // 1:1 Desktop Parity Touch Bindings: SLASH/FIRE (LMB), FLY (SPACE), BOOST (SHIFT), GUARD/AIM (RMB)
-  bindHold('btn-pt-fire',  () => { pilotEngine.mouseDownL = true; },  () => { pilotEngine.mouseDownL = false; });
+  bindHold('btn-pt-fire',  () => {
+    pilotEngine.mouseDownL = true;
+    const p0 = battleEngine.combatants?.[0];
+    if (p0 && p0.pilotSlots?.[p0.pilotSlotIdx]?.kind === 'melee') p0._pilotMeleeBuffered = true;
+  }, () => { pilotEngine.mouseDownL = false; });
   bindHold('btn-pt-fly',   () => { pilotEngine.touchFly = true; },    () => { pilotEngine.touchFly = false; });
   bindHold('btn-pt-boost', () => { pilotEngine.touchSprint = true; }, () => { pilotEngine.touchSprint = false; });
   bindHold('btn-pt-guard', () => { pilotEngine.touchAds = true; },    () => { pilotEngine.touchAds = false; });
@@ -32505,7 +32519,7 @@ function _buildDynamic8ZonePilotSlots(c) {
     const mDef = wt === 'melee_whip' ? 'HEAT ROD' : (mods.meleeSubStyle === 'axe' ? 'HEAT HAWK' : 'BEAM SABER');
     addSlot({
       kind: 'melee', zoneTag: 'R-ARM', label: _shortPilotPartLabel(c, 'aux_weapon', mDef),
-      fireRateHz: 2.35, recoil: 0.014, reticle: 'melee'
+      fireRateHz: 2.75, recoil: 0.012, reticle: 'melee'
     });
   } else {
     const rDef = wt === 'bazooka' ? 'BAZOOKA' : (wt === 'autocannon' ? 'AUTOCANNON' : (wt === 'beam_shotgun' ? 'SHOT-RIFLE' : (wt === 'railgun' ? 'RAILGUN' : 'BEAM RIFLE')));
@@ -32524,7 +32538,7 @@ function _buildDynamic8ZonePilotSlots(c) {
     );
     if (hasActualSecondaryMelee) {
       const mLbl = mods.meleeSubStyle === 'whip' ? 'HEAT ROD' : ((mods.meleeSubStyle === 'axe' || mods.hasLeftHandMelee) ? 'HEAT HAWK' : 'BEAM SABER');
-      addSlot({ kind: 'melee', zoneTag: 'MELEE', label: mLbl, fireRateHz: 2.35, recoil: 0.014, reticle: 'melee' });
+      addSlot({ kind: 'melee', zoneTag: 'MELEE', label: mLbl, fireRateHz: 2.75, recoil: 0.012, reticle: 'melee' });
     }
   }
 
@@ -32780,15 +32794,17 @@ function _firePilotZoneWeapon(c, slot, aimTarget, fallbackTarget, tgtIdx) {
   }
 }
 // =========================================================================
-// 09L1C. THREE.JS FLUID 34-STYLE COMBINED MECHA SWORD CHOREOGRAPHY ENGINE
+// 09L1C. THREE.JS FLUID 72-STYLE MULTI-WAYPOINT MECHA SWORD CHOREOGRAPHY ENGINE
 // Engineered from Three.js AAA Combat Principles:
-//   1. Zero-Pop Inertial Quaternion.slerp Blending between consecutive combo strikes
-//      + Smooth 0.24s Inertial Recovery Slerp back to Idle/Locomotion
-//   2. Cubic Bezier Non-Linear Timing (Anticipation Coil -> Whip-Snap -> Follow-Through)
-//   3. Hooke's Law Spring-Damper Secondary Recoil & Weight Physics on Torso/Blade
-//   4. World-Space CatmullRomCurve3 + Custom GLSL ShaderMaterial Plasma Ribbon Trail
-//   5. Seamless Combo Input Buffering (DMC/Sekiro cancel window at p >= 0.45)
-//   6. 34 Distinct Contextual Sword Arts (16 Ground + 4 Dash + 4 Side + 3 Back + 5 Air + 2 Shield)
+//   1. Zero-Pop Inertial THREE.Quaternion.slerp Blending across strikes & idle recovery
+//   2. Multi-Waypoint Biomechanical Curves (3 to 6 poses per art!):
+//      - True Twin-Pass X-Slashes & Z-Cuts, Continuous Figure-8 Infinity Weaves,
+//        Triple Rapid Fencing Flurries, 360/720 Cyclone Vortexes, Two-Handed Slams,
+//        Full-Body 360 Frontflips (pitch360), Backflips (backFlip360), Barrel Rolls (roll360)!
+//   3. Hooke's Law Spring-Damper Secondary Inertia + Contact Recoil
+//   4. World-Space THREE.CatmullRomCurve3 + Custom GLSL ShaderMaterial Blade Ribbon
+//   5. 72 Truly Distinct Contextual Sword Arts (32 Ground + 12 Dash + 10 Side +
+//      6 Backstep + 8 Aerial/Plunge + 4 Shield Ripostes) + Anti-Repeat Deck!
 // =========================================================================
 const _PILOT_SLASH_ARCS = [];
 const _SW_EULER = new THREE.Euler(0, 0, 0, 'XYZ');
@@ -32796,7 +32812,6 @@ const _SW_TGT_Q = new THREE.Quaternion();
 const _SW_TMP_V1 = new THREE.Vector3();
 const _SW_TMP_V2 = new THREE.Vector3();
 
-// True Cubic Bezier Easing Solver (matches CSS/AAA curve evaluation)
 function _evalCubicBezier(x, p1x, p1y, p2x, p2y) {
   const cx = 3 * p1x, bx = 3 * (p2x - p1x) - cx, ax = 1 - cx - bx;
   const cy = 3 * p1y, by = 3 * (p2y - p1y) - cy, ay = 1 - cy - by;
@@ -32811,7 +32826,6 @@ function _evalCubicBezier(x, p1x, p1y, p2x, p2y) {
   return ((ay * t + by) * t + cy) * t;
 }
 
-// Hooke's Law Spring-Damper for organic blade inertia & impact weight recoil
 function _stepPilotSpring(sp, dt) {
   const cdt = Math.min(dt, 0.033);
   const acc = -sp.k * (sp.p - sp.t) - sp.c * sp.v;
@@ -32820,7 +32834,6 @@ function _stepPilotSpring(sp, dt) {
   return sp.p;
 }
 
-// Three.js CatmullRomCurve3 + Custom GLSL ShaderMaterial World-Space Sword Ribbon Trail
 const _PILOT_RIBBON_VERT = `
   varying vec2 vUv;
   void main() {
@@ -32834,13 +32847,13 @@ const _PILOT_RIBBON_FRAG = `
   uniform float uAlpha;
   varying vec2 vUv;
   void main() {
-    float headFade = smoothstep(0.0, 0.16, vUv.x) * pow(1.0 - vUv.x, 1.35);
+    float headFade = smoothstep(0.0, 0.14, vUv.x) * pow(1.0 - vUv.x, 1.25);
     float edgeSoft = sin(clamp(vUv.y, 0.0, 1.0) * 3.14159265);
-    float core = pow(edgeSoft, 2.2) * (0.85 + 0.15 * sin(vUv.x * 26.0 - uTime * 22.0));
-    float tipEdge = smoothstep(0.68, 1.0, vUv.y);
-    vec3 col = mix(uColor * 1.15, vec3(1.0, 0.98, 1.0), tipEdge * 0.65 + core * 0.35);
+    float core = pow(edgeSoft, 2.0) * (0.85 + 0.15 * sin(vUv.x * 26.0 - uTime * 24.0));
+    float tipEdge = smoothstep(0.66, 1.0, vUv.y);
+    vec3 col = mix(uColor * 1.22, vec3(1.0, 0.98, 1.0), tipEdge * 0.68 + core * 0.36);
     float a = headFade * (0.28 * edgeSoft + 0.72 * core) * uAlpha;
-    gl_FragColor = vec4(col, clamp(a, 0.0, 0.92));
+    gl_FragColor = vec4(col, clamp(a, 0.0, 0.94));
   }
 `;
 
@@ -32848,7 +32861,7 @@ function _ensurePilotBladeRibbon(c) {
   const vfxGroup = battleEngine.vfx?.group;
   if (!vfxGroup) return null;
   if (c._pilotBladeRibbon && c._pilotBladeRibbon.mesh.parent === vfxGroup) return c._pilotBladeRibbon;
-  const sub = 26;
+  const sub = 32;
   const vertCount = (sub + 1) * 2;
   const posArr = new Float32Array(vertCount * 3);
   const uvArr = new Float32Array(vertCount * 2);
@@ -32857,10 +32870,7 @@ function _ensurePilotBladeRibbon(c) {
     const u = i / sub;
     uvArr[i * 4] = u; uvArr[i * 4 + 1] = 0;
     uvArr[i * 4 + 2] = u; uvArr[i * 4 + 3] = 1;
-    if (i < sub) {
-      const b = i * 2;
-      idxArr.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
-    }
+    if (i < sub) { const b = i * 2; idxArr.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
@@ -32887,7 +32897,7 @@ function _samplePilotBladeWorldPoints(c, outBase, outTip) {
   if (!hand) return false;
   hand.updateWorldMatrix(true, false);
   outBase.set(0, -6 * hs, 8 * hs).applyMatrix4(hand.matrixWorld);
-  outTip.set(0, -24 * hs, 108 * hs).applyMatrix4(hand.matrixWorld);
+  outTip.set(0, -24 * hs, 114 * hs).applyMatrix4(hand.matrixWorld);
   return true;
 }
 
@@ -32899,10 +32909,10 @@ function _updatePilotBladeRibbon(c, dt, isActive, hexColor) {
   if (isActive && _samplePilotBladeWorldPoints(c, _SW_TMP_V1, _SW_TMP_V2)) {
     rb.histBase.unshift(_SW_TMP_V1.clone());
     rb.histTip.unshift(_SW_TMP_V2.clone());
-    if (rb.histBase.length > 14) { rb.histBase.pop(); rb.histTip.pop(); }
-    rb.fade = Math.min(1.0, rb.fade + dt * 16.0);
+    if (rb.histBase.length > 18) { rb.histBase.pop(); rb.histTip.pop(); }
+    rb.fade = Math.min(1.0, rb.fade + dt * 18.0);
   } else {
-    rb.fade = Math.max(0, rb.fade - dt * 5.8);
+    rb.fade = Math.max(0, rb.fade - dt * 5.2);
     if (rb.fade <= 0.01) {
       rb.histBase.length = 0; rb.histTip.length = 0;
       rb.mesh.visible = false;
@@ -32921,7 +32931,7 @@ function _updatePilotBladeRibbon(c, dt, isActive, hexColor) {
     arr[o + 3] = pTip[i].x; arr[o + 4] = pTip[i].y; arr[o + 5] = pTip[i].z;
   }
   rb.geo.attributes.position.needsUpdate = true;
-  rb.mat.uniforms.uAlpha.value = rb.fade * 0.88;
+  rb.mat.uniforms.uAlpha.value = rb.fade * 0.90;
   rb.mesh.visible = true;
 }
 
@@ -32936,20 +32946,20 @@ function _spawnPilotSlashArc(origin, yaw, pitch, tiltRad, radius, hexColor, opts
     grp.rotation.order = 'YXZ';
     grp.rotation.set(pitch * 0.42, yaw, 0);
     const geo = isCone
-      ? new THREE.ConeGeometry(rBase * 0.22, rBase * 1.95, 16, 1, true)
+      ? new THREE.ConeGeometry(rBase * 0.20, rBase * 2.0, 16, 1, true)
       : new THREE.RingGeometry(rBase * 0.85 * rScale, rBase * 1.02 * rScale, 32, 1, -arcLen * 0.5, arcLen);
     const mat = new THREE.MeshBasicMaterial({
-      color: hexColor, transparent: true, opacity: 0.60,
+      color: hexColor, transparent: true, opacity: 0.58,
       side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false
     });
     const mesh = new THREE.Mesh(geo, mat);
-    if (isCone) { mesh.rotation.x = Math.PI * 0.5; mesh.position.z = rBase * 0.65; }
+    if (isCone) { mesh.rotation.x = Math.PI * 0.5; mesh.position.z = rBase * 0.68; }
     else { mesh.rotation.x = Math.PI * 0.5; mesh.rotation.y = tRad; }
     grp.add(mesh);
     if (!isCone) {
       const coreGeo = new THREE.RingGeometry(rBase * 0.91 * rScale, rBase * 0.96 * rScale, 32, 1, -arcLen * 0.44, arcLen * 0.88);
       const coreMat = new THREE.MeshBasicMaterial({
-        color: 0xffffff, transparent: true, opacity: 0.56,
+        color: 0xffffff, transparent: true, opacity: 0.54,
         side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false
       });
       const core = new THREE.Mesh(coreGeo, coreMat);
@@ -32960,17 +32970,24 @@ function _spawnPilotSlashArc(origin, yaw, pitch, tiltRad, radius, hexColor, opts
     const fwd = new THREE.Vector3(Math.sin(yaw), Math.sin(pitch) * 0.35, Math.cos(yaw)).normalize();
     _PILOT_SLASH_ARCS.push({ grp, mesh, mat, fwd, age: 0, maxAge: opts.dur || 0.22, spinDir: opts.spinDir || 1, isCone });
   };
-  if (opts.isCrossX) {
+  if (opts.vfxShape === 'cross') {
     makeArc(-0.74, Math.PI * 0.96, 1.0, false);
     makeArc(+0.74, Math.PI * 0.96, 1.0, false);
-  } else if (opts.isTriple) {
-    makeArc(-0.62, Math.PI * 0.88, 0.94, false, -10);
+  } else if (opts.vfxShape === 'triple') {
+    makeArc(-0.62, Math.PI * 0.88, 0.92, false, -10);
     makeArc(0.0,   Math.PI * 1.04, 1.04, false, 0);
-    makeArc(+0.62, Math.PI * 0.88, 0.94, false, +10);
-  } else if (opts.isThrust) {
+    makeArc(+0.62, Math.PI * 0.88, 0.92, false, +10);
+  } else if (opts.vfxShape === 'zcut') {
+    makeArc(-0.55, Math.PI * 0.95, 0.98, false, +14);
+    makeArc(0.02,  Math.PI * 0.95, 1.02, false, 0);
+    makeArc(-0.55, Math.PI * 0.95, 0.98, false, -14);
+  } else if (opts.vfxShape === 'fig8') {
+    makeArc(-0.68, Math.PI * 1.15, 0.98, false, +6);
+    makeArc(+0.68, Math.PI * 1.15, 0.98, false, -6);
+  } else if (opts.vfxShape === 'thrust') {
     makeArc(0, Math.PI, 1.0, true);
-  } else if (opts.spin360) {
-    makeArc(0.06, Math.PI * 1.88, 1.12, false);
+  } else if (opts.spin360 || opts.spin720) {
+    makeArc(0.06, Math.PI * 1.90, 1.12, false);
   } else {
     makeArc(tiltRad, Math.PI * 1.06, 1.0, false);
   }
@@ -32986,7 +33003,7 @@ function _tickPilotSlashArcs(dt) {
     const sc = 0.85 + u * (a.isCone ? 0.55 : 0.40);
     a.grp.scale.set(sc, sc, sc);
     if (!a.isCone) a.mesh.rotation.z += dt * 4.8 * a.spinDir;
-    const op = Math.max(0, (1 - u) * (1 - u) * 0.60);
+    const op = Math.max(0, (1 - u) * (1 - u) * 0.58);
     a.grp.traverse(n => { if (n.material) n.material.opacity = op; });
     if (a.age >= a.maxAge) {
       vfxGroup?.remove(a.grp);
@@ -32996,102 +33013,256 @@ function _tickPilotSlashArcs(dt) {
   }
 }
 
-// 34 Distinct Biomechanical Sword Arts
-// Keyframe schema: [pelYaw, torYaw, torPitch, armX, armY, armZ, foreX, legCrouch]
-const _PILOT_SWORD_MOVES = {
-  // --- A. 16 GROUND ALTERNATING-MOMENTUM CHAIN ARTS ---
-  kesa_giri:        { tag: '1 · KESA-GIRI CLEAVE',        mix: 'saber_combo', dur: 0.42, lunge: 235, hop: 0,   dmg: 325, reach: 215, ringR: 56, tilt: -0.68, spinDir: 1,
-    w: [-0.40, -0.44, -0.14, -2.55, -0.22, -0.62, -0.95, 0.22], s: [0.46, 0.52, 0.22, -0.32, 0.68, 0.72, -0.14, 0.34], f: [0.34, 0.36, 0.14, -0.48, 0.52, 0.55, -0.26, 0.18] },
-  gyaku_kesa:       { tag: '2 · GYAKU-KESA RISING',       mix: 'backhand',    dur: 0.42, lunge: 250, hop: 0,   dmg: 340, reach: 225, ringR: 60, tilt: 0.72,  spinDir: -1,
-    w: [0.44, 0.48, 0.18, -0.28, 0.72, 0.68, -0.82, 0.28],     s: [-0.46, -0.50, -0.18, -2.42, -0.34, -0.78, -0.16, 0.16], f: [-0.32, -0.36, -0.10, -2.05, -0.24, -0.56, -0.32, 0.12] },
-  flash_horiz:      { tag: '3 · HORIZONTAL FLASH-CUT',    mix: 'backhand',    dur: 0.44, lunge: 265, hop: 0,   dmg: 360, reach: 240, ringR: 68, tilt: 0.04,  spinDir: 1,
-    w: [-0.52, -0.56, 0.08, -1.45, -0.92, -1.08, -0.78, 0.34], s: [0.54, 0.58, 0.14, -1.42, 0.96, 0.88, -0.12, 0.36], f: [0.38, 0.42, 0.08, -1.32, 0.74, 0.64, -0.28, 0.20] },
-  rev_horiz:        { tag: '4 · REVERSE ECLIPSE SWEEP',   mix: 'backhand',    dur: 0.44, lunge: 270, hop: 0,   dmg: 365, reach: 242, ringR: 70, tilt: -0.06, spinDir: -1,
-    w: [0.54, 0.58, 0.12, -1.38, 0.94, 0.86, -0.84, 0.36],     s: [-0.54, -0.58, 0.10, -1.52, -0.98, -1.12, -0.10, 0.32], f: [-0.36, -0.40, 0.08, -1.38, -0.72, -0.78, -0.26, 0.18] },
-  stinger_thrust:   { tag: '5 · STINGER PIERCE!',         mix: 'thrust',      dur: 0.40, lunge: 440, hop: 0,   dmg: 395, reach: 268, ringR: 58, tilt: 0, isThrust: true,
-    w: [-0.46, -0.52, 0.16, -0.22, -0.36, -0.22, -1.68, 0.42], s: [0.36, 0.44, 0.28, -1.56, 0.16, -0.04, -0.06, 0.48], f: [0.24, 0.28, 0.18, -1.38, 0.12, -0.06, -0.18, 0.24] },
-  cross_x:          { tag: '6 · TWIN CROSS X-SLASH!',     mix: 'cross_slash', dur: 0.48, lunge: 285, hop: 25,  dmg: 425, reach: 248, ringR: 78, tilt: -0.78, isCrossX: true,
-    w: [-0.48, -0.52, -0.12, -2.48, -0.45, -0.82, -0.88, 0.26], s: [0.48, 0.52, 0.22, -0.38, 0.78, 0.84, -0.12, 0.32], f: [-0.28, -0.32, 0.10, -1.85, -0.42, -0.62, -0.32, 0.16] },
-  dragon_upper:     { tag: '7 · DRAGON SKY-UPPERCUT',     mix: 'uppercut',    dur: 0.48, lunge: 215, hop: 165, dmg: 410, reach: 232, ringR: 70, tilt: 1.35,  spinDir: -1,
-    w: [-0.36, -0.40, 0.34, 0.42, -0.18, -0.32, -1.15, 0.56],  s: [0.38, 0.44, -0.26, -2.82, 0.24, 0.28, -0.14, -0.08], f: [0.24, 0.28, -0.14, -2.35, 0.16, 0.18, -0.36, 0.04] },
-  crimson_crescent: { tag: '8 · CRIMSON HALF-MOON',       mix: 'low_sweep',   dur: 0.44, lunge: 280, hop: 0,   dmg: 380, reach: 245, ringR: 72, tilt: 0.48,  spinDir: 1,
-    w: [-0.46, -0.50, 0.32, 0.32, -0.52, -0.68, -0.88, 0.54],  s: [0.50, 0.54, -0.12, -2.18, 0.68, 0.62, -0.12, 0.18], f: [0.32, 0.36, -0.04, -1.88, 0.48, 0.44, -0.28, 0.14] },
-  viper_flurry:     { tag: '9 · VIPER DOUBLE-STAB',       mix: 'thrust',      dur: 0.40, lunge: 390, hop: 0,   dmg: 405, reach: 265, ringR: 62, tilt: 0.12, isThrust: true,
-    w: [0.38, 0.42, 0.18, -0.48, 0.42, 0.24, -1.62, 0.38],     s: [-0.34, -0.40, 0.24, -1.62, -0.18, -0.12, -0.06, 0.44], f: [-0.20, -0.24, 0.14, -1.42, -0.12, -0.08, -0.22, 0.22] },
-  lotus_spin:       { tag: '10 · LOTUS REVERSE SPIN',     mix: 'low_sweep',   dur: 0.54, lunge: 250, hop: 30,  dmg: 440, reach: 270, ringR: 88, tilt: -0.16, spin360: true, spinDir: -1,
-    w: [0.48, 0.52, 0.24, -1.18, 0.86, 0.96, -0.52, 0.48],     s: [-0.52, -0.56, 0.20, -1.24, -0.88, -1.10, -0.08, 0.42], f: [-0.24, -0.28, 0.10, -1.04, -0.42, -0.48, -0.30, 0.20] },
-  heaven_cleave:    { tag: '11 · HEAVEN SPLITTER!',       mix: 'heavy_chop',  dur: 0.50, lunge: 300, hop: 80,  dmg: 465, reach: 255, ringR: 84, tilt: 1.54,  spinDir: 1,
-    w: [-0.14, -0.18, -0.34, -3.02, 0.04, -0.12, -1.08, 0.42], s: [0.22, 0.26, 0.36, -0.08, 0.18, 0.12, -0.08, 0.56], f: [0.14, 0.16, 0.24, -0.26, 0.12, 0.08, -0.24, 0.32] },
-  thunder_draw:     { tag: '12 · THUNDER IAI DRAW!',      mix: 'thrust',      dur: 0.42, lunge: 430, hop: 0,   dmg: 435, reach: 265, ringR: 78, tilt: -0.18, spinDir: -1,
-    w: [0.54, 0.58, 0.32, -0.18, 0.96, 0.78, -1.28, 0.54],     s: [-0.56, -0.60, 0.16, -1.58, -1.02, -1.14, -0.06, 0.36], f: [-0.38, -0.42, 0.10, -1.42, -0.74, -0.78, -0.22, 0.20] },
-  tempest_cross:    { tag: '13 · TEMPEST TRIPLE-FAN!',    mix: 'cross_slash', dur: 0.52, lunge: 310, hop: 45,  dmg: 475, reach: 265, ringR: 86, tilt: 0.62, isTriple: true,
-    w: [0.48, 0.52, 0.22, -0.32, 0.84, 0.76, -0.94, 0.40],     s: [-0.50, -0.54, -0.16, -2.52, -0.48, -0.88, -0.10, 0.22], f: [0.24, 0.28, 0.12, -1.12, 0.56, 0.58, -0.26, 0.18] },
-  cyclone_360:      { tag: '14 · CYCLONE 360° TORNADO',   mix: 'heavy_chop',  dur: 0.56, lunge: 235, hop: 55,  dmg: 460, reach: 278, ringR: 94, tilt: 0.06,  spin360: true, spinDir: 1,
-    w: [-0.50, -0.54, 0.14, -1.52, -0.88, -1.18, -0.45, 0.32], s: [0.50, 0.54, 0.16, -1.54, 0.82, -1.24, -0.08, 0.28], f: [0.22, 0.24, 0.08, -1.18, 0.35, -0.52, -0.32, 0.16] },
-  phantom_fang:     { tag: '15 · PHANTOM CORKSCREW!',     mix: 'uppercut',    dur: 0.52, lunge: 260, hop: 195, dmg: 485, reach: 255, ringR: 84, tilt: 1.24,  spin360: true, spinDir: -1,
-    w: [-0.38, -0.42, 0.36, 0.48, -0.26, -0.42, -1.18, 0.58],  s: [0.44, 0.48, -0.28, -2.86, 0.34, 0.42, -0.12, -0.10], f: [0.22, 0.26, -0.12, -2.28, 0.20, 0.22, -0.32, 0.06] },
-  valkyrie_slam:    { tag: '16 · VALKYRIE HELM-BREAKER!', mix: 'helm',        dur: 0.60, lunge: 345, hop: 220, dmg: 545, reach: 280, ringR: 102, tilt: 1.56, isTriple: true, spinDir: 1,
-    w: [-0.18, -0.22, -0.32, -2.98, 0.08, -0.18, -1.02, 0.48], s: [0.24, 0.28, 0.38, -0.14, 0.22, 0.18, -0.10, 0.58], f: [0.16, 0.18, 0.26, -0.32, 0.16, 0.12, -0.24, 0.32] },
-
-  // --- B. 4 HIGH-SPEED BOOST DASH ARTS ---
-  dash_iai:         { tag: '⚡ FLASH IAI PHANTOM-CUT!',   mix: 'thrust',     dur: 0.40, lunge: 490, hop: 0,   dmg: 415, reach: 268, ringR: 78, tilt: -0.10, spinDir: 1,
-    w: [0.48, 0.54, 0.28, -0.42, 0.88, 0.74, -1.18, 0.46],     s: [-0.52, -0.56, 0.18, -1.48, -0.96, -1.04, -0.08, 0.38], f: [-0.36, -0.40, 0.12, -1.32, -0.68, -0.72, -0.24, 0.20] },
-  dash_slide:       { tag: '⚡ SLIDING LOW SWEEP!',       mix: 'low_sweep',  dur: 0.44, lunge: 455, hop: 0,   dmg: 395, reach: 255, ringR: 74, tilt: 0.44,  spinDir: -1,
-    w: [-0.44, -0.48, 0.36, 0.28, -0.42, -0.64, -0.92, 0.62],  s: [0.46, 0.52, 0.14, -1.86, 0.64, 0.72, -0.14, 0.42], f: [0.30, 0.34, 0.10, -1.58, 0.48, 0.52, -0.28, 0.24] },
-  dash_drill:       { tag: '⚡ JET SPIRAL LANCE!',        mix: 'thrust',     dur: 0.46, lunge: 520, hop: 20,  dmg: 445, reach: 278, ringR: 72, tilt: 0, isThrust: true, spin360: true, spinDir: 1,
-    w: [-0.42, -0.48, 0.26, -0.34, -0.28, -0.18, -1.66, 0.44], s: [0.40, 0.46, 0.32, -1.60, 0.12, -0.04, -0.04, 0.42], f: [0.22, 0.26, 0.18, -1.36, 0.08, -0.04, -0.20, 0.22] },
-  dash_blink:       { tag: '⚡ BLINK-STEP CROSS CUT!',    mix: 'cross_slash', dur: 0.44, lunge: 505, hop: 15, dmg: 455, reach: 272, ringR: 84, tilt: -0.72, isCrossX: true,
-    w: [-0.52, -0.56, 0.24, -2.42, -0.52, -0.84, -0.86, 0.48], s: [0.52, 0.56, 0.20, -0.36, 0.84, 0.88, -0.10, 0.36], f: [-0.24, -0.28, 0.12, -1.72, -0.38, -0.54, -0.28, 0.18] },
-
-  // --- C. 4 DIRECTIONAL SIDE-STEP FLANKING ARTS ---
-  side_crescent:    { tag: '🌀 ORBITAL SIDE-SLASH',       mix: 'backhand',   dur: 0.42, lunge: 265, hop: 35,  dmg: 375, reach: 245, ringR: 72, tilt: 0.34,  spinDir: 1,  sideBoost: 350,
-    w: [-0.46, -0.52, 0.12, -1.62, -0.78, -0.96, -0.76, 0.28], s: [0.52, 0.56, 0.16, -1.18, 0.88, 0.84, -0.10, 0.24], f: [0.34, 0.38, 0.08, -1.08, 0.62, 0.58, -0.26, 0.14] },
-  side_whirl:       { tag: '🌀 SIDE-STEP VORTEX 360°',    mix: 'heavy_chop', dur: 0.50, lunge: 245, hop: 45,  dmg: 430, reach: 265, ringR: 88, tilt: -0.14, spin360: true, spinDir: -1, sideBoost: 370,
-    w: [0.46, 0.50, 0.16, -1.48, 0.84, 0.92, -0.54, 0.34],     s: [-0.48, -0.52, 0.14, -1.52, -0.88, -1.08, -0.08, 0.28], f: [-0.22, -0.26, 0.08, -1.16, -0.38, -0.46, -0.28, 0.16] },
-  side_hook:        { tag: '🌀 HOOKING RIP-SLASH',        mix: 'saber_combo', dur: 0.42, lunge: 290, hop: 20, dmg: 390, reach: 248, ringR: 70, tilt: -0.58, spinDir: 1,  sideBoost: 340,
-    w: [-0.52, -0.56, -0.08, -2.38, -0.58, -0.88, -0.92, 0.32], s: [0.48, 0.54, 0.20, -0.42, 0.78, 0.76, -0.12, 0.30], f: [0.30, 0.34, 0.12, -0.62, 0.54, 0.52, -0.28, 0.18] },
-  side_feint:       { tag: '🌀 FEINT RISING ARC',         mix: 'uppercut',   dur: 0.44, lunge: 240, hop: 115, dmg: 400, reach: 242, ringR: 74, tilt: 1.12,  spinDir: -1, sideBoost: 320,
-    w: [0.42, 0.46, 0.30, 0.36, 0.44, 0.38, -1.08, 0.48],      s: [-0.44, -0.48, -0.22, -2.68, -0.28, -0.54, -0.12, 0.06], f: [-0.26, -0.30, -0.10, -2.18, -0.18, -0.38, -0.30, 0.10] },
-
-  // --- D. 3 RETREATING BACKSTEP COUNTER ARTS ---
-  backstep_fang:    { tag: '🌙 BACKSTEP MOON-FANG',       mix: 'uppercut',   dur: 0.44, lunge: -265, hop: 95, dmg: 375, reach: 238, ringR: 70, tilt: 0.92,  spinDir: -1,
-    w: [0.32, 0.36, 0.22, -0.18, 0.54, 0.42, -0.96, 0.38],     s: [-0.42, -0.46, -0.22, -2.52, -0.28, -0.62, -0.14, 0.12], f: [-0.26, -0.28, -0.10, -2.02, -0.18, -0.42, -0.30, 0.10] },
-  backstep_sweep:   { tag: '🌙 RETREATING WIDE REAPER',   mix: 'backhand',   dur: 0.46, lunge: -285, hop: 40, dmg: 390, reach: 255, ringR: 82, tilt: 0.08,  spinDir: 1,
-    w: [-0.54, -0.58, 0.18, -1.36, -0.94, -1.08, -0.72, 0.42], s: [0.54, 0.58, 0.12, -1.44, 0.98, 0.92, -0.10, 0.30], f: [0.34, 0.38, 0.08, -1.26, 0.68, 0.62, -0.26, 0.18] },
-  backstep_vault:   { tag: '🌙 ACROBATIC BACK-VAULT CUT', mix: 'helm',       dur: 0.52, lunge: -230, hop: 185, dmg: 430, reach: 250, ringR: 84, tilt: 1.48, isCrossX: true, spinDir: 1,
-    w: [-0.24, -0.28, -0.28, -2.92, 0.12, -0.24, -0.98, 0.44], s: [0.28, 0.32, 0.32, -0.24, 0.28, 0.22, -0.10, 0.24], f: [0.16, 0.18, 0.18, -0.48, 0.18, 0.14, -0.26, 0.16] },
-
-  // --- E. 5 AERIAL AIR-RAVE & PLUNGE DIVE ARTS ---
-  air_rave:         { tag: '☁️ SKY-CROSS AIR SLASH',      mix: 'cross_slash', dur: 0.42, lunge: 280, hop: 75,  dmg: 395, reach: 248, ringR: 76, tilt: -0.54, isCrossX: true,
-    w: [-0.44, -0.48, -0.16, -2.44, -0.32, -0.76, -0.82, 0.14], s: [0.46, 0.52, 0.22, -0.46, 0.72, 0.78, -0.12, 0.22], f: [0.28, 0.32, 0.12, -0.78, 0.48, 0.54, -0.26, 0.16] },
-  air_crescent:     { tag: '☁️ STRATO HORIZONTAL ARC',    mix: 'backhand',   dur: 0.42, lunge: 295, hop: 65,  dmg: 405, reach: 255, ringR: 80, tilt: 0.12,  spinDir: -1,
-    w: [0.50, 0.54, 0.10, -1.42, 0.88, 0.86, -0.76, 0.18],     s: [-0.52, -0.56, 0.12, -1.48, -0.92, -1.04, -0.10, 0.20], f: [-0.32, -0.36, 0.08, -1.28, -0.64, -0.68, -0.24, 0.14] },
-  air_upper:        { tag: '☁️ ZERO-G RISING SPIRAL',     mix: 'uppercut',   dur: 0.44, lunge: 240, hop: 145, dmg: 425, reach: 250, ringR: 78, tilt: 1.28,  spinDir: 1,
-    w: [-0.38, -0.42, 0.28, 0.34, -0.28, -0.38, -1.06, 0.26],  s: [0.42, 0.46, -0.28, -2.76, 0.30, 0.34, -0.12, 0.04], f: [0.24, 0.28, -0.14, -2.26, 0.18, 0.20, -0.32, 0.08] },
-  air_cyclone:      { tag: '☁️ SKY-VORTEX 360°',          mix: 'heavy_chop', dur: 0.52, lunge: 260, hop: 75,  dmg: 465, reach: 275, ringR: 94, tilt: -0.08, spin360: true, spinDir: 1,
-    w: [-0.48, -0.52, 0.12, -1.50, -0.84, -1.14, -0.42, 0.20], s: [0.48, 0.52, 0.16, -1.52, 0.84, -1.20, -0.08, 0.22], f: [0.22, 0.24, 0.08, -1.16, 0.36, -0.50, -0.30, 0.14] },
-  air_plunge:       { tag: '☄️ METEOR PLUNGE DIVE!',      mix: 'helm',       dur: 0.58, lunge: 240, hop: -520, dmg: 535, reach: 285, ringR: 112, tilt: 1.56, plunge: true, isTriple: true,
-    w: [-0.14, -0.18, -0.28, -3.02, 0.04, -0.14, -0.96, 0.26], s: [0.18, 0.22, 0.42, -0.12, 0.14, 0.10, -0.08, 0.52], f: [0.12, 0.14, 0.30, -0.26, 0.12, 0.08, -0.20, 0.36] },
-
-  // --- F. 2 SHIELD GUARD RIPOSTE ARTS ---
-  shield_riposte:   { tag: '🛡️ AEGIS SHIELD RIPOSTE',    mix: 'shield_slash', dur: 0.44, lunge: 295, hop: 0, dmg: 415, reach: 235, ringR: 72, tilt: -0.28, shieldBash: true, isThrust: true,
-    w: [-0.42, -0.46, 0.14, -0.58, -0.48, -0.44, -1.12, 0.32], s: [0.44, 0.50, 0.22, -1.52, 0.42, 0.26, -0.08, 0.34], f: [0.28, 0.32, 0.14, -1.32, 0.28, 0.18, -0.22, 0.18] },
-  shield_cleave:    { tag: '🛡️ BASTION GUARD-BREAKER!',  mix: 'shield_slash', dur: 0.48, lunge: 315, hop: 30, dmg: 455, reach: 250, ringR: 84, tilt: 1.42, shieldBash: true, spinDir: 1,
-    w: [-0.26, -0.30, -0.22, -2.84, 0.08, -0.24, -0.96, 0.38], s: [0.32, 0.36, 0.32, -0.18, 0.28, 0.22, -0.10, 0.48], f: [0.20, 0.22, 0.20, -0.38, 0.18, 0.14, -0.24, 0.26] }
+// =========================================================================
+// 12 MULTI-WAYPOINT BIOMECHANICAL ARCHETYPES (Each Pose: [pelY, torY, torX, armX, armY, armZ, foreX, crouch])
+// Real Multi-Hit Choreography (Twin X-Pass, Figure-8 Loop, Triple Flurry, Flips, Rolls!)
+// =========================================================================
+const _SWORD_FORM_TEMPLATES = {
+  kesa: {
+    mix: 'saber_combo', vfxShape: 'single', tilt: -0.68, spinDir: 1,
+    pts: [[-0.42,-0.46,-0.14,-2.58,-0.22,-0.62,-0.98,0.24],[0.48,0.54,0.24,-0.30,0.72,0.74,-0.12,0.36],[0.32,0.36,0.14,-0.46,0.52,0.54,-0.26,0.18]]
+  },
+  gyaku: {
+    mix: 'backhand', vfxShape: 'single', tilt: 0.72, spinDir: -1,
+    pts: [[0.46,0.50,0.20,-0.26,0.74,0.68,-0.84,0.30],[-0.48,-0.52,-0.18,-2.48,-0.36,-0.80,-0.14,0.14],[-0.32,-0.36,-0.10,-2.05,-0.24,-0.54,-0.30,0.12]]
+  },
+  horiz: {
+    mix: 'backhand', vfxShape: 'single', tilt: 0.04, spinDir: 1,
+    pts: [[-0.54,-0.58,0.10,-1.44,-0.94,-1.10,-0.78,0.34],[0.56,0.60,0.14,-1.42,0.98,0.88,-0.10,0.36],[0.36,0.40,0.08,-1.28,0.72,0.62,-0.26,0.20]]
+  },
+  cross_x: {
+    mix: 'cross_slash', vfxShape: 'cross', tilt: -0.78, spinDir: 1,
+    // True 2-Hit Physical X: Windup R -> Cut L -> Whip Back Up L -> Reverse Cut R!
+    pts: [
+      [-0.44,-0.48,-0.12,-2.48,-0.35,-0.72,-0.88,0.26],
+      [0.48,0.52,0.22,-0.34,0.78,0.82,-0.12,0.34],
+      [0.52,0.56,-0.12,-2.38,0.48,0.78,-0.76,0.28],
+      [-0.50,-0.54,0.22,-0.38,-0.76,-0.86,-0.12,0.36],
+      [-0.30,-0.34,0.12,-0.62,-0.48,-0.56,-0.28,0.18]
+    ]
+  },
+  figure8: {
+    mix: 'saber_combo', vfxShape: 'fig8', tilt: 0.38, spinDir: -1,
+    // True Continuous Infinity Figure-8 Weave (6 biomechanical waypoints!)
+    pts: [
+      [-0.40,-0.44,-0.10,-2.35,-0.30,-0.65,-0.82,0.24],
+      [0.36,0.42,0.18,-0.48,0.76,0.76,-0.16,0.32],
+      [0.48,0.52,-0.08,-1.68,0.82,0.72,-0.42,0.24],
+      [-0.38,-0.42,0.20,-0.36,-0.72,-0.84,-0.14,0.34],
+      [-0.46,-0.50,-0.14,-2.44,-0.24,-0.56,-0.36,0.20],
+      [-0.22,-0.26,0.08,-1.35,-0.20,-0.26,-0.28,0.14]
+    ]
+  },
+  z_slash: {
+    mix: 'cross_slash', vfxShape: 'zcut', tilt: 0.14, spinDir: 1,
+    // True 3-Stroke Lightning Z-Cut: High Horizontal -> Diagonal Back-Cut -> Low Horizontal Finish!
+    pts: [
+      [-0.48,-0.52,-0.14,-2.12,-0.86,-0.96,-0.68,0.22],
+      [0.50,0.54,-0.06,-1.96,0.92,0.86,-0.14,0.24],
+      [-0.46,-0.50,0.24,-0.42,-0.72,-0.84,-0.16,0.42],
+      [0.54,0.58,0.20,-0.68,0.94,0.88,-0.10,0.46],
+      [0.32,0.36,0.12,-0.88,0.58,0.54,-0.28,0.22]
+    ]
+  },
+  triple_thrust: {
+    mix: 'thrust', vfxShape: 'thrust', tilt: 0.0, spinDir: 1,
+    // Rapid 3-Hit Fencing Stinger Flurry: Chamber -> Jab1 -> Retract -> Jab2 -> Deep Piercing Lunge3!
+    pts: [
+      [-0.44,-0.50,0.18,-0.22,-0.36,-0.22,-1.68,0.42],
+      [0.36,0.42,0.24,-1.54,0.18,-0.04,-0.06,0.46],
+      [-0.36,-0.42,0.20,-0.26,-0.28,-0.18,-1.62,0.42],
+      [0.40,0.46,0.28,-1.58,0.12,-0.06,-0.06,0.50],
+      [0.24,0.28,0.18,-1.36,0.10,-0.06,-0.22,0.24]
+    ]
+  },
+  iaijutsu: {
+    mix: 'thrust', vfxShape: 'single', tilt: -0.14, spinDir: -1,
+    // Low Coiled Hip-Sheath Crouch -> Blinding Exploding Draw Cut -> Reverse Follow-Up!
+    pts: [
+      [0.56,0.60,0.34,-0.16,0.96,0.78,-1.32,0.58],
+      [-0.58,-0.62,0.14,-1.58,-1.04,-1.14,-0.06,0.38],
+      [-0.42,-0.46,0.10,-1.44,-0.80,-0.82,-0.22,0.22]
+    ]
+  },
+  frontflip: {
+    mix: 'helm', vfxShape: 'triple', tilt: 1.56, spinDir: 1, frontFlip360: true,
+    // Full-Body 360° Frontflip into Crushing Overhead Helm-Breaker Slam!
+    pts: [
+      [-0.18,-0.22,-0.34,-3.02,0.06,-0.18,-1.02,0.48],
+      [0.20,0.24,0.38,-0.10,0.20,0.16,-0.08,0.60],
+      [0.14,0.16,0.26,-0.28,0.14,0.12,-0.24,0.32]
+    ]
+  },
+  backflip: {
+    mix: 'uppercut', vfxShape: 'cross', tilt: 0.96, spinDir: -1, backFlip360: true,
+    // Full-Body 360° Backflip Moon-Fang Crescent Slash!
+    pts: [
+      [0.34,0.38,0.28,-0.24,0.54,0.44,-1.04,0.44],
+      [-0.42,-0.46,-0.26,-2.66,-0.30,-0.64,-0.12,0.12],
+      [-0.24,-0.28,-0.10,-2.04,-0.18,-0.42,-0.30,0.12]
+    ]
+  },
+  corkscrew: {
+    mix: 'thrust', vfxShape: 'thrust', tilt: 0.0, spinDir: 1, barrelRoll360: true,
+    // Sideways 360° Corkscrew Barrel-Roll Spiral Lance!
+    pts: [
+      [-0.40,-0.44,0.26,-0.36,-0.28,-0.18,-1.64,0.40],
+      [0.36,0.42,0.30,-1.58,0.10,-0.04,-0.04,0.38],
+      [0.20,0.24,0.16,-1.32,0.08,-0.04,-0.20,0.20]
+    ]
+  },
+  cyclone: {
+    mix: 'heavy_chop', vfxShape: 'triple', tilt: 0.06, spinDir: 1, spin360: true,
+    // Wide-Arm 360° / 720° Tornado Cyclone Slash!
+    pts: [
+      [-0.50,-0.54,0.14,-1.52,-0.88,-1.18,-0.45,0.32],
+      [0.50,0.54,0.16,-1.54,0.82,-1.24,-0.08,0.28],
+      [0.22,0.24,0.08,-1.18,0.35,-0.52,-0.32,0.16]
+    ]
+  },
+  low_sweep: {
+    mix: 'low_sweep', vfxShape: 'fig8', tilt: 0.44, spinDir: -1,
+    // Deep Breakdance Crouch -> Sweeping Ground Crescent -> Rising Reverse Hook!
+    pts: [
+      [-0.46,-0.50,0.38,0.28,-0.44,-0.68,-0.92,0.64],
+      [0.52,0.56,0.16,-1.88,0.68,0.74,-0.12,0.44],
+      [0.36,0.40,-0.10,-2.28,0.24,0.32,-0.26,0.18]
+    ]
+  },
+  rising_dragon: {
+    mix: 'uppercut', vfxShape: 'single', tilt: 1.35, spinDir: -1,
+    // Coiled Squat -> Exploding Skyward Uppercut -> Diving Finisher Cut!
+    pts: [
+      [-0.36,-0.40,0.34,0.42,-0.18,-0.32,-1.15,0.56],
+      [0.40,0.46,-0.28,-2.84,0.26,0.30,-0.12,-0.08],
+      [-0.24,-0.28,0.22,-0.38,-0.54,-0.62,-0.24,0.32]
+    ]
+  },
+  shield_riposte: {
+    mix: 'shield_slash', vfxShape: 'cross', tilt: -0.28, spinDir: 1, shieldBash: true,
+    // Shield Slam Left Arm -> Twin Cross Saber Counter Right Arm!
+    pts: [
+      [-0.44,-0.48,0.16,-0.58,-0.48,-0.44,-1.12,0.34],
+      [0.46,0.52,0.24,-1.54,0.46,0.28,-0.06,0.36],
+      [-0.42,-0.46,0.20,-0.44,-0.72,-0.78,-0.14,0.32],
+      [-0.24,-0.28,0.12,-0.88,-0.32,-0.34,-0.24,0.18]
+    ]
+  }
 };
 
-const _GROUND_SWORD_CHAIN = [
-  'kesa_giri', 'gyaku_kesa', 'flash_horiz', 'rev_horiz',
-  'stinger_thrust', 'cross_x', 'dragon_upper', 'crimson_crescent',
-  'viper_flurry', 'lotus_spin', 'heaven_cleave', 'thunder_draw',
-  'tempest_cross', 'cyclone_360', 'phantom_fang', 'valkyrie_slam'
-];
-const _DASH_SWORD_POOL   = ['dash_iai', 'dash_slide', 'dash_drill', 'dash_blink'];
-const _SIDE_SWORD_POOL   = ['side_crescent', 'side_whirl', 'side_hook', 'side_feint'];
-const _BACK_SWORD_POOL   = ['backstep_fang', 'backstep_sweep', 'backstep_vault'];
-const _AIR_SWORD_CHAIN   = ['air_rave', 'air_crescent', 'air_upper', 'air_cyclone', 'air_plunge'];
-const _SHIELD_SWORD_POOL = ['shield_riposte', 'shield_cleave'];
-const _SW_BONE_KEYS      = ['pelvis', 'torso', 'head', 'armR', 'forearmR', 'armL', 'forearmL', 'legR', 'shinR', 'legL', 'shinL'];
+// Build 72 Distinct Contextual Sword Arts!
+const _PILOT_SWORD_MOVES = {};
+const _GROUND_SWORD_CHAIN = [];
+const _DASH_SWORD_POOL = [];
+const _SIDE_SWORD_POOL = [];
+const _BACK_SWORD_POOL = [];
+const _AIR_SWORD_CHAIN = [];
+const _SHIELD_SWORD_POOL = [];
+
+(function _compile72PilotSwordArts() {
+  const specs = [
+    // --- A. 32 GROUND ALTERNATING-MOMENTUM MARTIAL ARTS (8 Schools x 4 Arts) ---
+    ['g01_kesa',         '1 · KESA-GIRI CLEAVE',          'kesa',          0.40, 235,   0, 325, 218, 58, {}],
+    ['g02_gyaku',        '2 · GYAKU-KESA RISING',         'gyaku',         0.40, 245,   0, 340, 224, 60, {}],
+    ['g03_cross_x',      '3 · TWIN CROSS X-SLASH!',       'cross_x',       0.50, 285,  25, 420, 248, 78, {}],
+    ['g04_flash_horiz',  '4 · HORIZONTAL FLASH-CUT',      'horiz',         0.42, 265,   0, 360, 240, 68, {}],
+    ['g05_triple_stab',  '5 · VIPER TRIPLE-THRUST!',      'triple_thrust', 0.48, 420,   0, 415, 270, 66, {}],
+    ['g06_fig8_weave',   '6 · INFINITY FIGURE-8 WEAVE!',  'figure8',       0.54, 275,   0, 435, 255, 82, {}],
+    ['g07_dragon_up',    '7 · DRAGON SKY-UPPERCUT',       'rising_dragon', 0.48, 220, 165, 410, 235, 72, {}],
+    ['g08_z_lightning',  '8 · LIGHTNING Z-TRIPLE CUT!',   'z_slash',       0.54, 305,  30, 455, 260, 84, {}],
+
+    ['g09_iai_draw',     '9 · THUNDER IAI QUICKDRAW!',    'iaijutsu',      0.40, 450,   0, 430, 268, 78, {}],
+    ['g10_low_crescent', '10 · CRIMSON LOW-SWEEP HOOK',   'low_sweep',     0.44, 280,   0, 385, 248, 74, {}],
+    ['g11_lotus_360',    '11 · LOTUS REVERSE 360°',       'cyclone',       0.52, 250,  35, 445, 272, 88, { spinDir: -1 }],
+    ['g12_frontflip',    '12 · FRONTFLIP HELM-SPLITTER!', 'frontflip',     0.60, 340, 235, 520, 275, 98, {}],
+    ['g13_rev_horiz',    '13 · ECLIPSE BACKHAND SLICE',   'horiz',         0.42, 270,   0, 370, 244, 70, { spinDir: -1 }],
+    ['g14_tempest_x',    '14 · TEMPEST DOUBLE-X STORM!',  'cross_x',       0.52, 310,  45, 465, 262, 86, { spinDir: -1 }],
+    ['g15_corkscrew',    '15 · SPIRAL CORKSCREW ROLL!',   'corkscrew',     0.50, 430,  75, 450, 276, 80, {}],
+    ['g16_valkyrie_720', '16 · VALKYRIE CYCLONE 720°!',   'cyclone',       0.64, 315,  90, 540, 282, 102, { spin720: true }],
+
+    ['g17_shadow_kesa',  '17 · SHADOW REVERSE CLEAVE',    'kesa',          0.40, 255,   0, 355, 226, 62, { spinDir: -1 }],
+    ['g18_phoenix_fig8', '18 · PHOENIX INFINITY ARC!',    'figure8',       0.54, 290,  40, 455, 258, 86, { spinDir: 1 }],
+    ['g19_needle_rush',  '19 · PHANTOM NEEDLE FLURRY!',   'triple_thrust', 0.46, 455,   0, 425, 272, 68, {}],
+    ['g20_reaper_z',     '20 · REAPER Z-DIMENSION CUT!',  'z_slash',       0.54, 315,  35, 470, 264, 88, { spinDir: -1 }],
+    ['g21_backflip_cut', '21 · MOONSAULT BACKFLIP CUT!',  'backflip',      0.56, -90, 195, 460, 255, 86, {}],
+    ['g22_break_sweep',  '22 · GROUND-SHRED ANKLE SWEEP', 'low_sweep',     0.44, 310,   0, 395, 254, 76, {}],
+    ['g23_twin_gyaku',   '23 · HEAVEN-EARTH RISING X',    'gyaku',         0.42, 260,  65, 390, 240, 72, {}],
+    ['g24_nova_tornado', '24 · SUPERNOVA TORNADO 360°!',  'cyclone',       0.54, 285,  60, 480, 280, 96, {}],
+
+    ['g25_kensei_iai',   '25 · KENSEI FLASH SHEATH-CUT!', 'iaijutsu',      0.38, 485,   0, 445, 272, 82, {}],
+    ['g26_serpent_8',    '26 · SERPENT COIL FIGURE-8!',   'figure8',       0.52, 300,  20, 460, 262, 88, {}],
+    ['g27_dragoon_up',   '27 · DRAGOON SKY-BREAKER!',     'rising_dragon', 0.50, 265, 210, 475, 252, 84, { spin360: true }],
+    ['g28_x_eclipse',    '28 · ECLIPSE TWIN-CROSS FINALE','cross_x',       0.52, 330,  40, 495, 268, 92, {}],
+    ['g29_comet_roll',   '29 · COMET BARREL-ROLL PIERCE', 'corkscrew',     0.50, 465,  85, 485, 280, 86, { spinDir: -1 }],
+    ['g30_storm_z',      '30 · GALE Z-FLASH OVERDRIVE!',  'z_slash',       0.52, 335,  45, 505, 268, 90, {}],
+    ['g31_omni_stinger', '31 · OMNI-THRUST BARRAGE!',     'triple_thrust', 0.46, 485,  25, 490, 278, 82, { spin360: true }],
+    ['g32_excalibur',    '32 · EXCALIBUR METEOR FLIP!',   'frontflip',     0.62, 375, 255, 585, 290, 110, {}],
+
+    // --- B. 12 HIGH-SPEED BOOST DASH ARTS (SHIFT / BOOST + SLASH) ---
+    ['d01_iai',          '⚡ DASH 1 · SONIC IAI-CUT!',     'iaijutsu',      0.38, 520,   0, 425, 270, 80, {}],
+    ['d02_slide',        '⚡ DASH 2 · SLIDING ANKLE-CUT',  'low_sweep',     0.42, 490,   0, 405, 260, 76, {}],
+    ['d03_drill',        '⚡ DASH 3 · CORKSCREW DRILL!',   'corkscrew',     0.46, 540,  45, 465, 282, 84, {}],
+    ['d04_blink_x',      '⚡ DASH 4 · BLINK CROSS-X!',     'cross_x',       0.46, 515,  25, 460, 272, 86, {}],
+    ['d05_flip_slam',    '⚡ DASH 5 · SOMERSAULT SLAM!',   'frontflip',     0.56, 500, 225, 535, 285, 104, {}],
+    ['d06_z_blitz',      '⚡ DASH 6 · BLITZ Z-SLASH!',     'z_slash',       0.48, 525,  30, 485, 275, 88, {}],
+    ['d07_triple_lance', '⚡ DASH 7 · JET TRIPLE LANCE!',  'triple_thrust', 0.44, 545,   0, 455, 282, 74, {}],
+    ['d08_fig8_rush',    '⚡ DASH 8 · FIGURE-8 RUSH WEAVE', 'figure8',       0.48, 500,  20, 470, 272, 88, {}],
+    ['d09_tornado',      '⚡ DASH 9 · CYCLONE BLITZ 360°', 'cyclone',       0.50, 490,  65, 495, 286, 98, {}],
+    ['d10_sky_launch',   '⚡ DASH 10 · RISING DRAGON DASH','rising_dragon', 0.48, 460, 195, 460, 262, 84, {}],
+    ['d11_mach_iai',     '⚡ DASH 11 · MACH FLASH DRAW!',  'iaijutsu',      0.38, 560,   0, 475, 278, 86, { spinDir: -1 }],
+    ['d12_vortex_roll',  '⚡ DASH 12 · TORNADO DRILL 720°','corkscrew',     0.52, 550,  80, 520, 288, 96, { spin720: true }],
+
+    // --- C. 10 DIRECTIONAL SIDE-STEP ORBITAL ARTS (A / D + SLASH) ---
+    ['s01_orbit',        '🌀 SIDE 1 · ORBITAL CRESCENT',   'horiz',         0.42, 270,  35, 385, 248, 74, { sideBoost: 360 }],
+    ['s02_whirl_360',    '🌀 SIDE 2 · VORTEX SPIN 360°',   'cyclone',       0.48, 255,  45, 445, 270, 88, { sideBoost: 380, spinDir: -1 }],
+    ['s03_cross',        '🌀 SIDE 3 · FLANK CROSS-X!',     'cross_x',       0.48, 285,  30, 440, 260, 82, { sideBoost: 355 }],
+    ['s04_barrel',       '🌀 SIDE 4 · EVASIVE BARREL ROLL','corkscrew',     0.46, 300,  70, 435, 265, 80, { sideBoost: 410 }],
+    ['s05_fig8',         '🌀 SIDE 5 · SIDEWING FIGURE-8!', 'figure8',       0.50, 275,  25, 445, 260, 84, { sideBoost: 345 }],
+    ['s06_hook_up',      '🌀 SIDE 6 · HOOKING UPPERCUT',   'rising_dragon', 0.46, 250, 140, 420, 250, 78, { sideBoost: 330 }],
+    ['s07_low_rip',      '🌀 SIDE 7 · SLIDE FLANK SWEEP',  'low_sweep',     0.44, 290,   0, 405, 255, 76, { sideBoost: 375 }],
+    ['s08_z_flank',      '🌀 SIDE 8 · FLANKING Z-CUT!',    'z_slash',       0.48, 295,  35, 460, 264, 86, { sideBoost: 365 }],
+    ['s09_iai_step',     '🌀 SIDE 9 · SIDESTEP IAI FLASH', 'iaijutsu',      0.40, 320,  20, 430, 262, 80, { sideBoost: 390 }],
+    ['s10_triple_flank', '🌀 SIDE 10 · FLANK TRIPLE STAB', 'triple_thrust', 0.46, 340,  15, 440, 270, 74, { sideBoost: 350 }],
+
+    // --- D. 6 RETREATING BACKSTEP COUNTER ARTS (S + SLASH) ---
+    ['b01_moon_backflip','🌙 BACK 1 · BACKFLIP MOON-FANG', 'backflip',      0.52, -265, 175, 435, 252, 82, {}],
+    ['b02_wide_reaper',  '🌙 BACK 2 · RETREATING REAPER',  'horiz',         0.44, -290,  40, 395, 258, 82, {}],
+    ['b03_fade_x',       '🌙 BACK 3 · FADE-AWAY CROSS X!', 'cross_x',       0.48, -270,  55, 445, 260, 84, {}],
+    ['b04_evade_fig8',   '🌙 BACK 4 · COUNTER FIGURE-8!',  'figure8',       0.50, -255,  45, 435, 256, 82, {}],
+    ['b05_counter_stab', '🌙 BACK 5 · RIPOSTE LUNGE STAB', 'triple_thrust', 0.44, +240,  20, 430, 272, 74, {}],
+    ['b06_vault_360',    '🌙 BACK 6 · BACKVAULT CYCLONE!', 'cyclone',       0.52, -245, 130, 470, 276, 92, { spinDir: -1 }],
+
+    // --- E. 8 AERIAL AIR-RAVE & PLUNGE DIVE ARTS (Mid-Air / SPACE + SLASH) ---
+    ['a01_sky_x',        '☁️ AIR 1 · SKY-CROSS X-RAVE!',   'cross_x',       0.44, 285,  75, 425, 254, 80, {}],
+    ['a02_strato_fig8',  '☁️ AIR 2 · STRATO FIGURE-8!',    'figure8',       0.50, 295,  65, 450, 264, 86, {}],
+    ['a03_zero_g_z',     '☁️ AIR 3 · ZERO-G LIGHTNING Z!', 'z_slash',       0.48, 305,  70, 465, 266, 88, {}],
+    ['a04_aero_spiral',  '☁️ AIR 4 · WING-DRILL BARREL!',  'corkscrew',     0.46, 360,  90, 460, 276, 84, {}],
+    ['a05_heli_720',     '☁️ AIR 5 · SKY-VORTEX 720°!',    'cyclone',       0.54, 270,  85, 505, 284, 98, { spin720: true }],
+    ['a06_rising_heavens','☁️ AIR 6 · HEAVENS BACKFLIP!',  'backflip',      0.50, 240, 185, 470, 262, 86, {}],
+    ['a07_aerial_flurry','☁️ AIR 7 · AERIAL TRIPLE THRUST','triple_thrust', 0.44, 355,  55, 455, 276, 78, {}],
+    ['a08_meteor_plunge','☄️ AIR 8 · METEOR PLUNGE DIVE!', 'frontflip',     0.60, 250, -540, 560, 290, 114, { plunge: true }],
+
+    // --- F. 4 SHIELD GUARD RIPOSTE ARTS (RMB / GUARD + SLASH) ---
+    ['sh01_aegis_x',     '🛡️ SHIELD 1 · AEGIS CROSS COUNTER',  'shield_riposte', 0.46, 295,   0, 435, 242, 78, {}],
+    ['sh02_bastion_flip','🛡️ SHIELD 2 · BASTION FLIP CLEAVE!',  'frontflip',      0.56, 320, 175, 495, 260, 92, { shieldBash: true }],
+    ['sh03_fortress_stab','🛡️ SHIELD 3 · FORTRESS TRIPLE STAB!', 'triple_thrust',  0.44, 365,   0, 445, 268, 76, { shieldBash: true }],
+    ['sh04_phalanx_360', '🛡️ SHIELD 4 · PHALANX CYCLONE 360°!',  'cyclone',        0.52, 285,  45, 480, 274, 92, { shieldBash: true }]
+  ];
+
+  for (const [id, tag, tplKey, dur, lunge, hop, dmg, reach, ringR, extra] of specs) {
+    const tpl = _SWORD_FORM_TEMPLATES[tplKey];
+    const obj = { id, tag, ...tpl, dur, lunge, hop, dmg, reach, ringR, ...extra };
+    _PILOT_SWORD_MOVES[id] = obj;
+    if (id.startsWith('sh')) _SHIELD_SWORD_POOL.push(id);
+    else if (id.startsWith('g')) _GROUND_SWORD_CHAIN.push(id);
+    else if (id.startsWith('d')) _DASH_SWORD_POOL.push(id);
+    else if (id.startsWith('s')) _SIDE_SWORD_POOL.push(id);
+    else if (id.startsWith('b')) _BACK_SWORD_POOL.push(id);
+    else if (id.startsWith('a')) _AIR_SWORD_CHAIN.push(id);
+  }
+})();
+
+const _SW_BONE_KEYS = ['pelvis', 'torso', 'head', 'armR', 'forearmR', 'armL', 'forearmL', 'legR', 'shinR', 'legL', 'shinL'];
 
 function _snapshotSwordBoneQuats(c) {
   const rig = c?.unitCtx?.kinematicRig;
@@ -33116,12 +33287,26 @@ function _applyInertialBoneEuler(bone, startQ, blendIn, ex, ey, ez) {
   }
 }
 
+function _sampleMultiWaypoints(pts, p, compIdx) {
+  const n = pts.length;
+  if (n <= 1) return pts[0] ? pts[0][compIdx] : 0;
+  const scaled = Math.max(0, Math.min(n - 1, p * (n - 1)));
+  const i0 = Math.min(n - 2, Math.floor(scaled));
+  const localT = scaled - i0;
+  // Smooth Cubic Bezier whip acceleration during strike segments, smooth settle on final follow-through
+  const eased = (i0 === n - 2)
+    ? _evalCubicBezier(localT, 0.22, 1.0, 0.36, 1.0)
+    : _evalCubicBezier(localT, 0.28, 0.92, 0.36, 1.0);
+  const v0 = pts[i0][compIdx];
+  const v1 = pts[i0 + 1][compIdx];
+  return v0 + (v1 - v0) * eased;
+}
+
 function _triggerPilotSwordStrike(c, camDir, hs) {
   const now = performance.now();
-  // Snapshot live bone quaternions BEFORE switching strike -> Zero-Pop Inertial Quaternion.slerp!
   _snapshotSwordBoneQuats(c);
   if (!c._swordSpring) c._swordSpring = { p: 0, v: 0, t: 0, k: 240, c: 16 };
-  c._swordSpring.v += 5.2;
+  c._swordSpring.v += 5.4;
   c._swordRecoverTimer = 0;
 
   const supportY = Number.isFinite(c.supportGroundY) ? c.supportGroundY : 0;
@@ -33137,47 +33322,46 @@ function _triggerPilotSwordStrike(c, camDir, hs) {
     + (pilotEngine.stickX || 0);
   const isSprint = Boolean(codes.ShiftLeft || codes.ShiftRight || keys.shift || pilotEngine.touchSprint || pilotEngine.stickSprint) || hSpd > 265;
   const isShieldBash = Boolean((pilotEngine.mouseDownR || pilotEngine.touchAds) && c.hasShield);
-  const comboOpen = (now - (c.pilotMeleeLastAt || 0)) < 1650;
+  const comboOpen = (now - (c.pilotMeleeLastAt || 0)) < 1750;
 
-  let moveKey = 'kesa_giri';
+  let moveKey = _GROUND_SWORD_CHAIN[0];
   if (isShieldBash) {
     const si = (c._shieldSlashIdx = ((c._shieldSlashIdx || 0) + 1) % _SHIELD_SWORD_POOL.length);
     moveKey = _SHIELD_SWORD_POOL[si];
-    c.pilotMeleeCombo = 0;
   } else if (isAirborne) {
     const airStep = comboOpen ? ((c.pilotAirMeleeStep || 0) % _AIR_SWORD_CHAIN.length) : 0;
-    moveKey = (inFwd < -0.35) ? 'air_plunge' : _AIR_SWORD_CHAIN[airStep];
+    moveKey = (inFwd < -0.35) ? 'a08_meteor_plunge' : _AIR_SWORD_CHAIN[airStep];
     c.pilotAirMeleeStep = (airStep + 1) % _AIR_SWORD_CHAIN.length;
   } else if (isSprint && inFwd >= -0.15 && !comboOpen) {
     const di = (c._dashSlashIdx || 0) % _DASH_SWORD_POOL.length;
     c._dashSlashIdx = (di + 1) % _DASH_SWORD_POOL.length;
     moveKey = _DASH_SWORD_POOL[di];
-    c.pilotMeleeCombo = (c.pilotMeleeCombo || 1) % _GROUND_SWORD_CHAIN.length;
+    c.pilotMeleeCombo = ((c.pilotMeleeCombo || 1) % _GROUND_SWORD_CHAIN.length);
   } else if (Math.abs(inRight) > 0.35 && Math.abs(inFwd) < 0.35 && !comboOpen) {
     const li = (c._sideSlashIdx || 0) % _SIDE_SWORD_POOL.length;
     c._sideSlashIdx = (li + 1) % _SIDE_SWORD_POOL.length;
     moveKey = _SIDE_SWORD_POOL[li];
     c.pilotMeleeSideDir = Math.sign(inRight) || 1;
-    c.pilotMeleeCombo = (c.pilotMeleeCombo || 1) % _GROUND_SWORD_CHAIN.length;
+    c.pilotMeleeCombo = ((c.pilotMeleeCombo || 1) % _GROUND_SWORD_CHAIN.length);
   } else if (inFwd < -0.35 && !comboOpen) {
     const bi = (c._backSlashIdx || 0) % _BACK_SWORD_POOL.length;
     c._backSlashIdx = (bi + 1) % _BACK_SWORD_POOL.length;
     moveKey = _BACK_SWORD_POOL[bi];
-    c.pilotMeleeCombo = (c.pilotMeleeCombo || 1) % _GROUND_SWORD_CHAIN.length;
+    c.pilotMeleeCombo = ((c.pilotMeleeCombo || 1) % _GROUND_SWORD_CHAIN.length);
   } else {
-    const idx = comboOpen ? ((c.pilotMeleeCombo || 0) % _GROUND_SWORD_CHAIN.length) : ((c._groundStanceOffset || 0) % _GROUND_SWORD_CHAIN.length);
-    if (!comboOpen) c._groundStanceOffset = ((c._groundStanceOffset || 0) + 4) % _GROUND_SWORD_CHAIN.length;
+    // Advance smoothly across ALL 32 Ground Arts without ever looping the same opener!
+    const idx = (c.pilotMeleeCombo || 0) % _GROUND_SWORD_CHAIN.length;
     moveKey = _GROUND_SWORD_CHAIN[idx];
     c.pilotMeleeCombo = (idx + 1) % _GROUND_SWORD_CHAIN.length;
   }
 
-  const move = _PILOT_SWORD_MOVES[moveKey] || _PILOT_SWORD_MOVES.kesa_giri;
+  const move = _PILOT_SWORD_MOVES[moveKey] || _PILOT_SWORD_MOVES[_GROUND_SWORD_CHAIN[0]];
   c.pilotMeleeLastAt = now;
   c.pilotMeleeMoveKey = moveKey;
   c.pilotMeleeMove = move;
   c.pilotMeleeSwingDur = move.dur;
   c.pilotMeleeSwingTimer = move.dur;
-  c.pilotMeleeSpin360 = Boolean(move.spin360);
+  c.pilotMeleeSpin360 = Boolean(move.spin360 || move.spin720);
   c.pilotPlungeActive = Boolean(move.plunge);
   c.meleeTimer = move.dur;
 
@@ -33187,7 +33371,6 @@ function _triggerPilotSwordStrike(c, camDir, hs) {
   if (move.hop > 0 && !battleEngine.noFlyMode) c.vy = Math.max(c.vy || 0, move.hop);
   else if (move.hop < 0 && !battleEngine.noFlyMode) c.vy = move.hop;
 
-  // Cross-fade Mixamo full-body sword motion smoothly via AnimationMixer
   if (c.animCtrl) {
     c.animCtrl._oneShotUntil = 0;
     const mixOk = window.__mixamoCatalog?.playByStyle?.(c, 'melee_sword', move.mix, 0.12, { oneShot: true, fullBody: true, weight: 0.90 });
@@ -33198,11 +33381,11 @@ function _triggerPilotSwordStrike(c, camDir, hs) {
   if (trail) { trail.count = 0; trail.activeTimer = move.dur + 0.08; }
 
   const slashPos = new THREE.Vector3(c.x + sy * 92 * hs, c.y + 114 * hs, c.z + cy * 92 * hs);
-  const isFinisher = Boolean(move.spin360 || move.plunge || move.isCrossX || move.isTriple || moveKey === 'valkyrie_slam');
+  const isFinisher = Boolean(move.spin360 || move.spin720 || move.frontFlip360 || move.backFlip360 || move.plunge || move.vfxShape === 'triple' || move.vfxShape === 'zcut');
   const saberHex = isFinisher ? 0xffd166 : (move.shieldBash ? 0x38bdf8 : (c.id === 'enemy_sazabi' ? 0x10b981 : (c.id === 'enemy_gouf' ? 0x38bdf8 : 0xff3d8b)));
   c._pilotSwordHex = saberHex;
   _spawnPilotSlashArc(slashPos, pilotEngine.aimYaw, pilotEngine.aimPitch, move.tilt || 0, move.ringR * 1.06 * hs, saberHex, {
-    dur: 0.24, isCrossX: move.isCrossX, isTriple: move.isTriple, isThrust: move.isThrust, spin360: move.spin360, spinDir: move.spinDir || 1
+    dur: 0.25, vfxShape: move.vfxShape, spin360: move.spin360, spin720: move.spin720, spinDir: move.spinDir || 1
   });
   _spawnShockRing?.(slashPos, move.ringR * hs, saberHex);
   _spawnSparks?.(slashPos, isFinisher ? 28 : 16, camDir, isFinisher ? 1.4 : 1.12);
@@ -33212,7 +33395,7 @@ function _triggerPilotSwordStrike(c, camDir, hs) {
   for (const opp of (battleEngine.combatants || [])) {
     if (!opp || !opp.alive || opp === c) continue;
     if (Math.hypot(opp.x - c.x, opp.z - c.z) <= move.reach && Math.abs(opp.y - c.y) <= 165) {
-      c._swordSpring.v -= 7.5; // Tactile contact resistance recoil on Spring-Damper!
+      c._swordSpring.v -= 7.5;
       if (typeof _applyCombatHit === 'function') {
         _applyCombatHit(c, opp, move.dmg, 24 + (isFinisher ? 14 : 0), new THREE.Vector3(opp.x, opp.y + 96, opp.z), { explosionScale: isFinisher ? 1.5 : 1.12, isMelee: true });
       }
@@ -33224,19 +33407,18 @@ function _triggerPilotSwordStrike(c, camDir, hs) {
 function _updatePilotSwordPose(c, rig, dt) {
   _tickPilotSlashArcs(dt);
   const supportY = Number.isFinite(c.supportGroundY) ? c.supportGroundY : 0;
-  // Meteor Plunge Dive ground-impact crater shockwave!
   if (c.pilotPlungeActive && c.y <= supportY + 10) {
     c.pilotPlungeActive = false;
     const hs = c.unitCtx?.heightScale || 1.0;
     const imp = new THREE.Vector3(c.x, supportY + 8, c.z);
-    _spawnShockRing?.(imp, 128 * hs, 0xffd166);
-    _spawnShockRing?.(imp, 84 * hs, 0xff3d8b);
-    _spawnSparks?.(imp, 34, new THREE.Vector3(0, 1, 0), 1.6);
+    _spawnShockRing?.(imp, 134 * hs, 0xffd166);
+    _spawnShockRing?.(imp, 88 * hs, 0xff3d8b);
+    _spawnSparks?.(imp, 36, new THREE.Vector3(0, 1, 0), 1.65);
     _spawnSmoke?.(imp, 6, 1.8);
     for (const opp of (battleEngine.combatants || [])) {
       if (!opp || !opp.alive || opp === c) continue;
-      if (Math.hypot(opp.x - c.x, opp.z - c.z) <= 265 && Math.abs(opp.y - c.y) <= 130) {
-        _applyCombatHit?.(c, opp, 420, 36, new THREE.Vector3(opp.x, opp.y + 84, opp.z), { explosionScale: 1.65, isMelee: true });
+      if (Math.hypot(opp.x - c.x, opp.z - c.z) <= 275 && Math.abs(opp.y - c.y) <= 135) {
+        _applyCombatHit?.(c, opp, 430, 36, new THREE.Vector3(opp.x, opp.y + 84, opp.z), { explosionScale: 1.7, isMelee: true });
         _triggerPilotHitmarker?.();
       }
     }
@@ -33245,7 +33427,6 @@ function _updatePilotSwordPose(c, rig, dt) {
   const swinging = Boolean(rig && c.pilotMeleeSwingTimer && c.pilotMeleeSwingTimer > 0);
   if (!swinging) {
     _updatePilotBladeRibbon(c, dt, false, c._pilotSwordHex);
-    // Smooth 0.24s Inertial Recovery Slerp from end of combo back into neutral stance (ZERO snap!)
     if (rig && c._swordRecoverTimer && c._swordRecoverTimer > 0 && c._swordEndQuats) {
       c._swordRecoverTimer = Math.max(0, c._swordRecoverTimer - dt);
       const u = 1.0 - (c._swordRecoverTimer / 0.24);
@@ -33261,38 +33442,41 @@ function _updatePilotSwordPose(c, rig, dt) {
   }
 
   c.pilotMeleeSwingTimer = Math.max(0, c.pilotMeleeSwingTimer - dt);
-  const move = c.pilotMeleeMove || _PILOT_SWORD_MOVES.kesa_giri;
+  const move = c.pilotMeleeMove || _PILOT_SWORD_MOVES[_GROUND_SWORD_CHAIN[0]];
   const dur = c.pilotMeleeSwingDur || move.dur || 0.44;
   const p = 1.0 - (c.pilotMeleeSwingTimer / dur);
 
-  // Cubic Bezier 3-Phase Kinetic Chain: Anticipation Coil (0..0.22) -> Explosive Whip-Snap (0.22..0.56) -> Decelerated Follow-Through (0.56..1.0)
-  const evalChain = (phase, wV, sV, fV) => {
-    const q = Math.max(0, Math.min(1, phase));
-    if (q < 0.22) return wV * _evalCubicBezier(q / 0.22, 0.42, 0.0, 0.58, 1.0);
-    if (q < 0.56) return wV + (sV - wV) * _evalCubicBezier((q - 0.22) / 0.34, 0.18, 0.96, 0.32, 1.0);
-    return sV + (fV - sV) * _evalCubicBezier((q - 0.56) / 0.44, 0.22, 1.0, 0.36, 1.0);
-  };
-
-  // Zero-Pop Inertial Quaternion Slerp blend-in over first 18% of every chained strike!
-  const blendIn = p < 0.18 ? _evalCubicBezier(p / 0.18, 0.25, 0.1, 0.25, 1.0) : 1.0;
+  const blendIn = p < 0.16 ? _evalCubicBezier(p / 0.16, 0.25, 0.1, 0.25, 1.0) : 1.0;
   const springOff = c._swordSpring ? _stepPilotSpring(c._swordSpring, dt) * 0.055 : 0;
 
-  const w = move.w, s = move.s, f = move.f;
-  const rs = rig.rSign || -1;
+  const pts = move.pts;
   const sq = c._swordStartQuats || {};
-  const pelYaw = evalChain(p + 0.04, w[0], s[0], f[0]);
-  const torYaw = evalChain(p + 0.01, w[1], s[1], f[1]);
-  const torPit = evalChain(p,        w[2], s[2], f[2]) + springOff * 0.35;
-  const armX   = evalChain(p - 0.02, w[3], s[3], f[3]) + springOff;
-  const armY   = evalChain(p - 0.03, w[4], s[4], f[4]);
-  const armZ   = evalChain(p - 0.03, w[5], s[5], f[5]);
-  const foreX  = evalChain(p - 0.05, w[6], s[6], f[6]) + springOff * 0.6;
-  const crouch = evalChain(p + 0.02, w[7], s[7], f[7]);
+  const rs = rig.rSign || -1;
+  // Staggered multi-waypoint kinetic chain across Pelvis -> Torso -> Shoulder -> Wrist
+  const pelYaw = _sampleMultiWaypoints(pts, Math.min(1, p + 0.03), 0);
+  const torYaw = _sampleMultiWaypoints(pts, Math.min(1, p + 0.01), 1);
+  const torPit = _sampleMultiWaypoints(pts, p, 2) + springOff * 0.35;
+  const armX   = _sampleMultiWaypoints(pts, Math.max(0, p - 0.02), 3) + springOff;
+  const armY   = _sampleMultiWaypoints(pts, Math.max(0, p - 0.03), 4);
+  const armZ   = _sampleMultiWaypoints(pts, Math.max(0, p - 0.03), 5);
+  const foreX  = _sampleMultiWaypoints(pts, Math.max(0, p - 0.05), 6) + springOff * 0.6;
+  const crouch = _sampleMultiWaypoints(pts, Math.min(1, p + 0.02), 7);
 
-  if (move.spin360) {
-    const dir = move.spinDir || 1;
-    c.unitCtx.holder.rotation.y = c.yaw + dir * _evalCubicBezier(Math.min(1, p * 1.12), 0.18, 0.94, 0.34, 1.0) * Math.PI * 2.0;
+  // Full-body Acrobatic Spins, 360 Frontflips, 360 Backflips, & Corkscrew Barrel Rolls!
+  const acEase = _evalCubicBezier(Math.min(1, p * 1.12), 0.18, 0.94, 0.34, 1.0);
+  if (move.spin720) {
+    c.unitCtx.holder.rotation.y = c.yaw + (move.spinDir || 1) * acEase * Math.PI * 4.0;
+  } else if (move.spin360) {
+    c.unitCtx.holder.rotation.y = c.yaw + (move.spinDir || 1) * acEase * Math.PI * 2.0;
   }
+  if (move.frontFlip360) {
+    c.unitCtx.holder.rotation.x = acEase * Math.PI * 2.0;
+  } else if (move.backFlip360) {
+    c.unitCtx.holder.rotation.x = -acEase * Math.PI * 2.0;
+  } else if (move.barrelRoll360) {
+    c.unitCtx.holder.rotation.z = (move.spinDir || 1) * acEase * Math.PI * 2.0;
+  }
+
   _applyInertialBoneEuler(rig.pelvis,   sq.pelvis,   blendIn, torPit * 0.42, pelYaw, -pelYaw * 0.16);
   _applyInertialBoneEuler(rig.torso,    sq.torso,    blendIn, torPit, torYaw, -torYaw * 0.14);
   _applyInertialBoneEuler(rig.head,     sq.head,     blendIn, -torPit * 0.45, -(pelYaw + torYaw) * 0.45, 0);
@@ -33300,7 +33484,7 @@ function _updatePilotSwordPose(c, rig, dt) {
   _applyInertialBoneEuler(rig.forearmR, sq.forearmR, blendIn, foreX, 0, 0);
   if (rig.armL) {
     if (move.shieldBash) {
-      const bashE = evalChain(p + 0.02, -0.35, -1.62, -1.05);
+      const bashE = _evalCubicBezier(Math.min(1, p * 1.5), 0.18, 0.96, 0.32, 1.0) * -1.45 - 0.25;
       _applyInertialBoneEuler(rig.armL, sq.armL, blendIn, bashE, -0.38 * rs, 0.18 * rs);
       _applyInertialBoneEuler(rig.forearmL, sq.forearmL, blendIn, -0.22, 0, 0);
     } else {
@@ -33315,11 +33499,11 @@ function _updatePilotSwordPose(c, rig, dt) {
     _applyInertialBoneEuler(rig.shinL, sq.shinL, blendIn, Math.max(0.18, crouch * 0.85), 0, 0);
   }
   c.unitCtx.holder.updateMatrixWorld(true);
-  _updatePilotBladeRibbon(c, dt, p >= 0.14 && p <= 0.82, c._pilotSwordHex);
+  _updatePilotBladeRibbon(c, dt, p >= 0.10 && p <= 0.86, c._pilotSwordHex);
 
-  // Snapshot final bone quaternions right as swing finishes so recovery slerps smoothly back to Idle!
   if (c.pilotMeleeSwingTimer <= 0.001) {
     c._swordRecoverTimer = 0.24;
+    c.unitCtx.holder.rotation.set(c.bodyPitch || 0, c.yaw, 0, 'YXZ');
     if (!c._swordEndQuats) c._swordEndQuats = {};
     for (const k of ['pelvis', 'torso', 'head', 'armR', 'forearmR', 'armL', 'forearmL']) {
       if (rig[k]) {
