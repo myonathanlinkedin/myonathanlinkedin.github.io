@@ -5561,6 +5561,11 @@ grid-template-columns: 1fr;
         <button type="button" id="btn-pilot-ai-inc" class="ffa-stepper-btn" title="Increase AI bot count">+</button>
         <span id="lbl-battle-total-players" style="font-size:9px;color:#7dd3fc;font-weight:700;margin-left:auto;">20P Total (1+19 AI)</span>
       </div>
+      <div id="battle-pilot-id-bar" class="ffa-count-bar" style="display:none;margin-top:4px;gap:6px;">
+        <span class="bmatch-team-tag ffa" style="background:rgba(14,165,233,0.18);border-color:rgba(56,189,248,0.45);color:#7dd3fc;">PILOT ID</span>
+        <input id="inp-battle-pilot-callsign" class="pl-input" maxlength="14" minlength="5" autocomplete="off" spellcheck="false" placeholder="Unique Pilot ID (5-14 chars)*" style="padding:4px 8px;font-size:10px;min-width:0;flex:1 1 140px;" />
+      </div>
+      <div id="lbl-battle-id-status" class="pl-id-status" style="margin:2px 0 2px;font-size:9px;"></div>
       <div id="lbl-battle-capacity-hint" class="pl-cap-hint" style="margin:4px 0 2px;font-size:8.6px;"></div>
       <button id="btn-start-battle" class="battle-launch-btn"
         title="Start Combat Arena using mounted parts (Hotkey: B)">
@@ -31059,9 +31064,20 @@ window.__mixamoCatalog = {
         stageBadge.textContent = stg === 'futuristic_city' ? 'URBAN · 2.1 KM' : 'OPEN PLATFORM';
       }
       const aiBar = document.getElementById('battle-pilot-ai-bar');
+      const idBar = document.getElementById('battle-pilot-id-bar');
+      const idSt = document.getElementById('lbl-battle-id-status');
       const aiInp = document.getElementById('inp-pilot-ai-count');
       const showAiBar = (pm === 'pilot_ai' || pm === 'pilot_mp');
+      const showIdBar = (pm === 'pilot_ai' || pm === 'pilot_mp' || pm === 'pilot_human_only');
       if (aiBar) aiBar.style.display = showAiBar ? 'flex' : 'none';
+      if (idBar) idBar.style.display = showIdBar ? 'flex' : 'none';
+      if (idSt && !showIdBar) { idSt.className = 'pl-id-status'; idSt.textContent = ''; }
+      if (showIdBar && typeof window.pilotP2P?.validateCallsign === 'function') {
+        const bInp = document.getElementById('inp-battle-pilot-callsign');
+        const pInp = document.getElementById('input-pilot-callsign');
+        if (bInp && pInp && !bInp.value && pInp.value) bInp.value = pInp.value;
+        window.pilotP2P.validateCallsign({ initial: !window.pilotP2P.getRawCallsignInput(), focus: false });
+      }
       if (typeof battleEngine.pilotAiCount !== 'number') {
         battleEngine.pilotAiCount = Math.max(1, Math.min(19, totalN - 1));
       }
@@ -31260,6 +31276,19 @@ window.__mixamoCatalog = {
     document.getElementById('btn-pilot-ai-dec')?.addEventListener('click', () => _setPilotAiCount((battleEngine.pilotAiCount ?? 19) - 1));
     document.getElementById('btn-pilot-ai-inc')?.addEventListener('click', () => _setPilotAiCount((battleEngine.pilotAiCount ?? 19) + 1));
     document.getElementById('inp-pilot-ai-count')?.addEventListener('input', (e) => _setPilotAiCount(e.target.value));
+    let _bCsTimer = null;
+    const _bCallsignInp = document.getElementById('inp-battle-pilot-callsign');
+    _bCallsignInp?.addEventListener('keydown', (e) => e.stopPropagation());
+    _bCallsignInp?.addEventListener('input', (e) => {
+      const val = String(e.target.value || '').slice(0, 14);
+      const pInp = document.getElementById('input-pilot-callsign');
+      if (pInp && pInp.value !== val) pInp.value = val;
+      if (typeof window.pilotP2P?.validateCallsign === 'function') {
+        const v = window.pilotP2P.validateCallsign({ strict: true });
+        clearTimeout(_bCsTimer);
+        if (v.ok) _bCsTimer = setTimeout(() => window.pilotP2P.broadcastCallsignUpdate?.(), 220);
+      }
+    });
 
     document.getElementById('btn-start-battle')?.addEventListener('click', () => {
       const pm = battleEngine.playMode || 'all_ai';
@@ -31275,18 +31304,14 @@ window.__mixamoCatalog = {
         const isOnline = pm === 'pilot_mp' || pm === 'pilot_human_only';
         if (isOnline && typeof window.pilotP2P?.validateCallsign === 'function') {
           window.pilotP2P.ensureReady?.();
-          const v = window.pilotP2P.validateCallsign({ quiet: true });
-          if (!v.ok) {
-            document.getElementById('lineup-battle-menu')?.classList.remove('open');
-            document.getElementById('btn-nav-pilot')?.click();
-            const mSel = document.getElementById('sel-pilot-mode');
-            const mAi = document.getElementById('input-pilot-ai-count');
-            if (mSel) { mSel.value = pm; mSel.dispatchEvent(new Event('change')); }
-            if (mAi) { mAi.value = String(chosenAi); mAi.dispatchEvent(new Event('input')); }
-            window.pilotP2P.validateCallsign({ focus: true, strict: true });
+          const v = window.pilotP2P.validateCallsign({ focusTarget: 'inp-battle-pilot-callsign', focus: true, strict: true });
+          if (!v.ok) return;
+          if (window.pilotP2P?.roomCode && !window.pilotP2P?.isHost && window.pilotP2P?.remoteRoomFull) {
+            showToast(`⛔ Cannot join Room ${window.pilotP2P.roomCode} — Arena is 20/20 FULL!`, false);
             return;
           }
           state.pilotConfig.callsign = v.callsign;
+          window.pilotP2P.broadcastCallsignUpdate?.();
         }
         window.enterPilotMode(chosenId, {
           stagePreset: battleEngine.stagePreset || 'futuristic_city',
@@ -34395,7 +34420,9 @@ const pilotP2P = {
   },
 
   getRawCallsignInput() {
-    return (document.getElementById('input-pilot-callsign')?.value || '').trim().slice(0, 14);
+    const p = (document.getElementById('input-pilot-callsign')?.value || '').trim();
+    const b = (document.getElementById('inp-battle-pilot-callsign')?.value || '').trim();
+    return (p || b).slice(0, 14);
   },
 
   findConflictingPeer(callsign) {
@@ -34411,7 +34438,9 @@ const pilotP2P = {
   validateCallsign(opts = {}) {
     const raw = this.getRawCallsignInput();
     const inp = document.getElementById('input-pilot-callsign');
+    const bInp = document.getElementById('inp-battle-pilot-callsign');
     const stEl = document.getElementById('lbl-p2p-id-status');
+    const bStEl = document.getElementById('lbl-battle-id-status');
     const peersTaken = [...this.peers.values()].map(p => p?.callsign).filter(n => n && !n.startsWith('JOINING-'));
     let ok = true;
     let reason = 'ok';
@@ -34440,16 +34469,19 @@ const pilotP2P = {
       }
     }
 
-    if (inp) {
-      inp.classList.toggle('invalid', !ok && tone === 'err');
-      inp.classList.toggle('valid', ok);
-    }
-    if (stEl) {
-      stEl.className = `pl-id-status ${msg ? 'show ' + tone : ''}`;
-      stEl.textContent = msg;
-    }
+    [inp, bInp].forEach(el => {
+      if (!el) return;
+      el.classList.toggle('invalid', !ok && tone === 'err');
+      el.classList.toggle('valid', ok);
+    });
+    [stEl, bStEl].forEach(el => {
+      if (!el) return;
+      el.className = `pl-id-status ${msg ? 'show ' + tone : ''}`;
+      el.textContent = msg;
+    });
     if (!ok && opts.focus) {
-      inp?.focus?.();
+      const targetEl = opts.focusTarget ? document.getElementById(opts.focusTarget) : (inp || bInp);
+      targetEl?.focus?.();
       if (typeof showToast === 'function' && tone === 'err') showToast(msg, false);
     }
     return { ok, reason, callsign: raw, msg };
@@ -34524,11 +34556,10 @@ const pilotP2P = {
 
   ensureReady() {
     const saved = (localStorage.getItem('mecha_pilot_callsign') || '').trim();
-    const inp = document.getElementById('input-pilot-callsign');
-    if (inp) {
-      if (saved && !/^PILOT-01$/i.test(saved)) inp.value = saved.slice(0, 14);
-      else inp.value = '';
-    }
+    const cleanSaved = (saved && !/^PILOT-01$/i.test(saved)) ? saved.slice(0, 14) : '';
+    [document.getElementById('input-pilot-callsign'), document.getElementById('inp-battle-pilot-callsign')].forEach(inp => {
+      if (inp) inp.value = cleanSaved;
+    });
     this.validateCallsign({ initial: true });
   },
 
@@ -35019,7 +35050,9 @@ window.pilotP2P = pilotP2P;
   });
   document.getElementById('input-pilot-room')?.addEventListener('input', () => pilotP2P._syncJoinBtnUi());
   let _csTimer = null;
-  document.getElementById('input-pilot-callsign')?.addEventListener('input', () => {
+  document.getElementById('input-pilot-callsign')?.addEventListener('input', (e) => {
+    const bInp = document.getElementById('inp-battle-pilot-callsign');
+    if (bInp && bInp.value !== e.target.value) bInp.value = e.target.value;
     const v = pilotP2P.validateCallsign({ strict: true });
     clearTimeout(_csTimer);
     if (v.ok) _csTimer = setTimeout(() => pilotP2P.broadcastCallsignUpdate(), 220);
