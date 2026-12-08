@@ -28929,7 +28929,7 @@ window.__mixamoCatalog = {
         if (side.lengthSq() < 1e-4) side.set(1, 0, 0); else side.normalize();
         for (let s = 0; s < m.trail.length; s++) {
           const pt = m.trail[Math.min(s, Math.max(0, m.trailCount - 1))];
-          const w = (1.8 + s * 0.38) * (m.caliberScale || 0.65) * (1.0 - s / (m.trail.length + 2.5));
+          const w = (1.8 + s * 0.38) * (m.caliberScale || 0.65) * (1.0 - s / (m.trail.length + 2.5)) * 3.0;
           const o = s * 6;
           m.ribbonPos[o] = pt.x - side.x * w; m.ribbonPos[o + 1] = pt.y - side.y * w; m.ribbonPos[o + 2] = pt.z - side.z * w;
           m.ribbonPos[o + 3] = pt.x + side.x * w; m.ribbonPos[o + 4] = pt.y + side.y * w; m.ribbonPos[o + 5] = pt.z + side.z * w;
@@ -28974,7 +28974,8 @@ window.__mixamoCatalog = {
           if (vfx.missileGlowInst) vfx.missileGlowInst.setMatrixAt(i, _bMat4);
         } else {
           // Futuristic gyroscopic axial roll spin + blazing yellow glow billboard!
-          const visSc = calSc * 0.90;
+          // Launched pod/bazooka rockets render at 3x the original baseline size (thrown hand rockets use a separate system & are untouched)
+          const visSc = calSc * 0.90 * 3.0;
           _bQuat.setFromUnitVectors(_bZAxis, mDir);
           _bQuat2.setFromAxisAngle(_bZAxis, m.age * 9.5 + m.seed);
           _bQuat.multiply(_bQuat2);
