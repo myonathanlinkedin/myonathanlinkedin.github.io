@@ -31094,7 +31094,17 @@ window.__mixamoCatalog = {
         battleEngine.pilotAiCount = Math.max(1, Math.min(19, totalN - 1));
       }
       const aiCount = pm === 'pilot_human_only' ? 0 : Math.max(0, Math.min(19, Math.floor(battleEngine.pilotAiCount)));
-      if (aiInp && document.activeElement !== aiInp) aiInp.value = String(aiCount);
+      const isClientJoined = Boolean(window.pilotP2P?.roomCode && !window.pilotP2P?.isHost);
+      const decBtn = document.getElementById('btn-pilot-ai-dec');
+      const incBtn = document.getElementById('btn-pilot-ai-inc');
+      if (aiInp) {
+        aiInp.value = String(aiCount);
+        aiInp.disabled = isClientJoined;
+        aiInp.readOnly = isClientJoined;
+        aiInp.style.opacity = isClientJoined ? '0.58' : '';
+      }
+      if (decBtn) { decBtn.disabled = isClientJoined; decBtn.style.opacity = isClientJoined ? '0.4' : ''; }
+      if (incBtn) { incBtn.disabled = isClientJoined; incBtn.style.opacity = isClientJoined ? '0.4' : ''; }
       const bTotalLbl = document.getElementById('lbl-battle-total-players');
       const openSlots = Math.max(0, 19 - aiCount);
       if (bTotalLbl) {
@@ -31286,6 +31296,11 @@ window.__mixamoCatalog = {
     });
 
     const _setPilotAiCount = (v) => {
+      if (window.pilotP2P?.roomCode && !window.pilotP2P?.isHost) {
+        showToast('🔒 Only the Room Host can change AI Bots count', false);
+        _syncBattleModeMenuUi();
+        return;
+      }
       battleEngine.pilotAiCount = Math.max(0, Math.min(19, Math.floor(Number(v) || 0)));
       _syncBattleModeMenuUi();
     };
@@ -32762,6 +32777,29 @@ window.switchPilotWeaponSlot = switchPilotWeaponSlot;
   const syncTotalPlayersBadge = () => {
     const pm = modeSel?.value || 'pilot_mp';
     const aiVal = pm === 'pilot_human_only' ? 0 : Math.max(0, Math.min(19, Math.floor(Number(aiInp?.value ?? 19))));
+    const p2p = window.pilotP2P;
+    const isClientJoined = Boolean(p2p?.roomCode && !p2p?.isHost);
+    const stageSel = document.getElementById('sel-pilot-stage');
+    const lockBtn = document.getElementById('btn-p2p-lock');
+    if (aiInp) {
+      aiInp.disabled = isClientJoined || pm === 'pilot_human_only';
+      aiInp.readOnly = isClientJoined;
+      aiInp.style.opacity = isClientJoined ? '0.58' : '';
+      aiInp.title = isClientJoined ? 'Controlled by Room Host — Joined clients cannot edit AI Bots' : 'Total 20 players default (1 You + 19 AI)';
+    }
+    if (stageSel) {
+      stageSel.disabled = isClientJoined;
+      stageSel.style.opacity = isClientJoined ? '0.62' : '';
+    }
+    if (modeSel) {
+      modeSel.disabled = isClientJoined;
+      modeSel.style.opacity = isClientJoined ? '0.62' : '';
+    }
+    if (lockBtn) {
+      lockBtn.disabled = isClientJoined;
+      lockBtn.style.opacity = isClientJoined ? '0.45' : '';
+      lockBtn.title = isClientJoined ? 'Only the Room Host can lock/unlock the room' : 'Lock / Unlock Room';
+    }
     if (totalLbl) {
       if (pm === 'pilot_human_only') {
         totalLbl.textContent = '20P HUMANS (0 AI)';
@@ -32794,9 +32832,11 @@ window.switchPilotWeaponSlot = switchPilotWeaponSlot;
           capHint.textContent = `⚠️ ${peerCnt} peer(s) in Lobby exceed ${openSlots} open slot(s) (${aiVal} protected AI). Lower AI BOTS to <= ${Math.max(0, 19 - peerCnt)} so everyone fits cleanly inside the 20-player cap!`;
         } else {
           capHint.className = 'pl-cap-hint open show';
-          capHint.textContent = pm === 'pilot_mp'
-            ? `✅ ${openSlots} open human slot${openSlots === 1 ? '' : 's'} reserved alongside ${aiVal} protected AI bot${aiVal === 1 ? '' : 's'} (20 max arena cap — joining players never replace AI).`
-            : `✅ Solo Mode (1 You + ${aiVal} AI · ${openSlots} unused slots out of 20 max). Switch to Online Multiplayer + AI so friends can join those ${openSlots} slots.`;
+          capHint.textContent = isClientJoined
+            ? `🔒 Host Settings Synced (${p2p.roomCode}): ${aiVal} protected AI bot${aiVal === 1 ? '' : 's'} · ${openSlots} open player slot${openSlots === 1 ? '' : 's'} left (20 max — only Host edits AI Bots).`
+            : (pm === 'pilot_mp'
+              ? `✅ ${openSlots} open human slot${openSlots === 1 ? '' : 's'} reserved alongside ${aiVal} protected AI bot${aiVal === 1 ? '' : 's'} (20 max arena cap — joining players never replace AI).`
+              : `✅ Solo Mode (1 You + ${aiVal} AI · ${openSlots} unused slots out of 20 max). Switch to Online Multiplayer + AI so friends can join those ${openSlots} slots.`);
         }
       } else if (pm === 'pilot_human_only') {
         capHint.className = 'pl-cap-hint open show';
@@ -32809,11 +32849,13 @@ window.switchPilotWeaponSlot = switchPilotWeaponSlot;
   };
   window._syncPilotCapacityUi = syncTotalPlayersBadge;
   aiInp?.addEventListener('input', () => {
+    if (window.pilotP2P?.roomCode && !window.pilotP2P?.isHost) { syncTotalPlayersBadge(); return; }
     syncTotalPlayersBadge();
     if (window.pilotP2P?.roomHandle && window.pilotP2P?.isHost) window.pilotP2P.broadcastCallsignUpdate?.();
   });
   modeSel?.addEventListener('change', () => {
     if (!aiInp) return;
+    if (window.pilotP2P?.roomCode && !window.pilotP2P?.isHost) { syncTotalPlayersBadge(); return; }
     if (modeSel.value === 'pilot_human_only') {
       aiInp.value = '0';
       aiInp.disabled = true;
@@ -32830,7 +32872,8 @@ window.switchPilotWeaponSlot = switchPilotWeaponSlot;
     renderRoster();
     modal?.querySelectorAll('.pl-tab').forEach(b => b.classList.toggle('active', b.dataset.ptab === 'p2p'));
     document.getElementById('pilot-p2p-panel')?.classList.add('active');
-    if (modeSel) { modeSel.value = 'pilot_mp'; if (aiInp) { aiInp.disabled = false; if (!aiInp.value) aiInp.value = '19'; } }
+    const isClientJoined = Boolean(window.pilotP2P?.roomCode && !window.pilotP2P?.isHost);
+    if (!isClientJoined && modeSel) { modeSel.value = 'pilot_mp'; if (aiInp) { aiInp.disabled = false; if (!aiInp.value) aiInp.value = '19'; } }
     syncTotalPlayersBadge();
     if (typeof window.pilotP2P?.ensureReady === 'function') window.pilotP2P.ensureReady();
     modal?.classList.add('open');
@@ -34739,6 +34782,7 @@ const pilotP2P = {
       if (inp) inp.value = cleanSaved;
     });
     this.validateCallsign({ initial: true });
+    window._syncPilotCapacityUi?.();
   },
 
   async _applyPeerChosenChassis(slotC, pid, peer) {
@@ -35116,9 +35160,10 @@ const pilotP2P = {
         const aiEl = document.getElementById('input-pilot-ai-count');
         const modeEl = document.getElementById('sel-pilot-mode');
         const hostAi = Math.max(0, Math.min(19, Math.floor(Number(evt.aiCount))));
+        battleEngine.pilotAiCount = hostAi;
         if (modeEl && hostAi === 0) modeEl.value = 'pilot_human_only';
         else if (modeEl && modeEl.value === 'pilot_human_only' && hostAi > 0) modeEl.value = 'pilot_mp';
-        if (aiEl) { aiEl.value = String(hostAi); aiEl.disabled = (hostAi === 0 && modeEl?.value === 'pilot_human_only'); }
+        if (aiEl) { aiEl.value = String(hostAi); aiEl.disabled = true; }
       }
       if (state.battleMode && p.inArena && !Number.isInteger(p.slotIdx) && !p.rejectedFull) {
         if (this._bindPeerToSlot(pid, p) && !wasInArena) {
@@ -35351,6 +35396,7 @@ const pilotP2P = {
     this.remoteRoomMeta = null;
     this.peers.clear();
     this._syncJoinBtnUi();
+    window._syncPilotCapacityUi?.();
   }
 };
 
