@@ -2342,6 +2342,7 @@ body.wallpaper-capture-clean #gfx-panel,
 body.wallpaper-capture-clean #callout-layer,
 body.wallpaper-capture-clean #lineup-labels-layer,
 body.wallpaper-capture-clean #battle-hud-layer,
+body.wallpaper-capture-clean #pilot-hud-layer,
 body.wallpaper-capture-clean #btn-restore-top {
 opacity: 0 !important;
 pointer-events: none !important;
@@ -4122,12 +4123,13 @@ will-change: transform, opacity;
         top: 6px; left: 8px; right: 8px;
         flex-direction: row; align-items: center; justify-content: space-between; gap: 6px;
       }
-      .ph-stats-row { gap: 7px; padding: 4px 8px; flex: 0 1 auto; overflow: hidden; }
-      .ph-stat { font-size: 7.5px; gap: 3px; letter-spacing: 0.4px; }
-      .ph-stat strong { font-size: 10.5px; }
-      .ph-stat.zone strong { font-size: 10px; }
-      .ph-actions-row { gap: 4px; flex: 0 0 auto; }
-      .ph-btn { padding: 4px 7px; font-size: 8px; letter-spacing: 0.4px; }
+      .ph-stats-row { gap: 5px; padding: 4px 7px; flex: 0 1 auto; overflow: hidden; }
+      .ph-stat { font-size: 7.2px; gap: 3px; letter-spacing: 0.35px; }
+      .ph-stat strong { font-size: 10px; }
+      .ph-stat.zone strong { font-size: 9.5px; }
+      .ph-actions-row { gap: 3px; flex: 0 0 auto; }
+      .ph-btn { padding: 4px 6px; font-size: 7.8px; letter-spacing: 0.35px; }
+      .ph-wp-lbl { display: none; }
       /* Band 2 (Top 40px): Left = Compact Vitals Card, Right = Compact Heading Pill (ZERO overlap!) */
       .pv-radar-wrap { display: none; }
       #pilot-vitals-hud { left: 8px; top: 40px; bottom: auto; z-index: 435; }
@@ -5846,6 +5848,7 @@ grid-template-columns: 1fr;
       </div>
       <div class="ph-actions-row">
         <button id="btn-pilot-hud-invite" class="ph-btn" style="display:none;" title="Copy Live Drop-In Multiplayer Invite Link">🌐 INVITE</button>
+        <button id="btn-pilot-wallpaper" class="ph-btn ph-btn-wp" title="Capture Zero-HUD HD Wallpaper">📸 <span class="ph-wp-lbl">WP</span></button>
         <button id="btn-pilot-rec" class="ph-btn ph-btn-rec" title="Record Compressed MP4 Video + Audio (Hotkey: R)">⏺ REC</button>
         <button id="btn-pilot-view" class="ph-btn ph-btn-cam" title="Switch 3rd Person ↔ 1st Person Camera (Press V)">📷 3RD</button>
         <button id="btn-pilot-lock" class="ph-btn" title="Mouse Follow / Lock Pointer (Press L)">🖱️ [L] LOCK</button>
@@ -34814,9 +34817,18 @@ async function captureFullscreenWallpaper() {
     const ts = `${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}_${pad2(now.getHours())}${pad2(now.getMinutes())}${pad2(now.getSeconds())}`;
     const fileName = `Mecha_Wallpaper_${safeUnit}_${targetW}x${targetH}_${ts}.png`;
 
-    // 4. Instant Download (or Native Share Sheet on Mobile for Direct "Use as Wallpaper")
+    // 4. Schedule HUD restoration immediately after frame capture (never blocked by OS Share sheet!)
+    const finishRestore = () => {
+      document.body.classList.remove('wallpaper-capture-clean');
+      if (!inBattle && !wasAllHidden && state.menus.allHidden) toggleAllMenus();
+      isCapturingWallpaper = false;
+    };
+    setTimeout(finishRestore, 700);
+
+    // 5. Instant Download (or Native Share Sheet on Mobile touch devices)
     let sharedOnMobile = false;
-    if (isMobileViewport() && navigator.share && navigator.canShare) {
+    const isRealMobileTouch = isMobileViewport() && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) && !navigator.webdriver;
+    if (isRealMobileTouch && navigator.share && navigator.canShare) {
       try {
         const resp = await fetch(dataUrl);
         const blob = await resp.blob();
@@ -34845,17 +34857,14 @@ async function captureFullscreenWallpaper() {
       link.remove();
     }
 
-    // 5. Smoothly Restore HUD after Brief Full-Screen Preview Moment
     setTimeout(() => {
-      document.body.classList.remove('wallpaper-capture-clean');
-      if (!inBattle && !wasAllHidden && state.menus.allHidden) toggleAllMenus();
+      finishRestore();
       showToast(
         sharedOnMobile
           ? `📸 Wallpaper Ready (${targetW}×${targetH})!`
           : `📸 ${inBattle ? 'Battle ' : ''}Wallpaper Saved (${targetW}×${targetH})!`,
         true
       );
-      isCapturingWallpaper = false;
     }, 700);
   } catch (err) {
     console.error('Wallpaper capture failed:', err);
@@ -34869,6 +34878,10 @@ async function captureFullscreenWallpaper() {
 document.getElementById('btn-wallpaper-shot')?.addEventListener('click', captureFullscreenWallpaper);
 document.getElementById('btn-dock-wallpaper')?.addEventListener('click', captureFullscreenWallpaper);
 document.getElementById('btn-battle-wallpaper')?.addEventListener('click', captureFullscreenWallpaper);
+document.getElementById('btn-pilot-wallpaper')?.addEventListener('click', (e) => {
+  e.currentTarget?.blur?.();
+  captureFullscreenWallpaper();
+});
 window.addEventListener('keydown', (e) => {
   if (state.pilotMode) return;
   if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
