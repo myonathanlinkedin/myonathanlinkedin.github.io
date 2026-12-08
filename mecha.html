@@ -28717,8 +28717,17 @@ window.__mixamoCatalog = {
         const invMat = new THREE.Matrix4().copy(anchorRoot.matrixWorld).invert();
         const relMat = new THREE.Matrix4();
         const relNrm = new THREE.Matrix3();
-        const bellRx = /(thruster_bell|vernier_bell|vernier|thruster|nozzle|exhaust|booster|jet|bell|cone|afterburner|uvern|cvern)/i;
-        const rejectRx = /(glow|collar|socket|gimbal|mount|tank_obsidian|tank_band|funnel_|wing|pod|radiator|vent|core_housing|saber|hilt|cannon|rail|armor|frame|shroud|fin|cowl|blade|plate|spine|clamp|adapter)/i;
+        const bellRx = /(backpack_thruster_bell|thruster_bell|vernier_bell|_vernier|vernier_|nozzle|_bell\b|bell_|aero_thruster|main_thruster|overboost_bell|boost_bell|vector_bell|surge_bell|hover_bell|flare_bell|uvern|cvern)/i;
+        const rejectRx = /(glow|collar|socket|gimbal|mount|tank_obsidian|tank_band|propellant_tank|funnel_|wing|pod|radiator|venturi|vent\b|core_housing|housing|saber|hilt|cannon|rail|armor|frame|shroud|top_fin|tail_fin|v_fin|cowl|blade|plate|spine|clamp|adapter|binder|sensor|optic|rear_blue|panel|louver|ring_gold|skirt|manifold|bracket|yoke|rack|bay|emitter|barrel|muzzle)/i;
+        const isTrueBell = (m) => {
+          const nm = (m?.name || '').toLowerCase();
+          if (!nm || m.userData?.isBellGlowChild) return false;
+          if (nm.includes('venturi') || rejectRx.test(nm)) return false;
+          if (m.userData?.hasBellGlow) return true;
+          if (typeof isModularRocketBellName === 'function' && isModularRocketBellName(nm)) return true;
+          if (typeof isStockZeonThrusterBellName === 'function' && isStockZeonThrusterBellName(nm)) return true;
+          return bellRx.test(nm);
+        };
 
         let meshPool = [];
         if (hasModularDorsal) {
@@ -28727,7 +28736,7 @@ window.__mixamoCatalog = {
           });
         } else {
           const bpMeshes = (u.kinematicRig?.nativeBackpackMeshes || []).filter(m => m && m.visible && !m.userData?.isBellGlowChild && m.geometry?.attributes?.position);
-          meshPool = bpMeshes.length > 0 ? bpMeshes : (u.chassisParts || []).filter(m => m && m.visible && !m.userData?.isBellGlowChild && m.geometry?.attributes?.position && /(backpack|vernier|thruster|nozzle|jet|exhaust|uvern)/i.test(m.name || ''));
+          meshPool = bpMeshes.length > 0 ? bpMeshes : (u.chassisParts || []).filter(m => m && m.visible && !m.userData?.isBellGlowChild && m.geometry?.attributes?.position && isTrueBell(m));
         }
 
         const sovBells = meshPool.filter(m => /sazabi_tank_thruster_bell_gold_/i.test(m.name || ''));
@@ -28737,16 +28746,14 @@ window.__mixamoCatalog = {
           const seen = new Set(sovBells);
           scanPool = [...sovBells];
           for (const m of meshPool) {
-            if (!seen.has(m) && m.userData?.hasBellGlow && !rejectRx.test(m.name || '')) {
+            if (!seen.has(m) && isTrueBell(m)) {
               seen.add(m);
               scanPool.push(m);
             }
           }
         } else {
-          scanPool = meshPool.filter(m => (m.userData?.hasBellGlow || bellRx.test(m.name || '')) && !rejectRx.test(m.name || ''));
+          scanPool = meshPool.filter(m => isTrueBell(m));
         }
-        if (scanPool.length === 0) scanPool = meshPool.filter(m => !rejectRx.test(m.name || ''));
-        if (scanPool.length === 0) scanPool = meshPool;
 
         const rawEntries = [];
         for (const m of scanPool) {
