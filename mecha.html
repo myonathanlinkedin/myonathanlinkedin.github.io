@@ -5952,7 +5952,7 @@ grid-template-columns: 1fr;
       </div>
       <div id="pilot-p2p-panel" class="pl-p2p-box active">
         <div class="pl-row">
-          <input id="input-pilot-callsign" class="pl-input" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Unique Pilot ID (2-14)*" />
+          <input id="input-pilot-callsign" class="pl-input" maxlength="14" minlength="5" autocomplete="off" spellcheck="false" placeholder="Unique Pilot ID (5-14 chars)*" />
           <input id="input-pilot-room" class="pl-input" maxlength="8" placeholder="Room Code (6 chars)" />
           <button id="btn-p2p-create" class="pl-btn-primary">CREATE ROOM</button>
           <button id="btn-p2p-join" class="pl-btn-secondary">JOIN ROOM</button>
@@ -34291,19 +34291,19 @@ const pilotP2P = {
     let ok = true;
     let reason = 'ok';
     let tone = 'ok';
-    let msg = raw ? `✓ Pilot ID "${raw}" unik & siap dipakai` : '';
+    let msg = raw ? `✓ Pilot ID "${raw}" is unique and ready` : '';
 
-    if (raw.length < 2) {
+    if (raw.length < 5) {
       ok = false;
       reason = 'empty';
       if (opts.initial && !raw) {
         tone = 'warn';
         msg = peersTaken.length
-          ? `ℹ️ Wajib input Unique Pilot ID sebelum Launch (Terpakai: ${peersTaken.join(', ')})`
-          : 'ℹ️ Wajib input Unique Pilot ID Anda (2–14 karakter) sebelum Create / Join';
+          ? `ℹ️ Enter a unique Pilot ID (5–14 chars) to launch (Taken: ${peersTaken.join(', ')})`
+          : 'ℹ️ Enter a unique Pilot ID (5–14 chars) before creating or joining a room';
       } else {
         tone = 'err';
-        msg = '⚠️ Pilot ID wajib diisi minimal 2 karakter!';
+        msg = '⚠️ Pilot ID is required (minimum 5 characters)!';
       }
     } else {
       const dup = this.findConflictingPeer(raw);
@@ -34311,7 +34311,7 @@ const pilotP2P = {
         ok = false;
         reason = 'duplicate';
         tone = 'err';
-        msg = `⛔ Pilot ID "${raw}" sudah dipakai user lain di room! Gunakan ID yang unik.`;
+        msg = `⛔ Pilot ID "${raw}" is already taken in this room! Choose a unique ID.`;
       }
     }
 
@@ -34422,8 +34422,8 @@ const pilotP2P = {
         : `Already connected to Room ${rc} (${this.peers.size} peer(s))…`);
       if (typeof showToast === 'function') {
         showToast(this.peers.size > 0
-          ? `✅ Sudah tersambung di Room ${rc} (${this.peers.size} peer)! Klik 🚀 LAUNCH ARENA untuk masuk!`
-          : `✅ Room ${rc} aktif — tunggu Host atau klik 🚀 LAUNCH ARENA!`, true);
+          ? `✅ Connected to Room ${rc} (${this.peers.size} peer)! Click 🚀 LAUNCH ARENA to enter!`
+          : `✅ Room ${rc} active — waiting for Host or click 🚀 LAUNCH ARENA!`, true);
       }
       document.getElementById('btn-pilot-launch')?.focus?.();
       return true;
