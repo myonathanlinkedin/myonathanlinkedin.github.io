@@ -11355,6 +11355,7 @@ function resolveWeaponGripType(part) {
 async function mountPartOnAdapter(part, silent = false) {
   if (!state.socketRig) return;
   const slotGroup = resolvePartSlotGroup(part);
+  const myBatchToken = state.batchLoadToken;
 
   // Monotonic per-slot token prevents rapid multi-clicks from stacking 2-3 weapons in the same hand!
   const myToken = (state.slotLoadToken[slotGroup] = (state.slotLoadToken[slotGroup] || 0) + 1);
@@ -11388,8 +11389,8 @@ async function mountPartOnAdapter(part, silent = false) {
 
   const packModel = await loadFreshPartModel(part);
 
-  // Abort stale async download if the user clicked a newer weapon/kit or unequipped while fetching!
-  if (state.slotLoadToken[slotGroup] !== myToken) {
+  // Abort stale async download if a newer batch/part/unequip arrived while fetching!
+  if (state.batchLoadToken !== myBatchToken || state.slotLoadToken[slotGroup] !== myToken) {
     packModel?.traverse?.(n => { if (n.geometry) n.geometry.dispose(); });
     enforceSinglePartPerSlotInvariant();
     return;
@@ -11398,12 +11399,12 @@ async function mountPartOnAdapter(part, silent = false) {
   // Mount on active single-unit chassis (silently if Lineup Mode is currently showing all 4 units)
   _attachLoadedPartToActiveState(part, packModel, slotGroup, silent || lineupTargets.length > 0);
 
-  // Mirror mount onto ALL 4 rigged lineup units using the already-cached ArrayBuffer!
+  // Mirror mount onto ALL rigged lineup units using the already-cached ArrayBuffer!
   if (lineupTargets.length > 0) {
     const unitModels = await Promise.all(lineupTargets.map(() => loadFreshPartModel(part)));
     lineupTargets.forEach((u, idx) => {
       const uModel = unitModels[idx];
-      if (state.slotLoadToken[slotGroup] !== myToken || u.slotLoadToken[slotGroup] !== lineupTokens[idx]) {
+      if (state.batchLoadToken !== myBatchToken || state.slotLoadToken[slotGroup] !== myToken || u.slotLoadToken[slotGroup] !== lineupTokens[idx]) {
         uModel?.traverse?.(n => { if (n.geometry) n.geometry.dispose(); });
         return;
       }
@@ -11420,6 +11421,7 @@ async function syncEquippedPartsToLineup(targetUnits = null) {
     : (Array.isArray(state.lineupUnits) ? state.lineupUnits : []);
   if (units.length === 0) return;
 
+  const myBatchToken = state.batchLoadToken;
   const getDesiredPartsForUnit = (u) => {
     if (state.lineupUniqueLoadouts && state.unitCustomLoadouts?.has(u.id)) {
       return Array.from(state.unitCustomLoadouts.get(u.id).values()).filter(Boolean);
@@ -11427,7 +11429,7 @@ async function syncEquippedPartsToLineup(targetUnits = null) {
     return Array.from(state.equippedPacks.values()).map(e => e.part).filter(Boolean);
   };
 
-  // 1. Remove any stale parts not in unit's target loadout & gather missing mounts
+  // 1. Remove any stale parts not in unit's target loadout & gather missing mounts with monotonic slot tokens
   const missingRequests = [];
   units.forEach(u => {
     if (!u || !u.socketRig) return;
@@ -11440,17 +11442,24 @@ async function syncEquippedPartsToLineup(targetUnits = null) {
     });
     desired.forEach(part => {
       if (!u.equippedPacks.has(part.part_id)) {
-        missingRequests.push({ u, part, slotGroup: resolvePartSlotGroup(part) });
+        const sg = resolvePartSlotGroup(part);
+        const uTok = (u.slotLoadToken[sg] = (u.slotLoadToken[sg] || 0) + 1);
+        missingRequests.push({ u, part, slotGroup: sg, uTok });
       }
     });
   });
 
-  // 2. Mount missing equipped parts onto each unit (reusing cached GLB ArrayBuffers!)
+  // 2. Mount missing equipped parts onto each unit, aborting stale async downloads before attaching!
   if (missingRequests.length > 0) {
-    await Promise.allSettled(missingRequests.map(async ({ u, part, slotGroup }) => {
+    await Promise.allSettled(missingRequests.map(async ({ u, part, slotGroup, uTok }) => {
       const uModel = await loadFreshPartModel(part);
       const desiredNow = getDesiredPartsForUnit(u);
-      if (!desiredNow.some(p => p.part_id === part.part_id)) {
+      const isStale = (
+        state.batchLoadToken !== myBatchToken ||
+        u.slotLoadToken[slotGroup] !== uTok ||
+        !desiredNow.some(p => p.part_id === part.part_id)
+      );
+      if (isStale) {
         uModel?.traverse?.(n => { if (n.geometry) n.geometry.dispose(); });
         return;
       }
@@ -12917,8 +12926,7 @@ function _attachLoadedPartToActiveState(part, packModel, slotGroup, silent = fal
   }
 }
 
-// Ironclad 4-Unit Invariant: guarantees STRICTLY <= 1 weapon in right hand, <= 1 shield in left hand,
-// <= 1 part in EVERY ONE of the 8 zones, and native Helios weapons strictly hidden whenever aux_weapon is locked!
+// Ironclad 4-Unit Invariant: strictly <= 1 weapon in right hand, <= 1 shield in left hand, <= 1 part in each of the 8 zones!
 function _enforceSinglePartCore() {
   if (!state.socketRig) return;
   const keepBySlot = new Map();
@@ -12928,7 +12936,8 @@ function _enforceSinglePartCore() {
   }
   for (const [eid, entry] of [...state.equippedPacks.entries()]) {
     const sg = entry.slotGroup || resolvePartSlotGroup(entry.part);
-    const winner = state.slotOccupancy[sg] || keepBySlot.get(sg);
+    const occId = state.slotOccupancy[sg];
+    const winner = (occId && state.equippedPacks.has(occId)) ? occId : keepBySlot.get(sg);
     if (eid !== winner) {
       (entry.models || []).forEach(m => {
         if (m.parent) m.parent.remove(m);
@@ -13017,9 +13026,9 @@ function _enforceSinglePartCore() {
 
 function enforceSinglePartPerSlotInvariant() {
   _enforceSinglePartCore();
-  if (Array.isArray(state.lineupUnits) && state.lineupUnits.length > 0) {
-    state.lineupUnits.forEach(u => _withLineupUnitCtx(u, _enforceSinglePartCore));
-  }
+  const seen = new Set();
+  const allCtx = typeof _getAllLoadedUnitContexts === 'function' ? _getAllLoadedUnitContexts() : (state.lineupUnits || []);
+  allCtx.forEach(u => { if (u && !seen.has(u)) { seen.add(u); _withLineupUnitCtx(u, _enforceSinglePartCore); } });
 }
 
 async function toggleEquipPart(part) {
@@ -13131,8 +13140,13 @@ function clearAllEquippedParts() {
   showToast(state.lineupMode ? `🧹 Dismounted All 8 Body Zones (All ${nUnits} Units)` : '🧹 Dismounted All 8 Body Zones');
 }
 
-// Smart Multi-Zone Tactical Build Randomizer (Supports Single Unit, Random All Same across ALL units, & Random All Unique across ALL units!)
-async function synthesizeLiveAgenticPart(mode = 'same') {
+// Smart Multi-Zone Tactical Build Randomizer (Single Unit, Random All Same, & Random All Unique!)
+function synthesizeLiveAgenticPart(mode = 'same') {
+  const runPromise = _runSynthesizeLiveAgenticPart(mode).finally(() => { if (state._activeSynthPromise === runPromise) state._activeSynthPromise = null; });
+  state._activeSynthPromise = runPromise;
+  return runPromise;
+}
+async function _runSynthesizeLiveAgenticPart(mode = 'same') {
   if (!state.catalog?.modular_parts || state.catalog.modular_parts.length === 0) return;
   const randomMode = (typeof mode === 'string' && mode === 'unique')
     ? 'unique'
@@ -13192,7 +13206,7 @@ async function synthesizeLiveAgenticPart(mode = 'same') {
     state.agenticSynthNonce++;
     state.lineupUniqueLoadouts = true;
 
-    // Shuffle distinct tactical presets across ALL roster units so EVERY Mobile Suit has its own build (Bay 1..N + Battle Arena!)
+    // Shuffle distinct tactical presets across ALL roster units so EVERY Mobile Suit has its own build!
     const shuffledPresets = [...presets].sort(() => Math.random() - 0.5);
     const usedIdsByZone = {};
     CANONICAL_8_ZONES.forEach(z => { usedIdsByZone[z] = new Set(); });
@@ -29870,7 +29884,17 @@ window.__mixamoCatalog = {
       }
       u.revertedToDefaultWeapon = false;
       const auxCont = u.socketRig?.aux_weapon?.payloadContainer;
-      if (auxCont) auxCont.visible = true;
+      if (auxCont) {
+        auxCont.visible = true;
+        if (auxCont.children.length > 1) {
+          const activeAuxId = u.slotOccupancy?.aux_weapon;
+          const activeEntry = activeAuxId ? u.equippedPacks?.get?.(activeAuxId) : null;
+          const keepChild = activeEntry?.models?.[0] || auxCont.children[auxCont.children.length - 1];
+          for (const ch of [...auxCont.children]) {
+            if (ch !== keepChild) auxCont.remove(ch);
+          }
+        }
+      }
       const hasAuxWep = Boolean(auxCont && auxCont.children.length > 0);
       if (Array.isArray(u.kinematicRig?.nativeRightWeaponMeshes)) {
         u.kinematicRig.nativeRightWeaponMeshes.forEach(m => {
@@ -30117,6 +30141,10 @@ window.__mixamoCatalog = {
     }
 
     async function _syncBattleRosterPoolForMode() {
+      // Wait for any in-flight Random Parts batch to settle before snapshotting battle loadouts
+      if (state._activeSynthPromise) {
+        try { await state._activeSynthPromise; } catch (_) {}
+      }
       const modeNow = battleEngine.matchMode || 'ffa';
       const allRegIds = typeof getAllLineupUnitIds === 'function' ? getAllLineupUnitIds() : Object.keys(UNIT_REGISTRY);
       const pilotUnitId = (battleEngine.pilotFocusUnitId && UNIT_REGISTRY[battleEngine.pilotFocusUnitId]) ? battleEngine.pilotFocusUnitId : null;
@@ -30204,6 +30232,9 @@ window.__mixamoCatalog = {
       // Guarantee EVERY participating fighter (active bay, off-page bays, and clones!) carries its mounted/randomized parts into the arena
       if (typeof syncEquippedPartsToLineup === 'function' && battlePool.length > 0) {
         await syncEquippedPartsToLineup(battlePool);
+      }
+      if (typeof enforceSinglePartPerSlotInvariant === 'function') {
+        enforceSinglePartPerSlotInvariant();
       }
 
       battleEngine.activeBattleUnits = battlePool;
