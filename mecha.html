@@ -33885,6 +33885,16 @@ const pilotP2P = {
     return u.toString();
   },
 
+  _syncJoinBtnUi() {
+    const jb = document.getElementById('btn-p2p-join');
+    if (!jb) return;
+    const typed = (document.getElementById('input-pilot-room')?.value || '').trim().toUpperCase();
+    const sameActive = Boolean((this.roomHandle || this.connectingRoomCode === typed) && typed && typed === this.roomCode);
+    jb.textContent = sameActive ? '✅ JOINED' : 'JOIN ROOM';
+    jb.style.borderColor = sameActive ? 'rgba(52, 211, 153, 0.78)' : '';
+    jb.style.color = sameActive ? '#6ee7b7' : '';
+  },
+
   _setStatus(msg) {
     const el = document.getElementById('lbl-p2p-status');
     if (el) el.textContent = msg;
@@ -33897,6 +33907,7 @@ const pilotP2P = {
       const netTag = this.transportName ? ` · ${this.transportName}` : '';
       list.textContent = `Room ${this.roomCode || '—'} · Role: ${roleLbl}${netTag} · Peers: ${this.peers.size} ${names.length ? '[' + names.join(', ') + ']' : '(AI backfill active)'}`;
     }
+    this._syncJoinBtnUi();
   },
 
   _recomputeHostAuthority() {
@@ -33971,10 +33982,25 @@ const pilotP2P = {
   },
 
   async joinOrCreateRoom(code, asHost = false) {
+    const rc = (code || this.generateRoomCode()).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+    // Idempotent guard: NEVER drop an active / in-flight connection when user clicks JOIN ROOM on the room they already joined!
+    if (!asHost && rc && this.roomCode === rc && (this.roomHandle || this.connectingRoomCode === rc)) {
+      this._setStatus(this.peers.size > 0
+        ? `Connected via ${this.transportName || 'P2P'} — Click 🚀 LAUNCH ARENA below!`
+        : `Already connected to Room ${rc} (${this.peers.size} peer(s))…`);
+      if (typeof showToast === 'function') {
+        showToast(this.peers.size > 0
+          ? `✅ Sudah tersambung di Room ${rc} (${this.peers.size} peer)! Klik 🚀 LAUNCH ARENA untuk masuk!`
+          : `✅ Room ${rc} aktif — tunggu Host atau klik 🚀 LAUNCH ARENA!`, true);
+      }
+      document.getElementById('btn-pilot-launch')?.focus?.();
+      return;
+    }
+
     const attemptId = ++this.joinAttemptId;
     this.leaveRoom(false);
-    const rc = (code || this.generateRoomCode()).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
     this.roomCode = rc;
+    this.connectingRoomCode = rc;
     this.intendedRole = asHost ? 'host' : 'client';
     this.isHost = asHost;
     this.transportName = '';
@@ -34056,6 +34082,7 @@ const pilotP2P = {
         }
 
         joined = true;
+        this.connectingRoomCode = '';
         this._recomputeHostAuthority();
         const rttWrap = document.getElementById('ph-rtt-wrap');
         if (rttWrap) rttWrap.style.display = 'inline-block';
@@ -34069,6 +34096,7 @@ const pilotP2P = {
     }
 
     if (!joined && this.joinAttemptId === attemptId) {
+      this.connectingRoomCode = '';
       this._setStatus('Public signaling blocked — Use Manual SDP Fallback or Solo vs AI');
       const sdpBox = document.getElementById('pilot-sdp-fallback');
       if (sdpBox) sdpBox.style.display = 'block';
@@ -34126,12 +34154,20 @@ const pilotP2P = {
     if (evt.type === 'HELLO_LOADOUT' && p) {
       p.callsign = String(evt.callsign || pid).slice(0, 14);
       p.unitId = evt.unitId || 'vanguard_rx';
+      if (evt.stagePreset && !state.battleMode) {
+        const stgSel = document.getElementById('sel-pilot-stage');
+        if (stgSel && stgSel.value !== evt.stagePreset) stgSel.value = evt.stagePreset;
+        state.pilotConfig.stagePreset = evt.stagePreset;
+      }
       const c = Number.isInteger(p.slotIdx) ? battleEngine.combatants?.[p.slotIdx] : null;
       if (c) {
         c.displayName = p.callsign;
         if (c.unitCtx?.badgeEl) c.unitCtx.badgeEl.textContent = p.callsign;
       }
       this._recomputeHostAuthority();
+      if (evt.inProgress && !state.battleMode) {
+        this._setStatus(`🔥 ${p.callsign} is LIVE in Arena! Click 🚀 LAUNCH ARENA to join!`);
+      }
     } else if (evt.type === 'PING') {
       this.sendEventFn?.({ type: 'PONG', ts: evt.ts }, pid);
     } else if (evt.type === 'PONG' && p) {
@@ -34285,8 +34321,10 @@ const pilotP2P = {
     this.sendEventFn = null;
     this.manualDc = null;
     this.manualPc = null;
+    this.connectingRoomCode = '';
     this.transportName = '';
     this.peers.clear();
+    this._syncJoinBtnUi();
   }
 };
 
@@ -34300,6 +34338,7 @@ window.pilotP2P = pilotP2P;
     const rc = document.getElementById('input-pilot-room')?.value || '';
     if (rc.trim()) pilotP2P.joinOrCreateRoom(rc.trim(), false);
   });
+  document.getElementById('input-pilot-room')?.addEventListener('input', () => pilotP2P._syncJoinBtnUi());
   document.getElementById('btn-p2p-copy')?.addEventListener('click', () => {
     const link = pilotP2P.getInviteUrl();
     navigator.clipboard?.writeText?.(link).catch(() => { });
