@@ -32751,6 +32751,7 @@ window.switchPilotWeaponSlot = switchPilotWeaponSlot;
       `<button type="button" class="pl-unit-btn ${sp.id === pilotEngine.selectedUnitId ? 'selected' : ''}" data-puid="${sp.id}">${sp.name || sp.id}</button>`
     )).join('');
   };
+  window._renderPilotLobbyRoster = renderRoster;
 
   grid?.addEventListener('click', (e) => {
     const btn = e.target?.closest?.('.pl-unit-btn');
@@ -32888,6 +32889,9 @@ window.switchPilotWeaponSlot = switchPilotWeaponSlot;
   document.getElementById('btn-nav-pilot')?.addEventListener('click', () => {
     pilotEngine.selectedUnitId = state.activeUnitId || 'vanguard_rx';
     renderRoster();
+    if (typeof UNIT_REGISTRY !== 'undefined' && Object.keys(UNIT_REGISTRY).length <= 4) {
+      window.ensureProceduralUnitsLoaded?.();
+    }
     modal?.querySelectorAll('.pl-tab').forEach(b => b.classList.toggle('active', b.dataset.ptab === 'p2p'));
     document.getElementById('pilot-p2p-panel')?.classList.add('active');
     const isClientJoined = Boolean(window.pilotP2P?.roomCode && !window.pilotP2P?.isHost);
@@ -36974,76 +36978,89 @@ async function applyDeepLinkFromUrl() {
   }
 }
 
+let _localUnitsLoadedOk = false;
+let _localUnitsInFlight = null;
 async function loadLocalExperimentUnits() {
-  const candidates = _isLocalMechaHost
-    ? [
-        `./assets/mecha/data/procedural_units.json?t=${Date.now()}`,
-        `./assets/mecha/data/local_experiment_units.json?t=${Date.now()}`,
-      ]
-    : [
-        `${MECHA_ASSETS_CDN}/data/procedural_units.json?t=${Date.now()}`,
-      ];
-  let payload = null;
-  for (const url of candidates) {
-    try {
-      const res = await fetch(url, { cache: 'no-store' });
-      if (res.ok) {
-        payload = await res.json();
-        break;
-      }
-    } catch (_) { /* Try next manifest source */ }
-  }
-  if (!payload) return;
-  try {
-    const list = Array.isArray(payload?.units) ? payload.units : [];
-    const rosterEl = document.getElementById('unit-roster');
-    for (const rawU of list) {
-      if (!rawU || !rawU.id || UNIT_REGISTRY[rawU.id]) continue;
-      const u = { ...rawU };
-      if (u.glbPath) {
-        u.glbUrl = `${MECHA_ASSETS_CDN}/${String(u.glbPath).replace(/^\/+/, '')}`;
-      } else if (u.glbUrl && String(u.glbUrl).startsWith('./assets/mecha/')) {
-        u.glbUrl = `${MECHA_ASSETS_CDN}/${String(u.glbUrl).slice('./assets/mecha/'.length)}`;
-      }
-      UNIT_REGISTRY[u.id] = u;
-      if (u.combatProfile && typeof BATTLE_BASE_STATS !== 'undefined') {
-        BATTLE_BASE_STATS[u.id] = u.combatProfile;
-      }
-      if (rosterEl && !rosterEl.querySelector(`.unit-btn[data-unit="${u.id}"]`)) {
-        const btn = document.createElement('button');
-        const fam = u.baseFamily || 'vanguard_rx';
-        const isZk = fam === 'enemy_zaku';
-        const isGf = fam === 'enemy_gouf';
-        const isSz = fam === 'enemy_sazabi';
-        btn.className = isZk ? 'unit-btn orbital' : (isGf ? 'unit-btn titans' : (isSz ? 'unit-btn ace' : 'unit-btn hero'));
-        btn.dataset.unit = u.id;
-        btn.dataset.family = fam;
-        btn.style.borderColor = isZk ? 'rgba(110, 231, 183, 0.55)' : (isGf ? 'rgba(147, 197, 253, 0.55)' : (isSz ? 'rgba(248, 113, 113, 0.58)' : 'rgba(16, 245, 200, 0.55)'));
-        const icon = isZk ? '👁️' : (isGf ? '⚡' : (isSz ? '🔥' : '🛡️'));
-        const famLabel = isZk ? 'Pure Zaku Lineage' : (isGf ? 'Pure Gouf Lineage' : (isSz ? 'Pure Sazabi Lineage' : 'Pure Vanguard Lineage'));
-        const badgeHtml = u.isLocalExperiment
-          ? ` <em style="font-style:normal;font-size:8px;color:#10f5c8;margin-left:4px;">[LOCAL EXP]</em>`
-          : '';
-        btn.innerHTML = `<span>${icon} ${u.name}${badgeHtml}</span>` +
-          `<span class="u-sub">${famLabel} • ${u.heightStr?.split(' ')[0] || '18.6'}m</span>`;
-        btn.addEventListener('click', () => {
-          if (state.lineupMode) {
-            if (btn.dataset.unit === state.activeUnitId) exitLineup(true);
-            else loadUnit(btn.dataset.unit);
-            return;
-          }
-          if (btn.dataset.unit !== state.activeUnitId) loadUnit(btn.dataset.unit);
-        });
-        rosterEl.appendChild(btn);
-      }
+  if (_localUnitsLoadedOk) return;
+  if (_localUnitsInFlight) return _localUnitsInFlight;
+  _localUnitsInFlight = (async () => {
+    const candidates = _isLocalMechaHost
+      ? [
+          `./assets/mecha/data/procedural_units.json?t=${Date.now()}`,
+          `./assets/mecha/data/local_experiment_units.json?t=${Date.now()}`,
+        ]
+      : [
+          `${MECHA_ASSETS_CDN}/data/procedural_units.json?t=${Date.now()}`,
+          `https://cdn.jsdelivr.net/gh/myonathanlinkedin/mecha-assets@main/data/procedural_units.json`,
+          `./assets/mecha/data/procedural_units.json`,
+        ];
+    let payload = null;
+    for (const url of candidates) {
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (res.ok) {
+          payload = await res.json();
+          break;
+        }
+      } catch (_) { /* Try next manifest source */ }
     }
-    if (typeof refreshUnitRosterFilters === 'function') refreshUnitRosterFilters();
-    if (typeof refreshDynamicBattleSelectors === 'function') refreshDynamicBattleSelectors();
-    if (typeof syncLineupButtons === 'function') syncLineupButtons();
-  } catch (_) { /* Procedural units manifest optional */ }
+    if (!payload) return;
+    _localUnitsLoadedOk = true;
+    try {
+      const list = Array.isArray(payload?.units) ? payload.units : [];
+      const rosterEl = document.getElementById('unit-roster');
+      for (const rawU of list) {
+        if (!rawU || !rawU.id || UNIT_REGISTRY[rawU.id]) continue;
+        const u = { ...rawU };
+        if (u.glbPath) {
+          u.glbUrl = `${MECHA_ASSETS_CDN}/${String(u.glbPath).replace(/^\/+/, '')}`;
+        } else if (u.glbUrl && String(u.glbUrl).startsWith('./assets/mecha/')) {
+          u.glbUrl = `${MECHA_ASSETS_CDN}/${String(u.glbUrl).slice('./assets/mecha/'.length)}`;
+        }
+        UNIT_REGISTRY[u.id] = u;
+        if (u.combatProfile && typeof BATTLE_BASE_STATS !== 'undefined') {
+          BATTLE_BASE_STATS[u.id] = u.combatProfile;
+        }
+        if (rosterEl && !rosterEl.querySelector(`.unit-btn[data-unit="${u.id}"]`)) {
+          const btn = document.createElement('button');
+          const fam = u.baseFamily || 'vanguard_rx';
+          const isZk = fam === 'enemy_zaku';
+          const isGf = fam === 'enemy_gouf';
+          const isSz = fam === 'enemy_sazabi';
+          btn.className = isZk ? 'unit-btn orbital' : (isGf ? 'unit-btn titans' : (isSz ? 'unit-btn ace' : 'unit-btn hero'));
+          btn.dataset.unit = u.id;
+          btn.dataset.family = fam;
+          btn.style.borderColor = isZk ? 'rgba(110, 231, 183, 0.55)' : (isGf ? 'rgba(147, 197, 253, 0.55)' : (isSz ? 'rgba(248, 113, 113, 0.58)' : 'rgba(16, 245, 200, 0.55)'));
+          const icon = isZk ? '👁️' : (isGf ? '⚡' : (isSz ? '🔥' : '🛡️'));
+          const famLabel = isZk ? 'Pure Zaku Lineage' : (isGf ? 'Pure Gouf Lineage' : (isSz ? 'Pure Sazabi Lineage' : 'Pure Vanguard Lineage'));
+          const badgeHtml = u.isLocalExperiment
+            ? ` <em style="font-style:normal;font-size:8px;color:#10f5c8;margin-left:4px;">[LOCAL EXP]</em>`
+            : '';
+          btn.innerHTML = `<span>${icon} ${u.name}${badgeHtml}</span>` +
+            `<span class="u-sub">${famLabel} • ${u.heightStr?.split(' ')[0] || '18.6'}m</span>`;
+          btn.addEventListener('click', () => {
+            if (state.lineupMode) {
+              if (btn.dataset.unit === state.activeUnitId) exitLineup(true);
+              else loadUnit(btn.dataset.unit);
+              return;
+            }
+            if (btn.dataset.unit !== state.activeUnitId) loadUnit(btn.dataset.unit);
+          });
+          rosterEl.appendChild(btn);
+        }
+      }
+      if (typeof refreshUnitRosterFilters === 'function') refreshUnitRosterFilters();
+      if (typeof refreshDynamicBattleSelectors === 'function') refreshDynamicBattleSelectors();
+      if (typeof syncLineupButtons === 'function') syncLineupButtons();
+      window._renderPilotLobbyRoster?.();
+    } catch (_) { /* Procedural units manifest optional */ }
+  })().finally(() => { _localUnitsInFlight = null; });
+  return _localUnitsInFlight;
 }
+window.ensureProceduralUnitsLoaded = loadLocalExperimentUnits;
 
 async function bootstrap() {
+  const unitsPromise = loadLocalExperimentUnits();
   try {
     const res = await fetch(`data/mecha_catalog.json?t=${Date.now()}`, { cache: 'no-store' });
     if (!res.ok) throw new Error('Local mecha catalog not reachable');
@@ -37052,7 +37069,7 @@ async function bootstrap() {
     const res = await fetch(`${MECHA_ASSETS_CDN}/data/mecha_catalog.json?t=${Date.now()}`, { cache: 'no-store' });
     state.catalog = await res.json();
   }
-  await loadLocalExperimentUnits();
+  await unitsPromise;
   if (typeof initUnitRosterControls === 'function') initUnitRosterControls();
   renderInventory();
   await applyDeepLinkFromUrl();
