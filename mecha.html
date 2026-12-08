@@ -6198,7 +6198,7 @@ grid-template-columns: 1fr;
     const _isLocalMechaHost = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
     const MECHA_ASSETS_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/main';
     // Immutable commit-pinned baseline CDN bypasses Fastly raw.githubusercontent.com 300s /main/ edge cache!
-    const MECHA_BASELINE_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/13d680e49faeef51e28b0c739a747a4fe1c0a315';
+    const MECHA_BASELINE_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/b29c17ccdfb88d6e7d96370a18c10502eda7327d';
 
     // Enemy GLBs pinned to immutable commit (bypasses 300s /main/ edge cache)
     const MECHA_ENEMY_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/13d680e49faeef51e28b0c739a747a4fe1c0a315';
@@ -10290,8 +10290,12 @@ function setIsolatedZone(zoneKey) {
       await loadAdapterTemplate();
 
       return new Promise((resolve, reject) => {
-        const vTag = encodeURIComponent((state.catalog?.last_synthesized_utc || Date.now()) + '_v20261201_r99');
-        const bustUrl = spec.glbUrl.includes('?') ? spec.glbUrl : `${spec.glbUrl}?v=${vTag}`;
+        const vTag = _isLocalMechaHost
+          ? String(Date.now())
+          : encodeURIComponent((state.catalog?.last_synthesized_utc || Date.now()) + '_v20261201_r99');
+        const bustUrl = spec.glbUrl.includes('?')
+          ? (_isLocalMechaHost ? `${spec.glbUrl}&t=${vTag}` : spec.glbUrl)
+          : `${spec.glbUrl}?v=${vTag}`;
         const onGltfReady = async (gltf) => {
           if (state.unitLoadToken !== myUnitToken || state.lineupMode || state.battleMode || state.pilotMode) {
             gltf.scene?.traverse?.(n => { if (n.geometry) n.geometry.dispose(); });
@@ -10791,8 +10795,12 @@ function setIsolatedZone(zoneKey) {
 
     state.glbBufferCache = state.glbBufferCache || {};
     function fetchLineupGltf(spec) {
-      const vTag = encodeURIComponent((state.catalog?.last_synthesized_utc || Date.now()) + '_v20261201_r99');
-      const url = spec.glbUrl.includes('?') ? spec.glbUrl : `${spec.glbUrl}?v=${vTag}`;
+      const vTag = _isLocalMechaHost
+        ? String(Date.now())
+        : encodeURIComponent((state.catalog?.last_synthesized_utc || Date.now()) + '_v20261201_r99');
+      const url = spec.glbUrl.includes('?')
+        ? (_isLocalMechaHost ? `${spec.glbUrl}&t=${vTag}` : spec.glbUrl)
+        : `${spec.glbUrl}?v=${vTag}`;
       const cachedBuf = state.glbBufferCache[spec.id];
       if (cachedBuf) {
         return new Promise((resolve, reject) => {
