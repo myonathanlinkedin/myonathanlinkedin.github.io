@@ -2842,26 +2842,79 @@ color: #ffffff;
 box-shadow: 0 0 10px rgba(0, 229, 255, 0.3);
 }
 
+.bmenu-sec-hdr {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 6px;
+margin: 4px 0 3px;
+padding: 0 2px;
+font-family: var(--font-display);
+font-size: 8px;
+font-weight: 800;
+letter-spacing: 0.75px;
+color: #93c5fd;
+text-transform: uppercase;
+}
+
+.bmenu-sec-badge {
+font-family: var(--font-mono);
+font-size: 7.5px;
+font-weight: 800;
+padding: 1px 6px;
+border-radius: 4px;
+border: 1px solid rgba(56, 189, 248, 0.38);
+background: rgba(14, 165, 233, 0.14);
+color: #bae6fd;
+}
+
 .battle-stage-tabs {
 display: grid;
 grid-template-columns: repeat(2, 1fr);
-gap: 4px;
+gap: 5px;
 margin-bottom: 5px;
 }
 
 .bstage-tab {
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+gap: 2px;
+text-align: left;
 font-family: var(--font-display);
-font-size: 8.2px;
+font-size: 8.4px;
 font-weight: 800;
 letter-spacing: 0.4px;
-padding: 5px 6px;
+padding: 6px 8px;
 border-radius: 7px;
-border: 1px solid rgba(255, 255, 255, 0.16);
-background: rgba(15, 23, 42, 0.72);
+border: 1px solid rgba(255, 255, 255, 0.18);
+background: rgba(15, 23, 42, 0.78);
 color: #cbd5e1;
 cursor: pointer;
 transition: all 0.16s ease;
+}
+
+.bstage-name {
+font-size: 8.6px;
+font-weight: 800;
+color: inherit;
 white-space: nowrap;
+}
+
+.bstage-sub {
+font-family: var(--font-mono);
+font-size: 7.4px;
+font-weight: 600;
+color: #94a3b8;
+letter-spacing: 0.2px;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+max-width: 100%;
+}
+
+.bstage-tab.active .bstage-sub {
+color: #bae6fd;
 }
 
 .bstage-tab:hover {
@@ -5271,11 +5324,25 @@ grid-template-columns: 1fr;
           <button type="button" id="btn-2v2-shuffle" class="bmatch-shuffle-btn" title="Shuffle 2v2 teams from all registered units">🎲</button>
         </div>
       </div>
-      <div id="battle-stage-tabs" class="battle-stage-tabs" role="tablist" aria-label="Battle Arena Stage">
-        <button type="button" class="bstage-tab active" data-stage="futuristic_city" title="Neo-Ripton Twilight Metropolis: 2.1 km Photorealistic Showcase City">🏙️ NEO-RIPTON 20P</button>
-        <button type="button" class="bstage-tab" data-stage="orbital_disc" title="Orbital Containment Disc: Open Flat Arena">🛰️ ORBITAL DISC</button>
+      <div class="bmenu-sec-hdr">
+        <span>📍 BATTLE LOCATION / STAGE</span>
+        <span id="lbl-active-stage-badge" class="bmenu-sec-badge">URBAN · 2.1 KM</span>
       </div>
-      <div id="battle-play-mode-tabs" class="battle-stage-tabs battle-play-mode-grid" role="tablist" aria-label="Control and Multiplayer Mode" style="margin-top:4px;">
+      <div id="battle-stage-tabs" class="battle-stage-tabs" role="tablist" aria-label="Battle Arena Location">
+        <button type="button" class="bstage-tab active" data-stage="futuristic_city" title="Neo-Ripton Twilight Metropolis: 2.1 km Photorealistic Showcase City">
+          <span class="bstage-name">🏙️ NEO-RIPTON CITY</span>
+          <span class="bstage-sub">2.1km Metropolis · 20P Arena</span>
+        </button>
+        <button type="button" class="bstage-tab" data-stage="orbital_disc" title="Orbital Containment Disc: Open Flat Arena">
+          <span class="bstage-name">🛰️ ORBITAL DISC</span>
+          <span class="bstage-sub">Classic Open Flat Platform</span>
+        </button>
+      </div>
+      <div class="bmenu-sec-hdr" style="margin-top:4px;">
+        <span>🎮 CONTROL &amp; MULTIPLAYER MODE</span>
+        <span class="bmenu-sec-badge">20P MAX</span>
+      </div>
+      <div id="battle-play-mode-tabs" class="battle-stage-tabs battle-play-mode-grid" role="tablist" aria-label="Control and Multiplayer Mode" style="margin-top:2px;">
         <button type="button" class="bplay-tab active" data-bplay="all_ai" title="Classic Battle Royale: All units piloted by autonomous AI">🤖 ALL AI</button>
         <button type="button" class="bplay-tab" data-bplay="pilot_ai" title="Battle Royale Shooter: You pilot Unit 1 (TPP/FPP) vs chosen AI count">🎮 SHOOTER + AI</button>
         <button type="button" class="bplay-tab bplay-mp-hero" data-bplay="pilot_mp" title="Online Multiplayer + AI: Friends can join anytime via live invite link &amp; take over AI slots">🌐 ONLINE MULTIPLAYER + AI (JOIN ANYTIME)</button>
@@ -5284,9 +5351,9 @@ grid-template-columns: 1fr;
       <div id="battle-pilot-ai-bar" class="ffa-count-bar" style="display:none;margin-top:4px;">
         <span class="bmatch-team-tag ffa">AI BOTS</span>
         <button type="button" id="btn-pilot-ai-dec" class="ffa-stepper-btn" title="Decrease AI bot count">−</button>
-        <input type="number" id="inp-pilot-ai-count" class="ffa-count-input" min="0" max="19" step="1" value="3" aria-label="Pilot Mode AI Bot Count" />
+        <input type="number" id="inp-pilot-ai-count" class="ffa-count-input" min="0" max="19" step="1" value="19" aria-label="Pilot Mode AI Bot Count" />
         <button type="button" id="btn-pilot-ai-inc" class="ffa-stepper-btn" title="Increase AI bot count">+</button>
-        <span style="font-size:9px;color:#94a3b8;margin-left:auto;">0–19 AI Bots</span>
+        <span id="lbl-battle-total-players" style="font-size:9px;color:#7dd3fc;font-weight:700;margin-left:auto;">20P Total (1+19 AI)</span>
       </div>
       <button id="btn-start-battle" class="battle-launch-btn"
         title="Start Combat Arena using mounted parts (Hotkey: B)">
@@ -5730,22 +5797,33 @@ grid-template-columns: 1fr;
         </label>
       </div>
       <div id="pilot-roster-grid" class="pl-roster-grid"></div>
-      <div class="pl-row">
-        <select id="sel-pilot-stage" class="pl-input">
-          <option value="futuristic_city" selected>🏙️ Neo-Ripton Daylight Metropolis (2.1km Showcase)</option>
-          <option value="orbital_disc">🛰️ Orbital Containment Disc (Classic)</option>
-        </select>
-        <select id="sel-pilot-mode" class="pl-input" title="Choose All Humans, Online Multiplayer + AI, Solo Shooter, or All AI">
-          <option value="pilot_mp" selected>🌐 Online Multiplayer + AI (Join Anytime)</option>
-          <option value="pilot_human_only">👥 Online Multiplayer: All Humans (0 AI)</option>
-          <option value="pilot_ai">🎮 Shooter: You + AI</option>
-          <option value="all_ai">🤖 All-AI Spectator Royale</option>
-        </select>
-        <label style="font-size:10.5px;display:flex;align-items:center;gap:5px;white-space:nowrap;" title="Number of AI bots in the match (0–19)">
-          AI:
-          <input id="input-pilot-ai-count" class="pl-input" type="number" min="0" max="19" value="3" style="width:54px;flex:0 0 54px;text-align:center;" />
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;width:100%;align-items:start;flex:0 0 auto;">
+        <label style="display:flex;flex-direction:column;gap:3px;min-width:0;font-size:9.5px;font-weight:800;letter-spacing:0.6px;color:#7dd3fc;">
+          <span>📍 BATTLE LOCATION / ARENA</span>
+          <select id="sel-pilot-stage" class="pl-input" style="width:100%;min-width:0;height:34px;flex:0 0 auto;">
+            <option value="futuristic_city" selected>🏙️ Neo-Ripton Daylight Metropolis (2.1km Showcase)</option>
+            <option value="orbital_disc">🛰️ Orbital Containment Disc (Classic Flat)</option>
+          </select>
         </label>
-        <button id="btn-pilot-launch" class="pl-btn-primary">🚀 LAUNCH</button>
+        <label style="display:flex;flex-direction:column;gap:3px;min-width:0;font-size:9.5px;font-weight:800;letter-spacing:0.6px;color:#7dd3fc;">
+          <span>🎮 CONTROL &amp; MULTIPLAYER MODE</span>
+          <select id="sel-pilot-mode" class="pl-input" style="width:100%;min-width:0;height:34px;flex:0 0 auto;" title="Choose All Humans, Online Multiplayer + AI, Solo Shooter, or All AI">
+            <option value="pilot_mp" selected>🌐 Online Multiplayer + AI (Join Anytime)</option>
+            <option value="pilot_human_only">👥 Online Multiplayer: All Humans (0 AI)</option>
+            <option value="pilot_ai">🎮 Shooter: You + AI</option>
+            <option value="all_ai">🤖 All-AI Spectator Royale</option>
+          </select>
+        </label>
+      </div>
+      <div class="pl-row" style="justify-content:space-between;align-items:center;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <label style="font-size:10.5px;display:flex;align-items:center;gap:5px;white-space:nowrap;" title="Total 20 players default (1 You + 19 AI)">
+            🤖 AI BOTS:
+            <input id="input-pilot-ai-count" class="pl-input" type="number" min="0" max="19" value="19" style="width:54px;flex:0 0 54px;text-align:center;" />
+          </label>
+          <span id="lbl-pilot-total-players" style="font-size:10px;font-weight:800;color:#7dd3fc;white-space:nowrap;padding:4px 8px;border-radius:4px;border:1px solid rgba(56,189,248,0.42);background:rgba(14,165,233,0.14);">20P TOTAL (1+19)</span>
+        </div>
+        <button id="btn-pilot-launch" class="pl-btn-primary" style="min-width:160px;">🚀 LAUNCH ARENA</button>
       </div>
     </div>
   </div>
@@ -30703,6 +30781,11 @@ window.__mixamoCatalog = {
       const tANames = (battleEngine.teamA || []).map(sn).join(' + ');
       const tBNames = (battleEngine.teamB || []).map(sn).join(' + ');
       const totalN = m === '1v1' ? 2 : (m === '2v2' ? 4 : ffaN);
+      const stageBadge = document.getElementById('lbl-active-stage-badge');
+      if (stageBadge) {
+        const stg = typeof getBattleStagePreset === 'function' ? getBattleStagePreset() : (battleEngine.stagePreset || 'futuristic_city');
+        stageBadge.textContent = stg === 'futuristic_city' ? 'URBAN · 2.1 KM' : 'OPEN PLATFORM';
+      }
       const aiBar = document.getElementById('battle-pilot-ai-bar');
       const aiInp = document.getElementById('inp-pilot-ai-count');
       const showAiBar = (pm === 'pilot_ai' || pm === 'pilot_mp');
@@ -30712,6 +30795,8 @@ window.__mixamoCatalog = {
       }
       const aiCount = pm === 'pilot_human_only' ? 0 : Math.max(0, Math.min(19, Math.floor(battleEngine.pilotAiCount)));
       if (aiInp && document.activeElement !== aiInp) aiInp.value = String(aiCount);
+      const bTotalLbl = document.getElementById('lbl-battle-total-players');
+      if (bTotalLbl) bTotalLbl.textContent = `${1 + aiCount}P Total (1+${aiCount} AI)`;
       if (titleEl) {
         if (pm === 'pilot_human_only' || (pm === 'pilot_mp' && aiCount === 0)) {
           titleEl.textContent = '👥 START ONLINE MULTIPLAYER — ALL HUMANS (0 AI)';
@@ -30840,9 +30925,10 @@ window.__mixamoCatalog = {
       btn.addEventListener('click', () => {
         const nextStage = btn.dataset.stage || 'futuristic_city';
         if (typeof setBattleStagePreset === 'function') setBattleStagePreset(nextStage);
+        _syncBattleModeMenuUi();
         showToast(nextStage === 'futuristic_city'
-          ? '🏙️ Stage Selected: Neo-Ripton Sector-09 (1.2 km Urban 20P)'
-          : '🛰️ Stage Selected: Orbital Containment Disc');
+          ? '🏙️ Battle Location: Neo-Ripton City (2.1km 20P Urban Arena)'
+          : '🛰️ Battle Location: Orbital Containment Disc (Classic Open Platform)');
       });
     });
 
@@ -30850,6 +30936,7 @@ window.__mixamoCatalog = {
       const cur = typeof getBattleStagePreset === 'function' ? getBattleStagePreset() : 'futuristic_city';
       const nextStage = cur === 'futuristic_city' ? 'orbital_disc' : 'futuristic_city';
       if (typeof setBattleStagePreset === 'function') setBattleStagePreset(nextStage);
+      _syncBattleModeMenuUi();
       if (state.battleMode) {
         battleEngine.combatants?.forEach(c => {
           if (c.alive && nextStage === 'orbital_disc') c.supportGroundY = 0;
@@ -30871,8 +30958,8 @@ window.__mixamoCatalog = {
       battleEngine.pilotAiCount = Math.max(0, Math.min(19, Math.floor(Number(v) || 0)));
       _syncBattleModeMenuUi();
     };
-    document.getElementById('btn-pilot-ai-dec')?.addEventListener('click', () => _setPilotAiCount((battleEngine.pilotAiCount ?? 3) - 1));
-    document.getElementById('btn-pilot-ai-inc')?.addEventListener('click', () => _setPilotAiCount((battleEngine.pilotAiCount ?? 3) + 1));
+    document.getElementById('btn-pilot-ai-dec')?.addEventListener('click', () => _setPilotAiCount((battleEngine.pilotAiCount ?? 19) - 1));
+    document.getElementById('btn-pilot-ai-inc')?.addEventListener('click', () => _setPilotAiCount((battleEngine.pilotAiCount ?? 19) + 1));
     document.getElementById('inp-pilot-ai-count')?.addEventListener('input', (e) => _setPilotAiCount(e.target.value));
 
     document.getElementById('btn-start-battle')?.addEventListener('click', () => {
@@ -31998,8 +32085,8 @@ async function enterPilotMode(unitId, opts = {}) {
   const allHumans = Boolean(opts.allHumans);
   const aiCount = allHumans ? 0 : (Number.isFinite(Number(opts.aiCount))
     ? Math.max(0, Math.min(19, Math.floor(Number(opts.aiCount))))
-    : (opts.scenario === '1v1' ? 1 : (opts.scenario === '20p' ? 19 : 3)));
-  const count = allHumans ? 4 : Math.max(2, Math.min(20, 1 + aiCount));
+    : (opts.scenario === '1v1' ? 1 : 19));
+  const count = allHumans ? 20 : Math.max(2, Math.min(20, 1 + aiCount));
   const openDropIn = Boolean(opts.openDropIn || allHumans);
 
   document.getElementById('pilot-lobby-modal')?.classList.remove('open');
@@ -32193,6 +32280,18 @@ window.switchPilotWeaponSlot = switchPilotWeaponSlot;
   searchEl?.addEventListener('keydown', (e) => e.stopPropagation());
   searchEl?.addEventListener('input', renderRoster);
   facEl?.addEventListener('change', renderRoster);
+  const totalLbl = document.getElementById('lbl-pilot-total-players');
+  const syncTotalPlayersBadge = () => {
+    if (!totalLbl) return;
+    const pm = modeSel?.value || 'pilot_mp';
+    if (pm === 'pilot_human_only') {
+      totalLbl.textContent = '20P HUMANS (0 AI)';
+      return;
+    }
+    const aiVal = Math.max(0, Math.min(19, Math.floor(Number(aiInp?.value ?? 19))));
+    totalLbl.textContent = pm === 'all_ai' ? `${aiVal + 1}P ALL AI` : `${1 + aiVal}P TOTAL (1+${aiVal})`;
+  };
+  aiInp?.addEventListener('input', syncTotalPlayersBadge);
   modeSel?.addEventListener('change', () => {
     if (!aiInp) return;
     if (modeSel.value === 'pilot_human_only') {
@@ -32200,8 +32299,9 @@ window.switchPilotWeaponSlot = switchPilotWeaponSlot;
       aiInp.disabled = true;
     } else {
       aiInp.disabled = false;
-      if (Number(aiInp.value) < 1) aiInp.value = '3';
+      if (Number(aiInp.value) < 1) aiInp.value = '19';
     }
+    syncTotalPlayersBadge();
   });
 
   document.getElementById('btn-nav-pilot')?.addEventListener('click', () => {
@@ -32209,7 +32309,8 @@ window.switchPilotWeaponSlot = switchPilotWeaponSlot;
     renderRoster();
     modal?.querySelectorAll('.pl-tab').forEach(b => b.classList.toggle('active', b.dataset.ptab === 'p2p'));
     document.getElementById('pilot-p2p-panel')?.classList.add('active');
-    if (modeSel) { modeSel.value = 'pilot_mp'; if (aiInp) aiInp.disabled = false; }
+    if (modeSel) { modeSel.value = 'pilot_mp'; if (aiInp) { aiInp.disabled = false; if (!aiInp.value) aiInp.value = '19'; } }
+    syncTotalPlayersBadge();
     if (typeof window.pilotP2P?.ensureReady === 'function') window.pilotP2P.ensureReady();
     modal?.classList.add('open');
   });
@@ -32228,7 +32329,7 @@ window.switchPilotWeaponSlot = switchPilotWeaponSlot;
     const pMode = modeSel?.value || 'pilot_mp';
     const rawAi = Math.floor(Number(aiInp?.value));
     const allHumans = pMode === 'pilot_human_only' || (pMode === 'pilot_mp' && rawAi === 0);
-    const aiCount = allHumans ? 0 : Math.max(1, Math.min(19, Number.isFinite(rawAi) ? rawAi : 3));
+    const aiCount = allHumans ? 0 : Math.max(1, Math.min(19, Number.isFinite(rawAi) ? rawAi : 19));
     state.pilotConfig.bringCustomParts = Boolean(document.getElementById('chk-pilot-custom')?.checked);
     state.pilotConfig.callsign = (document.getElementById('input-pilot-callsign')?.value || 'PILOT-01').slice(0, 14);
     if (pMode === 'all_ai') {
