@@ -3808,6 +3808,50 @@ will-change: transform, opacity;
     }
     #pilot-lock-prompt.show { display: inline-block; }
 
+    /* 2b. COMPACT 60FPS FLOATING OPPONENT HP & SHIELD BARS (Non-intrusive micro-bars) */
+    #pilot-enemy-bars {
+      position: fixed; inset: 0; pointer-events: none; z-index: 412; overflow: hidden;
+    }
+    .pe-bar-wrap {
+      position: absolute; left: 0; top: 0; width: 70px;
+      transform: translate(-50%, -100%);
+      display: none; flex-direction: column; align-items: stretch; gap: 1.5px;
+      pointer-events: none; will-change: transform;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.92));
+    }
+    .pe-head {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 3px;
+      font-family: var(--font-mono); font-size: 7.5px; font-weight: 800; letter-spacing: 0.4px;
+      color: #f8fafc; line-height: 1; text-shadow: 0 1px 2px #000, 0 0 4px rgba(0,0,0,0.85);
+      white-space: nowrap;
+    }
+    .pe-name { overflow: hidden; text-overflow: ellipsis; max-width: 44px; }
+    .pe-pct { font-size: 7px; color: #cbd5e1; font-variant-numeric: tabular-nums; }
+    .pe-sh-track {
+      height: 2px; background: rgba(6, 12, 24, 0.78); overflow: hidden;
+      border-radius: 1px;
+    }
+    .pe-sh-fill { height: 100%; width: 100%; background: #38bdf8; transition: width 0.08s linear; }
+    .pe-hp-track {
+      position: relative; height: 4px; background: rgba(6, 12, 24, 0.86); overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.24); border-radius: 1.5px;
+    }
+    .pe-hp-trail {
+      position: absolute; inset: 0 auto 0 0; width: 100%;
+      background: rgba(254, 240, 138, 0.85); transition: width 0.42s ease-out;
+    }
+    .pe-hp-fill {
+      position: relative; height: 100%; width: 100%;
+      background: #22c55e; transition: width 0.07s linear;
+    }
+    @media (max-width: 960px), (pointer: coarse) {
+      .pe-bar-wrap { width: 58px; }
+      .pe-head { font-size: 6.8px; }
+      .pe-name { max-width: 36px; }
+      .pe-pct { font-size: 6.4px; }
+      .pe-hp-track { height: 3.5px; }
+    }
+
     /* 3. CENTER FCS PRECISION RETICLE (Armored Core VI Minimalist Brackets) */
     #pilot-crosshair {
       position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
@@ -5732,6 +5776,7 @@ grid-template-columns: 1fr;
       </div>
     </div>
 
+    <div id="pilot-enemy-bars" aria-hidden="true"></div>
     <div id="pilot-crosshair"></div>
     <div id="pilot-hitmarker"></div>
     <div id="pilot-hit-arcs"></div>
@@ -31827,6 +31872,7 @@ function updatePilotCamera(rawDt) {
     camera.fov = targetFov;
     camera.updateProjectionMatrix();
   }
+  if (typeof _updatePilotEnemyBars === 'function') _updatePilotEnemyBars();
 }
 
 function _syncPilotHud(c, dt) {
@@ -32124,8 +32170,10 @@ window.switchPilotWeaponSlot = switchPilotWeaponSlot;
     if (!grid || typeof UNIT_REGISTRY === 'undefined') return;
     const q = (searchEl?.value || '').trim().toLowerCase();
     const fac = facEl?.value || 'all';
+    const seen = new Set();
     const specs = Object.values(UNIT_REGISTRY).filter(sp => {
-      if (!sp?.id) return false;
+      if (!sp?.id || seen.has(sp.id)) return false;
+      seen.add(sp.id);
       const bf = sp.baseFamily || sp.id;
       if (fac !== 'all' && bf !== fac && sp.id !== fac) return false;
       if (q && !(sp.name || sp.id).toLowerCase().includes(q)) return false;
@@ -32791,6 +32839,72 @@ function _firePilotZoneWeapon(c, slot, aimTarget, fallbackTarget, tgtIdx) {
   } else if (z === 'leg_missile') {
     if (c.zoneAnim) c.zoneAnim.leg_thrusters = 1.0;
     _queueItanoSalvo?.(c.idx, tgtIdx, 'leg_thrusters', 4, false, aimTarget);
+  }
+}
+
+const _peProjVec = new THREE.Vector3();
+function _updatePilotEnemyBars() {
+  const layer = document.getElementById('pilot-enemy-bars');
+  if (!layer) return;
+  const active = Boolean(state.pilotMode && window.pilotEngine?.active && Array.isArray(battleEngine?.combatants));
+  if (!active) {
+    if (layer.childElementCount > 0) layer.innerHTML = '';
+    return;
+  }
+  const w = window.innerWidth, h = window.innerHeight;
+  camera.updateMatrixWorld();
+  for (const opp of battleEngine.combatants) {
+    if (!opp) continue;
+    const hide = opp.isPlayerControlled || opp.waitingForHuman || !opp.alive;
+    if (hide) {
+      if (opp._peBarEl) opp._peBarEl.style.display = 'none';
+      continue;
+    }
+    if (!opp._peBarEl || opp._peBarEl.parentNode !== layer) {
+      const el = document.createElement('div');
+      el.className = 'pe-bar-wrap';
+      const rawNm = (opp.displayName || opp.base?.shortName || opp.base?.name || opp.id || 'UNIT').replace(/^VANGUARD\s+/i, '');
+      el.innerHTML =
+        `<div class="pe-head"><span class="pe-name">${rawNm}</span><span class="pe-pct">100%</span></div>` +
+        `<div class="pe-sh-track"><div class="pe-sh-fill"></div></div>` +
+        `<div class="pe-hp-track"><div class="pe-hp-trail"></div><div class="pe-hp-fill"></div></div>`;
+      layer.appendChild(el);
+      opp._peBarEl = el;
+      opp._pePct = el.querySelector('.pe-pct');
+      opp._peShFill = el.querySelector('.pe-sh-fill');
+      opp._peShTrack = el.querySelector('.pe-sh-track');
+      opp._peHpTrail = el.querySelector('.pe-hp-trail');
+      opp._peHpFill = el.querySelector('.pe-hp-fill');
+    }
+    const uH = (opp.unitCtx?.scaledHeight || 180) + 22;
+    _peProjVec.set(opp.x, opp.y + uH, opp.z);
+    const dist = _peProjVec.distanceTo(camera.position);
+    _peProjVec.project(camera);
+    if (_peProjVec.z > 1.0 || _peProjVec.z < -1.0 || dist > 4200) {
+      opp._peBarEl.style.display = 'none';
+      continue;
+    }
+    const sx = (_peProjVec.x * 0.5 + 0.5) * w;
+    const sy = (-_peProjVec.y * 0.5 + 0.5) * h;
+    if (sx < -60 || sx > w + 60 || sy < 24 || sy > h - 24) {
+      opp._peBarEl.style.display = 'none';
+      continue;
+    }
+    const hpPct = Math.max(0, Math.min(100, (opp.hp / Math.max(1, opp.maxHp || 1)) * 100));
+    const shMax = opp.maxShieldHp || 0;
+    const shPct = shMax > 0 ? Math.max(0, Math.min(100, ((opp.shieldHp || 0) / shMax) * 100)) : 0;
+    opp._peBarEl.style.display = 'flex';
+    opp._peBarEl.style.opacity = dist > 2800 ? String(Math.max(0.25, 1 - (dist - 2800) / 1400).toFixed(2)) : '1';
+    opp._peBarEl.style.left = `${sx.toFixed(1)}px`;
+    opp._peBarEl.style.top = `${Math.max(72, sy).toFixed(1)}px`;
+    if (opp._pePct) opp._pePct.textContent = `${Math.ceil(hpPct)}%`;
+    if (opp._peShTrack) opp._peShTrack.style.display = shMax > 0 && (opp.shieldHp || 0) > 0 ? 'block' : 'none';
+    if (opp._peShFill) opp._peShFill.style.width = `${shPct.toFixed(1)}%`;
+    if (opp._peHpTrail) opp._peHpTrail.style.width = `${hpPct.toFixed(1)}%`;
+    if (opp._peHpFill) {
+      opp._peHpFill.style.width = `${hpPct.toFixed(1)}%`;
+      opp._peHpFill.style.background = hpPct <= 25 ? '#ef4444' : (hpPct <= 55 ? '#f59e0b' : '#22c55e');
+    }
   }
 }
 // =========================================================================
@@ -35456,6 +35570,7 @@ function animate() {
   if (!state.pilotMode || window.pilotEngine?._spectatingAfterKo) controls.update();
   if (state.showCallouts && !state.battleMode) updateCalloutLeaders(false);
   if (typeof updateLineupLabelPositions === 'function') updateLineupLabelPositions();
+  if (typeof _updatePilotEnemyBars === 'function') _updatePilotEnemyBars();
   if (typeof applyBattleCameraShakeBeforeRender === 'function') applyBattleCameraShakeBeforeRender();
   renderActiveFrame();
   if (typeof restoreBattleCameraShakeAfterRender === 'function') restoreBattleCameraShakeAfterRender();
