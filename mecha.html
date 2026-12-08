@@ -34790,11 +34790,10 @@ function _updatePilotEnemyBars() {
   }
   const w = window.innerWidth, h = window.innerHeight;
   camera.updateMatrixWorld();
-  const isFppView = state.pilotConfig.view === 'fpp' || (window.pilotEngine?.fppBlend || 0) > 0.45;
   for (const opp of battleEngine.combatants) {
     if (!opp) continue;
     const isYou = Boolean(opp.isPlayerControlled || opp.idx === 0);
-    const hide = opp.waitingForHuman || !opp.alive || (isYou && isFppView);
+    const hide = isYou || opp.waitingForHuman || !opp.alive;
     if (hide) {
       if (opp._peBarEl) opp._peBarEl.style.display = 'none';
       continue;
