@@ -22997,6 +22997,9 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       attacker.damageDealt += finalDmg;
       attacker.specialGauge = Math.min(100, attacker.specialGauge + finalDmg * 0.022 * spOverdrive);
       target.specialGauge = Math.min(100, target.specialGauge + finalDmg * 0.032 * spOverdrive);
+      if (!opts._fromRemoteAuth && target.isRemoteHuman && target.remotePeerId && typeof window.pilotP2P?.broadcastHit === 'function') {
+        window.pilotP2P.broadcastHit(target.remotePeerId, finalDmg, weaponImpact, hitPos, Boolean(opts.isMelee));
+      }
 
       if (!isBlocked) {
         // Directional hit reactions strictly for AI units (human Pilot keeps 100% uninterrupted movement/aim — only subtle audio/HUD hit-arc!)
@@ -30525,6 +30528,14 @@ window.__mixamoCatalog = {
         } else if (state.pilotMode && c.isRemoteHuman && c.alive) {
           c.unitCtx?.holder?.position.set(c.x, c.y, c.z);
           if (c.unitCtx?.holder) c.unitCtx.holder.rotation.y = c.yaw || 0;
+          if (c.animCtrl && typeof driveTamaniBattleLocomotion === 'function') {
+            const hSpd = Math.hypot(c.vx || 0, c.vz || 0);
+            const fSin = Math.sin(c.yaw || 0), fCos = Math.cos(c.yaw || 0);
+            const fwd = ((c.vx || 0) * fSin + (c.vz || 0) * fCos) / 260;
+            const rgt = ((c.vx || 0) * -fCos + (c.vz || 0) * fSin) / 260;
+            driveTamaniBattleLocomotion(c, Math.max(-1, Math.min(1, fwd)), Math.max(-1, Math.min(1, rgt)), hSpd, dt);
+            c.animCtrl.mixer?.update?.(dt);
+          }
         } else {
           _updateCombatantAI(c, dt, elapsed);
         }
@@ -31678,7 +31689,7 @@ function _firePilotActiveWeapon(c) {
   }
 
   if (typeof window.pilotP2P?.broadcastFire === 'function') {
-    window.pilotP2P.broadcastFire(slot.kind, muzzle, camDir);
+    window.pilotP2P.broadcastFire(slot.kind, muzzle, camDir, c.mods?.weaponType || 'beam_rifle', aimTarget);
   }
 }
 
@@ -32173,8 +32184,12 @@ async function enterPilotMode(unitId, opts = {}) {
   const invBtn = document.getElementById('btn-pilot-hud-invite');
   if (openDropIn && window.pilotP2P) {
     window.pilotP2P.allowDropIn = true;
+    const typedRoom = (document.getElementById('input-pilot-room')?.value || '').trim().toUpperCase();
     if (!window.pilotP2P.roomCode) {
-      window.pilotP2P.joinOrCreateRoom(window.pilotP2P.generateRoomCode(), true);
+      window.pilotP2P.joinOrCreateRoom(typedRoom || window.pilotP2P.generateRoomCode(), !typedRoom);
+    }
+    if (typeof window.pilotP2P.bindPeersToCombatants === 'function') {
+      window.pilotP2P.bindPeersToCombatants();
     }
     if (invBtn) {
       invBtn.style.display = 'inline-block';
@@ -33756,26 +33771,38 @@ function _updatePilotSwordPose(c, rig, dt) {
   return true;
 }
 // =========================================================================
-// 09L2. SERVERLESS WEBRTC P2P MULTIPLAYER ENGINE (TAHAP 5)
-//       - Zero Hangar Overhead (Lazy Dynamic ESM Import of Trystero)
-//       - Specific URL Invite (?mode=pilot&room=XXXXXX + hash fallback)
-//       - Exact 40-Byte Binary State Snapshots @ 20Hz + 100ms Interpolation
-//       - Reliable Event Channel (HELLO_LOADOUT, WEAPON_SWAP, FIRE, HIT, PING)
-//       - Deterministic Lexicographical Host Migration & Manual SDP Fallback
+// 09L2. SERVERLESS WEBRTC P2P MULTIPLAYER ENGINE
+//       - Clean Public Internet Signaling (Verified MQTT WSS + Nostr Fallback)
+//       - Deterministic Single-Host Authority via Shared Trystero selfId
+//       - Auto-Join URL Invite (?mode=pilot&room=XXXXXX) & Pre-Launch Peer Binding
+//       - 40-Byte Binary Snapshots (20Hz) + Reliable FIRE / HIT_CONFIRM / PING
 // =========================================================================
 
-const PILOT_SIGNALING_WSS_URL = null; // Optional custom Cloudflare Worker / PartyKit relay override
+const PILOT_MQTT_RELAYS = [
+  'wss://broker.emqx.io:8084/mqtt',
+  'wss://broker.hivemq.com:8884/mqtt',
+  'wss://test.mosquitto.org:8081/mqtt',
+  'wss://mqtt.eclipseprojects.io/mqtt'
+];
+const PILOT_NOSTR_RELAYS = [
+  'wss://relay.nostr.net',
+  'wss://relay.snort.social',
+  'wss://a.nos.lol',
+  'wss://nostr.mom'
+];
 const PILOT_P2P_ICE_SERVERS = [
   { urls: 'stun:stun.l.google.com:19302' },
   { urls: 'stun:stun1.l.google.com:19302' },
-  { urls: 'stun:stun.cloudflare.com:3478' }
+  { urls: 'stun:stun2.l.google.com:19302' },
+  { urls: 'stun:stun.cloudflare.com:3478' },
+  { urls: 'stun:global.stun.twilio.com:3478' }
 ];
 const _ROOM_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 
 function encodePilotSnapshot40B(s) {
   const buf = new ArrayBuffer(40);
   const dv = new DataView(buf);
-  dv.setUint8(0, 0x01); // STATE_SNAPSHOT
+  dv.setUint8(0, 0x01);
   dv.setUint8(1, s.playerId & 0xff);
   dv.setUint16(2, s.seq & 0xffff, true);
   dv.setFloat32(4, s.posX || 0, true);
@@ -33826,16 +33853,20 @@ function decodePilotSnapshot40B(buf) {
 const pilotP2P = {
   roomCode: '',
   selfId: 'P-' + Math.random().toString(36).slice(2, 8).toUpperCase(),
+  trysteroSelfId: '',
+  intendedRole: 'host',
+  transportName: '',
   isHost: false,
   locked: false,
   allowDropIn: true,
   roomHandle: null,
   sendStateFn: null,
   sendEventFn: null,
-  peers: new Map(), // peerId -> { callsign, unitId, slotIdx, ring: [], lastSeen, rttMs }
+  peers: new Map(), // peerId -> { peerId, callsign, unitId, slotIdx, ring: [], lastSeen, rttMs }
   seq: 0,
   snapAcc: 0,
   pingAcc: 0,
+  joinAttemptId: 0,
   manualPc: null,
   manualDc: null,
   encodeSnapshot: encodePilotSnapshot40B,
@@ -33860,19 +33891,33 @@ const pilotP2P = {
     if (el) el.textContent = msg;
     const list = document.getElementById('pilot-p2p-peers');
     if (list) {
-      const names = [...this.peers.values()].map(p => `${p.callsign || p.peerId} (${p.unitId || 'VX-01'})`);
-      list.textContent = `Room ${this.roomCode || '—'} · Role: ${this.isHost ? 'HOST' : 'CLIENT'} · Peers: ${this.peers.size} ${names.length ? '[' + names.join(', ') + ']' : '(AI backfill active)'}`;
+      const names = [...this.peers.values()].map(p => `${p.callsign || p.peerId.slice(0, 8)} (${p.rttMs ? p.rttMs + 'ms' : (p.unitId || 'VX-01')})`);
+      const roleLbl = this.peers.size > 0
+        ? (this.isHost ? 'HOST' : 'CLIENT')
+        : (this.roomCode ? (this.intendedRole === 'host' ? 'HOST' : 'CLIENT') : 'IDLE');
+      const netTag = this.transportName ? ` · ${this.transportName}` : '';
+      list.textContent = `Room ${this.roomCode || '—'} · Role: ${roleLbl}${netTag} · Peers: ${this.peers.size} ${names.length ? '[' + names.join(', ') + ']' : '(AI backfill active)'}`;
     }
   },
 
   _recomputeHostAuthority() {
-    const ids = [this.selfId, ...this.peers.keys()].sort();
-    const nextHost = ids[0] === this.selfId;
-    if (nextHost && !this.isHost && this.peers.size > 0) {
-      showToast('👑 Host migrated — You are now authoritative match Host!', true);
+    if (this.peers.size === 0) {
+      this.isHost = (this.intendedRole === 'host');
+      const hint = this.roomHandle
+        ? (this.isHost ? `Online Room ${this.roomCode} Ready (Share Invite Link!)` : `Joined Room ${this.roomCode} — Waiting for Host…`)
+        : 'Idle';
+      this._setStatus(hint);
+      return;
     }
+    const localAuthId = this.trysteroSelfId || this.selfId;
+    const ids = [localAuthId, ...this.peers.keys()].sort();
+    const prevHost = this.isHost;
+    const nextHost = ids[0] === localAuthId;
     this.isHost = nextHost;
-    this._setStatus(this.roomHandle ? `Connected (${this.isHost ? 'Host' : 'Peer'})` : 'Idle');
+    if (nextHost && !prevHost && this.intendedRole !== 'host') {
+      showToast('👑 Host migrated — You are now match Host!', true);
+    }
+    this._setStatus(`Connected via ${this.transportName || 'P2P'} (${this.isHost ? 'Host' : 'Client'}) · ${this.peers.size} peer(s)`);
   },
 
   ensureReady() {
@@ -33881,58 +33926,100 @@ const pilotP2P = {
     if (saved && inp) inp.value = saved.slice(0, 14);
   },
 
+  _bindPeerToSlot(pid, peer) {
+    const list = battleEngine.combatants || [];
+    if (!peer || list.length < 2) return;
+    if (!Number.isInteger(peer.slotIdx) || peer.slotIdx < 1 || peer.slotIdx >= list.length || list[peer.slotIdx]?.remotePeerId && list[peer.slotIdx].remotePeerId !== pid) {
+      const taken = new Set([...this.peers.values()].map(x => x.slotIdx).filter(n => Number.isInteger(n) && n >= 1));
+      let slot = -1;
+      for (let si = 1; si < list.length; si++) {
+        if ((list[si]?.waitingForHuman || list[si]?.alive) && !taken.has(si)) { slot = si; break; }
+      }
+      if (slot < 1) slot = 1 + (this.peers.size % Math.max(1, list.length - 1));
+      peer.slotIdx = slot;
+    }
+    const slotC = list[peer.slotIdx];
+    if (slotC) {
+      slotC.waitingForHuman = false;
+      slotC.alive = true;
+      slotC.hp = slotC.maxHp || 24500;
+      slotC.isRemoteHuman = true;
+      slotC.remotePeerId = pid;
+      slotC.displayName = peer.callsign || slotC.displayName;
+      if (slotC.unitCtx?.holder) slotC.unitCtx.holder.visible = true;
+      if (slotC.unitCtx?.badgeEl) {
+        slotC.unitCtx.badgeEl.style.display = '';
+        slotC.unitCtx.badgeEl.textContent = peer.callsign || pid.slice(0, 8);
+      }
+    }
+  },
+
+  bindPeersToCombatants() {
+    if (!state.battleMode || !battleEngine.combatants?.length) return;
+    for (const [pid, peer] of this.peers.entries()) {
+      this._bindPeerToSlot(pid, peer);
+      this.sendEventFn?.({
+        type: 'HELLO_LOADOUT',
+        callsign: state.pilotConfig.callsign,
+        unitId: pilotEngine.selectedUnitId || 'vanguard_rx',
+        stagePreset: state.pilotConfig.stagePreset,
+        inProgress: Boolean(state.battleMode),
+        assignedSlot: peer.slotIdx,
+        zoneRadius: battleEngine.cityStageMeta?.bluezoneRadius || 10000
+      }, pid);
+    }
+    this._recomputeHostAuthority();
+  },
+
   async joinOrCreateRoom(code, asHost = false) {
-    this.leaveRoom();
+    const attemptId = ++this.joinAttemptId;
+    this.leaveRoom(false);
     const rc = (code || this.generateRoomCode()).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
     this.roomCode = rc;
+    this.intendedRole = asHost ? 'host' : 'client';
     this.isHost = asHost;
+    this.transportName = '';
     const inp = document.getElementById('input-pilot-room');
     if (inp) inp.value = rc;
     const cs = (document.getElementById('input-pilot-callsign')?.value || 'PILOT-01').trim().slice(0, 14) || 'PILOT-01';
     state.pilotConfig.callsign = cs;
     try { localStorage.setItem('mecha_pilot_callsign', cs); } catch (_) { }
 
-    this._setStatus(`Connecting signaling for ${rc}...`);
+    this._setStatus(`Connecting public signaling for ${rc}...`);
     let joined = false;
     const adapters = [
-      'https://esm.sh/trystero@0.20.0/mqtt',
-      'https://esm.sh/trystero@0.20.0/nostr'
+      { label: 'MQTT', url: 'https://esm.sh/trystero@0.20.0/mqtt', relays: PILOT_MQTT_RELAYS },
+      { label: 'Nostr', url: 'https://esm.sh/trystero@0.20.0/nostr', relays: PILOT_NOSTR_RELAYS }
     ];
-    for (const modUrl of adapters) {
+
+    for (const ad of adapters) {
+      if (this.joinAttemptId !== attemptId) return;
       try {
-        const timeoutP = new Promise((_, rej) => setTimeout(() => rej(new Error('Signaling timeout 8000ms')), 8000));
-        const mod = await Promise.race([import(modUrl), timeoutP]);
+        const timeoutP = new Promise((_, rej) => setTimeout(() => rej(new Error('Signaling import timeout')), 8000));
+        const mod = await Promise.race([import(ad.url), timeoutP]);
+        if (this.joinAttemptId !== attemptId) return;
         if (typeof mod?.joinRoom !== 'function') continue;
+
+        this.trysteroSelfId = mod.selfId || '';
         const room = mod.joinRoom({
-          appId: 'mecha-kits-pilot-arena-v1',
-          rtcConfig: { iceServers: PILOT_P2P_ICE_SERVERS }
+          appId: 'mecha-kits-pilot-arena-v2',
+          relayUrls: ad.relays,
+          rtcConfig: { iceServers: PILOT_P2P_ICE_SERVERS, iceCandidatePoolSize: 6 }
         }, `ORION_${rc}`);
         this.roomHandle = room;
+        this.transportName = ad.label;
+
         const [sendState, getState] = room.makeAction('state40b');
         const [sendEvt, getEvt] = room.makeAction('events');
         this.sendStateFn = sendState;
         this.sendEventFn = sendEvt;
 
         room.onPeerJoin((pid) => {
+          if (this.joinAttemptId !== attemptId) return;
           if (this.locked && this.isHost) return;
-          // Mid-match Drop-In: claim waiting human slot (All Humans mode) or alive AI slot (>= 1)
-          const takenSlots = new Set([...this.peers.values()].map(x => x.slotIdx));
-          let assignedSlot = this.peers.size + 1;
-          const list = battleEngine.combatants || [];
-          for (let si = 1; si < list.length; si++) {
-            if ((list[si]?.waitingForHuman || list[si]?.alive) && !takenSlots.has(si)) { assignedSlot = si; break; }
-          }
-          if (list[assignedSlot]) {
-            const slotC = list[assignedSlot];
-            slotC.waitingForHuman = false;
-            slotC.alive = true;
-            slotC.hp = slotC.maxHp || 24500;
-            if (slotC.unitCtx?.holder) slotC.unitCtx.holder.visible = true;
-            if (slotC.unitCtx?.badgeEl) slotC.unitCtx.badgeEl.style.display = '';
-            slotC.isRemoteHuman = true;
-            slotC.remotePeerId = pid;
-          }
-          this.peers.set(pid, { peerId: pid, callsign: pid.slice(0, 8), unitId: 'vanguard_rx', slotIdx: assignedSlot, ring: [], lastSeen: performance.now(), rttMs: 0 });
+          const peer = { peerId: pid, callsign: pid.slice(0, 8), unitId: 'vanguard_rx', slotIdx: null, ring: [], lastSeen: performance.now(), rttMs: 0 };
+          this.peers.set(pid, peer);
+          this._bindPeerToSlot(pid, peer);
           this._recomputeHostAuthority();
           this.sendEventFn?.({
             type: 'HELLO_LOADOUT',
@@ -33940,26 +34027,37 @@ const pilotP2P = {
             unitId: pilotEngine.selectedUnitId || 'vanguard_rx',
             stagePreset: state.pilotConfig.stagePreset,
             inProgress: Boolean(state.battleMode),
-            assignedSlot,
+            assignedSlot: peer.slotIdx,
             zoneRadius: battleEngine.cityStageMeta?.bluezoneRadius || 10000
           }, pid);
-          if (state.battleMode) showToast(`🌐 Pilot ${pid.slice(0, 6)} joined mid-match (Took over AI Slot #${assignedSlot})!`, true);
+          if (state.battleMode) showToast(`🌐 Pilot ${peer.callsign} joined match (Slot #${peer.slotIdx ?? '?'})!`, true);
         });
         room.onPeerLeave((pid) => {
           const left = this.peers.get(pid);
-          if (left && battleEngine.combatants?.[left.slotIdx]) {
+          if (left && Number.isInteger(left.slotIdx) && battleEngine.combatants?.[left.slotIdx]) {
             battleEngine.combatants[left.slotIdx].isRemoteHuman = false;
             battleEngine.combatants[left.slotIdx].remotePeerId = null;
           }
           this.peers.delete(pid);
           this._recomputeHostAuthority();
-          if (left && state.battleMode) showToast(`🤖 ${left.callsign} left — AI seamlessly resumed Slot #${left.slotIdx}`, false);
+          if (left && state.battleMode) showToast(`🤖 ${left.callsign} left — AI resumed Slot #${left.slotIdx}`, false);
         });
         getState((data, pid) => this._onRemoteSnapshot(pid, data));
         getEvt((evt, pid) => this._onRemoteEvent(pid, evt));
+
+        // Verify at least 1 signaling relay socket connected within 2.5s; if blocked, fallback to next adapter
+        await new Promise(r => setTimeout(r, 2500));
+        if (this.joinAttemptId !== attemptId) { try { room.leave?.(); } catch (_) { } return; }
+        const socks = Object.values(mod.getRelaySockets?.() || {});
+        const anyOpen = socks.some(s => s && s.readyState === 1);
+        if (!anyOpen && this.peers.size === 0 && ad !== adapters[adapters.length - 1]) {
+          try { room.leave?.(); } catch (_) { }
+          this.roomHandle = null;
+          continue;
+        }
+
         joined = true;
         this._recomputeHostAuthority();
-        this._setStatus(`Online Room ${rc} Ready (Share Invite Link!)`);
         const rttWrap = document.getElementById('ph-rtt-wrap');
         if (rttWrap) rttWrap.style.display = 'inline-block';
         const invBtn = document.getElementById('btn-pilot-hud-invite');
@@ -33971,8 +34069,8 @@ const pilotP2P = {
       } catch (_) { /* Try next adapter */ }
     }
 
-    if (!joined) {
-      this._setStatus('Signaling blocked by firewall — Use Manual SDP Fallback or Solo vs AI');
+    if (!joined && this.joinAttemptId === attemptId) {
+      this._setStatus('Public signaling blocked — Use Manual SDP Fallback or Solo vs AI');
       const sdpBox = document.getElementById('pilot-sdp-fallback');
       if (sdpBox) sdpBox.style.display = 'block';
     }
@@ -33981,7 +34079,7 @@ const pilotP2P = {
   _onRemoteSnapshot(pid, raw) {
     const snap = decodePilotSnapshot40B(raw);
     if (!snap) return;
-    const p = this.peers.get(pid);
+    let p = this.peers.get(pid);
     if (!p) return;
     p.lastSeen = performance.now();
     p.ring.push({ t: performance.now(), snap });
@@ -33989,15 +34087,37 @@ const pilotP2P = {
     if (!this.isHost && battleEngine.cityStageMeta && snap.zoneRadius > 0) {
       battleEngine.cityStageMeta.bluezoneRadius = snap.zoneRadius;
     }
-    const c = battleEngine.combatants?.[p.slotIdx];
-    if (c && c.alive && !c.isPlayerControlled) {
-      // Smooth 100ms-buffered interpolation + 150ms dead-reckoning!
-      c.x += (snap.posX - c.x) * 0.38;
-      c.y += (snap.posY - c.y) * 0.38;
-      c.z += (snap.posZ - c.z) * 0.38;
-      c.yaw = snap.pelvisYaw;
-      c.hp = snap.hp;
-      c.shieldHp = snap.shieldHp;
+    let c = Number.isInteger(p.slotIdx) ? battleEngine.combatants?.[p.slotIdx] : null;
+    if (!c && state.battleMode && battleEngine.combatants?.length >= 2) {
+      this._bindPeerToSlot(pid, p);
+      c = battleEngine.combatants?.[p.slotIdx];
+    }
+    if (!c || c.isPlayerControlled) return;
+
+    const prevAlive = c.alive;
+    const remoteAlive = Boolean(snap.stateFlags & 32) && snap.hp > 0;
+    if (remoteAlive && !c.alive && c.waitingForHuman) {
+      c.waitingForHuman = false;
+      c.alive = true;
+      if (c.unitCtx?.holder) c.unitCtx.holder.visible = true;
+    }
+    c.x += (snap.posX - c.x) * 0.42;
+    c.y += (snap.posY - c.y) * 0.42;
+    c.z += (snap.posZ - c.z) * 0.42;
+    c.vx = snap.velX;
+    c.vz = snap.velZ;
+    let dYaw = ((snap.pelvisYaw - (c.yaw || 0) + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+    c.yaw = (c.yaw || 0) + dYaw * 0.45;
+    c._remoteAimPitch = snap.aimPitch;
+    c.hp = snap.hp;
+    c.shieldHp = snap.shieldHp;
+    c.boostEnergy = snap.boostPct;
+    c.specialGauge = snap.specialPct;
+    const guardFlag = Boolean(snap.stateFlags & 16);
+    const hSpd = Math.hypot(c.vx || 0, c.vz || 0);
+    c.aiState = guardFlag ? 'SHIELD_GUARD' : (c.y > (c.supportGroundY || 0) + 14 ? 'AERIAL_SOAR' : (hSpd > 120 ? 'BOOST_SKATE' : 'GROUND_STRIDE'));
+    if (prevAlive && !remoteAlive && typeof _handleUnitKO === 'function') {
+      _handleUnitKO(c, battleEngine.combatants?.[0] || c);
     }
   },
 
@@ -34007,17 +34127,43 @@ const pilotP2P = {
     if (evt.type === 'HELLO_LOADOUT' && p) {
       p.callsign = String(evt.callsign || pid).slice(0, 14);
       p.unitId = evt.unitId || 'vanguard_rx';
-      this._setStatus(`Peer ${p.callsign} synced (${p.unitId})`);
+      const c = Number.isInteger(p.slotIdx) ? battleEngine.combatants?.[p.slotIdx] : null;
+      if (c) {
+        c.displayName = p.callsign;
+        if (c.unitCtx?.badgeEl) c.unitCtx.badgeEl.textContent = p.callsign;
+      }
+      this._recomputeHostAuthority();
     } else if (evt.type === 'PING') {
       this.sendEventFn?.({ type: 'PONG', ts: evt.ts }, pid);
     } else if (evt.type === 'PONG' && p) {
       p.rttMs = Math.max(1, Math.round(performance.now() - (evt.ts || performance.now())));
       const rttEl = document.getElementById('ph-rtt');
       if (rttEl) rttEl.textContent = `${p.rttMs}ms`;
-    } else if (evt.type === 'HIT_CONFIRM' && evt.targetId === 0) {
+      this._setStatus(`Connected via ${this.transportName || 'P2P'} (${p.rttMs}ms)`);
+    } else if (evt.type === 'FIRE_PROJECTILE' && p && Number.isInteger(p.slotIdx)) {
+      const att = battleEngine.combatants?.[p.slotIdx];
+      if (!att || !att.alive || !Array.isArray(evt.origin)) return;
+      const o = new THREE.Vector3(evt.origin[0], evt.origin[1], evt.origin[2]);
+      const t = Array.isArray(evt.aimPt)
+        ? new THREE.Vector3(evt.aimPt[0], evt.aimPt[1], evt.aimPt[2])
+        : o.clone().addScaledVector(new THREE.Vector3(evt.dir?.[0] || 0, evt.dir?.[1] || 0, evt.dir?.[2] || 1).normalize(), 900);
+      att.fireRecoil = 0.85;
+      if (evt.wt === 'melee' || evt.slotKind === 'melee') {
+        att.meleeTimer = 0.42;
+        const trail = battleEngine.vfx?.swordTrails?.[att.idx];
+        if (trail) { trail.count = 0; trail.activeTimer = 0.45; }
+        if (typeof _spawnShockRing === 'function') _spawnShockRing(t, 44, 0xff3d8b);
+      } else if (evt.wt === 'autocannon' && typeof _spawnBallisticTracer === 'function') {
+        _spawnBallisticTracer(att.idx, -1, o, t, 0);
+      } else if (typeof _spawnBeamBolt === 'function') {
+        _spawnBeamBolt(att.idx, -1, o, t, { palette: evt.wt === 'bazooka' ? 'gold' : 'cyan', dmg: 0, impact: 0, widthScale: 0.95, lenScale: 1.35, speed: 1300 });
+      }
+    } else if (evt.type === 'HIT_CONFIRM' && p) {
       const me = battleEngine.combatants?.[0];
-      if (me && me.alive && typeof _applyBattleDamage === 'function') {
-        _applyBattleDamage(me, battleEngine.combatants?.[evt.attackerId] || me, evt.dmg || 80, new THREE.Vector3(me.x, me.y + 96, me.z), {});
+      const att = (Number.isInteger(p.slotIdx) ? battleEngine.combatants?.[p.slotIdx] : null) || me;
+      if (me && me.alive && typeof _applyCombatHit === 'function') {
+        const hpVec = Array.isArray(evt.hitPos) ? new THREE.Vector3(evt.hitPos[0], evt.hitPos[1], evt.hitPos[2]) : new THREE.Vector3(me.x, me.y + 96, me.z);
+        _applyCombatHit(att, me, evt.dmg || 80, evt.impact || 12, hpVec, { isMelee: Boolean(evt.isMelee), _fromRemoteAuth: true });
       }
     }
   },
@@ -34031,7 +34177,7 @@ const pilotP2P = {
       const flags = ((c.pilotSlotIdx || 0) & 3)
         | ((state.pilotConfig.view === 'fpp' ? 1 : 0) << 2)
         | ((pilotEngine.mouseDownL ? 1 : 0) << 3)
-        | ((pilotEngine.adsBlend > 0.5 ? 1 : 0) << 4)
+        | (((pilotEngine.adsBlend > 0.5 || pilotEngine.keys?.guard || pilotEngine.touchGuard) ? 1 : 0) << 4)
         | ((c.alive ? 1 : 0) << 5);
       const buf = encodePilotSnapshot40B({
         playerId: 0,
@@ -34063,12 +34209,25 @@ const pilotP2P = {
     try { this.sendEventFn?.({ type: 'WEAPON_SWAP', playerId: 0, slotIdx, slotKind }); } catch (_) { }
   },
 
-  broadcastFire(slotKind, origin, dir) {
+  broadcastFire(slotKind, origin, dir, wt = 'beam_rifle', aimPt = null) {
     try {
       this.sendEventFn?.({
-        type: 'FIRE_PROJECTILE', playerId: 0, slotKind,
-        origin: [origin.x, origin.y, origin.z], dir: [dir.x, dir.y, dir.z]
+        type: 'FIRE_PROJECTILE', playerId: 0, slotKind, wt,
+        origin: [Math.round(origin.x * 10) / 10, Math.round(origin.y * 10) / 10, Math.round(origin.z * 10) / 10],
+        dir: [Number(dir.x.toFixed(3)), Number(dir.y.toFixed(3)), Number(dir.z.toFixed(3))],
+        aimPt: aimPt ? [Math.round(aimPt.x * 10) / 10, Math.round(aimPt.y * 10) / 10, Math.round(aimPt.z * 10) / 10] : null
       });
+    } catch (_) { }
+  },
+
+  broadcastHit(targetPeerId, dmg, impact, hitPos, isMelee = false) {
+    if (!targetPeerId || !this.sendEventFn) return;
+    try {
+      this.sendEventFn({
+        type: 'HIT_CONFIRM', dmg: Math.round(dmg), impact: Math.round(impact || 10),
+        isMelee: Boolean(isMelee),
+        hitPos: hitPos ? [Math.round(hitPos.x), Math.round(hitPos.y), Math.round(hitPos.z)] : null
+      }, targetPeerId);
     } catch (_) { }
   },
 
@@ -34117,7 +34276,8 @@ const pilotP2P = {
     }
   },
 
-  leaveRoom() {
+  leaveRoom(bumpToken = true) {
+    if (bumpToken) this.joinAttemptId++;
     try { this.roomHandle?.leave?.(); } catch (_) { }
     try { this.manualDc?.close?.(); } catch (_) { }
     try { this.manualPc?.close?.(); } catch (_) { }
@@ -34126,6 +34286,7 @@ const pilotP2P = {
     this.sendEventFn = null;
     this.manualDc = null;
     this.manualPc = null;
+    this.transportName = '';
     this.peers.clear();
   }
 };
@@ -34156,17 +34317,19 @@ window.pilotP2P = pilotP2P;
   document.getElementById('btn-sdp-offer')?.addEventListener('click', () => pilotP2P.createManualSdpOffer());
   document.getElementById('btn-sdp-accept')?.addEventListener('click', () => pilotP2P.acceptManualSdp());
 
-  // Parse ?mode=pilot&room=XXXXXX or #mode=pilot&room=XXXXXX on startup (zero overhead otherwise!)
+  // Parse ?mode=pilot&room=XXXXXX or #mode=pilot&room=XXXXXX on startup and AUTO-JOIN!
   try {
     const sp = new URLSearchParams(window.location.search || window.location.hash.replace(/^#/, '?'));
     if (sp.get('mode') === 'pilot') {
       const rm = sp.get('room');
       setTimeout(() => {
         document.getElementById('btn-nav-pilot')?.click();
-        if (rm) {
+        if (rm && rm.trim()) {
           document.getElementById('tab-pilot-p2p')?.click();
+          const cleanCode = rm.trim().toUpperCase();
           const inp = document.getElementById('input-pilot-room');
-          if (inp) inp.value = rm.toUpperCase();
+          if (inp) inp.value = cleanCode;
+          pilotP2P.joinOrCreateRoom(cleanCode, false);
         }
       }, 900);
     }
