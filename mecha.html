@@ -17237,10 +17237,12 @@ function _runUniversalCollisionSolver(slotGroup, mountedModels, part) {
         const isPhysicalMelee = (grip === 'melee_hilt_grip') || (grip !== 'firearm_pistol_grip' && isMeleeWord);
         if (isPhysicalMelee) {
           const isBunker = /(bunker|pile)/.test(txt);
-          const isLance = /(lance|spear|naginata|glaive|pike)/.test(txt);
-          const isHeavyAxe = /(axe|tomahawk|hawk|halberd|scythe|hammer|mace|cleaver)/.test(txt);
-          const isThrowRocket = !isHeavyAxe && !/(beam|laser|plasma|mega|naginata|glaive|sword|saber)/.test(txt) && (isLance && /(kinetic|fin-nozzle|sturm|faust|rocket|piercer|breach|bunker)/.test(txt));
-          const sub = isBunker ? 'pile_bunker' : (isLance ? 'lance' : (isHeavyAxe ? 'axe_heavy' : 'saber'));
+          const isPolearm = /(naginata|glaive|halberd|scythe)/.test(txt);
+          const isLance = !isPolearm && /(lance|spear|pike)/.test(txt);
+          const isGreatsword = !isPolearm && !isLance && /(greatsword|great sword|buster|anti-ship|claymore|zweihander|heavy blade)/.test(txt);
+          const isHeavyAxe = !isPolearm && /(axe|tomahawk|hawk|hammer|mace|cleaver)/.test(txt);
+          const isThrowRocket = !isHeavyAxe && !isPolearm && !/(beam|laser|plasma|mega|naginata|glaive|sword|saber)/.test(txt) && (isLance && /(kinetic|fin-nozzle|sturm|faust|rocket|piercer|breach|bunker)/.test(txt));
+          const sub = isBunker ? 'pile_bunker' : (isPolearm ? 'polearm' : (isLance ? 'lance' : (isGreatsword ? 'greatsword' : (isHeavyAxe ? 'axe_heavy' : 'saber'))));
           stats.meleeMult = isBunker ? 1.58 : (isHeavyAxe ? 1.52 : 1.46);
           stats.shieldPierce = isBunker ? 0.68 : (isHeavyAxe ? 0.58 : 0.50);
           stats.staggerDealMult = isBunker ? 1.55 : (isHeavyAxe ? 1.32 : 1.18);
@@ -17605,18 +17607,19 @@ function _runUniversalCollisionSolver(slotGroup, mountedModels, part) {
       const ns = names.join(' ');
 
       if (sg === 'aux_weapon') {
-        const isGlaive = /(glaive_shaft|naginata_shaft|naginata_emitter|top_emitter_shroud|bot_emitter_shroud)/.test(ns);
+        const isGlaive = /(glaive_shaft|naginata_shaft|naginata_emitter|top_emitter_shroud|bot_emitter_shroud|scythe_boom|scythe_head|halberd)/.test(ns);
         const isRocketWarheadLance = /(lance_guard_cone|lance_tip_spike)/.test(ns) && /(counterweight_bell|vernier)/.test(ns) && !/(scythe|axe|mace|glaive|naginata|sniper|bazooka|barrel_bl)/.test(ns);
         const isLance = isRocketWarheadLance || /(lance_guard|lance_tip)/.test(ns);
-        const isAxe = /(axe_haft|axe_emitter|scythe_boom|scythe_head|mace_shaft|mace_head)/.test(ns);
-        const isSword = /(buster_blade|sword_pommel|crossguard_bar|adapter_melee_grip)/.test(ns);
+        const isAxe = !isGlaive && /(axe_haft|axe_emitter|mace_shaft|mace_head)/.test(ns);
+        const isGreatBlade = /(buster_blade|greatsword|anti_ship_sword)/.test(ns);
+        const isSword = isGreatBlade || /(sword_pommel|crossguard_bar|adapter_melee_grip)/.test(ns);
         const isGunMesh = /(sniper_bore|sniper_receiver|rail_coil|barrel_bl|barrel_br|cannon_body|magnum_barrel|magnum_body|muzzle_diffuser|condenser_cell|bazooka_main|teardown_rifle)/.test(ns);
         mods.hasThrowableHandRocket = isRocketWarheadLance;
         if (isGlaive || isLance || isAxe || isSword || (/(beam_saber)/.test(ns) && !isGunMesh)) {
           mods.weaponType = 'melee';
           mods.isMeleePrimary = true;
           mods.hasHandMegaBeam = false;
-          mods.meleeSubStyle = isRocketWarheadLance ? 'pile_bunker' : (isGlaive || isLance ? 'lance' : (isAxe ? 'axe_heavy' : 'saber'));
+          mods.meleeSubStyle = isRocketWarheadLance ? 'pile_bunker' : (isGlaive ? 'polearm' : (isLance ? 'lance' : (isGreatBlade ? 'greatsword' : (isAxe ? 'axe_heavy' : 'saber'))));
         } else if (/(sniper_bore|sniper_receiver|rail_coil|rail_plasma)/.test(ns)) {
           mods.weaponType = 'railgun'; mods.isMeleePrimary = false; mods.hasHandMegaBeam = true;
         } else if (/(bazooka_main|bazooka_ammo)/.test(ns)) {
@@ -21754,13 +21757,13 @@ function _getMuzzleWorldPos(c, outVec) {
 
 function _getSwordBaseAndTip(c, baseOut, tipOut) {
   const u = c.unitCtx;
-  const useLeftAxe = Boolean(c.mods?.hasLeftHandMelee && String(c.activeSwordClip || '').startsWith('LeftHand_'));
-  const bone = (useLeftAxe ? u.kinematicRig?.forearmL : u.kinematicRig?.forearmR) || u.holder;
+  const useLeftAxe = Boolean(c._pilotMeleeUseLeft || (c.mods?.hasLeftHandMelee && String(c.activeSwordClip || '').startsWith('LeftHand_')));
+  const bone = (useLeftAxe ? (u.kinematicRig?.handL || u.kinematicRig?.forearmL) : (u.kinematicRig?.handR || u.kinematicRig?.forearmR)) || u.holder;
   bone.getWorldPosition(baseOut);
   bone.getWorldQuaternion(_bQuat);
-  const bladeDir = _bV5.set(0, useLeftAxe ? -0.15 : -0.22, 1.0).normalize().applyQuaternion(_bQuat);
+  const bladeDir = _bV5.set(0, useLeftAxe ? -0.15 : -0.20, 1.0).normalize().applyQuaternion(_bQuat);
   baseOut.addScaledVector(bladeDir, (useLeftAxe ? 14 : 10) * u.heightScale);
-  tipOut.copy(baseOut).addScaledVector(bladeDir, (useLeftAxe ? 64 : 84) * u.heightScale);
+  tipOut.copy(baseOut).addScaledVector(bladeDir, (useLeftAxe ? 66 : 88) * u.heightScale);
 }
 
 function _getShieldAnchor(c, posOut, nrmOut) {
@@ -24502,97 +24505,39 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       ['Walking Arc Left',52,'walk_fwd',1.26,0.12,0.14,0.021,1],
     ];
     // =========================================================================
-    // MIXAMO 52-PAGE MODULAR CLONE PACK: Mixamo Sword, Great Sword, Dual Weapon & Axe Combat Library (Pages 1-52)
-    // Cloned Motions: 87 (Pages 1-52 | Zero Waist 360-Spin | Proportional Stance)
+    // MIXAMO CURATED MELEE COMBAT PACK (Pure Weapon Attack Clips Only —
+    // Non-attack Idle/Turn/Walk/Taunt/Sheath/Death/React clips purged so AI
+    // melee attacks NEVER trigger random chest-thumps or 90-deg turns!)
     // Entry Schema: [mixamoName, page, style, dur, hipYawMax, torsoYawMax, legAbduct, isLoop]
     // =========================================================================
     window.__MIXAMO_PACKS = window.__MIXAMO_PACKS || {};
     window.__MIXAMO_PACKS.melee_sword = [
-      ['Standing React Large From Left',1,'heavy_chop',1.52,0.37,0.44,0.052,0],
-      ['Great Sword 180 Turn',2,'heavy_chop',1.4,0.35,0.42,0.049,0],
-      ['Great Sword Crouching',2,'low_sweep',1.44,0.36,0.43,0.05,0],
-      ['Great Sword Jump Attack',2,'helm',1.33,0.26,0.36,0.053,0],
-      ['Sword And Shield Turn',2,'shield_slash',1.55,0.38,0.44,0.053,0],
+      ['Great Sword Jump Attack',2,'helm',1.38,0.26,0.36,0.053,0],
       ['Standing Melee Attack Downward',3,'heavy_chop',1.54,0.35,0.42,0.049,0],
-      ['Standing Torch Melee Attack 01',3,'saber_combo',1.42,0.33,0.4,0.047,0],
+      ['Standing Torch Melee Attack 01',3,'saber_combo',1.42,0.33,0.40,0.047,0],
       ['Standing Torch Melee Attack Stab',3,'thrust',1.51,0.29,0.38,0.049,0],
-      ['Standing Torch Melee Attack 04',4,'saber_combo',1.32,0.33,0.41,0.047,0],
-      ['Great Sword Attack',6,'heavy_chop',1.36,0.25,0.35,0.054,0],
-      ['Great Sword Impact',6,'low_sweep',1.46,0.29,0.38,0.049,0],
-      ['Sheath A Great Sword 2',6,'heavy_chop',1.34,0.3,0.38,0.049,0],
-      ['Great Sword Blocking',7,'heavy_chop',1.54,0.35,0.42,0.049,0],
-      ['Great Sword Slash',7,'low_sweep',1.45,0.31,0.4,0.047,0],
-      ['Sword And Shield Attack',7,'low_sweep',1.33,0.27,0.36,0.052,0],
-      ['Sword And Shield Block',7,'shield_slash',1.48,0.37,0.43,0.051,0],
-      ['Sword And Shield Run',7,'shield_slash',1.43,0.35,0.42,0.049,0],
-      ['Great Sword High Spin Attack',12,'heavy_chop',1.43,0.29,0.38,0.049,0],
-      ['Standing Turn Left 90',12,'heavy_chop',1.35,0.26,0.36,0.053,0],
-      ['Sword And Shield Crouch Block',12,'low_sweep',1.52,0.36,0.43,0.051,0],
-      ['Sword And Shield Death',12,'shield_slash',1.37,0.32,0.4,0.046,0],
-      ['Sword And Shield Idle',12,'shield_slash',1.46,0.37,0.44,0.052,0],
+      ['Standing Torch Melee Attack 04',4,'saber_combo',1.36,0.33,0.41,0.047,0],
+      ['Great Sword Attack',6,'heavy_chop',1.44,0.25,0.35,0.054,0],
+      ['Great Sword Slash',7,'low_sweep',1.46,0.31,0.40,0.047,0],
+      ['Sword And Shield Attack',7,'shield_slash',1.38,0.27,0.36,0.052,0],
+      ['Great Sword High Spin Attack',12,'low_sweep',1.46,0.29,0.38,0.049,0],
       ['Sword Fight One',12,'saber_combo',1.43,0.37,0.43,0.051,0],
-      ['Unarmed Equip Over Shoulder',12,'heavy_chop',1.4,0.33,0.41,0.047,0],
-      ['Great Sword Idle',14,'heavy_chop',1.5,0.26,0.36,0.053,0],
-      ['Great Sword Strafe',14,'heavy_chop',1.5,0.29,0.38,0.05,0],
-      ['Standing Melee Attack Horizontal',14,'heavy_chop',1.44,0.29,0.38,0.049,0],
-      ['Standing Turn Right 90',14,'heavy_chop',1.52,0.37,0.44,0.052,0],
-      ['Sword And Shield Power Up',14,'shield_slash',1.41,0.36,0.43,0.051,0],
-      ['Stabbing',15,'thrust',1.35,0.34,0.41,0.048,0],
-      ['One Hand Club Combo',16,'heavy_chop',1.45,0.31,0.4,0.047,0],
-      ['Standing Melee Attack Kick Ver. 1',16,'heavy_chop',1.45,0.27,0.37,0.051,0],
-      ['Unarmed Equip Underarm',16,'heavy_chop',1.55,0.3,0.39,0.048,0],
-      ['Sheath A Great Sword 1',17,'heavy_chop',1.43,0.35,0.42,0.049,0],
-      ['Sword And Shield Casting',17,'shield_slash',1.47,0.31,0.39,0.047,0],
-      ['Sword And Shield Crouch Idle',17,'low_sweep',1.55,0.28,0.37,0.05,0],
-      ['Sword And Shield Impact',17,'shield_slash',1.44,0.27,0.37,0.051,0],
-      ['Sword And Shield Strafe',17,'shield_slash',1.46,0.34,0.42,0.049,0],
-      ['Bayonet Stab',19,'thrust',1.54,0.31,0.4,0.047,0],
-      ['Stable Sword Outward Slash',19,'thrust',1.44,0.29,0.38,0.05,0],
-      ['Sword And Shield Slash',19,'shield_slash',1.35,0.34,0.42,0.049,0],
-      ['Ready Idle',20,'saber_combo',1.39,0.27,0.37,0.052,0],
-      ['Standing Melee Kick',20,'saber_combo',1.49,0.27,0.36,0.052,0],
-      ['Sword And Shield Walk',24,'shield_slash',1.39,0.34,0.42,0.049,0],
-      ['Great Sword Run',25,'heavy_chop',1.51,0.28,0.37,0.05,0],
-      ['Run With Sword',25,'saber_combo',1.33,0.31,0.4,0.047,0],
-      ['Standing Melee Run Jump Attack',25,'helm',1.41,0.37,0.44,0.052,0],
-      ['Standing Taunt Chest Thump',25,'heavy_chop',1.47,0.31,0.39,0.047,0],
-      ['Standing Idle',26,'heavy_chop',1.44,0.27,0.37,0.051,0],
-      ['One Hand Sword Combo',28,'saber_combo',1.37,0.33,0.41,0.047,0],
-      ['Jumping Over Into Combat',29,'helm',1.39,0.35,0.42,0.049,0],
-      ['Withdrawing Sword',29,'uppercut',1.43,0.32,0.4,0.046,0],
-      ['Great Sword Power Up',30,'heavy_chop',1.43,0.25,0.35,0.054,0],
-      ['Great Sword Turn',30,'heavy_chop',1.44,0.35,0.42,0.049,0],
-      ['Great Sword Walk',30,'heavy_chop',1.43,0.34,0.41,0.048,0],
-      ['Standing Disarm Underarm',30,'heavy_chop',1.34,0.34,0.41,0.048,0],
-      ['Standing Melee Combo Attack Ver. 2',30,'heavy_chop',1.52,0.29,0.38,0.05,0],
-      ['Sword And Shield Crouch',30,'low_sweep',1.4,0.37,0.43,0.051,0],
-      ['Draw A Great Sword 1',32,'heavy_chop',1.54,0.33,0.41,0.047,0],
-      ['Standing Melee Punch',32,'saber_combo',1.48,0.34,0.41,0.048,0],
-      ['Draw Sword 2',33,'uppercut',1.33,0.28,0.37,0.051,0],
-      ['Two Hand Sword Combo',33,'saber_combo',1.37,0.27,0.36,0.052,0],
-      ['Standing React Large Gut',34,'heavy_chop',1.39,0.28,0.37,0.05,0],
-      ['Sword And Shield Crouching',34,'low_sweep',1.4,0.33,0.41,0.048,0],
-      ['Great Sword Kick',35,'heavy_chop',1.5,0.26,0.36,0.052,0],
-      ['Sheath Sword 2',35,'uppercut',1.45,0.37,0.44,0.052,0],
-      ['Sword And Shield Block Idle',35,'shield_slash',1.32,0.29,0.38,0.05,0],
-      ['Two Hand Club Combo',35,'heavy_chop',1.37,0.3,0.38,0.049,0],
-      ['Rockin\' Shackle B',36,'thrust',1.54,0.28,0.37,0.05,0],
-      ['Batter On Deck',37,'saber_combo',1.38,0.31,0.4,0.047,0],
-      ['Spell Cast',37,'saber_combo',1.55,0.3,0.39,0.048,0],
+      ['Standing Melee Attack Horizontal',14,'low_sweep',1.44,0.29,0.38,0.049,0],
+      ['Stabbing',15,'thrust',1.38,0.34,0.41,0.048,0],
+      ['One Hand Club Combo',16,'heavy_chop',1.45,0.31,0.40,0.047,0],
+      ['Bayonet Stab',19,'thrust',1.54,0.31,0.40,0.047,0],
+      ['Stable Sword Outward Slash',19,'saber_combo',1.44,0.29,0.38,0.050,0],
+      ['Sword And Shield Slash',19,'shield_slash',1.38,0.34,0.42,0.049,0],
+      ['Standing Melee Run Jump Attack',25,'helm',1.44,0.37,0.44,0.052,0],
+      ['One Hand Sword Combo',28,'saber_combo',1.40,0.33,0.41,0.047,0],
+      ['Standing Melee Combo Attack Ver. 2',30,'saber_combo',1.52,0.29,0.38,0.050,0],
+      ['Two Hand Sword Combo',33,'heavy_chop',1.48,0.27,0.36,0.052,0],
+      ['Two Hand Club Combo',35,'heavy_chop',1.46,0.30,0.38,0.049,0],
       ['Great Sword Slide Attack',38,'low_sweep',1.51,0.34,0.42,0.049,0],
-      ['Sword And Shield 180 Turn',38,'shield_slash',1.46,0.34,0.42,0.049,0],
-      ['Dual Weapon Combo',39,'cross_slash',1.35,0.37,0.43,0.051,0],
-      ['Standing Melee Attack 360 High',39,'heavy_chop',1.54,0.29,0.38,0.05,0],
-      ['Sword And Shield Kick',39,'shield_slash',1.33,0.36,0.43,0.051,0],
-      ['Thrust Slash',41,'thrust',1.5,0.26,0.36,0.053,0],
-      ['Great Sword Casting',44,'heavy_chop',1.33,0.35,0.42,0.049,0],
-      ['Great Sword Jump',44,'helm',1.37,0.35,0.42,0.05,0],
-      ['Sheath Sword 1',44,'uppercut',1.46,0.36,0.43,0.051,0],
+      ['Dual Weapon Combo',39,'cross_slash',1.38,0.37,0.43,0.051,0],
+      ['Standing Melee Attack 360 High',39,'low_sweep',1.54,0.29,0.38,0.050,0],
+      ['Thrust Slash',41,'thrust',1.50,0.26,0.36,0.053,0],
       ['Slash Advance',44,'thrust',1.55,0.38,0.44,0.053,0],
-      ['Standing Idle Looking Ver. 2',45,'heavy_chop',1.47,0.33,0.41,0.047,0],
-      ['Standing Melee Attack Kick Ver. 2',45,'heavy_chop',1.38,0.31,0.39,0.047,0],
-      ['Standing Run Back',45,'heavy_chop',1.37,0.35,0.42,0.05,0],
-      ['Standing Idle Looking Ver. 1',46,'heavy_chop',1.43,0.34,0.41,0.048,0],
       ['Standing Torch Melee Attack 05',47,'saber_combo',1.38,0.25,0.35,0.054,0],
       ['Standing Torch Melee Attack 03',49,'saber_combo',1.39,0.34,0.42,0.049,0],
     ];
@@ -26121,27 +26066,42 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       };
     }
 
-    const _ALL_GROUND_MELEE_CLIPS = ['Sword_Light_Combo', 'Sword_Whirlwind_360', 'Sword_Piercing_Thrust', 'Sword_Cross_X_Slash', 'Sword_Jump_HelmBreaker', 'Sword_Backhand_Sweep', 'Sword_Low_Sweep', 'Sword_Slide_Slash', 'Flying_Kick_Finisher', 'Backflip_Uppercut', 'Sword_And_Shield_Attack', 'Sword_UpperCut', 'Axe_Heavy_Chop', 'Melee_Combo'];
-    const _LEFT_AXE_MELEE_CLIPS = ['LeftHand_Axe_Chop', 'LeftHand_Axe_Sweep', 'LeftHand_Axe_Uppercut', 'Flying_Kick_Finisher'];
+    const _ALL_GROUND_MELEE_CLIPS = ['Sword_Light_Combo', 'Sword_Cross_X_Slash', 'Sword_Backhand_Sweep', 'Sword_Low_Sweep', 'Sword_Piercing_Thrust', 'Sword_And_Shield_Attack', 'Sword_UpperCut', 'Melee_Combo'];
+    const _HEAVY_MELEE_CLIPS = ['Axe_Heavy_Chop', 'Sword_Low_Sweep', 'Sword_Backhand_Sweep', 'Sword_Jump_HelmBreaker'];
+    const _LANCE_MELEE_CLIPS = ['Sword_Piercing_Thrust', 'Sword_Slide_Slash', 'Sword_And_Shield_Attack'];
+    const _POLEARM_MELEE_CLIPS = ['Sword_Low_Sweep', 'Sword_Backhand_Sweep', 'Sword_Piercing_Thrust', 'Sword_Whirlwind_360'];
+    const _LEFT_AXE_MELEE_CLIPS = ['LeftHand_Axe_Chop', 'LeftHand_Axe_Sweep', 'LeftHand_Axe_Uppercut'];
     const _MELEE_DUR_MAP = { Sword_Piercing_Thrust: 1.38, Sword_Cross_X_Slash: 1.40, Sword_Backhand_Sweep: 1.42, Sword_Low_Sweep: 1.44, Sword_Slide_Slash: 1.44, Flying_Kick_Finisher: 1.42, Backflip_Uppercut: 1.50, Sword_And_Shield_Attack: 1.48, LeftHand_Axe_Chop: 1.42, LeftHand_Axe_Sweep: 1.42, LeftHand_Axe_Uppercut: 1.42, Sword_Whirlwind_360: 1.48, Sword_Jump_HelmBreaker: 1.58, Sword_UpperCut: 1.50, Sword_Aerial_Combo: 1.52, Axe_Heavy_Chop: 1.46, Sword_Light_Combo: 1.40, Melee_Combo: 1.42 };
-    const _MELEE_TAG_MAP = { Sword_Light_Combo: '3-HIT COMBO', Sword_Whirlwind_360: 'TWIN CLEAVE', Sword_Piercing_Thrust: 'STINGER THRUST', Sword_Cross_X_Slash: 'X-CROSS SLASH', Sword_Jump_HelmBreaker: 'HELM BREAKER', Sword_Backhand_Sweep: 'BACKHAND ARC', Sword_Low_Sweep: 'LOW RISE SWEEP', Sword_Slide_Slash: 'JET SLIDE SLASH', Flying_Kick_Finisher: 'FLYING KICK', Backflip_Uppercut: 'RISING DRAGON', Sword_And_Shield_Attack: 'SHIELD & SLASH', LeftHand_Axe_Chop: 'HEAT HAWK CHOP', LeftHand_Axe_Sweep: 'HEAT HAWK SWEEP', LeftHand_Axe_Uppercut: 'HEAT HAWK UPPER', Sword_UpperCut: 'RISING LAUNCH', Sword_Aerial_Combo: 'AERIAL SLASH', Axe_Heavy_Chop: 'HEAVY CHOP', Melee_Combo: 'SABER CLEAVE' };
+    const _MELEE_TAG_MAP = { Sword_Light_Combo: '3-HIT COMBO', Sword_Whirlwind_360: 'WIDE REAP', Sword_Piercing_Thrust: 'STINGER THRUST', Sword_Cross_X_Slash: 'X-CROSS SLASH', Sword_Jump_HelmBreaker: 'HELM BREAKER', Sword_Backhand_Sweep: 'BACKHAND ARC', Sword_Low_Sweep: 'LOW RISE SWEEP', Sword_Slide_Slash: 'LANCE ADVANCE', Flying_Kick_Finisher: 'FLYING KICK', Backflip_Uppercut: 'RISING DRAGON', Sword_And_Shield_Attack: 'SHIELD & SLASH', LeftHand_Axe_Chop: 'HEAT HAWK CHOP', LeftHand_Axe_Sweep: 'HEAT HAWK SWEEP', LeftHand_Axe_Uppercut: 'HEAT HAWK UPPER', Sword_UpperCut: 'RISING LAUNCH', Sword_Aerial_Combo: 'AERIAL SLASH', Axe_Heavy_Chop: 'HEAVY CHOP', Melee_Combo: 'SABER CLEAVE' };
 
     function _pickNextMeleeSlashStyle(c) {
       if (!c) return 'Sword_Light_Combo';
-      // Nov 30 combat feel: 45% live draw from cloned Mixamo catalog on right-hand ground strikes;
-      // 55% ground + 100% aerial + 100% left-hand axe use custom SamuraiThirdPerson/Kubold/Quaternius clips!
-      if (!c.mods?.hasLeftHandMelee && c.y <= 36 && window.__mixamoCatalog?.playOnCombatant && Math.random() < 0.45) {
-        const pk = Math.random() < 0.62 ? 'melee_sword' : 'martial_kicks';
-        const res = window.__mixamoCatalog.playOnCombatant(c, pk, null, 0.12);
+      const sub = String(c.mods?.meleeSubStyle || 'saber').toLowerCase();
+      // Weapon-class aware Mixamo routing (curated pure attack clips only — zero random kicks on heavy/lance weapons!)
+      if (!c.mods?.hasLeftHandMelee && c.y <= 36 && window.__mixamoCatalog?.playByStyle && Math.random() < 0.45) {
+        const mixStyle = (sub === 'lance' || sub === 'pile_bunker')
+          ? 'thrust'
+          : ((sub === 'axe_heavy' || sub === 'greatsword')
+            ? (Math.random() < 0.65 ? 'heavy_chop' : 'low_sweep')
+            : (sub === 'polearm'
+              ? (Math.random() < 0.55 ? 'low_sweep' : 'thrust')
+              : (Math.random() < 0.72 ? 'saber_combo' : 'shield_slash')));
+        const res = window.__mixamoCatalog.playByStyle(c, 'melee_sword', mixStyle, 0.14);
         if (res) {
           c._lastSwordClip = res.key; c.activeSwordClip = res.key;
-          c.meleeDuration = Math.max(1.12, Math.min(1.58, res.dur || 1.38));
+          c.meleeDuration = Math.max(1.24, Math.min(1.58, res.dur || 1.42));
           c._pendingMeleeTag = res.name.slice(0, 16).toUpperCase();
           c._slashPickedThisRush = true;
           return res.key;
         }
       }
-      const pool = c.mods?.hasLeftHandMelee ? _LEFT_AXE_MELEE_CLIPS : _ALL_GROUND_MELEE_CLIPS;
+      const pool = c.mods?.hasLeftHandMelee
+        ? _LEFT_AXE_MELEE_CLIPS
+        : ((sub === 'lance' || sub === 'pile_bunker')
+          ? _LANCE_MELEE_CLIPS
+          : ((sub === 'axe_heavy' || sub === 'greatsword')
+            ? _HEAVY_MELEE_CLIPS
+            : (sub === 'polearm' ? _POLEARM_MELEE_CLIPS : _ALL_GROUND_MELEE_CLIPS)));
       if (!c._meleeBag || c._meleeBag.length === 0 || !pool.includes(c._meleeBag[0])) {
         c._meleeBag = [...pool];
         for (let k = c._meleeBag.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); const tmp = c._meleeBag[k]; c._meleeBag[k] = c._meleeBag[j]; c._meleeBag[j] = tmp; }
@@ -29137,8 +29097,9 @@ window.__mixamoCatalog = {
         if (vfx.missileGlowInst) vfx.missileGlowInst.instanceMatrix.needsUpdate = true;
       }
 
-      // 5. Catmull-Rom Smoothed Sword Slash Ribbon Trails (4 units)
-      for (let i = 0; i < 4; i++) {
+      // 5. Catmull-Rom Smoothed Sword Slash Ribbon Trails (all active combatants up to 20P!)
+      const trailCount = Math.min(vfx.swordTrails.length, battleEngine.combatants.length);
+      for (let i = 0; i < trailCount; i++) {
         const trail = vfx.swordTrails[i];
         const c = battleEngine.combatants[i];
         if (!c || !c.alive || trail.activeTimer <= 0) {
@@ -29181,8 +29142,9 @@ window.__mixamoCatalog = {
         trail.mesh.visible = trail.count >= 2;
       }
 
-      // 6. Full-Body Frontal Hex I-Field Nano Shield Domes (clearly wraps head-to-knees facing incoming fire!)
-      for (let i = 0; i < 4; i++) {
+      // 6. Full-Body Frontal Hex I-Field Nano Shield Domes (all active combatants up to 20P!)
+      const domeCount = Math.min(vfx.shieldDomes.length, battleEngine.combatants.length);
+      for (let i = 0; i < domeCount; i++) {
         const dome = vfx.shieldDomes[i];
         const c = battleEngine.combatants[i];
         const guardVis = Boolean(c && c.alive && c.hasShield && c.aiState === 'SHIELD_GUARD');
@@ -32058,8 +32020,17 @@ function _firePilotActiveWeapon(c) {
   const slot = c.pilotSlots[c.pilotSlotIdx] || c.pilotSlots[0];
   const fireMult = (c.pilotOverdriveTimer > 0) ? 1.5 : 1.0;
   if (slot.kind === 'melee') {
-    const dur = c.pilotMeleeSwingDur || 0.44;
-    if ((c.pilotMeleeSwingTimer || 0) > dur * 0.28) return;
+    const dur = Math.max(0.45, c.pilotMeleeSwingDur || 0.68);
+    const rem = c.pilotMeleeSwingTimer || 0;
+    if (rem > 0) {
+      const p = 1.0 - (rem / dur);
+      const cancelAt = c.pilotMeleeMove?.cancelAt || 0.68;
+      if (p < cancelAt) {
+        // Queue next combo step smoothly if clicked during active/follow-through instead of cutting swing short!
+        if (p >= 0.24) c._pilotMeleeBuffered = true;
+        return;
+      }
+    }
   } else {
     const minMs = 1000 / Math.max(0.2, slot.fireRateHz * fireMult);
     if (now - (slot._lastFireAt || 0) < minMs) return;
@@ -32138,31 +32109,12 @@ function _firePilotActiveWeapon(c) {
     const beamDir = aimTarget.clone().sub(muzzle).normalize();
 
     if (isHandMelee) {
-      // IRONCLAD LAW: Pure Melee (Beam Saber / Heat Hawk / Heat Rod) NEVER shoots phantom laser beams!
-      // Executes HYPER SABER OVERDRIVE: 520 u/s Dash-Lunge + Overcharged Wide Plasma Cleave!
-      c.vx += Math.sin(pilotEngine.aimYaw) * 520;
-      c.vz += Math.cos(pilotEngine.aimYaw) * 520;
-      c.pilotMeleeCombo = 1;
-      c.pilotMeleeSwingDur = 0.56;
-      c.pilotMeleeSwingTimer = 0.56;
-      c.meleeTimer = 0.56;
-      battleAudio?.playMeleeSlash?.();
-      const trail = battleEngine.vfx?.swordTrails?.[c.idx];
-      if (trail) { trail.count = 0; trail.activeTimer = 0.65; }
-      const slashPos = new THREE.Vector3(c.x + Math.sin(pilotEngine.aimYaw) * 78 * hs, c.y + 114 * hs, c.z + Math.cos(pilotEngine.aimYaw) * 78 * hs);
-      const saberHex = c.id === 'enemy_sazabi' ? 0x10b981 : (c.id === 'enemy_gouf' ? 0x38bdf8 : 0xff3d8b);
-      _spawnShockRing?.(slashPos, 92 * hs, saberHex);
-      _spawnShockRing?.(slashPos, 64 * hs, 0xffd166);
-      _spawnSparks?.(slashPos, 32, camDir, 1.45);
-      _addTrauma?.(0.30);
-      for (const opp of (battleEngine.combatants || [])) {
-        if (!opp || !opp.alive || opp === c) continue;
-        if (Math.hypot(opp.x - c.x, opp.z - c.z) <= 275 && Math.abs(opp.y - c.y) <= 165) {
-          _applyCombatHit?.(c, opp, 580, 38, new THREE.Vector3(opp.x, opp.y + 96, opp.z), { explosionScale: 1.5, isMelee: true });
-          _triggerPilotHitmarker();
-        }
+      // IRONCLAD LAW: Pure Melee (Beam Saber / Heat Hawk / Heat Rod / Greatsword / Lance) NEVER shoots phantom laser beams!
+      // Executes weapon-class weighted Overdrive Finisher with active-frame strike + blade ribbon!
+      if (typeof _triggerPilotSwordStrike === 'function') {
+        _triggerPilotSwordStrike(c, camDir, hs, { overdrive: true });
       }
-      showToast?.('⚔️ HYPER SABER OVERDRIVE (6s): Hyper Dash Cleave + 100% Boost + Speed +40% + Shield +3500!', true);
+      showToast?.('⚔️ HYPER SABER OVERDRIVE (6s): Overcharged Weapon Finisher + 100% Boost + Speed +40% + Shield +3500!', true);
     } else if (wt === 'autocannon') {
       // Kinetic Autocannon Overdrive: 10-round rapid suppressive ballistic barrage (NEVER phantom laser!)
       for (let i = 0; i < 10; i++) _spawnBallisticTracer?.(c.idx, tgtIdx, muzzle, aimTarget, 84);
@@ -32366,8 +32318,12 @@ function updatePilotCombatant(c, dt, elapsed) {
       // Driven by 15-Move AAA Kinetic-Chain Sword Choreography + 3D Plasma Slash-Arc VFX!
     } else {
       if (activeKind === 'melee') {
-        if (rig.armR) rig.armR.rotation.set(-1.12 - pilotEngine.aimPitch * 0.45, 0.18, -0.24);
-        if (rig.forearmR) rig.forearmR.rotation.set(-0.52, 0, 0);
+        if (typeof _applyPilotMeleeIdleGuard === 'function') {
+          _applyPilotMeleeIdleGuard(c, rig, pilotEngine.aimPitch, wantGuard, dt);
+        } else {
+          if (rig.armR) rig.armR.rotation.set(-1.12 - pilotEngine.aimPitch * 0.45, 0.18, -0.24);
+          if (rig.forearmR) rig.forearmR.rotation.set(-0.52, 0, 0);
+        }
       } else if (rig.armR) {
         // Seed crisp horizontal aiming pose, then run 3-Pass World-Space Barrel Aim-IK straight onto crosshair aim point!
         rig.armR.rotation.set(-0.76 - pilotEngine.aimPitch * 0.72, 0, 0);
@@ -32391,7 +32347,7 @@ function updatePilotCombatant(c, dt, elapsed) {
         rig.head.rotation.y = torsoDelta * 0.25;
         rig.head.rotation.z = 0;
       }
-      if (rig.armL) {
+      if (rig.armL && activeKind !== 'melee') {
         const activeSlot = c.pilotSlots?.[c.pilotSlotIdx];
         const isShieldWeaponActive = Boolean(activeSlot?.zoneTag === 'SHLD');
         if (isShieldWeaponActive) {
@@ -32486,8 +32442,12 @@ function updateRemoteHumanVisualPose(c, dt, elapsed) {
       const activeSlot = c.pilotSlots?.[c.pilotSlotIdx || 0];
       const isMeleeSlot = activeSlot ? activeSlot.kind === 'melee' : (c.mods?.weaponType === 'melee');
       if (isMeleeSlot && rig.armR) {
-        rig.armR.rotation.set(-1.12 - aimP * 0.45, 0.18, -0.24);
-        if (rig.forearmR) rig.forearmR.rotation.set(-0.52, 0, 0);
+        if (typeof _applyPilotMeleeIdleGuard === 'function') {
+          _applyPilotMeleeIdleGuard(c, rig, aimP, Boolean(c._remoteGuard), dt);
+        } else {
+          rig.armR.rotation.set(-1.12 - aimP * 0.45, 0.18, -0.24);
+          if (rig.forearmR) rig.forearmR.rotation.set(-0.52, 0, 0);
+        }
       } else if (rig.armR) {
         rig.armR.rotation.set(-0.76 - aimP * 0.72, 0, 0);
         if (rig.forearmR) rig.forearmR.rotation.set(-0.14, 0, 0);
@@ -32512,7 +32472,7 @@ function updateRemoteHumanVisualPose(c, dt, elapsed) {
         rig.head.rotation.y = torsoDelta * 0.25;
         rig.head.rotation.z = 0;
       }
-      if (rig.armL) {
+      if (rig.armL && !isMeleeSlot) {
         if (c._remoteGuard) {
           rig.armL.rotation.set(-1.12, -0.45 * (rig.rSign || -1), 0);
           if (rig.forearmL) rig.forearmL.rotation.set(-0.55, 0, 0);
@@ -33766,17 +33726,345 @@ function _firePilotZoneWeapon(c, slot, aimTarget, fallbackTarget, tgtIdx) {
   }
 }
 // =========================================================================
-// 09L1C. THREE.JS FLUID 72-STYLE MULTI-WAYPOINT MECHA SWORD CHOREOGRAPHY ENGINE
-// Engineered from Three.js AAA Combat Principles:
-//   1. Zero-Pop Inertial THREE.Quaternion.slerp Blending across strikes & idle recovery
-//   2. Multi-Waypoint Biomechanical Curves (3 to 6 poses per art!):
-//      - True Twin-Pass X-Slashes & Z-Cuts, Continuous Figure-8 Infinity Weaves,
-//        Triple Rapid Fencing Flurries, 360/720 Cyclone Vortexes, Two-Handed Slams,
-//        Full-Body 360 Frontflips (pitch360), Backflips (backFlip360), Barrel Rolls (roll360)!
-//   3. Hooke's Law Spring-Damper Secondary Inertia + Contact Recoil
-//   4. World-Space THREE.CatmullRomCurve3 + Custom GLSL ShaderMaterial Blade Ribbon
-//   5. 72 Truly Distinct Contextual Sword Arts (32 Ground + 12 Dash + 10 Side +
-//      6 Backstep + 8 Aerial/Plunge + 4 Shield Ripostes) + Anti-Repeat Deck!
+// 09L1E. AAA WEAPON-CLASS MELEE KATA LIBRARY (68 WEIGHTED, HAND-CONTINUOUS MOVES)
+// Architecture:
+//   - 38 Biomechanical Stance Nodes (12-Bone Pose + Wrist Edge Alignment)
+//   - 68 Distinct 4-Phase Non-Uniform Strikes across ALL 6 Weapon Classes:
+//       * saber       : 5 Ground Katas (20 hits) + Strafe L/R + Backstep + Shield Riposte + 3 Dash + 2 Aerial Katas (6 hits) = 33 moves
+//       * greatsword  : 3 Ground Katas (9 hits) + Strafe + Dash + 2 Aerial = 13 moves
+//       * axe_heavy   : 3 Ground Katas (9 hits) + Strafe + Dash + 2 Aerial = 13 moves
+//       * polearm     : 3 Ground Katas (10 hits) + Strafe + Dash + 2 Aerial = 14 moves
+//       * lance/bunker: 3 Ground Katas (9+1 hits) + Strafe + Dash + 2 Aerial = 14 moves
+//       * melee_whip  : 2 Ground Katas (6 hits) + Dash + 2 Aerial = 9 moves
+//   - STRICT Continuity Law: Inside every Kata, End-Stance(N) flows naturally into Windup(N+1).
+//   - ZERO ground frontflips / barrel rolls / foot-pivot clipping!
+// =========================================================================
+
+function _mkPose(o) {
+  return {
+    pY: 0, pX: 0, pZ: 0,
+    tY: 0, tX: 0.08, tZ: 0,
+    hY: 0, hX: -0.04,
+    aX: -1.10, aY: 0.16, aZ: -0.22,
+    fX: -0.46, fY: 0,
+    wX: 0, wY: 0, wZ: 0,
+    lX: -0.36, lY: 0.08, lZ: 0.16, lfX: -0.44,
+    legR: -0.14, shR: 0.24, legL: 0.14, shL: 0.22,
+    dip: 2.0,
+    ...o
+  };
+}
+
+const _ST = {
+  // ---- SABER / KATANA STANCES ----
+  sbGuard:     _mkPose({ pY: -0.16, tY: -0.18, tX: 0.08, aX: -1.06, aY: 0.14, aZ: -0.20, fX: -0.52, wZ: -0.12, lX: -0.52, lY: 0.32, lZ: 0.14, lfX: -0.62, legR: -0.20, shR: 0.28, legL: 0.22, shL: 0.26, dip: 3 }),
+  sbHighR:     _mkPose({ pY: -0.48, tY: -0.52, tX: -0.06, tZ: -0.08, aX: -2.52, aY: 0.42, aZ: -0.44, fX: -0.96, wX: -0.24, wZ: -0.38, lX: -0.64, lY: 0.56, lZ: 0.12, lfX: -0.78, legR: 0.24, shR: 0.34, legL: -0.28, shL: 0.38, dip: 5 }),
+  sbLowL:      _mkPose({ pY: 0.44, tY: 0.50, tX: 0.20, tZ: 0.09, aX: -0.54, aY: -0.68, aZ: 0.34, fX: -0.26, wX: 0.26, wZ: 0.44, lX: 0.38, lY: -0.26, lZ: 0.46, lfX: -0.40, legR: -0.46, shR: 0.56, legL: 0.42, shL: 0.40, dip: 9 }),
+  sbLowR:      _mkPose({ pY: -0.46, tY: -0.50, tX: 0.22, tZ: -0.08, aX: -0.42, aY: 0.64, aZ: -0.44, fX: -0.34, wX: 0.24, wZ: -0.48, lX: -0.72, lY: 0.54, lZ: 0.14, lfX: -0.76, legR: 0.28, shR: 0.44, legL: -0.34, shL: 0.48, dip: 10 }),
+  sbHighL:     _mkPose({ pY: 0.46, tY: 0.52, tX: -0.04, tZ: 0.08, aX: -2.38, aY: -0.54, aZ: 0.38, fX: -0.64, wX: -0.18, wZ: 0.42, lX: 0.42, lY: -0.28, lZ: 0.44, lfX: -0.42, legR: -0.42, shR: 0.48, legL: 0.36, shL: 0.36, dip: 6 }),
+  sbMidR:      _mkPose({ pY: -0.56, tY: -0.62, tX: 0.10, tZ: -0.08, aX: -1.32, aY: 0.88, aZ: -0.52, fX: -0.58, wX: 0.10, wZ: -0.92, lX: -0.68, lY: 0.62, lZ: 0.10, lfX: -0.76, legR: 0.22, shR: 0.36, legL: -0.30, shL: 0.40, dip: 6 }),
+  sbMidL:      _mkPose({ pY: 0.58, tY: 0.66, tX: 0.16, tZ: 0.08, aX: -1.16, aY: -0.82, aZ: 0.46, fX: -0.24, wX: 0.16, wZ: 0.88, lX: 0.44, lY: -0.34, lZ: 0.52, lfX: -0.36, legR: -0.48, shR: 0.58, legL: 0.44, shL: 0.42, dip: 8 }),
+  sbIaiHip:    _mkPose({ pY: 0.38, tY: 0.44, tX: 0.24, tZ: 0.06, aX: -0.34, aY: -0.78, aZ: 0.36, fX: -1.32, wX: 0.20, wZ: 0.58, lX: -0.76, lY: 0.22, lZ: 0.18, lfX: -0.92, legR: -0.42, shR: 0.62, legL: 0.42, shL: 0.54, dip: 13 }),
+  sbOver:      _mkPose({ pY: -0.08, tY: -0.10, tX: -0.18, aX: -2.86, aY: 0.08, aZ: -0.12, fX: -0.82, wX: -0.28, wZ: 0.0, lX: -1.62, lY: 0.44, lZ: -0.08, lfX: -0.82, legR: 0.22, shR: 0.36, legL: -0.26, shL: 0.40, dip: 6 }),
+  sbVertLow:   _mkPose({ pY: 0.12, tY: 0.14, tX: 0.34, aX: -0.48, aY: -0.08, aZ: 0.06, fX: -0.16, wX: 0.46, wZ: 0.0, lX: 0.42, lY: -0.24, lZ: 0.44, lfX: -0.38, legR: -0.56, shR: 0.68, legL: 0.50, shL: 0.48, dip: 13 }),
+  sbChamber:   _mkPose({ pY: -0.42, tY: -0.46, tX: 0.16, aX: -0.58, aY: 0.48, aZ: -0.26, fX: -1.28, wX: 0.34, wZ: -0.10, lX: -0.86, lY: 0.46, lZ: 0.12, lfX: -0.78, legR: 0.34, shR: 0.50, legL: -0.38, shL: 0.52, dip: 10 }),
+  sbThrust:    _mkPose({ pY: 0.36, tY: 0.42, tX: 0.28, aX: -1.48, aY: -0.14, aZ: -0.04, fX: -0.06, wX: 0.42, wZ: 0.06, lX: 0.56, lY: -0.28, lZ: 0.44, lfX: -0.36, legR: -0.64, shR: 0.72, legL: 0.58, shL: 0.48, dip: 12 }),
+  sbShldBash:  _mkPose({ pY: -0.36, tY: -0.42, tX: 0.18, aX: -0.62, aY: 0.52, aZ: -0.32, fX: -1.16, wX: 0.26, lX: -1.48, lY: 0.68, lZ: -0.12, lfX: -0.54, legR: 0.28, shR: 0.42, legL: -0.48, shL: 0.56, dip: 9 }),
+  sbFadeBack:  _mkPose({ pY: -0.26, tY: -0.30, tX: -0.08, aX: -1.24, aY: 0.66, aZ: -0.42, fX: -0.66, wZ: -0.72, lX: -1.06, lY: 0.48, lZ: 0.04, lfX: -0.72, legR: 0.40, shR: 0.48, legL: -0.44, shL: 0.58, dip: 8 }),
+  sbHighSweepL:_mkPose({ pY: 0.56, tY: 0.62, tX: 0.04, tZ: 0.08, aX: -1.86, aY: -0.78, aZ: 0.42, fX: -0.22, wX: 0.06, wZ: 0.86, lX: 0.46, lY: -0.30, lZ: 0.48, lfX: -0.38, legR: -0.44, shR: 0.50, legL: 0.40, shL: 0.38, dip: 6 }),
+  sbHighSweepR:_mkPose({ pY: -0.56, tY: -0.62, tX: 0.04, tZ: -0.08, aX: -1.94, aY: 0.84, aZ: -0.48, fX: -0.48, wX: 0.04, wZ: -0.88, lX: -0.72, lY: 0.58, lZ: 0.12, lfX: -0.74, legR: 0.24, shR: 0.36, legL: -0.30, shL: 0.40, dip: 6 }),
+
+  // ---- GREATSWORD TWO-HANDED BRACED STANCES ----
+  gsGuard:     _mkPose({ pY: -0.24, tY: -0.26, tX: 0.12, aX: -1.22, aY: 0.34, aZ: -0.34, fX: -0.88, wZ: -0.22, lX: -0.96, lY: 0.62, lZ: -0.22, lfX: -0.86, legR: -0.26, shR: 0.36, legL: 0.28, shL: 0.32, dip: 5 }),
+  gsHighR:     _mkPose({ pY: -0.56, tY: -0.62, tX: -0.12, tZ: -0.10, aX: -2.42, aY: 0.66, aZ: -0.54, fX: -0.92, wX: -0.22, wZ: -0.48, lX: -1.42, lY: 0.74, lZ: -0.28, lfX: -0.92, legR: 0.30, shR: 0.44, legL: -0.36, shL: 0.48, dip: 8 }),
+  gsLowL:      _mkPose({ pY: 0.52, tY: 0.58, tX: 0.28, tZ: 0.12, aX: -0.48, aY: -0.78, aZ: 0.42, fX: -0.28, wX: 0.32, wZ: 0.52, lX: -0.56, lY: -0.22, lZ: 0.34, lfX: -0.54, legR: -0.54, shR: 0.66, legL: 0.50, shL: 0.46, dip: 13 }),
+  gsLowR:      _mkPose({ pY: -0.52, tY: -0.58, tX: 0.30, tZ: -0.12, aX: -0.34, aY: 0.72, aZ: -0.48, fX: -0.36, wX: 0.28, wZ: -0.54, lX: -0.74, lY: 0.58, lZ: -0.18, lfX: -0.64, legR: 0.34, shR: 0.54, legL: -0.38, shL: 0.58, dip: 14 }),
+  gsHighL:     _mkPose({ pY: 0.46, tY: 0.52, tX: -0.06, tZ: 0.10, aX: -2.28, aY: -0.56, aZ: 0.38, fX: -0.44, wX: -0.18, wZ: 0.40, lX: -1.58, lY: 0.28, lZ: 0.20, lfX: -0.68, legR: -0.34, shR: 0.46, legL: 0.36, shL: 0.40, dip: 7 }),
+  gsMidR:      _mkPose({ pY: -0.62, tY: -0.68, tX: 0.12, tZ: -0.10, aX: -1.28, aY: 0.92, aZ: -0.56, fX: -0.54, wX: 0.10, wZ: -0.94, lX: -1.16, lY: 0.74, lZ: -0.24, lfX: -0.82, legR: 0.26, shR: 0.42, legL: -0.34, shL: 0.46, dip: 8 }),
+  gsMidL:      _mkPose({ pY: 0.62, tY: 0.68, tX: 0.18, tZ: 0.10, aX: -1.16, aY: -0.86, aZ: 0.48, fX: -0.24, wX: 0.16, wZ: 0.90, lX: -0.46, lY: -0.28, lZ: 0.34, lfX: -0.48, legR: -0.54, shR: 0.64, legL: 0.48, shL: 0.46, dip: 10 }),
+  gsOverHead:  _mkPose({ pY: -0.10, tY: -0.12, tX: -0.24, aX: -2.92, aY: 0.12, aZ: -0.14, fX: -0.78, wX: -0.32, wZ: 0.0, lX: -2.68, lY: 0.32, lZ: -0.26, lfX: -0.82, legR: 0.26, shR: 0.42, legL: -0.28, shL: 0.46, dip: 7 }),
+  gsSlamDown:  _mkPose({ pY: 0.12, tY: 0.16, tX: 0.42, aX: -0.42, aY: -0.12, aZ: 0.08, fX: -0.14, wX: 0.48, wZ: 0.0, lX: -0.58, lY: 0.16, lZ: 0.12, lfX: -0.32, legR: -0.62, shR: 0.78, legL: 0.56, shL: 0.58, dip: 16 }),
+
+  // ---- AXE / HEAT HAWK / HAMMER / MACE STANCES ----
+  axGuard:     _mkPose({ pY: -0.20, tY: -0.22, tX: 0.10, aX: -1.16, aY: 0.24, aZ: -0.30, fX: -0.72, wZ: -0.18, lX: -0.62, lY: 0.40, lZ: 0.12, lfX: -0.68, legR: -0.24, shR: 0.34, legL: 0.24, shL: 0.30, dip: 5 }),
+  axCockHigh:  _mkPose({ pY: -0.52, tY: -0.56, tX: -0.14, tZ: -0.10, aX: -2.68, aY: 0.48, aZ: -0.48, fX: -1.04, wX: -0.30, wZ: -0.34, lX: -0.78, lY: 0.58, lZ: 0.14, lfX: -0.82, legR: 0.28, shR: 0.40, legL: -0.32, shL: 0.44, dip: 7 }),
+  axHackLow:   _mkPose({ pY: 0.48, tY: 0.54, tX: 0.30, tZ: 0.10, aX: -0.44, aY: -0.62, aZ: 0.34, fX: -0.20, wX: 0.42, wZ: 0.38, lX: 0.46, lY: -0.28, lZ: 0.48, lfX: -0.40, legR: -0.54, shR: 0.68, legL: 0.48, shL: 0.48, dip: 13 }),
+  axRipRight:  _mkPose({ pY: -0.48, tY: -0.54, tX: 0.12, tZ: -0.10, aX: -1.56, aY: 0.78, aZ: -0.56, fX: -0.34, wX: 0.16, wZ: -0.76, lX: -0.62, lY: 0.52, lZ: 0.16, lfX: -0.70, legR: 0.20, shR: 0.36, legL: -0.28, shL: 0.38, dip: 7 }),
+  axLowHook:   _mkPose({ pY: -0.44, tY: -0.48, tX: 0.24, tZ: -0.08, aX: -0.38, aY: 0.58, aZ: -0.44, fX: -0.46, wX: 0.22, wZ: -0.46, lX: -0.74, lY: 0.50, lZ: 0.14, lfX: -0.74, legR: 0.30, shR: 0.46, legL: -0.34, shL: 0.50, dip: 11 }),
+
+  // ---- POLEARM (HALBERD / NAGINATA / GLAIVE / SCYTHE) STANCES ----
+  plGuard:     _mkPose({ pY: -0.28, tY: -0.30, tX: 0.10, aX: -0.96, aY: 0.28, aZ: -0.26, fX: -0.76, wX: 0.22, wZ: -0.14, lX: -1.16, lY: 0.58, lZ: -0.18, lfX: -0.74, legR: -0.26, shR: 0.34, legL: 0.28, shL: 0.32, dip: 5 }),
+  plChamber:   _mkPose({ pY: -0.46, tY: -0.50, tX: 0.14, aX: -0.56, aY: 0.56, aZ: -0.32, fX: -1.22, wX: 0.34, lX: -1.18, lY: 0.48, lZ: -0.12, lfX: -0.68, legR: 0.30, shR: 0.46, legL: -0.34, shL: 0.48, dip: 9 }),
+  plThrust:    _mkPose({ pY: 0.34, tY: 0.38, tX: 0.24, aX: -1.42, aY: -0.10, aZ: -0.06, fX: -0.08, wX: 0.44, lX: -0.84, lY: 0.26, lZ: 0.16, lfX: -0.52, legR: -0.58, shR: 0.66, legL: 0.52, shL: 0.44, dip: 11 }),
+  plWideR:     _mkPose({ pY: -0.62, tY: -0.68, tX: 0.08, tZ: -0.10, aX: -1.38, aY: 0.94, aZ: -0.58, fX: -0.48, wX: 0.12, wZ: -0.96, lX: -1.12, lY: 0.72, lZ: -0.20, lfX: -0.76, legR: 0.24, shR: 0.38, legL: -0.34, shL: 0.42, dip: 7 }),
+  plWideL:     _mkPose({ pY: 0.64, tY: 0.70, tX: 0.18, tZ: 0.10, aX: -1.24, aY: -0.86, aZ: 0.50, fX: -0.22, wX: 0.18, wZ: 0.92, lX: -0.42, lY: -0.28, lZ: 0.36, lfX: -0.48, legR: -0.52, shR: 0.62, legL: 0.48, shL: 0.44, dip: 10 }),
+  plLowSweepL: _mkPose({ pY: 0.56, tY: 0.62, tX: 0.32, tZ: 0.12, aX: -0.46, aY: -0.84, aZ: 0.44, fX: -0.24, wX: 0.28, wZ: 0.84, lX: -0.52, lY: -0.24, lZ: 0.32, lfX: -0.56, legR: -0.58, shR: 0.74, legL: 0.52, shL: 0.54, dip: 15 }),
+  plLowSweepR: _mkPose({ pY: -0.56, tY: -0.62, tX: 0.30, tZ: -0.12, aX: -0.48, aY: 0.86, aZ: -0.48, fX: -0.38, wX: 0.24, wZ: -0.86, lX: -0.96, lY: 0.66, lZ: -0.16, lfX: -0.70, legR: 0.34, shR: 0.54, legL: -0.40, shL: 0.58, dip: 14 }),
+
+  // ---- LANCE / PILE BUNKER GUARDED PIERCER STANCES ----
+  lnGuard:     _mkPose({ pY: -0.26, tY: -0.24, tX: 0.14, aX: -0.76, aY: 0.22, aZ: -0.18, fX: -0.98, wX: 0.36, lX: -1.14, lY: 0.52, lZ: -0.06, lfX: -0.66, legR: -0.28, shR: 0.38, legL: 0.30, shL: 0.36, dip: 6 }),
+  lnDrawBack:  _mkPose({ pY: -0.48, tY: -0.52, tX: 0.18, aX: -0.42, aY: 0.38, aZ: -0.22, fX: -1.38, wX: 0.42, lX: -1.22, lY: 0.56, lZ: -0.04, lfX: -0.72, legR: 0.34, shR: 0.50, legL: -0.38, shL: 0.54, dip: 10 }),
+  lnDrive:     _mkPose({ pY: 0.34, tY: 0.38, tX: 0.30, aX: -1.52, aY: -0.06, aZ: -0.02, fX: -0.04, wX: 0.46, lX: -0.62, lY: 0.24, lZ: 0.26, lfX: -0.56, legR: -0.66, shR: 0.74, legL: 0.60, shL: 0.52, dip: 13 }),
+  lnLowDrive:  _mkPose({ pY: 0.30, tY: 0.34, tX: 0.38, aX: -1.18, aY: -0.08, aZ: -0.02, fX: -0.08, wX: 0.52, lX: -0.84, lY: 0.34, lZ: 0.16, lfX: -0.60, legR: -0.68, shR: 0.80, legL: 0.60, shL: 0.58, dip: 16 }),
+  lnHighDrive: _mkPose({ pY: 0.36, tY: 0.40, tX: 0.14, aX: -1.86, aY: -0.06, aZ: -0.04, fX: -0.06, wX: 0.36, lX: -0.52, lY: 0.20, lZ: 0.28, lfX: -0.52, legR: -0.56, shR: 0.60, legL: 0.52, shL: 0.44, dip: 8 }),
+  lnRecoil:    _mkPose({ pY: 0.18, tY: 0.20, tX: 0.08, aX: -1.26, aY: 0.08, aZ: -0.12, fX: -0.48, wX: 0.30, lX: -1.04, lY: 0.44, lZ: 0.04, lfX: -0.64, legR: -0.36, shR: 0.48, legL: 0.36, shL: 0.44, dip: 8 }),
+  lnDeflectL:  _mkPose({ pY: 0.44, tY: 0.48, tX: 0.16, aX: -1.34, aY: -0.56, aZ: 0.26, fX: -0.24, wX: 0.32, wZ: 0.48, lX: -1.12, lY: 0.48, lZ: 0.06, lfX: -0.68, legR: -0.46, shR: 0.56, legL: 0.42, shL: 0.44, dip: 9 }),
+
+  // ---- AERIAL POISED STANCES (ZERO AIR-PEDALING / ZERO HOLDER FLIPS) ----
+  airHighR:    _mkPose({ pY: -0.46, tY: -0.52, tX: 0.08, tZ: -0.10, aX: -2.44, aY: 0.46, aZ: -0.44, fX: -0.92, wX: -0.22, wZ: -0.36, lX: -0.66, lY: 0.52, lZ: 0.16, lfX: -0.72, legR: 0.22, shR: 0.44, legL: -0.26, shL: 0.62, dip: 0 }),
+  airLowL:     _mkPose({ pY: 0.46, tY: 0.52, tX: 0.24, tZ: 0.10, aX: -0.52, aY: -0.68, aZ: 0.36, fX: -0.24, wX: 0.26, wZ: 0.44, lX: 0.42, lY: -0.26, lZ: 0.48, lfX: -0.38, legR: 0.14, shR: 0.50, legL: -0.30, shL: 0.68, dip: 0 }),
+  airMidR:     _mkPose({ pY: -0.56, tY: -0.62, tX: 0.12, tZ: -0.10, aX: -1.32, aY: 0.88, aZ: -0.52, fX: -0.56, wX: 0.10, wZ: -0.90, lX: -0.68, lY: 0.58, lZ: 0.12, lfX: -0.74, legR: 0.26, shR: 0.48, legL: -0.24, shL: 0.64, dip: 0 }),
+  airMidL:     _mkPose({ pY: 0.56, tY: 0.62, tX: 0.18, tZ: 0.10, aX: -1.18, aY: -0.82, aZ: 0.46, fX: -0.24, wX: 0.16, wZ: 0.88, lX: 0.44, lY: -0.30, lZ: 0.48, lfX: -0.36, legR: 0.18, shR: 0.52, legL: -0.28, shL: 0.68, dip: 0 }),
+  airOver:     _mkPose({ pY: -0.12, tY: -0.14, tX: -0.16, aX: -2.86, aY: 0.16, aZ: -0.18, fX: -0.82, wX: -0.30, lX: -1.85, lY: 0.42, lZ: -0.12, lfX: -0.76, legR: 0.32, shR: 0.62, legL: -0.28, shL: 0.74, dip: 0 }),
+  airDive:     _mkPose({ pY: 0.16, tY: 0.20, tX: 0.40, aX: -0.44, aY: -0.18, aZ: 0.12, fX: -0.14, wX: 0.46, lX: 0.46, lY: -0.24, lZ: 0.42, lfX: -0.36, legR: 0.38, shR: 0.44, legL: -0.18, shL: 0.52, dip: 0 })
+};
+
+function _over(base, d) {
+  return _mkPose({ ...base, ...d });
+}
+
+function _mkMove(id, tag, cls, dur, tAntic, tImpact, tFollow, opts) {
+  return {
+    id, tag, cls, dur,
+    tAntic, tImpact, tFollow,
+    activeStart: opts.activeStart ?? tAntic,
+    activeEnd: opts.activeEnd ?? (tImpact + (tFollow - tImpact) * 0.46),
+    cancelAt: opts.cancelAt ?? Math.min(0.84, tFollow + 0.02),
+    reach: opts.reach ?? 218,
+    arcDot: opts.arcDot ?? 0.22,
+    dmg: opts.dmg ?? 210,
+    impact: opts.impact ?? 24,
+    lunge: opts.lunge ?? 170,
+    trauma: opts.trauma ?? 0.08,
+    whip: Boolean(opts.whip),
+    poses: opts.poses // [windup, impact, followOvershoot, settleStance]
+  };
+}
+
+// =========================================================================
+// 68 DISTINCT HAND-CONTINUOUS MOVES ACROSS ALL 6 WEAPON CLASSES
+// =========================================================================
+const _PILOT_SWORD_MOVES = {
+  // ---------------- 1. BEAM SABER / KATANA (33 MOVES) ----------------
+  // Kata I: Kenjutsu Flow (High-R -> Low-L -> High-R -> Mid-L -> Thrust)
+  sb_1_kesa:         _mkMove('sb_1_kesa', 'KESA-GIRI', 'saber', 0.66, 0.30, 0.54, 0.78, { reach: 218, arcDot: 0.22, dmg: 195, impact: 20, lunge: 165, poses: [_ST.sbHighR, _ST.sbLowL, _over(_ST.sbLowL, { pY: 0.52, tY: 0.58, aY: -0.74, wZ: 0.52 }), _ST.sbLowL] }),
+  sb_2_gyaku:        _mkMove('sb_2_gyaku', 'GYAKU-KESA', 'saber', 0.64, 0.28, 0.52, 0.76, { reach: 218, arcDot: 0.22, dmg: 205, impact: 22, lunge: 175, poses: [_ST.sbLowL, _ST.sbHighR, _over(_ST.sbHighR, { pY: -0.54, tY: -0.58, aX: -2.28, aY: 0.58 }), _ST.sbMidR] }),
+  sb_3_nagi:         _mkMove('sb_3_nagi', 'NAGI SWEEP', 'saber', 0.68, 0.30, 0.54, 0.78, { reach: 232, arcDot: 0.08, dmg: 220, impact: 26, lunge: 185, poses: [_ST.sbMidR, _ST.sbMidL, _over(_ST.sbMidL, { pY: 0.66, tY: 0.74, aY: -0.90 }), _ST.sbChamber] }),
+  sb_4_tsuki:        _mkMove('sb_4_tsuki', 'TSUKI FINISHER', 'saber', 0.78, 0.34, 0.56, 0.80, { reach: 268, arcDot: 0.42, dmg: 278, impact: 34, lunge: 275, trauma: 0.13, poses: [_ST.sbChamber, _ST.sbThrust, _over(_ST.sbThrust, { tX: 0.32, aX: -1.52, wX: 0.48 }), _ST.sbGuard] }),
+
+  // Kata II: Iaijutsu Draw & Rising Dragon (Hip-L -> High-R -> Center-Low -> Mid-R -> High-L)
+  sb_5_iai_draw:     _mkMove('sb_5_iai_draw', 'IAI FLASH DRAW', 'saber', 0.68, 0.32, 0.54, 0.78, { reach: 230, arcDot: 0.14, dmg: 215, impact: 24, lunge: 215, trauma: 0.10, poses: [_ST.sbIaiHip, _ST.sbHighR, _over(_ST.sbHighR, { pY: -0.56, tY: -0.60, aX: -2.38, aY: 0.56 }), _ST.sbOver] }),
+  sb_6_oroshi:       _mkMove('sb_6_oroshi', 'KIRI-OROSHI', 'saber', 0.70, 0.32, 0.56, 0.78, { reach: 224, arcDot: 0.28, dmg: 225, impact: 28, lunge: 180, trauma: 0.11, poses: [_ST.sbOver, _ST.sbVertLow, _over(_ST.sbVertLow, { tX: 0.38, dip: 15 }), _ST.sbLowL] }),
+  sb_7_suihei:       _mkMove('sb_7_suihei', 'SUIHEI BACKHAND', 'saber', 0.66, 0.28, 0.52, 0.76, { reach: 232, arcDot: 0.08, dmg: 215, impact: 24, lunge: 175, poses: [_ST.sbMidL, _ST.sbMidR, _over(_ST.sbMidR, { pY: -0.64, tY: -0.70, aY: 0.94 }), _ST.sbLowR] }),
+  sb_8_kiriage:      _mkMove('sb_8_kiriage', 'KIRI-AGE FANG', 'saber', 0.76, 0.32, 0.56, 0.80, { reach: 230, arcDot: 0.22, dmg: 270, impact: 34, lunge: 220, trauma: 0.13, poses: [_ST.sbLowR, _ST.sbHighL, _over(_ST.sbHighL, { pY: 0.54, tY: 0.60, aX: -2.48 }), _ST.sbGuard] }),
+
+  // Kata III: Duelist Fencing (Jab -> Parry-Cut -> Cross Cleave -> Heart Piercer)
+  sb_9_feint_jab:    _mkMove('sb_9_feint_jab', 'DUELIST JAB', 'saber', 0.60, 0.28, 0.52, 0.76, { reach: 248, arcDot: 0.40, dmg: 185, impact: 18, lunge: 195, poses: [_ST.sbChamber, _ST.sbThrust, _over(_ST.sbThrust, { aX: -1.42 }), _ST.sbMidL] }),
+  sb_10_parry_cut:   _mkMove('sb_10_parry_cut', 'PARRY COUNTER', 'saber', 0.64, 0.28, 0.52, 0.76, { reach: 222, arcDot: 0.16, dmg: 205, impact: 22, lunge: 170, poses: [_ST.sbMidL, _ST.sbHighSweepR, _over(_ST.sbHighSweepR, { pY: -0.62, tY: -0.68 }), _ST.sbHighR] }),
+  sb_11_cross_cut:   _mkMove('sb_11_cross_cut', 'CROSS DIAGONAL', 'saber', 0.66, 0.30, 0.54, 0.78, { reach: 226, arcDot: 0.18, dmg: 225, impact: 26, lunge: 190, poses: [_ST.sbHighR, _ST.sbLowL, _over(_ST.sbLowL, { pY: 0.52, tY: 0.58 }), _ST.sbChamber] }),
+  sb_12_stinger:     _mkMove('sb_12_stinger', 'HEART STINGER', 'saber', 0.80, 0.34, 0.56, 0.80, { reach: 282, arcDot: 0.44, dmg: 290, impact: 36, lunge: 315, trauma: 0.14, poses: [_ST.sbChamber, _ST.sbThrust, _over(_ST.sbThrust, { tX: 0.34, dip: 15 }), _ST.sbGuard] }),
+
+  // Kata IV: Crescent Lotus (Low Ankle -> Shoulder Arc -> High Horizontal -> Guillotine)
+  sb_13_low_cresc:   _mkMove('sb_13_low_cresc', 'LOW CRESCENT', 'saber', 0.66, 0.30, 0.54, 0.78, { reach: 234, arcDot: 0.08, dmg: 205, impact: 24, lunge: 185, poses: [_ST.sbLowR, _ST.sbLowL, _over(_ST.sbLowL, { pY: 0.54, tY: 0.60, dip: 13 }), _ST.sbMidL] }),
+  sb_14_shld_arc:    _mkMove('sb_14_shld_arc', 'SHOULDER ARC', 'saber', 0.66, 0.28, 0.52, 0.76, { reach: 224, arcDot: 0.18, dmg: 215, impact: 24, lunge: 180, poses: [_ST.sbMidL, _ST.sbHighSweepR, _over(_ST.sbHighSweepR, { aX: -2.14 }), _ST.sbHighSweepR] }),
+  sb_15_beheader:    _mkMove('sb_15_beheader', 'HIGH HORIZONTAL', 'saber', 0.68, 0.30, 0.54, 0.78, { reach: 236, arcDot: 0.08, dmg: 230, impact: 28, lunge: 195, poses: [_ST.sbHighSweepR, _ST.sbHighSweepL, _over(_ST.sbHighSweepL, { pY: 0.64, tY: 0.70 }), _ST.sbOver] }),
+  sb_16_guillotine:  _mkMove('sb_16_guillotine', 'GUILLOTINE CUT', 'saber', 0.82, 0.36, 0.58, 0.82, { reach: 238, arcDot: 0.26, dmg: 295, impact: 38, lunge: 230, trauma: 0.15, poses: [_ST.sbOver, _ST.sbVertLow, _over(_ST.sbVertLow, { tX: 0.42, dip: 16 }), _ST.sbGuard] }),
+
+  // Kata V: Reverse-Cut Shinobi (Underhand -> Backhand Reverse -> Rising Cross -> Heavy Severance)
+  sb_17_gut_slice:   _mkMove('sb_17_gut_slice', 'UNDERHAND SLICE', 'saber', 0.64, 0.28, 0.52, 0.76, { reach: 218, arcDot: 0.20, dmg: 200, impact: 22, lunge: 180, poses: [_ST.sbLowR, _ST.sbHighL, _over(_ST.sbHighL, { pY: 0.52, tY: 0.58 }), _ST.sbHighL] }),
+  sb_18_rev_arc:     _mkMove('sb_18_rev_arc', 'REVERSE CLEAVE', 'saber', 0.66, 0.30, 0.54, 0.78, { reach: 222, arcDot: 0.18, dmg: 215, impact: 24, lunge: 185, poses: [_ST.sbHighL, _ST.sbLowR, _over(_ST.sbLowR, { pY: -0.54, tY: -0.58 }), _ST.sbLowR] }),
+  sb_19_cross_ret:   _mkMove('sb_19_cross_ret', 'CROSS RETURN', 'saber', 0.66, 0.28, 0.52, 0.76, { reach: 224, arcDot: 0.18, dmg: 220, impact: 26, lunge: 180, poses: [_ST.sbLowR, _ST.sbHighR, _over(_ST.sbHighR, { aX: -2.60 }), _ST.sbHighR] }),
+  sb_20_severance:   _mkMove('sb_20_severance', 'FINAL SEVERANCE', 'saber', 0.78, 0.34, 0.58, 0.82, { reach: 236, arcDot: 0.20, dmg: 285, impact: 36, lunge: 240, trauma: 0.14, poses: [_ST.sbHighR, _ST.sbLowL, _over(_ST.sbLowL, { pY: 0.58, tY: 0.64, dip: 14 }), _ST.sbGuard] }),
+
+  // Saber Directional, Guard Riposte, Dash & Dual Aerial Katas
+  sb_strafe_l:       _mkMove('sb_strafe_l', 'LEFT STEP CRESCENT', 'saber', 0.64, 0.28, 0.52, 0.76, { reach: 228, arcDot: 0.10, dmg: 210, impact: 24, lunge: 165, poses: [_ST.sbMidR, _ST.sbMidL, _over(_ST.sbMidL, { pY: 0.64, tY: 0.70 }), _ST.sbLowL] }),
+  sb_strafe_r:       _mkMove('sb_strafe_r', 'RIGHT PIVOT CUT', 'saber', 0.64, 0.28, 0.52, 0.76, { reach: 228, arcDot: 0.10, dmg: 210, impact: 24, lunge: 165, poses: [_ST.sbMidL, _ST.sbMidR, _over(_ST.sbMidR, { pY: -0.64, tY: -0.70 }), _ST.sbHighR] }),
+  sb_backstep:       _mkMove('sb_backstep', 'FADE COUNTER-ARC', 'saber', 0.66, 0.28, 0.52, 0.78, { reach: 230, arcDot: 0.12, dmg: 205, impact: 26, lunge: 95, poses: [_ST.sbFadeBack, _ST.sbMidL, _over(_ST.sbMidL, { pY: 0.56 }), _ST.sbChamber] }),
+  sb_riposte:        _mkMove('sb_riposte', 'SHIELD RIPOSTE', 'saber', 0.72, 0.30, 0.54, 0.78, { reach: 256, arcDot: 0.36, dmg: 260, impact: 36, lunge: 235, trauma: 0.12, poses: [_ST.sbShldBash, _ST.sbThrust, _over(_ST.sbThrust, { tX: 0.30 }), _ST.sbGuard] }),
+  sb_dash_lunge:     _mkMove('sb_dash_lunge', 'JET LUNGE THRUST', 'saber', 0.70, 0.28, 0.52, 0.78, { reach: 272, arcDot: 0.38, dmg: 248, impact: 30, lunge: 345, trauma: 0.11, poses: [_ST.sbChamber, _ST.sbThrust, _over(_ST.sbThrust, { aY: -0.26 }), _ST.sbGuard] }),
+  sb_dash_slicer:    _mkMove('sb_dash_slicer', 'BOOST SLICER', 'saber', 0.68, 0.28, 0.52, 0.78, { reach: 242, arcDot: 0.16, dmg: 242, impact: 28, lunge: 330, trauma: 0.11, poses: [_ST.sbHighR, _ST.sbLowL, _over(_ST.sbLowL, { pY: 0.56, tY: 0.62 }), _ST.sbLowL] }),
+  sb_dash_low:       _mkMove('sb_dash_low', 'SKATING CRESCENT', 'saber', 0.70, 0.28, 0.54, 0.78, { reach: 248, arcDot: 0.08, dmg: 245, impact: 28, lunge: 325, trauma: 0.11, poses: [_ST.sbMidR, _ST.sbMidL, _over(_ST.sbMidL, { pY: 0.66, tY: 0.72 }), _ST.sbMidL] }),
+  sb_air_1:          _mkMove('sb_air_1', 'AERIAL KESA', 'saber', 0.66, 0.30, 0.54, 0.78, { reach: 222, arcDot: 0.20, dmg: 205, impact: 22, lunge: 185, poses: [_ST.airHighR, _ST.airLowL, _over(_ST.airLowL, { pY: 0.54, tY: 0.60 }), _ST.airLowL] }),
+  sb_air_2:          _mkMove('sb_air_2', 'AERIAL GYAKU', 'saber', 0.66, 0.28, 0.52, 0.76, { reach: 222, arcDot: 0.20, dmg: 215, impact: 24, lunge: 185, poses: [_ST.airLowL, _ST.airHighR, _over(_ST.airHighR, { pY: -0.54, tY: -0.58 }), _ST.airOver] }),
+  sb_air_3:          _mkMove('sb_air_3', 'AIR DOWN-CLEAVE', 'saber', 0.78, 0.34, 0.58, 0.82, { reach: 244, arcDot: 0.28, dmg: 272, impact: 34, lunge: 215, trauma: 0.13, poses: [_ST.airOver, _ST.airDive, _over(_ST.airDive, { tX: 0.44 }), _ST.sbGuard] }),
+  sb_air_4:          _mkMove('sb_air_4', 'AIR HORIZ SWEEP', 'saber', 0.66, 0.28, 0.52, 0.76, { reach: 234, arcDot: 0.08, dmg: 210, impact: 24, lunge: 190, poses: [_ST.airMidR, _ST.airMidL, _over(_ST.airMidL, { pY: 0.64, tY: 0.70 }), _ST.airMidL] }),
+  sb_air_5:          _mkMove('sb_air_5', 'AIR RISING FANG', 'saber', 0.66, 0.28, 0.52, 0.76, { reach: 226, arcDot: 0.18, dmg: 220, impact: 26, lunge: 190, poses: [_ST.airMidL, _ST.airHighR, _over(_ST.airHighR, { pY: -0.56 }), _ST.airOver] }),
+  sb_air_6:          _mkMove('sb_air_6', 'METEOR PLUNGE', 'saber', 0.80, 0.34, 0.58, 0.82, { reach: 248, arcDot: 0.26, dmg: 285, impact: 36, lunge: 225, trauma: 0.14, poses: [_ST.airOver, _ST.airDive, _over(_ST.airDive, { tX: 0.48 }), _ST.sbGuard] }),
+
+  // ---------------- 2. GREATSWORD / HEAVY BLADE (13 MOVES) ----------------
+  gs_1_cleave:       _mkMove('gs_1_cleave', 'HEAVY CLEAVE', 'greatsword', 0.94, 0.36, 0.60, 0.82, { reach: 258, arcDot: 0.14, dmg: 290, impact: 34, lunge: 165, trauma: 0.12, poses: [_ST.gsHighR, _ST.gsLowL, _over(_ST.gsLowL, { pY: 0.60, tY: 0.66, aY: -0.84 }), _ST.gsLowL] }),
+  gs_2_rising:       _mkMove('gs_2_rising', 'RISING GREAT-ARC', 'greatsword', 0.92, 0.34, 0.58, 0.80, { reach: 258, arcDot: 0.18, dmg: 305, impact: 36, lunge: 175, trauma: 0.12, poses: [_ST.gsLowL, _ST.gsHighR, _over(_ST.gsHighR, { aX: -2.52 }), _ST.gsOverHead] }),
+  gs_3_slam:         _mkMove('gs_3_slam', 'EXECUTION SLAM', 'greatsword', 1.08, 0.40, 0.64, 0.84, { reach: 274, arcDot: 0.26, dmg: 390, impact: 48, lunge: 215, trauma: 0.18, poses: [_ST.gsOverHead, _ST.gsSlamDown, _over(_ST.gsSlamDown, { tX: 0.48, dip: 18 }), _ST.gsGuard] }),
+  gs_4_drag_up:      _mkMove('gs_4_drag_up', 'GROUND-DRAG RISE', 'greatsword', 0.94, 0.36, 0.60, 0.82, { reach: 260, arcDot: 0.16, dmg: 295, impact: 36, lunge: 180, trauma: 0.13, poses: [_ST.gsLowR, _ST.gsHighL, _over(_ST.gsHighL, { pY: 0.54, tY: 0.60 }), _ST.gsMidL] }),
+  gs_5_buster_h:     _mkMove('gs_5_buster_h', 'BUSTER HORIZONTAL', 'greatsword', 0.94, 0.34, 0.60, 0.82, { reach: 270, arcDot: 0.04, dmg: 315, impact: 38, lunge: 185, trauma: 0.13, poses: [_ST.gsMidL, _ST.gsMidR, _over(_ST.gsMidR, { pY: -0.68, tY: -0.74 }), _ST.gsHighR] }),
+  gs_6_drop_cut:     _mkMove('gs_6_drop_cut', 'TITAN GUILLOTINE', 'greatsword', 1.06, 0.38, 0.62, 0.84, { reach: 272, arcDot: 0.22, dmg: 380, impact: 46, lunge: 220, trauma: 0.17, poses: [_ST.gsHighR, _ST.gsSlamDown, _over(_ST.gsSlamDown, { tX: 0.46, dip: 17 }), _ST.gsGuard] }),
+  gs_7_half_thr:     _mkMove('gs_7_half_thr', 'GREAT HILT-THRUST', 'greatsword', 0.88, 0.34, 0.58, 0.80, { reach: 282, arcDot: 0.38, dmg: 295, impact: 36, lunge: 235, trauma: 0.12, poses: [_ST.sbChamber, _ST.sbThrust, _over(_ST.sbThrust, { tX: 0.34 }), _ST.gsMidL] }),
+  gs_8_back_swp:     _mkMove('gs_8_back_swp', 'BACKHAND BUSTER', 'greatsword', 0.92, 0.34, 0.58, 0.80, { reach: 268, arcDot: 0.06, dmg: 310, impact: 38, lunge: 180, trauma: 0.13, poses: [_ST.gsMidL, _ST.gsMidR, _over(_ST.gsMidR, { pY: -0.68 }), _ST.gsHighR] }),
+  gs_9_titan_rend:   _mkMove('gs_9_titan_rend', 'COLOSSUS REND', 'greatsword', 1.04, 0.38, 0.62, 0.84, { reach: 270, arcDot: 0.14, dmg: 375, impact: 46, lunge: 215, trauma: 0.17, poses: [_ST.gsHighR, _ST.gsLowL, _over(_ST.gsLowL, { pY: 0.64, tY: 0.70, dip: 16 }), _ST.gsGuard] }),
+  gs_strafe:         _mkMove('gs_strafe', 'MOMENTUM PIVOT', 'greatsword', 0.90, 0.34, 0.58, 0.80, { reach: 264, arcDot: 0.06, dmg: 305, impact: 36, lunge: 170, trauma: 0.13, poses: [_ST.gsMidR, _ST.gsMidL, _over(_ST.gsMidL, { pY: 0.68 }), _ST.gsLowL] }),
+  gs_dash:           _mkMove('gs_dash', 'BUSTER DASH SWEEP', 'greatsword', 0.92, 0.34, 0.58, 0.82, { reach: 268, arcDot: 0.10, dmg: 325, impact: 38, lunge: 315, trauma: 0.14, poses: [_ST.gsHighR, _ST.gsLowL, _over(_ST.gsLowL, { pY: 0.62, tY: 0.68 }), _ST.gsGuard] }),
+  gs_air_1:          _mkMove('gs_air_1', 'HEAVY AIR CLEAVE', 'greatsword', 0.90, 0.34, 0.58, 0.80, { reach: 258, arcDot: 0.14, dmg: 300, impact: 34, lunge: 180, trauma: 0.12, poses: [_ST.airHighR, _ST.airLowL, _over(_ST.airLowL, { pY: 0.58 }), _ST.airOver] }),
+  gs_air_2:          _mkMove('gs_air_2', 'HELM-BREAKER', 'greatsword', 1.04, 0.38, 0.62, 0.84, { reach: 270, arcDot: 0.24, dmg: 380, impact: 46, lunge: 205, trauma: 0.18, poses: [_ST.airOver, _ST.airDive, _over(_ST.airDive, { tX: 0.48 }), _ST.gsGuard] }),
+
+  // ---------------- 3. HEAT HAWK / AXE / HAMMER / MACE (13 MOVES) ----------------
+  ax_1_hack:         _mkMove('ax_1_hack', 'HEAT HAWK HACK', 'axe_heavy', 0.80, 0.34, 0.58, 0.80, { reach: 220, arcDot: 0.22, dmg: 255, impact: 32, lunge: 170, trauma: 0.11, poses: [_ST.axCockHigh, _ST.axHackLow, _over(_ST.axHackLow, { pY: 0.56, tY: 0.62, dip: 15 }), _ST.axHackLow] }),
+  ax_2_hook:         _mkMove('ax_2_hook', 'BACKHAND RIP', 'axe_heavy', 0.78, 0.32, 0.56, 0.78, { reach: 220, arcDot: 0.16, dmg: 265, impact: 34, lunge: 180, trauma: 0.11, poses: [_ST.axHackLow, _ST.axRipRight, _over(_ST.axRipRight, { pY: -0.56, tY: -0.62 }), _ST.gsOverHead] }),
+  ax_3_crush:        _mkMove('ax_3_crush', 'CRUSHING CHOP', 'axe_heavy', 0.94, 0.38, 0.62, 0.82, { reach: 238, arcDot: 0.28, dmg: 350, impact: 44, lunge: 215, trauma: 0.16, poses: [_ST.gsOverHead, _ST.gsSlamDown, _over(_ST.gsSlamDown, { tX: 0.46, dip: 17 }), _ST.axGuard] }),
+  ax_4_low_hook:     _mkMove('ax_4_low_hook', 'RISING AXE HOOK', 'axe_heavy', 0.78, 0.32, 0.56, 0.78, { reach: 222, arcDot: 0.18, dmg: 255, impact: 32, lunge: 185, trauma: 0.11, poses: [_ST.axLowHook, _ST.sbHighL, _over(_ST.sbHighL, { pY: 0.52, tY: 0.58 }), _ST.sbHighL] }),
+  ax_5_rev_smash:    _mkMove('ax_5_rev_smash', 'REVERSE SMASH', 'axe_heavy', 0.80, 0.32, 0.56, 0.78, { reach: 226, arcDot: 0.14, dmg: 270, impact: 36, lunge: 180, trauma: 0.12, poses: [_ST.sbHighL, _ST.axRipRight, _over(_ST.axRipRight, { pY: -0.58, tY: -0.64 }), _ST.gsOverHead] }),
+  ax_6_maul_slam:    _mkMove('ax_6_maul_slam', 'OVERHEAD MAUL', 'axe_heavy', 0.96, 0.38, 0.62, 0.84, { reach: 240, arcDot: 0.28, dmg: 360, impact: 46, lunge: 220, trauma: 0.17, poses: [_ST.gsOverHead, _ST.gsSlamDown, _over(_ST.gsSlamDown, { tX: 0.48, dip: 18 }), _ST.axGuard] }),
+  ax_7_pommel:       _mkMove('ax_7_pommel', 'SHIELD BREAKER', 'axe_heavy', 0.74, 0.30, 0.54, 0.78, { reach: 215, arcDot: 0.26, dmg: 240, impact: 38, lunge: 205, trauma: 0.12, poses: [_ST.sbShldBash, _ST.sbMidR, _over(_ST.sbMidR, { pY: -0.56 }), _ST.axCockHigh] }),
+  ax_8_wide_rend:    _mkMove('ax_8_wide_rend', 'WIDE AXE REND', 'axe_heavy', 0.82, 0.34, 0.58, 0.80, { reach: 230, arcDot: 0.12, dmg: 275, impact: 36, lunge: 185, trauma: 0.13, poses: [_ST.axCockHigh, _ST.axHackLow, _over(_ST.axHackLow, { pY: 0.58 }), _ST.gsOverHead] }),
+  ax_9_split_chop:   _mkMove('ax_9_split_chop', 'EXECUTION SPLIT', 'axe_heavy', 0.94, 0.38, 0.62, 0.82, { reach: 238, arcDot: 0.28, dmg: 355, impact: 46, lunge: 225, trauma: 0.17, poses: [_ST.gsOverHead, _ST.gsSlamDown, _over(_ST.gsSlamDown, { dip: 18 }), _ST.axGuard] }),
+  ax_strafe:         _mkMove('ax_strafe', 'SIDESTEP HOOK', 'axe_heavy', 0.78, 0.32, 0.56, 0.78, { reach: 224, arcDot: 0.14, dmg: 260, impact: 32, lunge: 165, trauma: 0.11, poses: [_ST.sbMidR, _ST.axHackLow, _over(_ST.axHackLow, { pY: 0.56 }), _ST.axHackLow] }),
+  ax_dash:           _mkMove('ax_dash', 'LEAPING CHOP', 'axe_heavy', 0.84, 0.34, 0.58, 0.80, { reach: 242, arcDot: 0.24, dmg: 298, impact: 38, lunge: 315, trauma: 0.14, poses: [_ST.axCockHigh, _ST.axHackLow, _over(_ST.axHackLow, { dip: 16 }), _ST.axGuard] }),
+  ax_air_1:          _mkMove('ax_air_1', 'AIR AXE HACK', 'axe_heavy', 0.80, 0.34, 0.58, 0.80, { reach: 224, arcDot: 0.22, dmg: 260, impact: 32, lunge: 180, poses: [_ST.airHighR, _ST.airLowL, _over(_ST.airLowL, { pY: 0.54 }), _ST.airOver] }),
+  ax_air_2:          _mkMove('ax_air_2', 'METEOR SMASH', 'axe_heavy', 0.92, 0.36, 0.60, 0.82, { reach: 240, arcDot: 0.26, dmg: 340, impact: 44, lunge: 205, trauma: 0.16, poses: [_ST.airOver, _ST.airDive, _over(_ST.airDive, { tX: 0.46 }), _ST.axGuard] }),
+
+  // ---------------- 4. POLEARM (HALBERD / NAGINATA / GLAIVE / SCYTHE — 14 MOVES) ----------------
+  pl_1_jab:          _mkMove('pl_1_jab', 'POLEARM THRUST', 'polearm', 0.76, 0.32, 0.56, 0.78, { reach: 280, arcDot: 0.38, dmg: 235, impact: 26, lunge: 190, trauma: 0.09, poses: [_ST.plChamber, _ST.plThrust, _over(_ST.plThrust, { tX: 0.28 }), _ST.plWideR] }),
+  pl_2_reap:         _mkMove('pl_2_reap', 'WIDE REAP SWEEP', 'polearm', 0.86, 0.34, 0.60, 0.82, { reach: 284, arcDot: 0.04, dmg: 275, impact: 32, lunge: 175, trauma: 0.12, poses: [_ST.plWideR, _ST.plWideL, _over(_ST.plWideL, { pY: 0.72, tY: 0.78 }), _ST.plWideL] }),
+  pl_3_crescent:     _mkMove('pl_3_crescent', 'CRESCENT HOOK', 'polearm', 0.88, 0.34, 0.58, 0.80, { reach: 286, arcDot: 0.08, dmg: 295, impact: 36, lunge: 195, trauma: 0.13, poses: [_ST.plWideL, _ST.plWideR, _over(_ST.plWideR, { pY: -0.68, tY: -0.74, aX: -1.68 }), _ST.gsOverHead] }),
+  pl_4_chop:         _mkMove('pl_4_chop', 'HALBERD CHOP', 'polearm', 0.96, 0.38, 0.62, 0.84, { reach: 288, arcDot: 0.24, dmg: 345, impact: 42, lunge: 215, trauma: 0.15, poses: [_ST.gsOverHead, _ST.gsSlamDown, _over(_ST.gsSlamDown, { tX: 0.44 }), _ST.plGuard] }),
+  pl_5_high_reap:    _mkMove('pl_5_high_reap', 'SCYTHE HIGH REAP', 'polearm', 0.86, 0.34, 0.58, 0.80, { reach: 284, arcDot: 0.10, dmg: 270, impact: 32, lunge: 180, trauma: 0.12, poses: [_ST.gsHighR, _ST.plLowSweepL, _over(_ST.plLowSweepL, { pY: 0.62, tY: 0.68 }), _ST.plLowSweepL] }),
+  pl_6_ankle_reap:   _mkMove('pl_6_ankle_reap', 'LOW ANKLE REAP', 'polearm', 0.86, 0.34, 0.58, 0.80, { reach: 288, arcDot: 0.04, dmg: 280, impact: 34, lunge: 185, trauma: 0.12, poses: [_ST.plLowSweepL, _ST.plLowSweepR, _over(_ST.plLowSweepR, { pY: -0.62, tY: -0.68 }), _ST.plLowSweepR] }),
+  pl_7_rise_hook:    _mkMove('pl_7_rise_hook', 'RISING REAPER', 'polearm', 0.92, 0.36, 0.60, 0.82, { reach: 284, arcDot: 0.16, dmg: 330, impact: 40, lunge: 210, trauma: 0.15, poses: [_ST.plLowSweepR, _ST.gsHighL, _over(_ST.gsHighL, { pY: 0.54, tY: 0.60 }), _ST.plGuard] }),
+  pl_8_adv_jab:      _mkMove('pl_8_adv_jab', 'PHALANX JAB', 'polearm', 0.74, 0.30, 0.54, 0.78, { reach: 286, arcDot: 0.40, dmg: 245, impact: 28, lunge: 230, trauma: 0.10, poses: [_ST.plChamber, _ST.plThrust, _over(_ST.plThrust, { tX: 0.28 }), _ST.plLowSweepR] }),
+  pl_9_shaft_up:     _mkMove('pl_9_shaft_up', 'SHAFT DEFLECT-CUT', 'polearm', 0.82, 0.32, 0.56, 0.78, { reach: 274, arcDot: 0.14, dmg: 270, impact: 32, lunge: 180, trauma: 0.12, poses: [_ST.plLowSweepR, _ST.plWideL, _over(_ST.plWideL, { aX: -1.68 }), _ST.plWideR] }),
+  pl_10_full_arc:    _mkMove('pl_10_full_arc', 'FULL-ARC CLEAVE', 'polearm', 0.94, 0.36, 0.60, 0.82, { reach: 294, arcDot: 0.04, dmg: 340, impact: 42, lunge: 205, trauma: 0.15, poses: [_ST.plWideR, _ST.plWideL, _over(_ST.plWideL, { pY: 0.74, tY: 0.80 }), _ST.plGuard] }),
+  pl_strafe:         _mkMove('pl_strafe', 'SIDESTEP SWEEP', 'polearm', 0.82, 0.32, 0.56, 0.78, { reach: 284, arcDot: 0.06, dmg: 270, impact: 30, lunge: 170, trauma: 0.11, poses: [_ST.plWideR, _ST.plWideL, _over(_ST.plWideL, { pY: 0.70 }), _ST.plWideL] }),
+  pl_dash:           _mkMove('pl_dash', 'SKATING POLE-SWEEP', 'polearm', 0.84, 0.32, 0.58, 0.80, { reach: 290, arcDot: 0.06, dmg: 295, impact: 34, lunge: 325, trauma: 0.12, poses: [_ST.plWideR, _ST.plWideL, _over(_ST.plWideL, { pY: 0.70 }), _ST.plGuard] }),
+  pl_air_1:          _mkMove('pl_air_1', 'AIR REAP', 'polearm', 0.82, 0.32, 0.58, 0.80, { reach: 280, arcDot: 0.08, dmg: 265, impact: 30, lunge: 185, poses: [_ST.airHighR, _ST.airLowL, _over(_ST.airLowL, { pY: 0.58 }), _ST.airOver] }),
+  pl_air_2:          _mkMove('pl_air_2', 'AIR DOWN-REAP', 'polearm', 0.90, 0.36, 0.60, 0.82, { reach: 284, arcDot: 0.22, dmg: 325, impact: 38, lunge: 200, trauma: 0.14, poses: [_ST.airOver, _ST.airDive, _over(_ST.airDive, { tX: 0.44 }), _ST.plGuard] }),
+
+  // ---------------- 5. LANCE & PILE BUNKER (14 MOVES) ----------------
+  ln_1_jab:          _mkMove('ln_1_jab', 'GUARDED JAB', 'lance', 0.72, 0.30, 0.54, 0.78, { reach: 274, arcDot: 0.46, dmg: 235, impact: 28, lunge: 205, trauma: 0.10, poses: [_ST.lnDrawBack, _ST.lnDrive, _over(_ST.lnDrive, { aX: -1.56 }), _ST.lnDrawBack] }),
+  ln_2_heavy:        _mkMove('ln_2_heavy', 'PIERCING DRIVE', 'lance', 0.84, 0.36, 0.58, 0.80, { reach: 294, arcDot: 0.46, dmg: 285, impact: 36, lunge: 270, trauma: 0.13, poses: [_ST.lnDrawBack, _ST.lnDrive, _over(_ST.lnDrive, { tX: 0.34, dip: 15 }), _ST.lnRecoil] }),
+  ln_3_finish:       _mkMove('ln_3_finish', 'STINGER IMPALE', 'lance', 0.92, 0.38, 0.60, 0.84, { reach: 312, arcDot: 0.48, dmg: 355, impact: 46, lunge: 345, trauma: 0.17, poses: [_ST.lnDrawBack, _ST.lnDrive, _ST.lnRecoil, _ST.lnGuard] }),
+  ln_4_low_skew:     _mkMove('ln_4_low_skew', 'LOW KNEE SKEWER', 'lance', 0.74, 0.30, 0.54, 0.78, { reach: 278, arcDot: 0.46, dmg: 245, impact: 30, lunge: 215, trauma: 0.10, poses: [_ST.lnDrawBack, _ST.lnLowDrive, _over(_ST.lnLowDrive, { dip: 17 }), _ST.lnDrawBack] }),
+  ln_5_hi_skew:      _mkMove('ln_5_hi_skew', 'COCKPIT SKEWER', 'lance', 0.82, 0.34, 0.58, 0.80, { reach: 296, arcDot: 0.46, dmg: 290, impact: 36, lunge: 265, trauma: 0.13, poses: [_ST.lnDrawBack, _ST.lnHighDrive, _over(_ST.lnHighDrive, { aX: -1.94 }), _ST.lnRecoil] }),
+  ln_6_shld_fin:     _mkMove('ln_6_shld_fin', 'ARMOR BREACHER', 'lance', 0.92, 0.38, 0.60, 0.84, { reach: 310, arcDot: 0.48, dmg: 350, impact: 46, lunge: 335, trauma: 0.17, poses: [_ST.sbShldBash, _ST.lnDrive, _ST.lnRecoil, _ST.lnGuard] }),
+  ln_7_shld_chk:     _mkMove('ln_7_shld_chk', 'SHIELD CHECK POKE', 'lance', 0.72, 0.30, 0.54, 0.78, { reach: 268, arcDot: 0.42, dmg: 240, impact: 34, lunge: 210, trauma: 0.11, poses: [_ST.sbShldBash, _ST.lnDrive, _over(_ST.lnDrive, { aX: -1.48 }), _ST.lnDrawBack] }),
+  ln_8_deflect:      _mkMove('ln_8_deflect', 'DEFLECTING CLEAR', 'lance', 0.80, 0.32, 0.56, 0.80, { reach: 276, arcDot: 0.24, dmg: 265, impact: 34, lunge: 190, trauma: 0.12, poses: [_ST.lnDrawBack, _ST.lnDeflectL, _over(_ST.lnDeflectL, { pY: 0.52 }), _ST.lnDrawBack] }),
+  ln_9_torque:       _mkMove('ln_9_torque', 'FULL-TORQUE LANCE', 'lance', 0.94, 0.38, 0.60, 0.84, { reach: 314, arcDot: 0.48, dmg: 360, impact: 48, lunge: 350, trauma: 0.17, poses: [_ST.lnDrawBack, _ST.lnDrive, _ST.lnRecoil, _ST.lnGuard] }),
+  pb_3_bunker:       _mkMove('pb_3_bunker', 'PILE DISCHARGE', 'pile_bunker', 0.96, 0.40, 0.58, 0.84, { reach: 248, arcDot: 0.46, dmg: 400, impact: 56, lunge: 285, trauma: 0.20, poses: [_ST.lnDrawBack, _ST.lnDrive, _over(_ST.lnRecoil, { tX: -0.06, aX: -1.06, fX: -0.82 }), _ST.lnGuard] }),
+  ln_strafe:         _mkMove('ln_strafe', 'SIDESTEP COUNTER', 'lance', 0.74, 0.30, 0.54, 0.78, { reach: 276, arcDot: 0.44, dmg: 250, impact: 30, lunge: 195, trauma: 0.10, poses: [_ST.lnDrawBack, _ST.lnDrive, _ST.lnRecoil, _ST.lnDrawBack] }),
+  ln_dash:           _mkMove('ln_dash', 'JOUSTING CHARGE', 'lance', 0.84, 0.32, 0.56, 0.80, { reach: 318, arcDot: 0.48, dmg: 325, impact: 42, lunge: 395, trauma: 0.15, poses: [_ST.lnDrawBack, _ST.lnDrive, _ST.lnRecoil, _ST.lnGuard] }),
+  ln_air_1:          _mkMove('ln_air_1', 'AIR PIERCE', 'lance', 0.78, 0.32, 0.56, 0.80, { reach: 285, arcDot: 0.44, dmg: 265, impact: 32, lunge: 250, poses: [_ST.lnDrawBack, _ST.lnDrive, _ST.lnRecoil, _ST.lnGuard] }),
+  ln_air_2:          _mkMove('ln_air_2', 'DIVE LANCE', 'lance', 0.88, 0.36, 0.58, 0.82, { reach: 298, arcDot: 0.42, dmg: 340, impact: 44, lunge: 295, trauma: 0.16, poses: [_ST.airOver, _ST.airDive, _ST.lnRecoil, _ST.lnGuard] }),
+
+  // ---------------- 6. HEAT ROD WHIP (9 MOVES) ----------------
+  wh_1_fore:         _mkMove('wh_1_fore', 'HEAT ROD LASH', 'melee_whip', 0.78, 0.32, 0.56, 0.80, { reach: 295, arcDot: 0.26, dmg: 225, impact: 28, lunge: 135, whip: true, poses: [_ST.sbMidR, _ST.sbMidL, _over(_ST.sbMidL, { wX: 0.48, wZ: 0.92 }), _ST.sbMidL] }),
+  wh_2_back:         _mkMove('wh_2_back', 'BACKHAND CRACK', 'melee_whip', 0.78, 0.32, 0.56, 0.80, { reach: 295, arcDot: 0.26, dmg: 235, impact: 30, lunge: 145, whip: true, poses: [_ST.sbMidL, _ST.sbMidR, _over(_ST.sbMidR, { wX: 0.42, wZ: -0.92 }), _ST.sbHighR] }),
+  wh_3_snap:         _mkMove('wh_3_snap', 'OVERHEAD SNAP', 'melee_whip', 0.88, 0.36, 0.60, 0.82, { reach: 312, arcDot: 0.32, dmg: 290, impact: 38, lunge: 165, trauma: 0.13, whip: true, poses: [_ST.sbHighR, _ST.sbLowL, _over(_ST.sbLowL, { wX: 0.52 }), _ST.sbGuard] }),
+  wh_4_low_swp:      _mkMove('wh_4_low_swp', 'LOW COIL SWEEP', 'melee_whip', 0.78, 0.32, 0.56, 0.80, { reach: 298, arcDot: 0.16, dmg: 230, impact: 28, lunge: 140, whip: true, poses: [_ST.sbLowR, _ST.sbLowL, _over(_ST.sbLowL, { wX: 0.48 }), _ST.sbLowL] }),
+  wh_5_rise_crk:     _mkMove('wh_5_rise_crk', 'RISING VOLT CRACK', 'melee_whip', 0.78, 0.32, 0.56, 0.80, { reach: 298, arcDot: 0.24, dmg: 245, impact: 32, lunge: 150, whip: true, poses: [_ST.sbLowL, _ST.sbHighR, _over(_ST.sbHighR, { wX: 0.46 }), _ST.sbChamber] }),
+  wh_6_tip_pierce:   _mkMove('wh_6_tip_pierce', 'LIGHTNING TIP-SNAP', 'melee_whip', 0.86, 0.34, 0.58, 0.82, { reach: 318, arcDot: 0.36, dmg: 295, impact: 40, lunge: 185, trauma: 0.14, whip: true, poses: [_ST.sbChamber, _ST.sbThrust, _over(_ST.sbThrust, { wX: 0.54 }), _ST.sbGuard] }),
+  wh_dash:           _mkMove('wh_dash', 'DASH VOLT LASH', 'melee_whip', 0.80, 0.32, 0.56, 0.80, { reach: 308, arcDot: 0.26, dmg: 260, impact: 34, lunge: 270, whip: true, poses: [_ST.sbMidR, _ST.sbMidL, _over(_ST.sbMidL, { wX: 0.50 }), _ST.sbGuard] }),
+  wh_air_1:          _mkMove('wh_air_1', 'AIR VOLT LASH', 'melee_whip', 0.80, 0.32, 0.56, 0.80, { reach: 298, arcDot: 0.24, dmg: 245, impact: 30, lunge: 165, whip: true, poses: [_ST.airMidR, _ST.airMidL, _over(_ST.airMidL, { wX: 0.48 }), _ST.airOver] }),
+  wh_air_2:          _mkMove('wh_air_2', 'SKY THUNDER SNAP', 'melee_whip', 0.88, 0.36, 0.60, 0.82, { reach: 312, arcDot: 0.30, dmg: 295, impact: 38, lunge: 185, trauma: 0.14, whip: true, poses: [_ST.airOver, _ST.airDive, _over(_ST.airDive, { wX: 0.52 }), _ST.sbGuard] })
+};
+
+// =========================================================================
+// MULTI-KATA DECKS & CONTEXTUAL ROUTING TABLES PER WEAPON CLASS
+// Each ground Kata is a complete 3-4 hit martial form with end-pose -> start-pose continuity!
+// =========================================================================
+const _WEAPON_COMBO_CHAINS = {
+  saber: {
+    katas: [
+      { name: 'KENJUTSU',   seq: ['sb_1_kesa', 'sb_2_gyaku', 'sb_3_nagi', 'sb_4_tsuki'] },
+      { name: 'IAIJUTSU',   seq: ['sb_5_iai_draw', 'sb_6_oroshi', 'sb_7_suihei', 'sb_8_kiriage'] },
+      { name: 'DUELIST',    seq: ['sb_9_feint_jab', 'sb_10_parry_cut', 'sb_11_cross_cut', 'sb_12_stinger'] },
+      { name: 'LOTUS ARC',  seq: ['sb_13_low_cresc', 'sb_14_shld_arc', 'sb_15_beheader', 'sb_16_guillotine'] },
+      { name: 'SHINOBI',    seq: ['sb_17_gut_slice', 'sb_18_rev_arc', 'sb_19_cross_ret', 'sb_20_severance'] }
+    ],
+    dashes: ['sb_dash_lunge', 'sb_dash_slicer', 'sb_dash_low'],
+    strafeL: 'sb_strafe_l', strafeR: 'sb_strafe_r', backstep: 'sb_backstep', riposte: 'sb_riposte',
+    aerialKatas: [
+      { name: 'AIR KESA',  seq: ['sb_air_1', 'sb_air_2', 'sb_air_3'] },
+      { name: 'AIR LOTUS', seq: ['sb_air_4', 'sb_air_5', 'sb_air_6'] }
+    ],
+    idle: _ST.sbGuard
+  },
+  greatsword: {
+    katas: [
+      { name: 'TITAN',      seq: ['gs_1_cleave', 'gs_2_rising', 'gs_3_slam'] },
+      { name: 'COLOSSUS',   seq: ['gs_4_drag_up', 'gs_5_buster_h', 'gs_6_drop_cut'] },
+      { name: 'JUGGERNAUT', seq: ['gs_7_half_thr', 'gs_8_back_swp', 'gs_9_titan_rend'] }
+    ],
+    dashes: ['gs_dash'],
+    strafeL: 'gs_strafe', strafeR: 'gs_strafe', backstep: 'gs_1_cleave', riposte: 'gs_7_half_thr',
+    aerialKatas: [{ name: 'HELM-BREAKER', seq: ['gs_air_1', 'gs_air_2'] }],
+    idle: _ST.gsGuard
+  },
+  axe_heavy: {
+    katas: [
+      { name: 'HEAT HAWK',  seq: ['ax_1_hack', 'ax_2_hook', 'ax_3_crush'] },
+      { name: 'BERSERKER',  seq: ['ax_4_low_hook', 'ax_5_rev_smash', 'ax_6_maul_slam'] },
+      { name: 'BREAKER',    seq: ['ax_7_pommel', 'ax_8_wide_rend', 'ax_9_split_chop'] }
+    ],
+    dashes: ['ax_dash'],
+    strafeL: 'ax_strafe', strafeR: 'ax_strafe', backstep: 'ax_1_hack', riposte: 'ax_7_pommel',
+    aerialKatas: [{ name: 'METEOR AXE', seq: ['ax_air_1', 'ax_air_2'] }],
+    idle: _ST.axGuard
+  },
+  polearm: {
+    katas: [
+      { name: 'NAGINATA',   seq: ['pl_1_jab', 'pl_2_reap', 'pl_3_crescent', 'pl_4_chop'] },
+      { name: 'GRIM REAP',  seq: ['pl_5_high_reap', 'pl_6_ankle_reap', 'pl_7_rise_hook'] },
+      { name: 'PHALANX',    seq: ['pl_8_adv_jab', 'pl_9_shaft_up', 'pl_10_full_arc'] }
+    ],
+    dashes: ['pl_dash'],
+    strafeL: 'pl_strafe', strafeR: 'pl_strafe', backstep: 'pl_1_jab', riposte: 'pl_8_adv_jab',
+    aerialKatas: [{ name: 'SKY REAP', seq: ['pl_air_1', 'pl_air_2'] }],
+    idle: _ST.plGuard
+  },
+  lance: {
+    katas: [
+      { name: 'KNIGHT',     seq: ['ln_1_jab', 'ln_2_heavy', 'ln_3_finish'] },
+      { name: 'SKEWER',     seq: ['ln_4_low_skew', 'ln_5_hi_skew', 'ln_6_shld_fin'] },
+      { name: 'PHALANX',    seq: ['ln_7_shld_chk', 'ln_8_deflect', 'ln_9_torque'] }
+    ],
+    dashes: ['ln_dash'],
+    strafeL: 'ln_strafe', strafeR: 'ln_strafe', backstep: 'ln_1_jab', riposte: 'ln_7_shld_chk',
+    aerialKatas: [{ name: 'DIVE LANCE', seq: ['ln_air_1', 'ln_air_2'] }],
+    idle: _ST.lnGuard
+  },
+  pile_bunker: {
+    katas: [
+      { name: 'BUNKER',     seq: ['ln_1_jab', 'ln_2_heavy', 'pb_3_bunker'] },
+      { name: 'BREACH',     seq: ['ln_4_low_skew', 'ln_5_hi_skew', 'pb_3_bunker'] },
+      { name: 'HYDRAULIC',  seq: ['ln_7_shld_chk', 'ln_8_deflect', 'pb_3_bunker'] }
+    ],
+    dashes: ['ln_dash'],
+    strafeL: 'ln_strafe', strafeR: 'ln_strafe', backstep: 'ln_1_jab', riposte: 'ln_7_shld_chk',
+    aerialKatas: [{ name: 'BUNKER DIVE', seq: ['ln_air_1', 'ln_air_2'] }],
+    idle: _ST.lnGuard
+  },
+  melee_whip: {
+    katas: [
+      { name: 'HEAT ROD',   seq: ['wh_1_fore', 'wh_2_back', 'wh_3_snap'] },
+      { name: 'VOLT COIL',  seq: ['wh_4_low_swp', 'wh_5_rise_crk', 'wh_6_tip_pierce'] }
+    ],
+    dashes: ['wh_dash'],
+    strafeL: 'wh_1_fore', strafeR: 'wh_2_back', backstep: 'wh_4_low_swp', riposte: 'wh_6_tip_pierce',
+    aerialKatas: [{ name: 'SKY VOLT', seq: ['wh_air_1', 'wh_air_2'] }],
+    idle: _ST.sbGuard
+  }
+};
+// =========================================================================
+// 09L1C. AAA WEAPON-CLASS MELEE CHOREOGRAPHY ENGINE (4-PHASE WEIGHTED COMBOS)
+// Architecture:
+//   1. 6 Distinct Weapon-Class Combat Profiles (saber, greatsword, axe_heavy,
+//      polearm, lance/pile_bunker, melee_whip) + automatic Left-Hand Mirroring
+//   2. Non-Uniform 4-Phase Timing Curves:
+//      Anticipation (Ease-In-Out Hold) -> Active Snap (Power-In Whip) ->
+//      Micro-Hitstop (45-64ms on Impact) -> Inertial Follow-Through & Recovery
+//   3. 12-Bone Kinetic Chain (pelvis -> torso -> arm -> forearm -> handR wrist
+//      edge alignment + counter-balancing armL / two-handed brace)
+//   4. Hand-Continuous Ground Combos (End-Stance N == Start-Stance N+1),
+//      Dedicated Dash-Lunge & Aerial Slashes — ZERO Ground Flips / Clipping!
+//   5. Active-Window Hitbox, Audio & Blade-Attached Catmull-Rom GLSL Ribbon
 // =========================================================================
 const _PILOT_SLASH_ARCS = [];
 const _SW_EULER = new THREE.Euler(0, 0, 0, 'XYZ');
@@ -33798,14 +34086,6 @@ function _evalCubicBezier(x, p1x, p1y, p2x, p2y) {
   return ((ay * t + by) * t + cy) * t;
 }
 
-function _stepPilotSpring(sp, dt) {
-  const cdt = Math.min(dt, 0.033);
-  const acc = -sp.k * (sp.p - sp.t) - sp.c * sp.v;
-  sp.v += acc * cdt;
-  sp.p += sp.v * cdt;
-  return sp.p;
-}
-
 const _PILOT_RIBBON_VERT = `
   varying vec2 vUv;
   void main() {
@@ -33819,15 +34099,59 @@ const _PILOT_RIBBON_FRAG = `
   uniform float uAlpha;
   varying vec2 vUv;
   void main() {
-    float headFade = smoothstep(0.0, 0.14, vUv.x) * pow(1.0 - vUv.x, 1.25);
+    float headFade = smoothstep(0.0, 0.12, vUv.x) * pow(1.0 - vUv.x, 1.45);
     float edgeSoft = sin(clamp(vUv.y, 0.0, 1.0) * 3.14159265);
-    float core = pow(edgeSoft, 2.0) * (0.85 + 0.15 * sin(vUv.x * 26.0 - uTime * 24.0));
-    float tipEdge = smoothstep(0.66, 1.0, vUv.y);
-    vec3 col = mix(uColor * 1.22, vec3(1.0, 0.98, 1.0), tipEdge * 0.68 + core * 0.36);
-    float a = headFade * (0.28 * edgeSoft + 0.72 * core) * uAlpha;
-    gl_FragColor = vec4(col, clamp(a, 0.0, 0.94));
+    float core = pow(edgeSoft, 2.2) * (0.88 + 0.12 * sin(vUv.x * 20.0 - uTime * 18.0));
+    float tipEdge = smoothstep(0.68, 1.0, vUv.y);
+    vec3 col = mix(uColor * 1.18, vec3(1.0, 0.98, 1.0), tipEdge * 0.65 + core * 0.32);
+    float a = headFade * (0.24 * edgeSoft + 0.76 * core) * uAlpha;
+    gl_FragColor = vec4(col, clamp(a, 0.0, 0.92));
   }
 `;
+
+const _WEAPON_BLADE_SPECS = {
+  saber:       { baseOff: 10, tipLen: 88,  hitstop: 0.048, cancelAt: 0.68, comboWindowMs: 1180 },
+  greatsword:  { baseOff: 12, tipLen: 122, hitstop: 0.064, cancelAt: 0.72, comboWindowMs: 1320 },
+  axe_heavy:   { baseOff: 16, tipLen: 78,  hitstop: 0.058, cancelAt: 0.70, comboWindowMs: 1250 },
+  polearm:     { baseOff: 22, tipLen: 132, hitstop: 0.054, cancelAt: 0.70, comboWindowMs: 1280 },
+  lance:       { baseOff: 16, tipLen: 118, hitstop: 0.056, cancelAt: 0.70, comboWindowMs: 1220 },
+  pile_bunker: { baseOff: 12, tipLen: 74,  hitstop: 0.068, cancelAt: 0.72, comboWindowMs: 1240 },
+  melee_whip:  { baseOff: 10, tipLen: 94,  hitstop: 0.044, cancelAt: 0.68, comboWindowMs: 1180 }
+};
+
+function _resolvePilotMeleeClass(c) {
+  const slot = c?.pilotSlots?.[c.pilotSlotIdx || 0] || null;
+  const lbl = String(slot?.label || '').toLowerCase();
+  const wt = String(slot?.weaponType || c?.mods?.weaponType || '').toLowerCase();
+  const sub = String(c?.mods?.meleeSubStyle || 'saber').toLowerCase();
+  const useLeft = Boolean(slot?.handMeshMode === 'left_melee' || (c?.mods?.hasLeftHandMelee && /hawk|axe/.test(lbl)));
+  let txt = lbl + ' ';
+  const auxCont = c?.unitCtx?.socketRig?.aux_weapon?.payloadContainer;
+  if (slot?.handMeshMode === 'aux' && auxCont) {
+    auxCont.traverse?.(n => { if (n?.name) txt += n.name.toLowerCase() + ' '; });
+  } else if (slot?.handMeshMode === 'native') {
+    (c?.unitCtx?.kinematicRig?.nativeRightWeaponMeshes || []).forEach(m => { if (m?.name) txt += m.name.toLowerCase() + ' '; });
+  }
+  if (slot?.handMeshMode === 'dynamic_saber') return { cls: 'saber', useLeft: false };
+  if (wt === 'melee_whip' || /(whip|heat rod|heat_rod)/.test(txt)) return { cls: 'melee_whip', useLeft: false };
+  if (sub === 'pile_bunker' || /(pile|bunker)/.test(txt)) return { cls: 'pile_bunker', useLeft };
+  if (sub === 'polearm' || /(naginata|glaive|halberd|scythe)/.test(txt)) return { cls: 'polearm', useLeft };
+  if (sub === 'lance' || /(lance|spear|pike)/.test(txt)) return { cls: 'lance', useLeft };
+  if (sub === 'greatsword' || /(greatsword|great sword|buster_blade|buster blade|anti-ship|claymore|zweihander|heavy blade)/.test(txt)) return { cls: 'greatsword', useLeft };
+  if (sub === 'axe_heavy' || /(axe|tomahawk|hawk|hammer|mace|cleaver)/.test(txt)) return { cls: 'axe_heavy', useLeft };
+  return { cls: 'saber', useLeft };
+}
+
+function _getPilotMeleeColor(c, cls) {
+  const fam = c?.unitCtx?.spec?.baseFamily || c?.id || '';
+  if (cls === 'axe_heavy') return 0xf97316;
+  if (cls === 'pile_bunker') return 0xfbbf24;
+  if (cls === 'melee_whip') return 0x38bdf8;
+  if (fam === 'enemy_sazabi') return 0x10b981;
+  if (fam === 'enemy_gouf') return 0x38bdf8;
+  if (fam === 'enemy_zaku') return 0xf59e0b;
+  return 0xff3d8b;
+}
 
 function _ensurePilotBladeRibbon(c) {
   const vfxGroup = battleEngine.vfx?.group;
@@ -33862,29 +34186,30 @@ function _ensurePilotBladeRibbon(c) {
   return c._pilotBladeRibbon;
 }
 
-function _samplePilotBladeWorldPoints(c, outBase, outTip) {
+function _samplePilotBladeWorldPoints(c, outBase, outTip, cls, useLeft) {
   const rig = c?.unitCtx?.kinematicRig;
   const hs = c?.unitCtx?.heightScale || 1.0;
-  const hand = rig?.handR || rig?.forearmR;
+  const hand = useLeft ? (rig?.handL || rig?.forearmL) : (rig?.handR || rig?.forearmR);
   if (!hand) return false;
+  const sp = _WEAPON_BLADE_SPECS[cls] || _WEAPON_BLADE_SPECS.saber;
   hand.updateWorldMatrix(true, false);
-  outBase.set(0, -6 * hs, 8 * hs).applyMatrix4(hand.matrixWorld);
-  outTip.set(0, -24 * hs, 114 * hs).applyMatrix4(hand.matrixWorld);
+  outBase.set(0, -5 * hs, sp.baseOff * hs).applyMatrix4(hand.matrixWorld);
+  outTip.set(0, -18 * hs, (sp.baseOff + sp.tipLen) * hs).applyMatrix4(hand.matrixWorld);
   return true;
 }
 
-function _updatePilotBladeRibbon(c, dt, isActive, hexColor) {
+function _updatePilotBladeRibbon(c, dt, isActive, hexColor, cls = 'saber', useLeft = false) {
   const rb = _ensurePilotBladeRibbon(c);
   if (!rb) return;
   rb.mat.uniforms.uTime.value += dt;
   if (hexColor !== undefined && isActive) rb.mat.uniforms.uColor.value.setHex(hexColor);
-  if (isActive && _samplePilotBladeWorldPoints(c, _SW_TMP_V1, _SW_TMP_V2)) {
+  if (isActive && _samplePilotBladeWorldPoints(c, _SW_TMP_V1, _SW_TMP_V2, cls, useLeft)) {
     rb.histBase.unshift(_SW_TMP_V1.clone());
     rb.histTip.unshift(_SW_TMP_V2.clone());
-    if (rb.histBase.length > 18) { rb.histBase.pop(); rb.histTip.pop(); }
-    rb.fade = Math.min(1.0, rb.fade + dt * 18.0);
+    if (rb.histBase.length > 20) { rb.histBase.pop(); rb.histTip.pop(); }
+    rb.fade = Math.min(1.0, rb.fade + dt * 16.0);
   } else {
-    rb.fade = Math.max(0, rb.fade - dt * 5.2);
+    rb.fade = Math.max(0, rb.fade - dt * 5.8);
     if (rb.fade <= 0.01) {
       rb.histBase.length = 0; rb.histTip.length = 0;
       rb.mesh.visible = false;
@@ -33903,590 +34228,480 @@ function _updatePilotBladeRibbon(c, dt, isActive, hexColor) {
     arr[o + 3] = pTip[i].x; arr[o + 4] = pTip[i].y; arr[o + 5] = pTip[i].z;
   }
   rb.geo.attributes.position.needsUpdate = true;
-  rb.mat.uniforms.uAlpha.value = rb.fade * 0.90;
+  rb.mat.uniforms.uAlpha.value = rb.fade * 0.88;
   rb.mesh.visible = true;
 }
 
-function _spawnPilotSlashArc(origin, yaw, pitch, tiltRad, radius, hexColor, opts = {}) {
-  const vfxGroup = battleEngine.vfx?.group;
-  if (!vfxGroup) return;
-  const rBase = Math.min(82, radius * 0.84);
-  const makeArc = (tRad, arcLen, rScale, isCone, yOff = 0) => {
-    const grp = new THREE.Group();
-    grp.position.copy(origin);
-    grp.position.y += yOff;
-    grp.rotation.order = 'YXZ';
-    grp.rotation.set(pitch * 0.42, yaw, 0);
-    const geo = isCone
-      ? new THREE.ConeGeometry(rBase * 0.20, rBase * 2.0, 16, 1, true)
-      : new THREE.RingGeometry(rBase * 0.85 * rScale, rBase * 1.02 * rScale, 32, 1, -arcLen * 0.5, arcLen);
-    const mat = new THREE.MeshBasicMaterial({
-      color: hexColor, transparent: true, opacity: 0.58,
-      side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false
-    });
-    const mesh = new THREE.Mesh(geo, mat);
-    if (isCone) { mesh.rotation.x = Math.PI * 0.5; mesh.position.z = rBase * 0.68; }
-    else { mesh.rotation.x = Math.PI * 0.5; mesh.rotation.y = tRad; }
-    grp.add(mesh);
-    if (!isCone) {
-      const coreGeo = new THREE.RingGeometry(rBase * 0.91 * rScale, rBase * 0.96 * rScale, 32, 1, -arcLen * 0.44, arcLen * 0.88);
-      const coreMat = new THREE.MeshBasicMaterial({
-        color: 0xffffff, transparent: true, opacity: 0.54,
-        side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false
-      });
-      const core = new THREE.Mesh(coreGeo, coreMat);
-      core.rotation.copy(mesh.rotation);
-      grp.add(core);
-    }
-    vfxGroup.add(grp);
-    const fwd = new THREE.Vector3(Math.sin(yaw), Math.sin(pitch) * 0.35, Math.cos(yaw)).normalize();
-    _PILOT_SLASH_ARCS.push({ grp, mesh, mat, fwd, age: 0, maxAge: opts.dur || 0.22, spinDir: opts.spinDir || 1, isCone });
-  };
-  if (opts.vfxShape === 'cross') {
-    makeArc(-0.74, Math.PI * 0.96, 1.0, false);
-    makeArc(+0.74, Math.PI * 0.96, 1.0, false);
-  } else if (opts.vfxShape === 'triple') {
-    makeArc(-0.62, Math.PI * 0.88, 0.92, false, -10);
-    makeArc(0.0,   Math.PI * 1.04, 1.04, false, 0);
-    makeArc(+0.62, Math.PI * 0.88, 0.92, false, +10);
-  } else if (opts.vfxShape === 'zcut') {
-    makeArc(-0.55, Math.PI * 0.95, 0.98, false, +14);
-    makeArc(0.02,  Math.PI * 0.95, 1.02, false, 0);
-    makeArc(-0.55, Math.PI * 0.95, 0.98, false, -14);
-  } else if (opts.vfxShape === 'fig8') {
-    makeArc(-0.68, Math.PI * 1.15, 0.98, false, +6);
-    makeArc(+0.68, Math.PI * 1.15, 0.98, false, -6);
-  } else if (opts.vfxShape === 'thrust') {
-    makeArc(0, Math.PI, 1.0, true);
-  } else if (opts.spin360 || opts.spin720) {
-    makeArc(0.06, Math.PI * 1.90, 1.12, false);
-  } else {
-    makeArc(tiltRad, Math.PI * 1.06, 1.0, false);
-  }
-}
-
-function _tickPilotSlashArcs(dt) {
-  const vfxGroup = battleEngine.vfx?.group;
-  for (let i = _PILOT_SLASH_ARCS.length - 1; i >= 0; i--) {
-    const a = _PILOT_SLASH_ARCS[i];
-    a.age += dt;
-    const u = Math.min(1, a.age / a.maxAge);
-    a.grp.position.addScaledVector(a.fwd, dt * (a.isCone ? 360 : 155));
-    const sc = 0.85 + u * (a.isCone ? 0.55 : 0.40);
-    a.grp.scale.set(sc, sc, sc);
-    if (!a.isCone) a.mesh.rotation.z += dt * 4.8 * a.spinDir;
-    const op = Math.max(0, (1 - u) * (1 - u) * 0.58);
-    a.grp.traverse(n => { if (n.material) n.material.opacity = op; });
-    if (a.age >= a.maxAge) {
-      vfxGroup?.remove(a.grp);
-      a.grp.traverse(n => { n.geometry?.dispose?.(); n.material?.dispose?.(); });
-      _PILOT_SLASH_ARCS.splice(i, 1);
-    }
-  }
-}
+// Compatibility stub: giant floating geometric discs/cones are intentionally removed
+// in favor of the blade-attached Catmull-Rom GLSL ribbon trail + point-of-contact impact sparks.
+function _spawnPilotSlashArc() { /* intentionally replaced by blade-attached ribbon */ }
+function _updatePilotSlashArcs() { /* no floating geometric discs to tick */ }
 
 // =========================================================================
-// 12 MULTI-WAYPOINT BIOMECHANICAL ARCHETYPES (Each Pose: [pelY, torY, torX, armX, armY, armZ, foreX, crouch])
-// Real Multi-Hit Choreography (Twin X-Pass, Figure-8 Loop, Triple Flurry, Flips, Rolls!)
+// BIOMECHANICAL POSE BUILDER & 12-BONE KINETIC CHAIN DEFINITIONS
+// Pose fields:
+//   pY,pX,pZ (pelvis), tY,tX,tZ (torso), hY,hX (head),
+//   aX,aY,aZ (weapon shoulder), fX,fY (weapon elbow), wX,wY,wZ (weapon wrist edge-align),
+//   lX,lY,lZ (off-hand shoulder), lfX (off-hand elbow),
+//   legR,shR,legL,shL (grounded lunge / aerial poise), dip (pelvis vertical crouch)
 // =========================================================================
-const _SWORD_FORM_TEMPLATES = {
-  kesa: {
-    mix: 'saber_combo', vfxShape: 'single', tilt: -0.68, spinDir: 1,
-    pts: [[-0.42,-0.46,-0.14,-2.58,-0.22,-0.62,-0.98,0.24],[0.48,0.54,0.24,-0.30,0.72,0.74,-0.12,0.36],[0.32,0.36,0.14,-0.46,0.52,0.54,-0.26,0.18]]
-  },
-  gyaku: {
-    mix: 'backhand', vfxShape: 'single', tilt: 0.72, spinDir: -1,
-    pts: [[0.46,0.50,0.20,-0.26,0.74,0.68,-0.84,0.30],[-0.48,-0.52,-0.18,-2.48,-0.36,-0.80,-0.14,0.14],[-0.32,-0.36,-0.10,-2.05,-0.24,-0.54,-0.30,0.12]]
-  },
-  horiz: {
-    mix: 'backhand', vfxShape: 'single', tilt: 0.04, spinDir: 1,
-    pts: [[-0.54,-0.58,0.10,-1.44,-0.94,-1.10,-0.78,0.34],[0.56,0.60,0.14,-1.42,0.98,0.88,-0.10,0.36],[0.36,0.40,0.08,-1.28,0.72,0.62,-0.26,0.20]]
-  },
-  cross_x: {
-    mix: 'cross_slash', vfxShape: 'cross', tilt: -0.78, spinDir: 1,
-    // True 2-Hit Physical X: Windup R -> Cut L -> Whip Back Up L -> Reverse Cut R!
-    pts: [
-      [-0.44,-0.48,-0.12,-2.48,-0.35,-0.72,-0.88,0.26],
-      [0.48,0.52,0.22,-0.34,0.78,0.82,-0.12,0.34],
-      [0.52,0.56,-0.12,-2.38,0.48,0.78,-0.76,0.28],
-      [-0.50,-0.54,0.22,-0.38,-0.76,-0.86,-0.12,0.36],
-      [-0.30,-0.34,0.12,-0.62,-0.48,-0.56,-0.28,0.18]
-    ]
-  },
-  figure8: {
-    mix: 'saber_combo', vfxShape: 'fig8', tilt: 0.38, spinDir: -1,
-    // True Continuous Infinity Figure-8 Weave (6 biomechanical waypoints!)
-    pts: [
-      [-0.40,-0.44,-0.10,-2.35,-0.30,-0.65,-0.82,0.24],
-      [0.36,0.42,0.18,-0.48,0.76,0.76,-0.16,0.32],
-      [0.48,0.52,-0.08,-1.68,0.82,0.72,-0.42,0.24],
-      [-0.38,-0.42,0.20,-0.36,-0.72,-0.84,-0.14,0.34],
-      [-0.46,-0.50,-0.14,-2.44,-0.24,-0.56,-0.36,0.20],
-      [-0.22,-0.26,0.08,-1.35,-0.20,-0.26,-0.28,0.14]
-    ]
-  },
-  z_slash: {
-    mix: 'cross_slash', vfxShape: 'zcut', tilt: 0.14, spinDir: 1,
-    // True 3-Stroke Lightning Z-Cut: High Horizontal -> Diagonal Back-Cut -> Low Horizontal Finish!
-    pts: [
-      [-0.48,-0.52,-0.14,-2.12,-0.86,-0.96,-0.68,0.22],
-      [0.50,0.54,-0.06,-1.96,0.92,0.86,-0.14,0.24],
-      [-0.46,-0.50,0.24,-0.42,-0.72,-0.84,-0.16,0.42],
-      [0.54,0.58,0.20,-0.68,0.94,0.88,-0.10,0.46],
-      [0.32,0.36,0.12,-0.88,0.58,0.54,-0.28,0.22]
-    ]
-  },
-  triple_thrust: {
-    mix: 'thrust', vfxShape: 'thrust', tilt: 0.0, spinDir: 1,
-    // Rapid 3-Hit Fencing Stinger Flurry: Chamber -> Jab1 -> Retract -> Jab2 -> Deep Piercing Lunge3!
-    pts: [
-      [-0.44,-0.50,0.18,-0.22,-0.36,-0.22,-1.68,0.42],
-      [0.36,0.42,0.24,-1.54,0.18,-0.04,-0.06,0.46],
-      [-0.36,-0.42,0.20,-0.26,-0.28,-0.18,-1.62,0.42],
-      [0.40,0.46,0.28,-1.58,0.12,-0.06,-0.06,0.50],
-      [0.24,0.28,0.18,-1.36,0.10,-0.06,-0.22,0.24]
-    ]
-  },
-  iaijutsu: {
-    mix: 'thrust', vfxShape: 'single', tilt: -0.14, spinDir: -1,
-    // Low Coiled Hip-Sheath Crouch -> Blinding Exploding Draw Cut -> Reverse Follow-Up!
-    pts: [
-      [0.56,0.60,0.34,-0.16,0.96,0.78,-1.32,0.58],
-      [-0.58,-0.62,0.14,-1.58,-1.04,-1.14,-0.06,0.38],
-      [-0.42,-0.46,0.10,-1.44,-0.80,-0.82,-0.22,0.22]
-    ]
-  },
-  frontflip: {
-    mix: 'helm', vfxShape: 'triple', tilt: 1.56, spinDir: 1, frontFlip360: true,
-    // Full-Body 360° Frontflip into Crushing Overhead Helm-Breaker Slam!
-    pts: [
-      [-0.18,-0.22,-0.34,-3.02,0.06,-0.18,-1.02,0.48],
-      [0.20,0.24,0.38,-0.10,0.20,0.16,-0.08,0.60],
-      [0.14,0.16,0.26,-0.28,0.14,0.12,-0.24,0.32]
-    ]
-  },
-  backflip: {
-    mix: 'uppercut', vfxShape: 'cross', tilt: 0.96, spinDir: -1, backFlip360: true,
-    // Full-Body 360° Backflip Moon-Fang Crescent Slash!
-    pts: [
-      [0.34,0.38,0.28,-0.24,0.54,0.44,-1.04,0.44],
-      [-0.42,-0.46,-0.26,-2.66,-0.30,-0.64,-0.12,0.12],
-      [-0.24,-0.28,-0.10,-2.04,-0.18,-0.42,-0.30,0.12]
-    ]
-  },
-  corkscrew: {
-    mix: 'thrust', vfxShape: 'thrust', tilt: 0.0, spinDir: 1, barrelRoll360: true,
-    // Sideways 360° Corkscrew Barrel-Roll Spiral Lance!
-    pts: [
-      [-0.40,-0.44,0.26,-0.36,-0.28,-0.18,-1.64,0.40],
-      [0.36,0.42,0.30,-1.58,0.10,-0.04,-0.04,0.38],
-      [0.20,0.24,0.16,-1.32,0.08,-0.04,-0.20,0.20]
-    ]
-  },
-  cyclone: {
-    mix: 'heavy_chop', vfxShape: 'triple', tilt: 0.06, spinDir: 1, spin360: true,
-    // Wide-Arm 360° / 720° Tornado Cyclone Slash!
-    pts: [
-      [-0.50,-0.54,0.14,-1.52,-0.88,-1.18,-0.45,0.32],
-      [0.50,0.54,0.16,-1.54,0.82,-1.24,-0.08,0.28],
-      [0.22,0.24,0.08,-1.18,0.35,-0.52,-0.32,0.16]
-    ]
-  },
-  low_sweep: {
-    mix: 'low_sweep', vfxShape: 'fig8', tilt: 0.44, spinDir: -1,
-    // Deep Breakdance Crouch -> Sweeping Ground Crescent -> Rising Reverse Hook!
-    pts: [
-      [-0.46,-0.50,0.38,0.28,-0.44,-0.68,-0.92,0.64],
-      [0.52,0.56,0.16,-1.88,0.68,0.74,-0.12,0.44],
-      [0.36,0.40,-0.10,-2.28,0.24,0.32,-0.26,0.18]
-    ]
-  },
-  rising_dragon: {
-    mix: 'uppercut', vfxShape: 'single', tilt: 1.35, spinDir: -1,
-    // Coiled Squat -> Exploding Skyward Uppercut -> Diving Finisher Cut!
-    pts: [
-      [-0.36,-0.40,0.34,0.42,-0.18,-0.32,-1.15,0.56],
-      [0.40,0.46,-0.28,-2.84,0.26,0.30,-0.12,-0.08],
-      [-0.24,-0.28,0.22,-0.38,-0.54,-0.62,-0.24,0.32]
-    ]
-  },
-  shield_riposte: {
-    mix: 'shield_slash', vfxShape: 'cross', tilt: -0.28, spinDir: 1, shieldBash: true,
-    // Shield Slam Left Arm -> Twin Cross Saber Counter Right Arm!
-    pts: [
-      [-0.44,-0.48,0.16,-0.58,-0.48,-0.44,-1.12,0.34],
-      [0.46,0.52,0.24,-1.54,0.46,0.28,-0.06,0.36],
-      [-0.42,-0.46,0.20,-0.44,-0.72,-0.78,-0.14,0.32],
-      [-0.24,-0.28,0.12,-0.88,-0.32,-0.34,-0.24,0.18]
-    ]
-  }
+const _SW_BONE_KEYS = ['pelvis', 'torso', 'head', 'armR', 'forearmR', 'handR', 'armL', 'forearmL', 'legR', 'shinR', 'legL', 'shinL'];
+const _SW_CHAIN_LAG = {
+  pelvis: 0.00, legR: 0.00, shinR: 0.00, legL: 0.00, shinL: 0.00,
+  torso: 0.032, head: 0.020,
+  armR: 0.060, armL: 0.052,
+  forearmR: 0.088, forearmL: 0.074,
+  handR: 0.108
 };
+// Stance Atlas (_ST), 68-Move Library (_PILOT_SWORD_MOVES) & Multi-Kata Decks (_WEAPON_COMBO_CHAINS)
+// are defined cleanly in 09l1e_pilot_melee_katas.js (loaded right before this partial).
 
-// Build 72 Distinct Contextual Sword Arts!
-const _PILOT_SWORD_MOVES = {};
-const _GROUND_SWORD_CHAIN = [];
-const _DASH_SWORD_POOL = [];
-const _SIDE_SWORD_POOL = [];
-const _BACK_SWORD_POOL = [];
-const _AIR_SWORD_CHAIN = [];
-const _SHIELD_SWORD_POOL = [];
-
-(function _compile72PilotSwordArts() {
-  const specs = [
-    // --- A. 32 GROUND ALTERNATING-MOMENTUM MARTIAL ARTS (8 Schools x 4 Arts) ---
-    ['g01_kesa',         '1 · KESA-GIRI CLEAVE',          'kesa',          0.40, 235,   0, 325, 218, 58, {}],
-    ['g02_gyaku',        '2 · GYAKU-KESA RISING',         'gyaku',         0.40, 245,   0, 340, 224, 60, {}],
-    ['g03_cross_x',      '3 · TWIN CROSS X-SLASH!',       'cross_x',       0.50, 285,  25, 420, 248, 78, {}],
-    ['g04_flash_horiz',  '4 · HORIZONTAL FLASH-CUT',      'horiz',         0.42, 265,   0, 360, 240, 68, {}],
-    ['g05_triple_stab',  '5 · VIPER TRIPLE-THRUST!',      'triple_thrust', 0.48, 420,   0, 415, 270, 66, {}],
-    ['g06_fig8_weave',   '6 · INFINITY FIGURE-8 WEAVE!',  'figure8',       0.54, 275,   0, 435, 255, 82, {}],
-    ['g07_dragon_up',    '7 · DRAGON SKY-UPPERCUT',       'rising_dragon', 0.48, 220, 165, 410, 235, 72, {}],
-    ['g08_z_lightning',  '8 · LIGHTNING Z-TRIPLE CUT!',   'z_slash',       0.54, 305,  30, 455, 260, 84, {}],
-
-    ['g09_iai_draw',     '9 · THUNDER IAI QUICKDRAW!',    'iaijutsu',      0.40, 450,   0, 430, 268, 78, {}],
-    ['g10_low_crescent', '10 · CRIMSON LOW-SWEEP HOOK',   'low_sweep',     0.44, 280,   0, 385, 248, 74, {}],
-    ['g11_lotus_360',    '11 · LOTUS REVERSE 360°',       'cyclone',       0.52, 250,  35, 445, 272, 88, { spinDir: -1 }],
-    ['g12_frontflip',    '12 · FRONTFLIP HELM-SPLITTER!', 'frontflip',     0.60, 340, 235, 520, 275, 98, {}],
-    ['g13_rev_horiz',    '13 · ECLIPSE BACKHAND SLICE',   'horiz',         0.42, 270,   0, 370, 244, 70, { spinDir: -1 }],
-    ['g14_tempest_x',    '14 · TEMPEST DOUBLE-X STORM!',  'cross_x',       0.52, 310,  45, 465, 262, 86, { spinDir: -1 }],
-    ['g15_corkscrew',    '15 · SPIRAL CORKSCREW ROLL!',   'corkscrew',     0.50, 430,  75, 450, 276, 80, {}],
-    ['g16_valkyrie_720', '16 · VALKYRIE CYCLONE 720°!',   'cyclone',       0.64, 315,  90, 540, 282, 102, { spin720: true }],
-
-    ['g17_shadow_kesa',  '17 · SHADOW REVERSE CLEAVE',    'kesa',          0.40, 255,   0, 355, 226, 62, { spinDir: -1 }],
-    ['g18_phoenix_fig8', '18 · PHOENIX INFINITY ARC!',    'figure8',       0.54, 290,  40, 455, 258, 86, { spinDir: 1 }],
-    ['g19_needle_rush',  '19 · PHANTOM NEEDLE FLURRY!',   'triple_thrust', 0.46, 455,   0, 425, 272, 68, {}],
-    ['g20_reaper_z',     '20 · REAPER Z-DIMENSION CUT!',  'z_slash',       0.54, 315,  35, 470, 264, 88, { spinDir: -1 }],
-    ['g21_backflip_cut', '21 · MOONSAULT BACKFLIP CUT!',  'backflip',      0.56, -90, 195, 460, 255, 86, {}],
-    ['g22_break_sweep',  '22 · GROUND-SHRED ANKLE SWEEP', 'low_sweep',     0.44, 310,   0, 395, 254, 76, {}],
-    ['g23_twin_gyaku',   '23 · HEAVEN-EARTH RISING X',    'gyaku',         0.42, 260,  65, 390, 240, 72, {}],
-    ['g24_nova_tornado', '24 · SUPERNOVA TORNADO 360°!',  'cyclone',       0.54, 285,  60, 480, 280, 96, {}],
-
-    ['g25_kensei_iai',   '25 · KENSEI FLASH SHEATH-CUT!', 'iaijutsu',      0.38, 485,   0, 445, 272, 82, {}],
-    ['g26_serpent_8',    '26 · SERPENT COIL FIGURE-8!',   'figure8',       0.52, 300,  20, 460, 262, 88, {}],
-    ['g27_dragoon_up',   '27 · DRAGOON SKY-BREAKER!',     'rising_dragon', 0.50, 265, 210, 475, 252, 84, { spin360: true }],
-    ['g28_x_eclipse',    '28 · ECLIPSE TWIN-CROSS FINALE','cross_x',       0.52, 330,  40, 495, 268, 92, {}],
-    ['g29_comet_roll',   '29 · COMET BARREL-ROLL PIERCE', 'corkscrew',     0.50, 465,  85, 485, 280, 86, { spinDir: -1 }],
-    ['g30_storm_z',      '30 · GALE Z-FLASH OVERDRIVE!',  'z_slash',       0.52, 335,  45, 505, 268, 90, {}],
-    ['g31_omni_stinger', '31 · OMNI-THRUST BARRAGE!',     'triple_thrust', 0.46, 485,  25, 490, 278, 82, { spin360: true }],
-    ['g32_excalibur',    '32 · EXCALIBUR METEOR FLIP!',   'frontflip',     0.62, 375, 255, 585, 290, 110, {}],
-
-    // --- B. 12 HIGH-SPEED BOOST DASH ARTS (SHIFT / BOOST + SLASH) ---
-    ['d01_iai',          '⚡ DASH 1 · SONIC IAI-CUT!',     'iaijutsu',      0.38, 520,   0, 425, 270, 80, {}],
-    ['d02_slide',        '⚡ DASH 2 · SLIDING ANKLE-CUT',  'low_sweep',     0.42, 490,   0, 405, 260, 76, {}],
-    ['d03_drill',        '⚡ DASH 3 · CORKSCREW DRILL!',   'corkscrew',     0.46, 540,  45, 465, 282, 84, {}],
-    ['d04_blink_x',      '⚡ DASH 4 · BLINK CROSS-X!',     'cross_x',       0.46, 515,  25, 460, 272, 86, {}],
-    ['d05_flip_slam',    '⚡ DASH 5 · SOMERSAULT SLAM!',   'frontflip',     0.56, 500, 225, 535, 285, 104, {}],
-    ['d06_z_blitz',      '⚡ DASH 6 · BLITZ Z-SLASH!',     'z_slash',       0.48, 525,  30, 485, 275, 88, {}],
-    ['d07_triple_lance', '⚡ DASH 7 · JET TRIPLE LANCE!',  'triple_thrust', 0.44, 545,   0, 455, 282, 74, {}],
-    ['d08_fig8_rush',    '⚡ DASH 8 · FIGURE-8 RUSH WEAVE', 'figure8',       0.48, 500,  20, 470, 272, 88, {}],
-    ['d09_tornado',      '⚡ DASH 9 · CYCLONE BLITZ 360°', 'cyclone',       0.50, 490,  65, 495, 286, 98, {}],
-    ['d10_sky_launch',   '⚡ DASH 10 · RISING DRAGON DASH','rising_dragon', 0.48, 460, 195, 460, 262, 84, {}],
-    ['d11_mach_iai',     '⚡ DASH 11 · MACH FLASH DRAW!',  'iaijutsu',      0.38, 560,   0, 475, 278, 86, { spinDir: -1 }],
-    ['d12_vortex_roll',  '⚡ DASH 12 · TORNADO DRILL 720°','corkscrew',     0.52, 550,  80, 520, 288, 96, { spin720: true }],
-
-    // --- C. 10 DIRECTIONAL SIDE-STEP ORBITAL ARTS (A / D + SLASH) ---
-    ['s01_orbit',        '🌀 SIDE 1 · ORBITAL CRESCENT',   'horiz',         0.42, 270,  35, 385, 248, 74, { sideBoost: 360 }],
-    ['s02_whirl_360',    '🌀 SIDE 2 · VORTEX SPIN 360°',   'cyclone',       0.48, 255,  45, 445, 270, 88, { sideBoost: 380, spinDir: -1 }],
-    ['s03_cross',        '🌀 SIDE 3 · FLANK CROSS-X!',     'cross_x',       0.48, 285,  30, 440, 260, 82, { sideBoost: 355 }],
-    ['s04_barrel',       '🌀 SIDE 4 · EVASIVE BARREL ROLL','corkscrew',     0.46, 300,  70, 435, 265, 80, { sideBoost: 410 }],
-    ['s05_fig8',         '🌀 SIDE 5 · SIDEWING FIGURE-8!', 'figure8',       0.50, 275,  25, 445, 260, 84, { sideBoost: 345 }],
-    ['s06_hook_up',      '🌀 SIDE 6 · HOOKING UPPERCUT',   'rising_dragon', 0.46, 250, 140, 420, 250, 78, { sideBoost: 330 }],
-    ['s07_low_rip',      '🌀 SIDE 7 · SLIDE FLANK SWEEP',  'low_sweep',     0.44, 290,   0, 405, 255, 76, { sideBoost: 375 }],
-    ['s08_z_flank',      '🌀 SIDE 8 · FLANKING Z-CUT!',    'z_slash',       0.48, 295,  35, 460, 264, 86, { sideBoost: 365 }],
-    ['s09_iai_step',     '🌀 SIDE 9 · SIDESTEP IAI FLASH', 'iaijutsu',      0.40, 320,  20, 430, 262, 80, { sideBoost: 390 }],
-    ['s10_triple_flank', '🌀 SIDE 10 · FLANK TRIPLE STAB', 'triple_thrust', 0.46, 340,  15, 440, 270, 74, { sideBoost: 350 }],
-
-    // --- D. 6 RETREATING BACKSTEP COUNTER ARTS (S + SLASH) ---
-    ['b01_moon_backflip','🌙 BACK 1 · BACKFLIP MOON-FANG', 'backflip',      0.52, -265, 175, 435, 252, 82, {}],
-    ['b02_wide_reaper',  '🌙 BACK 2 · RETREATING REAPER',  'horiz',         0.44, -290,  40, 395, 258, 82, {}],
-    ['b03_fade_x',       '🌙 BACK 3 · FADE-AWAY CROSS X!', 'cross_x',       0.48, -270,  55, 445, 260, 84, {}],
-    ['b04_evade_fig8',   '🌙 BACK 4 · COUNTER FIGURE-8!',  'figure8',       0.50, -255,  45, 435, 256, 82, {}],
-    ['b05_counter_stab', '🌙 BACK 5 · RIPOSTE LUNGE STAB', 'triple_thrust', 0.44, +240,  20, 430, 272, 74, {}],
-    ['b06_vault_360',    '🌙 BACK 6 · BACKVAULT CYCLONE!', 'cyclone',       0.52, -245, 130, 470, 276, 92, { spinDir: -1 }],
-
-    // --- E. 8 AERIAL AIR-RAVE & PLUNGE DIVE ARTS (Mid-Air / SPACE + SLASH) ---
-    ['a01_sky_x',        '☁️ AIR 1 · SKY-CROSS X-RAVE!',   'cross_x',       0.44, 285,  75, 425, 254, 80, {}],
-    ['a02_strato_fig8',  '☁️ AIR 2 · STRATO FIGURE-8!',    'figure8',       0.50, 295,  65, 450, 264, 86, {}],
-    ['a03_zero_g_z',     '☁️ AIR 3 · ZERO-G LIGHTNING Z!', 'z_slash',       0.48, 305,  70, 465, 266, 88, {}],
-    ['a04_aero_spiral',  '☁️ AIR 4 · WING-DRILL BARREL!',  'corkscrew',     0.46, 360,  90, 460, 276, 84, {}],
-    ['a05_heli_720',     '☁️ AIR 5 · SKY-VORTEX 720°!',    'cyclone',       0.54, 270,  85, 505, 284, 98, { spin720: true }],
-    ['a06_rising_heavens','☁️ AIR 6 · HEAVENS BACKFLIP!',  'backflip',      0.50, 240, 185, 470, 262, 86, {}],
-    ['a07_aerial_flurry','☁️ AIR 7 · AERIAL TRIPLE THRUST','triple_thrust', 0.44, 355,  55, 455, 276, 78, {}],
-    ['a08_meteor_plunge','☄️ AIR 8 · METEOR PLUNGE DIVE!', 'frontflip',     0.60, 250, -540, 560, 290, 114, { plunge: true }],
-
-    // --- F. 4 SHIELD GUARD RIPOSTE ARTS (RMB / GUARD + SLASH) ---
-    ['sh01_aegis_x',     '🛡️ SHIELD 1 · AEGIS CROSS COUNTER',  'shield_riposte', 0.46, 295,   0, 435, 242, 78, {}],
-    ['sh02_bastion_flip','🛡️ SHIELD 2 · BASTION FLIP CLEAVE!',  'frontflip',      0.56, 320, 175, 495, 260, 92, { shieldBash: true }],
-    ['sh03_fortress_stab','🛡️ SHIELD 3 · FORTRESS TRIPLE STAB!', 'triple_thrust',  0.44, 365,   0, 445, 268, 76, { shieldBash: true }],
-    ['sh04_phalanx_360', '🛡️ SHIELD 4 · PHALANX CYCLONE 360°!',  'cyclone',        0.52, 285,  45, 480, 274, 92, { shieldBash: true }]
-  ];
-
-  for (const [id, tag, tplKey, dur, lunge, hop, dmg, reach, ringR, extra] of specs) {
-    const tpl = _SWORD_FORM_TEMPLATES[tplKey];
-    const obj = { id, tag, ...tpl, dur, lunge, hop, dmg, reach, ringR, ...extra };
-    _PILOT_SWORD_MOVES[id] = obj;
-    if (id.startsWith('sh')) _SHIELD_SWORD_POOL.push(id);
-    else if (id.startsWith('g')) _GROUND_SWORD_CHAIN.push(id);
-    else if (id.startsWith('d')) _DASH_SWORD_POOL.push(id);
-    else if (id.startsWith('s')) _SIDE_SWORD_POOL.push(id);
-    else if (id.startsWith('b')) _BACK_SWORD_POOL.push(id);
-    else if (id.startsWith('a')) _AIR_SWORD_CHAIN.push(id);
-  }
-})();
-
-const _SW_BONE_KEYS = ['pelvis', 'torso', 'head', 'armR', 'forearmR', 'armL', 'forearmL', 'legR', 'shinR', 'legL', 'shinL'];
-
-function _snapshotSwordBoneQuats(c) {
-  const rig = c?.unitCtx?.kinematicRig;
-  if (!rig) return;
-  if (!c._swordStartQuats) c._swordStartQuats = {};
-  for (const k of _SW_BONE_KEYS) {
-    if (rig[k]) {
-      if (!c._swordStartQuats[k]) c._swordStartQuats[k] = new THREE.Quaternion();
-      c._swordStartQuats[k].copy(rig[k].quaternion);
-    }
-  }
+function _lerpPoseObj(a, b, t) {
+  const u = Math.max(0, Math.min(1, t));
+  return {
+    pY: a.pY + (b.pY - a.pY) * u, pX: a.pX + (b.pX - a.pX) * u, pZ: a.pZ + (b.pZ - a.pZ) * u,
+    tY: a.tY + (b.tY - a.tY) * u, tX: a.tX + (b.tX - a.tX) * u, tZ: a.tZ + (b.tZ - a.tZ) * u,
+    hY: a.hY + (b.hY - a.hY) * u, hX: a.hX + (b.hX - a.hX) * u,
+    aX: a.aX + (b.aX - a.aX) * u, aY: a.aY + (b.aY - a.aY) * u, aZ: a.aZ + (b.aZ - a.aZ) * u,
+    fX: a.fX + (b.fX - a.fX) * u, fY: a.fY + (b.fY - a.fY) * u,
+    wX: a.wX + (b.wX - a.wX) * u, wY: a.wY + (b.wY - a.wY) * u, wZ: a.wZ + (b.wZ - a.wZ) * u,
+    lX: a.lX + (b.lX - a.lX) * u, lY: a.lY + (b.lY - a.lY) * u, lZ: a.lZ + (b.lZ - a.lZ) * u,
+    lfX: a.lfX + (b.lfX - a.lfX) * u,
+    legR: a.legR + (b.legR - a.legR) * u, shR: a.shR + (b.shR - a.shR) * u,
+    legL: a.legL + (b.legL - a.legL) * u, shL: a.shL + (b.shL - a.shL) * u,
+    dip: a.dip + (b.dip - a.dip) * u
+  };
 }
 
-function _applyInertialBoneEuler(bone, startQ, blendIn, ex, ey, ez) {
+// 4-Phase Non-Uniform Easing Evaluator:
+//   [0 .. tAntic]:  Anticipation hold (smooth ease-in-out with gentle backswing pause)
+//   [tAntic .. tImpact]: Active whip strike (aggressive power-in acceleration into cut!)
+//   [tImpact .. tFollow]: Heavy inertial follow-through (exponential deceleration settle)
+//   [tFollow .. 1.0]: Calm stance settlement
+function _sampleWeightedSwingPose(move, rawP, boneLag, idlePose) {
+  const p = Math.max(0, Math.min(1, rawP - boneLag));
+  const [pWind, pImp, pFol, pSet] = move.poses;
+  const p0 = idlePose || _ST.sbGuard;
+  const tA = move.tAntic, tI = move.tImpact, tF = move.tFollow;
+  if (p < tA) {
+    const u = _evalCubicBezier(p / Math.max(0.05, tA), 0.38, 0.0, 0.24, 1.0);
+    return _lerpPoseObj(p0, pWind, u);
+  }
+  if (p < tI) {
+    const u = _evalCubicBezier((p - tA) / Math.max(0.05, tI - tA), 0.64, 0.02, 0.20, 1.0);
+    return _lerpPoseObj(pWind, pImp, u);
+  }
+  if (p < tF) {
+    const u = _evalCubicBezier((p - tI) / Math.max(0.05, tF - tI), 0.14, 0.84, 0.30, 1.0);
+    return _lerpPoseObj(pImp, pFol, u);
+  }
+  const u = _evalCubicBezier((p - tF) / Math.max(0.05, 1.0 - tF), 0.42, 0.0, 0.58, 1.0);
+  return _lerpPoseObj(pFol, pSet, u);
+}
+
+function _applyPoseToRigBone(rig, key, pose, s, aimPitch, useLeft, blendAlpha, startQuats) {
+  const bone = rig[key];
   if (!bone) return;
-  _SW_EULER.set(ex, ey, ez, 'XYZ');
+  const m = useLeft ? -1 : 1;
+  const ap = aimPitch || 0;
+  let rx = 0, ry = 0, rz = 0;
+  if (key === 'pelvis') {
+    rx = pose.pX; ry = pose.pY * m; rz = pose.pZ * m;
+  } else if (key === 'torso') {
+    rx = pose.tX - ap * 0.22; ry = pose.tY * m; rz = pose.tZ * m;
+  } else if (key === 'head') {
+    rx = pose.hX - ap * 0.42; ry = (-pose.tY * 0.45 + pose.hY) * m; rz = 0;
+  } else if (key === (useLeft ? 'armL' : 'armR')) {
+    rx = pose.aX - ap * 0.40; ry = pose.aY * m; rz = pose.aZ * m;
+  } else if (key === (useLeft ? 'forearmL' : 'forearmR')) {
+    rx = pose.fX; ry = pose.fY * m; rz = 0;
+  } else if (key === (useLeft ? 'handL' : 'handR')) {
+    rx = pose.wX; ry = pose.wY * m; rz = pose.wZ * m;
+  } else if (key === (useLeft ? 'armR' : 'armL')) {
+    rx = pose.lX; ry = pose.lY * s * m; rz = pose.lZ * s * m;
+  } else if (key === (useLeft ? 'forearmR' : 'forearmL')) {
+    rx = pose.lfX; ry = 0; rz = 0;
+  } else if (key === 'legR') {
+    rx = useLeft ? pose.legL : pose.legR; ry = 0; rz = -0.05;
+  } else if (key === 'shinR') {
+    rx = useLeft ? pose.shL : pose.shR; ry = 0; rz = 0;
+  } else if (key === 'legL') {
+    rx = useLeft ? pose.legR : pose.legL; ry = 0; rz = 0.05;
+  } else if (key === 'shinL') {
+    rx = useLeft ? pose.shR : pose.shL; ry = 0; rz = 0;
+  }
+  _SW_EULER.set(rx, ry, rz, 'XYZ');
   _SW_TGT_Q.setFromEuler(_SW_EULER);
-  if (startQ && blendIn < 0.999) {
-    bone.quaternion.copy(startQ).slerp(_SW_TGT_Q, blendIn);
+  if (startQuats && startQuats[key] && blendAlpha < 0.999) {
+    bone.quaternion.copy(startQuats[key]).slerp(_SW_TGT_Q, blendAlpha);
   } else {
     bone.quaternion.copy(_SW_TGT_Q);
   }
 }
 
-function _sampleMultiWaypoints(pts, p, compIdx) {
-  const n = pts.length;
-  if (n <= 1) return pts[0] ? pts[0][compIdx] : 0;
-  const scaled = Math.max(0, Math.min(n - 1, p * (n - 1)));
-  const i0 = Math.min(n - 2, Math.floor(scaled));
-  const localT = scaled - i0;
-  // Smooth Cubic Bezier whip acceleration during strike segments, smooth settle on final follow-through
-  const eased = (i0 === n - 2)
-    ? _evalCubicBezier(localT, 0.22, 1.0, 0.36, 1.0)
-    : _evalCubicBezier(localT, 0.28, 0.92, 0.36, 1.0);
-  const v0 = pts[i0][compIdx];
-  const v1 = pts[i0 + 1][compIdx];
-  return v0 + (v1 - v0) * eased;
+function _applyPilotMeleeIdleGuard(c, rig, aimPitch, wantGuard, dt) {
+  if (!rig) return;
+  const { cls, useLeft } = _resolvePilotMeleeClass(c);
+  const chain = _WEAPON_COMBO_CHAINS[cls] || _WEAPON_COMBO_CHAINS.saber;
+  const guard = chain.idle || _ST.sbGuard;
+  const s = rig.rSign || -1;
+  const damp = Math.min(1, (dt || 0.016) * 11.0);
+  const keys = ['armR', 'forearmR', 'handR', 'armL', 'forearmL'];
+  for (const k of keys) {
+    if (!rig[k]) continue;
+    if (wantGuard && (k === 'armL' || k === 'forearmL') && !useLeft) {
+      _SW_EULER.set(k === 'armL' ? -1.14 : -0.56, k === 'armL' ? -0.46 * s : 0, 0, 'XYZ');
+    } else {
+      const m = useLeft ? -1 : 1;
+      const ap = aimPitch || 0;
+      if (k === (useLeft ? 'armL' : 'armR')) _SW_EULER.set(guard.aX - ap * 0.42, guard.aY * m, guard.aZ * m, 'XYZ');
+      else if (k === (useLeft ? 'forearmL' : 'forearmR')) _SW_EULER.set(guard.fX, guard.fY * m, 0, 'XYZ');
+      else if (k === 'handR') _SW_EULER.set(guard.wX, guard.wY * m, guard.wZ * m, 'XYZ');
+      else if (k === (useLeft ? 'armR' : 'armL')) _SW_EULER.set(guard.lX, guard.lY * s * m, guard.lZ * s * m, 'XYZ');
+      else _SW_EULER.set(guard.lfX, 0, 0, 'XYZ');
+    }
+    _SW_TGT_Q.setFromEuler(_SW_EULER);
+    rig[k].quaternion.slerp(_SW_TGT_Q, damp);
+  }
 }
 
-function _triggerPilotSwordStrike(c, camDir, hs) {
-  const now = performance.now();
-  _snapshotSwordBoneQuats(c);
-  if (!c._swordSpring) c._swordSpring = { p: 0, v: 0, t: 0, k: 240, c: 16 };
-  c._swordSpring.v += 5.4;
-  c._swordRecoverTimer = 0;
+function _drawNextKataIdx(c, cls, katas, deckField) {
+  if (!Array.isArray(katas) || katas.length <= 1) return 0;
+  c._kataDecks = c._kataDecks || {};
+  const key = `${cls}_${deckField}`;
+  let deck = c._kataDecks[key];
+  const lastKey = `${key}_last`;
+  if (!Array.isArray(deck) || deck.length === 0) {
+    deck = katas.map((_, idx) => idx);
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = deck[i]; deck[i] = deck[j]; deck[j] = tmp;
+    }
+    if (deck.length > 1 && deck[deck.length - 1] === c._kataDecks[lastKey]) {
+      const tmp = deck[0]; deck[0] = deck[deck.length - 1]; deck[deck.length - 1] = tmp;
+    }
+    c._kataDecks[key] = deck;
+  }
+  const picked = deck.pop();
+  c._kataDecks[lastKey] = picked;
+  return picked;
+}
 
-  const supportY = Number.isFinite(c.supportGroundY) ? c.supportGroundY : 0;
-  const isAirborne = !battleEngine.noFlyMode && (c.y > supportY + 26);
-  const hSpd = Math.hypot(c.vx || 0, c.vz || 0);
+function _triggerPilotSwordStrike(c, camDir, hs, opts = {}) {
+  const now = performance.now();
+  const { cls, useLeft } = _resolvePilotMeleeClass(c);
+  const chain = _WEAPON_COMBO_CHAINS[cls] || _WEAPON_COMBO_CHAINS.saber;
+  const spec = _WEAPON_BLADE_SPECS[cls] || _WEAPON_BLADE_SPECS.saber;
   const keys = pilotEngine.keys || {};
   const codes = pilotEngine.codes || {};
-  const inFwd = ((codes.KeyW || codes.ArrowUp || keys.w || keys.arrowup) ? 1 : 0)
-    - ((codes.KeyS || codes.ArrowDown || keys.s || keys.arrowdown) ? 1 : 0)
-    - (pilotEngine.stickY || 0);
-  const inRight = ((codes.KeyD || codes.ArrowRight || keys.d || keys.arrowright) ? 1 : 0)
-    - ((codes.KeyA || codes.ArrowLeft || keys.a || keys.arrowleft) ? 1 : 0)
-    + (pilotEngine.stickX || 0);
-  const isSprint = Boolean(codes.ShiftLeft || codes.ShiftRight || keys.shift || pilotEngine.touchSprint || pilotEngine.stickSprint) || hSpd > 265;
-  const isShieldBash = Boolean((pilotEngine.mouseDownR || pilotEngine.touchAds) && c.hasShield);
-  const comboOpen = (now - (c.pilotMeleeLastAt || 0)) < 1750;
+  const isAirborne = !battleEngine.noFlyMode && ((c.y || 0) > (c.supportGroundY || 0) + 18);
+  const hSpd = Math.hypot(c.vx || 0, c.vz || 0);
+  const wantGuard = Boolean(pilotEngine.mouseDownR || pilotEngine.touchAds);
+  const wantDash = Boolean((codes.ShiftLeft || codes.ShiftRight || keys.shift || codes.KeyW || keys.w || pilotEngine.stickSprint || pilotEngine.touchSprint) && hSpd > 245 && !isAirborne);
+  const holdLeft = Boolean(codes.KeyA || keys.a || codes.ArrowLeft || keys.arrowleft || (pilotEngine.stickX || 0) < -0.45);
+  const holdRight = Boolean(codes.KeyD || keys.d || codes.ArrowRight || keys.arrowright || (pilotEngine.stickX || 0) > 0.45);
+  const holdBack = Boolean(codes.KeyS || keys.s || codes.ArrowDown || keys.arrowdown || (pilotEngine.stickY || 0) > 0.45);
 
-  let moveKey = _GROUND_SWORD_CHAIN[0];
-  if (isShieldBash) {
-    const si = (c._shieldSlashIdx = ((c._shieldSlashIdx || 0) + 1) % _SHIELD_SWORD_POOL.length);
-    moveKey = _SHIELD_SWORD_POOL[si];
+  // Maintain active Kata & step index cleanly; draw fresh non-repeating Kata on new combo or rollover!
+  const chainExpired = (now > (c.pilotMeleeComboResetAt || 0)) || (c._pilotMeleeLastClass !== cls);
+  const gKatas = chain.katas || [{ name: 'COMBO', seq: ['sb_1_kesa'] }];
+  if (chainExpired || !Number.isInteger(c._pilotGroundKataIdx) || c._pilotGroundKataIdx >= gKatas.length) {
+    c._pilotGroundKataIdx = _drawNextKataIdx(c, cls, gKatas, 'ground');
+    c.pilotMeleeCombo = 0;
+  }
+  let activeKata = gKatas[c._pilotGroundKataIdx] || gKatas[0];
+  let comboIdx = (c.pilotMeleeCombo || 0) % activeKata.seq.length;
+  let nextComboIdx = comboIdx + 1;
+  let kataLabel = activeKata.name;
+  let seqLen = activeKata.seq.length;
+  let moveKey;
+
+  if (opts.overdrive) {
+    moveKey = activeKata.seq[activeKata.seq.length - 1];
+    comboIdx = activeKata.seq.length - 1;
+    nextComboIdx = 0;
   } else if (isAirborne) {
-    const airStep = comboOpen ? ((c.pilotAirMeleeStep || 0) % _AIR_SWORD_CHAIN.length) : 0;
-    moveKey = (inFwd < -0.35) ? 'a08_meteor_plunge' : _AIR_SWORD_CHAIN[airStep];
-    c.pilotAirMeleeStep = (airStep + 1) % _AIR_SWORD_CHAIN.length;
-  } else if (isSprint && inFwd >= -0.15 && !comboOpen) {
-    const di = (c._dashSlashIdx || 0) % _DASH_SWORD_POOL.length;
-    c._dashSlashIdx = (di + 1) % _DASH_SWORD_POOL.length;
-    moveKey = _DASH_SWORD_POOL[di];
-    c.pilotMeleeCombo = ((c.pilotMeleeCombo || 1) % _GROUND_SWORD_CHAIN.length);
-  } else if (Math.abs(inRight) > 0.35 && Math.abs(inFwd) < 0.35 && !comboOpen) {
-    const li = (c._sideSlashIdx || 0) % _SIDE_SWORD_POOL.length;
-    c._sideSlashIdx = (li + 1) % _SIDE_SWORD_POOL.length;
-    moveKey = _SIDE_SWORD_POOL[li];
-    c.pilotMeleeSideDir = Math.sign(inRight) || 1;
-    c.pilotMeleeCombo = ((c.pilotMeleeCombo || 1) % _GROUND_SWORD_CHAIN.length);
-  } else if (inFwd < -0.35 && !comboOpen) {
-    const bi = (c._backSlashIdx || 0) % _BACK_SWORD_POOL.length;
-    c._backSlashIdx = (bi + 1) % _BACK_SWORD_POOL.length;
-    moveKey = _BACK_SWORD_POOL[bi];
-    c.pilotMeleeCombo = ((c.pilotMeleeCombo || 1) % _GROUND_SWORD_CHAIN.length);
-  } else {
-    // Advance smoothly across ALL 32 Ground Arts without ever looping the same opener!
-    const idx = (c.pilotMeleeCombo || 0) % _GROUND_SWORD_CHAIN.length;
-    moveKey = _GROUND_SWORD_CHAIN[idx];
-    c.pilotMeleeCombo = (idx + 1) % _GROUND_SWORD_CHAIN.length;
-  }
-
-  const move = _PILOT_SWORD_MOVES[moveKey] || _PILOT_SWORD_MOVES[_GROUND_SWORD_CHAIN[0]];
-  c.pilotMeleeLastAt = now;
-  c.pilotMeleeMoveKey = moveKey;
-  c.pilotMeleeMove = move;
-  c.pilotMeleeSwingDur = move.dur;
-  c.pilotMeleeSwingTimer = move.dur;
-  c.pilotMeleeSpin360 = Boolean(move.spin360 || move.spin720);
-  c.pilotPlungeActive = Boolean(move.plunge);
-  c.meleeTimer = move.dur;
-
-  const sy = Math.sin(pilotEngine.aimYaw), cy = Math.cos(pilotEngine.aimYaw);
-  c.yaw = pilotEngine.aimYaw;
-  c.vx += sy * move.lunge + (move.sideBoost ? cy * move.sideBoost * (c.pilotMeleeSideDir || 1) : 0);
-  c.vz += cy * move.lunge - (move.sideBoost ? sy * move.sideBoost * (c.pilotMeleeSideDir || 1) : 0);
-  if (move.hop > 0 && !battleEngine.noFlyMode) c.vy = Math.max(c.vy || 0, move.hop);
-  else if (move.hop < 0 && !battleEngine.noFlyMode) c.vy = move.hop;
-
-  if (c.animCtrl) {
-    c.animCtrl._oneShotUntil = 0;
-    const mixOk = window.__mixamoCatalog?.playByStyle?.(c, 'melee_sword', move.mix, 0.12, { oneShot: true, fullBody: true, weight: 0.90 });
-    if (!mixOk) c.animCtrl.playOneShot?.('Sword_Light_Combo', 0.90);
-  }
-  if (typeof battleAudio !== 'undefined') battleAudio?.playMeleeSlash?.();
-  const trail = battleEngine.vfx?.swordTrails?.[c.idx];
-  if (trail) { trail.count = 0; trail.activeTimer = move.dur + 0.08; }
-
-  const slashPos = new THREE.Vector3(c.x + sy * 92 * hs, c.y + 114 * hs, c.z + cy * 92 * hs);
-  const isFinisher = Boolean(move.spin360 || move.spin720 || move.frontFlip360 || move.backFlip360 || move.plunge || move.vfxShape === 'triple' || move.vfxShape === 'zcut');
-  const saberHex = isFinisher ? 0xffd166 : (move.shieldBash ? 0x38bdf8 : (c.id === 'enemy_sazabi' ? 0x10b981 : (c.id === 'enemy_gouf' ? 0x38bdf8 : 0xff3d8b)));
-  c._pilotSwordHex = saberHex;
-  _spawnPilotSlashArc(slashPos, pilotEngine.aimYaw, pilotEngine.aimPitch, move.tilt || 0, move.ringR * 1.06 * hs, saberHex, {
-    dur: 0.25, vfxShape: move.vfxShape, spin360: move.spin360, spin720: move.spin720, spinDir: move.spinDir || 1
-  });
-  _spawnShockRing?.(slashPos, move.ringR * hs, saberHex);
-  _spawnSparks?.(slashPos, isFinisher ? 28 : 16, camDir, isFinisher ? 1.4 : 1.12);
-  _addTrauma?.(isFinisher ? 0.20 : 0.10);
-  _spawnCombatCallout?.(new THREE.Vector3(c.x, c.y + 188 * hs, c.z), move.tag, isFinisher ? 'special' : 'normal');
-
-  const is360 = Boolean(move.spin360 || move.spin720);
-  for (const opp of (battleEngine.combatants || [])) {
-    if (!opp || !opp.alive || opp === c) continue;
-    const dx = opp.x - c.x, dz = opp.z - c.z;
-    const hDist = Math.hypot(dx, dz);
-    const dotFwd = hDist > 1e-3 ? ((dx * sy + dz * cy) / hDist) : 1.0;
-    if (hDist <= move.reach && Math.abs(opp.y - c.y) <= 165 && (is360 || hDist <= 46 || dotFwd >= 0.25)) {
-      c._swordSpring.v -= 7.5;
-      if (typeof _applyCombatHit === 'function') {
-        _applyCombatHit(c, opp, move.dmg, 24 + (isFinisher ? 14 : 0), new THREE.Vector3(opp.x, opp.y + 96, opp.z), { explosionScale: isFinisher ? 1.5 : 1.12, isMelee: true });
-      }
-      _triggerPilotHitmarker?.();
+    const aKatas = chain.aerialKatas || [{ name: 'AERIAL', seq: ['sb_air_1', 'sb_air_2'] }];
+    if (chainExpired || !Number.isInteger(c._pilotAirKataIdx) || c._pilotAirKataIdx >= aKatas.length) {
+      c._pilotAirKataIdx = _drawNextKataIdx(c, cls, aKatas, 'air');
+      c._pilotAirComboIdx = 0;
     }
+    const airKata = aKatas[c._pilotAirKataIdx] || aKatas[0];
+    const airIdx = (c._pilotAirComboIdx || 0) % airKata.seq.length;
+    moveKey = airKata.seq[airIdx];
+    kataLabel = airKata.name;
+    seqLen = airKata.seq.length;
+    comboIdx = airIdx;
+    if (airIdx + 1 >= airKata.seq.length) {
+      c._pilotAirKataIdx = _drawNextKataIdx(c, cls, aKatas, 'air');
+      c._pilotAirComboIdx = 0;
+    } else {
+      c._pilotAirComboIdx = airIdx + 1;
+    }
+    nextComboIdx = 0;
+  } else if (wantGuard && chain.riposte && comboIdx === 0) {
+    moveKey = chain.riposte;
+    kataLabel = 'RIPOSTE';
+    nextComboIdx = 1;
+  } else if (wantDash && Array.isArray(chain.dashes) && chain.dashes.length > 0 && comboIdx === 0) {
+    c._pilotDashIdx = ((c._pilotDashIdx || 0) % chain.dashes.length);
+    moveKey = chain.dashes[c._pilotDashIdx];
+    c._pilotDashIdx = (c._pilotDashIdx + 1) % chain.dashes.length;
+    kataLabel = 'DASH';
+    nextComboIdx = 1;
+  } else if (comboIdx === 0 && holdLeft && !holdRight && chain.strafeL) {
+    moveKey = chain.strafeL;
+    kataLabel = 'STRAFE-L';
+    nextComboIdx = 1;
+  } else if (comboIdx === 0 && holdRight && !holdLeft && chain.strafeR) {
+    moveKey = chain.strafeR;
+    kataLabel = 'STRAFE-R';
+    nextComboIdx = 1;
+  } else if (comboIdx === 0 && holdBack && chain.backstep) {
+    moveKey = chain.backstep;
+    kataLabel = 'COUNTER';
+    nextComboIdx = 1;
+  } else {
+    moveKey = activeKata.seq[comboIdx];
+  }
+
+  // Advance ground Kata automatically upon finishing the last strike of current Kata!
+  if (!isAirborne) {
+    if (nextComboIdx >= activeKata.seq.length) {
+      c._pilotGroundKataIdx = _drawNextKataIdx(c, cls, gKatas, 'ground');
+      c.pilotMeleeCombo = 0;
+    } else {
+      c.pilotMeleeCombo = nextComboIdx;
+    }
+  }
+
+  const move = _PILOT_SWORD_MOVES[moveKey] || _PILOT_SWORD_MOVES.sb_1_kesa;
+  const spdMult = (c.pilotOverdriveTimer > 0) ? 1.12 : 1.0;
+  const dur = move.dur / spdMult;
+
+  // Snapshot live rig quaternions so start transition has ZERO teleport pop
+  const rig = c.unitCtx?.kinematicRig;
+  c._swordStartQuats = c._swordStartQuats || {};
+  if (rig) {
+    for (const k of _SW_BONE_KEYS) {
+      if (!rig[k]) continue;
+      if (!c._swordStartQuats[k]) c._swordStartQuats[k] = new THREE.Quaternion();
+      c._swordStartQuats[k].copy(rig[k].quaternion);
+    }
+  }
+  // Stop any competing Mixamo one-shot so procedural 12-bone chain owns the swing smoothly
+  if (c.animCtrl?.isFullBodyOneShotActive?.()) {
+    c.animCtrl._oneShotUntil = 0;
+    c.animCtrl.blendMode = 'loco';
+  }
+
+  c._pilotMeleeLastClass = cls;
+  c.pilotMeleeComboResetAt = now + dur * 1000 + spec.comboWindowMs;
+  c.pilotMeleeMoveKey = move.id;
+  c.pilotMeleeMove = move;
+  c._pilotMeleeClass = cls;
+  c._pilotMeleeUseLeft = useLeft;
+  c._pilotMeleeOverdrive = Boolean(opts.overdrive);
+  c.pilotMeleeSwingDur = dur;
+  c.pilotMeleeSwingTimer = dur;
+  c.meleeTimer = dur;
+  c._swordRecoverTimer = 0;
+  c._pilotMeleeHitstop = 0;
+  c._pilotMeleeActiveFired = false;
+  c._pilotMeleeHitSet = new Set();
+  c._pilotMeleeAimYaw = pilotEngine.aimYaw;
+  c._pilotMeleeAimPitch = pilotEngine.aimPitch;
+  c._pilotMeleeCamDir = camDir ? camDir.clone() : new THREE.Vector3(Math.sin(pilotEngine.aimYaw), 0, Math.cos(pilotEngine.aimYaw));
+  c.actionTag = `${move.tag} · ${kataLabel} (${comboIdx + 1}/${seqLen})`;
+
+  // Reset ribbon cleanly — ribbon lights up strictly when Active Window begins!
+  const rb = c._pilotBladeRibbon;
+  if (rb) { rb.histBase.length = 0; rb.histTip.length = 0; }
+  const trail = battleEngine.vfx?.swordTrails?.[c.idx];
+  if (trail) { trail.count = 0; trail.activeTimer = 0; }
+
+  // Broadcast to P2P peers with moveKey + weaponClass so remote viewers see the exact same choreography
+  const slashOrigin = new THREE.Vector3(c.x + Math.sin(pilotEngine.aimYaw) * 64 * hs, c.y + 112 * hs, c.z + Math.cos(pilotEngine.aimYaw) * 64 * hs);
+  if (typeof window.pilotP2P?.broadcastWeaponFire === 'function') {
+    window.pilotP2P.broadcastWeaponFire({
+      wt: 'melee', slotKind: 'melee',
+      moveKey: move.id, moveDur: dur, weaponClass: cls, useLeft,
+      origin: [slashOrigin.x, slashOrigin.y, slashOrigin.z],
+      dir: [c._pilotMeleeCamDir.x, c._pilotMeleeCamDir.y, c._pilotMeleeCamDir.z],
+      aimYaw: pilotEngine.aimYaw, aimPitch: pilotEngine.aimPitch
+    });
+  }
+}
+
+function _triggerRemotePilotSwordStrike(att, evt) {
+  if (!att || !att.alive) return;
+  const moveObj = (evt?.moveKey && _PILOT_SWORD_MOVES[evt.moveKey]) ? _PILOT_SWORD_MOVES[evt.moveKey] : _PILOT_SWORD_MOVES.sb_1_kesa;
+  const mDur = Number(evt?.moveDur) || moveObj.dur || 0.68;
+  const rig = att.unitCtx?.kinematicRig;
+  att._swordStartQuats = att._swordStartQuats || {};
+  if (rig) {
+    for (const k of _SW_BONE_KEYS) {
+      if (!rig[k]) continue;
+      if (!att._swordStartQuats[k]) att._swordStartQuats[k] = new THREE.Quaternion();
+      att._swordStartQuats[k].copy(rig[k].quaternion);
+    }
+  }
+  if (att.animCtrl?.isFullBodyOneShotActive?.()) {
+    att.animCtrl._oneShotUntil = 0;
+    att.animCtrl.blendMode = 'loco';
+  }
+  att.pilotMeleeMoveKey = moveObj.id;
+  att.pilotMeleeMove = moveObj;
+  att._pilotMeleeClass = evt?.weaponClass || moveObj.cls || 'saber';
+  att._pilotMeleeUseLeft = Boolean(evt?.useLeft);
+  att.pilotMeleeSwingDur = mDur;
+  att.pilotMeleeSwingTimer = mDur;
+  att.meleeTimer = mDur;
+  att._swordRecoverTimer = 0;
+  att._pilotMeleeHitstop = 0;
+  att._pilotMeleeActiveFired = false;
+  att._pilotMeleeIsRemote = true;
+  const rb = att._pilotBladeRibbon;
+  if (rb) { rb.histBase.length = 0; rb.histTip.length = 0; }
+}
+
+function _executePilotMeleeActiveFrame(c, move, p) {
+  const hs = c.unitCtx?.heightScale || 1.0;
+  const cls = c._pilotMeleeClass || move.cls || 'saber';
+  const saberHex = _getPilotMeleeColor(c, cls);
+  const aimYaw = Number.isFinite(c._pilotMeleeAimYaw) ? c._pilotMeleeAimYaw : (c.yaw || 0);
+  const fwdX = Math.sin(aimYaw), fwdZ = Math.cos(aimYaw);
+
+  // Fire swing audio & forward step-lunge ONCE right when the blade enters its Active Strike phase!
+  if (!c._pilotMeleeActiveFired) {
+    c._pilotMeleeActiveFired = true;
+    battleAudio?.playMeleeSlash?.();
+    if (!c._pilotMeleeIsRemote && c === battleEngine.combatants?.[0]) {
+      const lungeSpd = (move.lunge || 165) * (c._pilotMeleeOverdrive ? 1.55 : 1.0);
+      c.vx = (c.vx || 0) * 0.65 + fwdX * lungeSpd;
+      c.vz = (c.vz || 0) * 0.65 + fwdZ * lungeSpd;
+      if (typeof _addTrauma === 'function') _addTrauma(move.trauma * 0.45);
+    }
+    const trail = battleEngine.vfx?.swordTrails?.[c.idx];
+    if (trail) {
+      trail.count = 0;
+      trail.activeTimer = Math.max(0.22, (move.activeEnd - move.activeStart + 0.14) * (c.pilotMeleeSwingDur || move.dur));
+    }
+    // Electric Heat Rod whip fires right at wrist-snap active moment!
+    if (move.whip && typeof _triggerElectricWhip === 'function') {
+      let nearest = null, bestD = (move.reach || 295) * hs + 45;
+      for (const opp of (battleEngine.combatants || [])) {
+        if (!opp || !opp.alive || opp === c) continue;
+        const d = Math.hypot(opp.x - c.x, opp.z - c.z);
+        if (d < bestD) { bestD = d; nearest = opp; }
+      }
+      if (nearest) _triggerElectricWhip(c, nearest);
+    }
+  }
+
+  // Swept hitbox evaluation ONLY for the local player during [activeStart .. activeEnd]
+  if (c._pilotMeleeIsRemote || c !== battleEngine.combatants?.[0]) return;
+  const hitSet = c._pilotMeleeHitSet || (c._pilotMeleeHitSet = new Set());
+  const reach = (move.reach || 215) * hs * (c._pilotMeleeOverdrive ? 1.24 : 1.0);
+  const dmgMult = (c.mods?.meleeMult || 1.0) * (c.pilotOverdriveTimer > 0 ? 1.38 : 1.0) * (c._pilotMeleeOverdrive ? 1.45 : 1.0);
+  const spec = _WEAPON_BLADE_SPECS[cls] || _WEAPON_BLADE_SPECS.saber;
+  const camDir = c._pilotMeleeCamDir || new THREE.Vector3(fwdX, 0, fwdZ);
+
+  for (const opp of (battleEngine.combatants || [])) {
+    if (!opp || !opp.alive || opp === c || hitSet.has(opp.idx)) continue;
+    const dx = opp.x - c.x, dz = opp.z - c.z;
+    const d = Math.hypot(dx, dz);
+    if (d > reach || Math.abs((opp.y || 0) - (c.y || 0)) > 150 * hs) continue;
+    const dot = d > 1 ? ((dx / d) * fwdX + (dz / d) * fwdZ) : 1.0;
+    if (dot < (move.arcDot ?? 0.22)) continue;
+    hitSet.add(opp.idx);
+    const hitPt = new THREE.Vector3(opp.x - (dx / Math.max(1, d)) * 18, opp.y + 98 * (opp.unitCtx?.heightScale || 1.0), opp.z - (dz / Math.max(1, d)) * 18);
+    const dmg = Math.round((move.dmg || 210) * dmgMult);
+    const imp = Math.round((move.impact || 24) * (c._pilotMeleeOverdrive ? 1.35 : 1.0));
+    _applyCombatHit?.(c, opp, dmg, imp, hitPt, { isMelee: true, explosionScale: c._pilotMeleeOverdrive ? 1.35 : 0.92 });
+    _spawnSparks?.(hitPt, c._pilotMeleeOverdrive ? 26 : 16, camDir, 1.15);
+    _spawnShockRing?.(hitPt, (c._pilotMeleeOverdrive ? 62 : 38) * hs, saberHex);
+    _addTrauma?.(move.trauma || 0.09);
+    if (typeof _triggerPilotHitmarker === 'function') _triggerPilotHitmarker();
+    // Local micro-hitstop (45-68ms): creates weighty "metal biting steel" feel without freezing controls
+    c._pilotMeleeHitstop = Math.max(c._pilotMeleeHitstop || 0, spec.hitstop || 0.05);
   }
 }
 
 function _updatePilotSwordPose(c, rig, dt) {
-  _tickPilotSlashArcs(dt);
-  const supportY = Number.isFinite(c.supportGroundY) ? c.supportGroundY : 0;
-  if (c.pilotPlungeActive && c.y <= supportY + 10) {
-    c.pilotPlungeActive = false;
-    const hs = c.unitCtx?.heightScale || 1.0;
-    const imp = new THREE.Vector3(c.x, supportY + 8, c.z);
-    _spawnShockRing?.(imp, 134 * hs, 0xffd166);
-    _spawnShockRing?.(imp, 88 * hs, 0xff3d8b);
-    _spawnSparks?.(imp, 36, new THREE.Vector3(0, 1, 0), 1.65);
-    _spawnSmoke?.(imp, 6, 1.8);
-    for (const opp of (battleEngine.combatants || [])) {
-      if (!opp || !opp.alive || opp === c) continue;
-      if (Math.hypot(opp.x - c.x, opp.z - c.z) <= 275 && Math.abs(opp.y - c.y) <= 135) {
-        _applyCombatHit?.(c, opp, 430, 36, new THREE.Vector3(opp.x, opp.y + 84, opp.z), { explosionScale: 1.7, isMelee: true });
-        _triggerPilotHitmarker?.();
-      }
-    }
-  }
+  const cls = c._pilotMeleeClass || _resolvePilotMeleeClass(c).cls;
+  const useLeft = Boolean(c._pilotMeleeUseLeft);
+  const saberHex = _getPilotMeleeColor(c, cls);
 
-  const swinging = Boolean(rig && c.pilotMeleeSwingTimer && c.pilotMeleeSwingTimer > 0);
-  if (!swinging) {
-    _updatePilotBladeRibbon(c, dt, false, c._pilotSwordHex);
-    if (rig && c._swordRecoverTimer && c._swordRecoverTimer > 0 && c._swordEndQuats) {
+  if ((c.pilotMeleeSwingTimer || 0) <= 0) {
+    _updatePilotBladeRibbon(c, dt, false, saberHex, cls, useLeft);
+    // Smooth inertial return-to-guard recovery (zero snap-back pop!)
+    if ((c._swordRecoverTimer || 0) > 0 && c._swordEndQuats) {
       c._swordRecoverTimer = Math.max(0, c._swordRecoverTimer - dt);
-      const u = 1.0 - (c._swordRecoverTimer / 0.24);
-      const ease = _evalCubicBezier(u, 0.25, 0.1, 0.25, 1.0);
-      for (const k of ['pelvis', 'torso', 'head', 'armR', 'forearmR', 'armL', 'forearmL']) {
-        if (rig[k] && c._swordEndQuats[k]) {
-          _SW_TGT_Q.copy(rig[k].quaternion);
-          rig[k].quaternion.copy(c._swordEndQuats[k]).slerp(_SW_TGT_Q, ease);
-        }
+      const frac = 1.0 - (c._swordRecoverTimer / 0.28);
+      const ease = _evalCubicBezier(frac, 0.25, 0.10, 0.25, 1.0);
+      const chain = _WEAPON_COMBO_CHAINS[cls] || _WEAPON_COMBO_CHAINS.saber;
+      const idleP = chain.idle || _ST.sbGuard;
+      const s = rig.rSign || -1;
+      const ap = c === battleEngine.combatants?.[0] ? (pilotEngine.aimPitch || 0) : (c._remoteAimPitch || 0);
+      for (const k of _SW_BONE_KEYS) {
+        if (!rig[k] || !c._swordEndQuats[k]) continue;
+        _applyPoseToRigBone(rig, k, idleP, s, ap, useLeft, ease, c._swordEndQuats);
       }
+      if (rig.pelvis?.userData?.restPos) {
+        rig.pelvis.position.y = rig.pelvis.userData.restPos.y - (c._swordEndDip || 0) * (1 - ease);
+      }
+      return c._swordRecoverTimer > 0.005;
     }
     return false;
   }
 
-  c.pilotMeleeSwingTimer = Math.max(0, c.pilotMeleeSwingTimer - dt);
-  const move = c.pilotMeleeMove || _PILOT_SWORD_MOVES[_GROUND_SWORD_CHAIN[0]];
-  const dur = c.pilotMeleeSwingDur || move.dur || 0.44;
+  // Micro-hitstop: slow swing progression to 6% for 45-68ms upon enemy impact!
+  let animDt = dt;
+  if ((c._pilotMeleeHitstop || 0) > 0) {
+    c._pilotMeleeHitstop = Math.max(0, c._pilotMeleeHitstop - dt);
+    animDt = dt * 0.06;
+  }
+
+  const move = c.pilotMeleeMove || _PILOT_SWORD_MOVES.sb_1_kesa;
+  const dur = Math.max(0.45, c.pilotMeleeSwingDur || move.dur || 0.68);
+  c.pilotMeleeSwingTimer = Math.max(0, c.pilotMeleeSwingTimer - animDt);
   const p = 1.0 - (c.pilotMeleeSwingTimer / dur);
 
-  const blendIn = p < 0.16 ? _evalCubicBezier(p / 0.16, 0.25, 0.1, 0.25, 1.0) : 1.0;
-  const springOff = c._swordSpring ? _stepPilotSpring(c._swordSpring, dt) * 0.055 : 0;
+  // Active Window: Audio + Lunge + Swept Hitbox + Blade-Attached Ribbon Trail
+  const inActive = (p >= move.activeStart && p <= move.activeEnd);
+  if (inActive) _executePilotMeleeActiveFrame(c, move, p);
+  const ribbonOn = (p >= Math.max(0.08, move.activeStart - 0.04) && p <= Math.min(0.92, move.activeEnd + 0.09));
+  _updatePilotBladeRibbon(c, dt, ribbonOn, saberHex, cls, useLeft);
 
-  const pts = move.pts;
-  const sq = c._swordStartQuats || {};
-  const rs = rig.rSign || -1;
-  // Staggered multi-waypoint kinetic chain across Pelvis -> Torso -> Shoulder -> Wrist
-  const pelYaw = _sampleMultiWaypoints(pts, Math.min(1, p + 0.03), 0);
-  const torYaw = _sampleMultiWaypoints(pts, Math.min(1, p + 0.01), 1);
-  const torPit = _sampleMultiWaypoints(pts, p, 2) + springOff * 0.35;
-  const armX   = _sampleMultiWaypoints(pts, Math.max(0, p - 0.02), 3) + springOff;
-  const armY   = _sampleMultiWaypoints(pts, Math.max(0, p - 0.03), 4);
-  const armZ   = _sampleMultiWaypoints(pts, Math.max(0, p - 0.03), 5);
-  const foreX  = _sampleMultiWaypoints(pts, Math.max(0, p - 0.05), 6) + springOff * 0.6;
-  const crouch = _sampleMultiWaypoints(pts, Math.min(1, p + 0.02), 7);
+  const s = rig.rSign || -1;
+  const ap = c === battleEngine.combatants?.[0] ? (pilotEngine.aimPitch || 0) : (c._remoteAimPitch || 0);
+  const chain = _WEAPON_COMBO_CHAINS[cls] || _WEAPON_COMBO_CHAINS.saber;
+  const idleP = chain.idle || _ST.sbGuard;
+  const bIn = Math.min(1.0, p / 0.16);
+  const blendIn = bIn * bIn * (3 - 2 * bIn);
 
-  // Full-body Acrobatic Spins, 360 Frontflips, 360 Backflips, & Corkscrew Barrel Rolls!
-  const acEase = _evalCubicBezier(Math.min(1, p * 1.12), 0.18, 0.94, 0.34, 1.0);
-  if (move.spin720) {
-    c.unitCtx.holder.rotation.y = c.yaw + (move.spinDir || 1) * acEase * Math.PI * 4.0;
-  } else if (move.spin360) {
-    c.unitCtx.holder.rotation.y = c.yaw + (move.spinDir || 1) * acEase * Math.PI * 2.0;
+  // Apply 12-bone Kinetic Chain with natural joint phase lag (hips -> chest -> shoulder -> elbow -> wrist!)
+  let pelvisDip = 0;
+  for (const k of _SW_BONE_KEYS) {
+    const lag = _SW_CHAIN_LAG[k] || 0;
+    const pose = _sampleWeightedSwingPose(move, p, lag, idleP);
+    if (k === 'pelvis') pelvisDip = pose.dip || 0;
+    _applyPoseToRigBone(rig, k, pose, s, ap, useLeft, blendIn, c._swordStartQuats);
   }
-  if (move.frontFlip360) {
-    c.unitCtx.holder.rotation.x = acEase * Math.PI * 2.0;
-  } else if (move.backFlip360) {
-    c.unitCtx.holder.rotation.x = -acEase * Math.PI * 2.0;
-  } else if (move.barrelRoll360) {
-    c.unitCtx.holder.rotation.z = (move.spinDir || 1) * acEase * Math.PI * 2.0;
+  if (rig.pelvis?.userData?.restPos) {
+    rig.pelvis.position.y = rig.pelvis.userData.restPos.y - pelvisDip;
   }
 
-  _applyInertialBoneEuler(rig.pelvis,   sq.pelvis,   blendIn, torPit * 0.42, pelYaw, -pelYaw * 0.16);
-  _applyInertialBoneEuler(rig.torso,    sq.torso,    blendIn, torPit, torYaw, -torYaw * 0.14);
-  _applyInertialBoneEuler(rig.head,     sq.head,     blendIn, -torPit * 0.45, -(pelYaw + torYaw) * 0.45, 0);
-  _applyInertialBoneEuler(rig.armR,     sq.armR,     blendIn, armX, armY, armZ);
-  _applyInertialBoneEuler(rig.forearmR, sq.forearmR, blendIn, foreX, 0, 0);
-  if (rig.armL) {
-    if (move.shieldBash) {
-      const bashE = _evalCubicBezier(Math.min(1, p * 1.5), 0.18, 0.96, 0.32, 1.0) * -1.45 - 0.25;
-      _applyInertialBoneEuler(rig.armL, sq.armL, blendIn, bashE, -0.38 * rs, 0.18 * rs);
-      _applyInertialBoneEuler(rig.forearmL, sq.forearmL, blendIn, -0.22, 0, 0);
-    } else {
-      _applyInertialBoneEuler(rig.armL, sq.armL, blendIn, -0.55 - torYaw * 0.65, -0.25 * rs - torYaw * 0.4, (0.28 + Math.abs(torYaw) * 0.45) * rs);
-      _applyInertialBoneEuler(rig.forearmL, sq.forearmL, blendIn, -0.68, 0, 0);
-    }
-  }
-  if (rig.legR && rig.shinR && rig.legL && rig.shinL) {
-    _applyInertialBoneEuler(rig.legR,  sq.legR,  blendIn, -crouch * 0.78 - pelYaw * 0.35, 0, -0.08);
-    _applyInertialBoneEuler(rig.shinR, sq.shinR, blendIn, Math.max(0.18, crouch * 1.45), 0, 0);
-    _applyInertialBoneEuler(rig.legL,  sq.legL,  blendIn, crouch * 0.38 + pelYaw * 0.35, 0, 0.08);
-    _applyInertialBoneEuler(rig.shinL, sq.shinL, blendIn, Math.max(0.18, crouch * 0.85), 0, 0);
-  }
-  c.unitCtx.holder.updateMatrixWorld(true);
-  _updatePilotBladeRibbon(c, dt, p >= 0.10 && p <= 0.86, c._pilotSwordHex);
-
-  if (c.pilotMeleeSwingTimer <= 0.001) {
-    c._swordRecoverTimer = 0.24;
-    c.unitCtx.holder.rotation.set(c.bodyPitch || 0, c.yaw, 0, 'YXZ');
-    if (!c._swordEndQuats) c._swordEndQuats = {};
-    for (const k of ['pelvis', 'torso', 'head', 'armR', 'forearmR', 'armL', 'forearmL']) {
-      if (rig[k]) {
-        if (!c._swordEndQuats[k]) c._swordEndQuats[k] = new THREE.Quaternion();
-        c._swordEndQuats[k].copy(rig[k].quaternion);
-      }
+  // When swing finishes, capture final bone orientations for silky 0.28s idle recovery
+  if (c.pilotMeleeSwingTimer <= 0.0001) {
+    c._swordRecoverTimer = 0.28;
+    c._swordEndDip = pelvisDip;
+    c._swordEndQuats = c._swordEndQuats || {};
+    for (const k of _SW_BONE_KEYS) {
+      if (!rig[k]) continue;
+      if (!c._swordEndQuats[k]) c._swordEndQuats[k] = new THREE.Quaternion();
+      c._swordEndQuats[k].copy(rig[k].quaternion);
     }
   }
   return true;
@@ -34504,14 +34719,14 @@ function _resolveNativeRightWeaponSlot(c) {
   const joined = nw.map(m => (m.name || '').toLowerCase()).join(' ');
   const bWt = c?.base?.stockWeaponType || (c?.base?.stockMelee ? 'melee' : 'beam_rifle');
   if (/(rx78_stock_saber|beam_saber|saber_blade|saber_hilt)/.test(joined)) {
-    return { kind: 'melee', weaponType: 'melee', zoneTag: 'MELEE', label: 'BEAM SABER', handMeshMode: 'native', fireRateHz: 2.75, recoil: 0.012, reticle: 'melee' };
+    return { kind: 'melee', weaponType: 'melee', zoneTag: 'MELEE', label: 'BEAM SABER', handMeshMode: 'native', fireRateHz: 2.0, recoil: 0.010, reticle: 'melee' };
   }
   if (/(gouf_saber|gouf_heat_saber)/.test(joined) || bWt === 'melee_whip') {
-    return { kind: 'melee', weaponType: 'melee', zoneTag: 'MELEE', label: 'HEAT SABER', handMeshMode: 'native', fireRateHz: 2.75, recoil: 0.012, reticle: 'melee' };
+    return { kind: 'melee', weaponType: 'melee', zoneTag: 'MELEE', label: 'HEAT SABER', handMeshMode: 'native', fireRateHz: 2.0, recoil: 0.010, reticle: 'melee' };
   }
   if (/(greatsword|halberd|axe|hawk|lance)/.test(joined)) {
     const lbl = joined.includes('halberd') ? 'HALBERD' : (joined.includes('greatsword') ? 'GREATSWORD' : 'BEAM SABER');
-    return { kind: 'melee', weaponType: 'melee', zoneTag: 'MELEE', label: lbl, handMeshMode: 'native', fireRateHz: 2.75, recoil: 0.012, reticle: 'melee' };
+    return { kind: 'melee', weaponType: 'melee', zoneTag: 'MELEE', label: lbl, handMeshMode: 'native', fireRateHz: 1.6, recoil: 0.012, reticle: 'melee' };
   }
   if (/(zaku_mg|autocannon|machinegun)/.test(joined) || bWt === 'autocannon') {
     return { kind: 'primary_ranged', weaponType: 'autocannon', zoneTag: 'STOCK', label: 'ZAKU MG', handMeshMode: 'native', fireRateHz: 7.5, recoil: 0.012, reticle: 'ranged' };
@@ -34523,7 +34738,7 @@ function _resolveNativeRightWeaponSlot(c) {
     return { kind: 'primary_ranged', weaponType: 'beam_shotgun', zoneTag: 'STOCK', label: 'SHOT-RIFLE', handMeshMode: 'native', fireRateHz: 2.2, recoil: 0.022, reticle: 'ranged' };
   }
   if (bWt === 'melee' || c?.base?.stockMelee) {
-    return { kind: 'melee', weaponType: 'melee', zoneTag: 'MELEE', label: 'BEAM SABER', handMeshMode: nw.length > 0 ? 'native' : 'dynamic_saber', fireRateHz: 2.75, recoil: 0.012, reticle: 'melee' };
+    return { kind: 'melee', weaponType: 'melee', zoneTag: 'MELEE', label: 'BEAM SABER', handMeshMode: nw.length > 0 ? 'native' : 'dynamic_saber', fireRateHz: 2.0, recoil: 0.010, reticle: 'melee' };
   }
   if (nw.length > 0) {
     return { kind: 'primary_ranged', weaponType: 'beam_rifle', zoneTag: 'STOCK', label: 'STOCK RIFLE', handMeshMode: 'native', fireRateHz: 3.2, recoil: 0.022, reticle: 'ranged' };
@@ -34545,7 +34760,6 @@ function _ensurePilotDynamicBeamSaber(c) {
   const coreMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
   const auraMat = new THREE.MeshBasicMaterial({ color: bladeHex, transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending, depthWrite: false });
 
-  // Cylindrical titanium beam saber hilt aligned along +Z forward blade axis in aux_weapon socket space
   const hilt = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.35, 19.0, 12), hiltMat);
   hilt.rotation.x = Math.PI * 0.5;
   hilt.position.z = 3.5;
@@ -34608,7 +34822,6 @@ function _syncPilotHeldWeaponVisual(c, forceRestore = false) {
     else if (slot?.kind === 'primary_ranged') mode = hasAuxMounted ? 'aux' : 'native';
     else mode = c._lastHandMeshMode || (hasAuxMounted ? 'aux' : 'native');
   }
-  // If melee slot requests dynamic_saber on a unit that already carries a native CAD saber, use the native CAD saber!
   if (mode === 'dynamic_saber' && hasNativeMelee) mode = 'native';
   if (mode === 'aux' && !hasAuxMounted) mode = 'native';
 
@@ -34637,7 +34850,6 @@ function _syncPilotHeldWeaponVisual(c, forceRestore = false) {
     nativeRight.forEach(m => { if (m) { m.userData.hiddenBySwap = true; m.visible = false; } });
     if (bpR) bpR.visible = !hasVisibleDorsal;
   } else {
-    // 'aux' — custom mounted R-ARM weapon active
     if (auxCont) auxCont.visible = true;
     if (c._pilotDynamicSaber) c._pilotDynamicSaber.visible = false;
     nativeRight.forEach(m => { if (m) { m.userData.hiddenBySwap = true; m.visible = false; } });
@@ -36035,30 +36247,15 @@ const pilotP2P = {
         : o.clone().addScaledVector(dVec, 900);
       att.fireRecoil = 1.0;
       if (evt.wt === 'melee' || evt.slotKind === 'melee') {
-        const moveObj = (evt.moveKey && typeof _PILOT_SWORD_MOVES !== 'undefined' && _PILOT_SWORD_MOVES[evt.moveKey]) ? _PILOT_SWORD_MOVES[evt.moveKey] : null;
-        const mDur = Number(evt.moveDur) || moveObj?.dur || 0.44;
-        att.pilotMeleeMoveKey = evt.moveKey || 'g01_kesa';
-        att.pilotMeleeMove = moveObj || { swingL: 1.0, tilt: 0.42, reach: 205, ringR: 72 };
-        att.pilotMeleeSwingDur = mDur;
-        att.pilotMeleeSwingTimer = mDur;
-        att.meleeTimer = mDur;
-        if (att.animCtrl) {
-          att.animCtrl._oneShotUntil = 0;
-          const mixOk = window.__mixamoCatalog?.playByStyle?.(att, 'melee_sword', evt.moveMix || moveObj?.mix || 'Sword_Light_Combo', 0.12, { oneShot: true, fullBody: true, weight: 0.90 });
-          if (!mixOk) att.animCtrl.playOneShot?.('Sword_Light_Combo', 0.90);
+        if (typeof _triggerRemotePilotSwordStrike === 'function') {
+          _triggerRemotePilotSwordStrike(att, evt);
+        } else {
+          const mDur = Number(evt.moveDur) || 0.68;
+          att.pilotMeleeMoveKey = evt.moveKey || 'sb_1_kesa';
+          att.pilotMeleeSwingDur = mDur;
+          att.pilotMeleeSwingTimer = mDur;
+          att.meleeTimer = mDur;
         }
-        const trail = battleEngine.vfx?.swordTrails?.[att.idx];
-        if (trail) { trail.count = 0; trail.activeTimer = mDur + 0.08; }
-        const hs = att.unitCtx?.heightScale || 1.0;
-        const saberHex = att.id === 'enemy_sazabi' ? 0x10b981 : (att.id === 'enemy_gouf' ? 0x38bdf8 : 0xff3d8b);
-        const slashPos = new THREE.Vector3(att.x + Math.sin(fireYaw) * 92 * hs, att.y + 114 * hs, att.z + Math.cos(fireYaw) * 92 * hs);
-        if (typeof _spawnPilotSlashArc === 'function') {
-          _spawnPilotSlashArc(slashPos, fireYaw, firePitch, att.pilotMeleeMove?.tilt || 0, (att.pilotMeleeMove?.ringR || 68) * 1.06 * hs, saberHex, {
-            dur: 0.25, vfxShape: att.pilotMeleeMove?.vfxShape, spin360: Boolean(att.pilotMeleeMove?.spin360), spin720: Boolean(att.pilotMeleeMove?.spin720), spinDir: att.pilotMeleeMove?.spinDir || 1
-          });
-        }
-        if (typeof _spawnShockRing === 'function') _spawnShockRing(slashPos, (att.pilotMeleeMove?.ringR || 62) * hs, saberHex);
-        if (typeof _spawnSparks === 'function') _spawnSparks(slashPos, 16, dVec, 1.1);
       } else if (evt.wt === 'autocannon' && typeof _spawnBallisticTracer === 'function') {
         _spawnMuzzleFlash?.(o, 1.1, dVec, 0xfbbf24);
         _spawnBallisticTracer(att.idx, -1, o, t, 0);
