@@ -2809,6 +2809,235 @@ display: block;
 animation: battleMenuPop 0.22s ease-out;
 }
 
+body.battle-setup-mode #btn-lineup {
+display: none !important;
+}
+
+.battle-selected-card {
+padding: 8px 9px;
+margin-bottom: 7px;
+border-radius: 8px;
+border: 1px solid rgba(52, 211, 153, 0.62);
+background: linear-gradient(135deg, rgba(6, 78, 59, 0.42), rgba(15, 23, 42, 0.88));
+box-shadow: 0 0 14px rgba(16, 185, 129, 0.22);
+transition: box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.battle-selected-card.pulse {
+border-color: #34d399;
+box-shadow: 0 0 22px rgba(52, 211, 153, 0.62);
+}
+
+.bsel-top {
+display: flex;
+align-items: flex-start;
+justify-content: space-between;
+gap: 6px;
+}
+
+.bsel-meta {
+display: flex;
+flex-direction: column;
+gap: 2px;
+min-width: 0;
+}
+
+.bsel-kicker {
+font-family: var(--font-display);
+font-size: 7.6px;
+font-weight: 800;
+letter-spacing: 0.9px;
+color: #6ee7b7;
+text-transform: uppercase;
+}
+
+.bsel-name {
+font-family: var(--font-display);
+font-size: 11px;
+font-weight: 800;
+letter-spacing: 0.45px;
+color: #ffffff;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+
+.bsel-parts {
+font-family: var(--font-mono);
+font-size: 8.4px;
+color: #a7f3d0;
+}
+
+.bsel-close-btn {
+flex: 0 0 auto;
+width: 22px;
+height: 22px;
+border-radius: 6px;
+border: 1px solid rgba(255, 255, 255, 0.22);
+background: rgba(15, 23, 42, 0.72);
+color: #cbd5e1;
+font-size: 10px;
+font-weight: 800;
+cursor: pointer;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+
+.bsel-close-btn:hover {
+border-color: #fb7185;
+color: #ffffff;
+background: rgba(244, 63, 94, 0.28);
+}
+
+.bsel-actions {
+display: grid;
+grid-template-columns: 1.25fr 1fr;
+gap: 5px;
+margin-top: 6px;
+}
+
+.bsel-btn {
+font-family: var(--font-display);
+font-size: 8.4px;
+font-weight: 800;
+letter-spacing: 0.5px;
+padding: 6px 7px;
+border-radius: 6px;
+cursor: pointer;
+transition: all 0.16s ease;
+white-space: nowrap;
+}
+
+.bsel-btn.customize {
+border: 1px solid rgba(250, 204, 21, 0.68);
+background: linear-gradient(135deg, rgba(234, 179, 8, 0.26), rgba(16, 185, 129, 0.22));
+color: #fef08a;
+}
+
+.bsel-btn.customize:hover {
+border-color: #fde047;
+background: linear-gradient(135deg, rgba(234, 179, 8, 0.42), rgba(16, 185, 129, 0.34));
+color: #ffffff;
+box-shadow: 0 0 12px rgba(250, 204, 21, 0.35);
+}
+
+.bsel-btn.change {
+border: 1px solid rgba(56, 189, 248, 0.52);
+background: rgba(14, 165, 233, 0.16);
+color: #bae6fd;
+}
+
+.bsel-btn.change:hover {
+border-color: #38bdf8;
+background: rgba(14, 165, 233, 0.30);
+color: #ffffff;
+}
+
+#unit-roster .unit-btn.battle-selected {
+border-color: #34d399 !important;
+background: linear-gradient(135deg, rgba(6, 78, 59, 0.56), rgba(14, 116, 144, 0.42)) !important;
+box-shadow: 0 0 14px rgba(52, 211, 153, 0.42) !important;
+position: relative;
+}
+
+#unit-roster .unit-btn.battle-selected::after {
+content: '✓ SELECTED';
+position: absolute;
+top: 4px;
+right: 6px;
+font-family: var(--font-mono);
+font-size: 7.2px;
+font-weight: 800;
+letter-spacing: 0.5px;
+padding: 1px 5px;
+border-radius: 4px;
+background: rgba(16, 185, 129, 0.92);
+color: #022c22;
+}
+
+.ffa-slot-wrap.is-player-slot .ffa-slot-idx {
+background: rgba(16, 185, 129, 0.26);
+border-color: rgba(52, 211, 153, 0.65);
+color: #6ee7b7;
+}
+
+.battle-return-pill {
+border-color: #fbbf24 !important;
+background: linear-gradient(135deg, rgba(6, 78, 59, 0.96), rgba(180, 83, 9, 0.94)) !important;
+color: #fefce8 !important;
+box-shadow: 0 8px 28px rgba(245, 158, 11, 0.42) !important;
+}
+
+.pl-selected-banner {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+flex-wrap: wrap;
+padding: 6px 10px;
+border-radius: 6px;
+border: 1px solid rgba(52, 211, 153, 0.62);
+background: linear-gradient(135deg, rgba(6, 78, 59, 0.46), rgba(14, 116, 144, 0.28));
+box-shadow: 0 0 12px rgba(16, 185, 129, 0.20);
+flex: 0 0 auto;
+transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.pl-selected-banner.pulse {
+border-color: #34d399;
+box-shadow: 0 0 20px rgba(52, 211, 153, 0.62);
+}
+
+.pl-sel-name {
+font-family: var(--font-display);
+font-size: 10.5px;
+font-weight: 800;
+letter-spacing: 0.45px;
+color: #ecfdf5;
+}
+
+.pl-sel-parts {
+font-family: var(--font-mono);
+font-size: 9px;
+font-weight: 700;
+color: #6ee7b7;
+}
+
+.pl-unit-btn.selected {
+position: relative;
+border-color: #34d399 !important;
+background: linear-gradient(135deg, rgba(6, 78, 59, 0.62), rgba(14, 116, 144, 0.45)) !important;
+box-shadow: 0 0 12px rgba(52, 211, 153, 0.36);
+}
+
+.pl-unit-btn.selected::after {
+content: '✓ SELECTED';
+position: absolute;
+top: 3px;
+right: 5px;
+font-family: var(--font-mono);
+font-size: 7px;
+font-weight: 800;
+padding: 1px 4px;
+border-radius: 3px;
+background: rgba(16, 185, 129, 0.94);
+color: #022c22;
+}
+
+@media (max-width: 960px) {
+.pilot-return-room-pill {
+top: 100px !important;
+max-width: calc(100vw - 16px) !important;
+padding: 6px 12px !important;
+font-size: 9px !important;
+letter-spacing: 0.45px !important;
+white-space: nowrap !important;
+overflow: hidden !important;
+text-overflow: ellipsis !important;
+}
+}
+
 .battle-mode-tabs {
 display: grid;
 grid-template-columns: repeat(3, 1fr);
@@ -5272,6 +5501,7 @@ grid-template-columns: 1fr;
     <button id="btn-hide-top" class="panel-close-x" title="Close Top Navigation Bar">✕</button>
   </header>
   <button type="button" id="btn-pilot-return-room" class="pilot-return-room-pill">✅ DONE CUSTOMIZING · BACK TO ROOM <span id="lbl-return-room-code"></span></button>
+  <button type="button" id="btn-battle-return-setup" class="pilot-return-room-pill battle-return-pill">✅ DONE CUSTOMIZING <span id="lbl-battle-return-unit"></span> · BACK TO BATTLE ARENA</button>
 
   <!-- Engineering Case Study & Interactive Hangar Guide Modal -->
   <div id="guide-backdrop" role="dialog" aria-modal="true" aria-label="3D Mecha Systems Architecture and Guide">
@@ -5504,6 +5734,20 @@ grid-template-columns: 1fr;
 
     <!-- Dedicated Battle Mode Launch Menu (Appears ONLY AFTER All Mecha Units Is Active!) -->
     <div id="lineup-battle-menu" class="lineup-battle-menu" aria-label="Battle Mode Launch Menu">
+      <div id="battle-selected-unit-card" class="battle-selected-card" aria-live="polite">
+        <div class="bsel-top">
+          <div class="bsel-meta">
+            <span class="bsel-kicker">✓ YOUR SELECTED UNIT (SLOT #1)</span>
+            <span id="lbl-battle-selected-name" class="bsel-name">⚔️ VX-01 VANGUARD</span>
+            <span id="lbl-battle-selected-parts" class="bsel-parts">0/8 Custom Parts Equipped</span>
+          </div>
+          <button type="button" id="btn-battle-close-setup" class="bsel-close-btn" title="Close Battle Arena Setup &amp; Return to Hangar">✕</button>
+        </div>
+        <div class="bsel-actions">
+          <button type="button" id="btn-battle-customize-unit" class="bsel-btn customize" title="Open 8-Zone Parts Catalog to customize this unit before battle">🛠️ CUSTOMIZE PARTS</button>
+          <button type="button" id="btn-battle-change-unit" class="bsel-btn change" title="Pick a different Mobile Suit from the unit list above">🔄 CHANGE UNIT</button>
+        </div>
+      </div>
       <div class="battle-mode-tabs" role="tablist" aria-label="Battle Match Format">
         <button type="button" class="bmode-tab active" data-bmode="ffa" title="Unlimited Free-For-All Battle Royale (choose any unit count)">⚔️ BATTLE ROYALE</button>
         <button type="button" class="bmode-tab" data-bmode="1v1" title="1 vs 1 Head-to-Head Duel">🥊 1 VS 1</button>
@@ -6029,6 +6273,10 @@ grid-template-columns: 1fr;
         </label>
         <button type="button" id="btn-pilot-customize-hangar" class="pl-btn-secondary" style="white-space:nowrap;" title="Open 8-Zone Assembly Lab in Hangar to customize your unit's parts, then return to this room">🛠️ CUSTOMIZE UNIT PARTS</button>
       </div>
+      <div id="pilot-selected-unit-banner" class="pl-selected-banner" aria-live="polite">
+        <span id="lbl-pilot-selected-name" class="pl-sel-name">✓ You selected "VX-01 VANGUARD"</span>
+        <span id="lbl-pilot-selected-parts" class="pl-sel-parts">0/8 Custom Parts</span>
+      </div>
       <div id="pilot-roster-grid" class="pl-roster-grid"></div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;width:100%;align-items:start;flex:0 0 auto;">
         <label style="display:flex;flex-direction:column;gap:3px;min-width:0;font-size:9.5px;font-weight:800;letter-spacing:0.6px;color:#7dd3fc;">
@@ -6363,6 +6611,8 @@ grid-template-columns: 1fr;
       weaponDrawAnim: null,
       unitCustomLoadouts: new Map(), // unitId -> Map<slotGroup, partObject> (unique loadouts across ALL units)
       lineupUniqueLoadouts: false,
+      battleSetupMode: false,
+      battleCustomizing: false,
       agenticSynthNonce: 1,
       renderMode: 'standard',
       activeEnv: 'hangar',
@@ -10733,6 +10983,10 @@ function setIsolatedZone(zoneKey) {
         btn.innerHTML = `<span class="lb-name">${labelName}</span><span class="lb-meta">${hM} m • ${mT} t</span><span class="lb-battle-bars"><span class="lb-hp-track"><span class="lb-hp-fill"></span></span><span class="lb-sp-track"><span class="lb-sp-fill"></span></span></span>`;
         btn.addEventListener('click', () => {
           if (state.battleMode) return;
+          if (state.battleSetupMode && typeof window.selectBattleArenaUnit === 'function') {
+            window.selectBattleArenaUnit(u.id, { notify: true });
+            return;
+          }
           if (u.id === state.activeUnitId) exitLineup(true);
           else loadUnit(u.id);
         });
@@ -11141,7 +11395,9 @@ function setIsolatedZone(zoneKey) {
       }
       syncLineupCarouselUi();
       document.querySelectorAll('#unit-roster .unit-btn').forEach(b => {
-        b.classList.toggle('active', !state.lineupMode && b.dataset.unit === state.activeUnitId);
+        const isSel = b.dataset.unit === state.activeUnitId;
+        b.classList.toggle('active', (!state.lineupMode || state.battleSetupMode) && isSel);
+        b.classList.toggle('battle-selected', Boolean(state.battleSetupMode && isSel));
       });
     }
 
@@ -11289,6 +11545,8 @@ function setIsolatedZone(zoneKey) {
       if (!state.lineupMode && !lineupRoot.visible) return;
       state.lineupToken++;
       state.lineupMode = false;
+      state.battleSetupMode = false;
+      document.body.classList.remove('battle-setup-mode');
       state.lineupBounds = null;
       lineupRoot.visible = false;
       if (lineupLabelsLayer) lineupLabelsLayer.classList.remove('visible');
@@ -14475,6 +14733,10 @@ function _runUniversalCollisionSolver(slotGroup, mountedModels, part) {
     // =========================================================================
     document.querySelectorAll('#unit-roster .unit-btn').forEach(btn => {
       btn.addEventListener('click', () => {
+        if (state.battleSetupMode && typeof window.selectBattleArenaUnit === 'function') {
+          window.selectBattleArenaUnit(btn.dataset.unit, { notify: true });
+          return;
+        }
         if (state.lineupMode) {
           if (btn.dataset.unit === state.activeUnitId) {
             exitLineup(true);
@@ -14488,6 +14750,8 @@ function _runUniversalCollisionSolver(slotGroup, mountedModels, part) {
     });
 
     const toggleLineupMode = () => {
+      state.battleSetupMode = false;
+      document.body.classList.remove('battle-setup-mode');
       if (state.lineupMode) exitLineup(true);
       else enterLineup();
     };
@@ -14495,6 +14759,10 @@ function _runUniversalCollisionSolver(slotGroup, mountedModels, part) {
     document.getElementById('btn-nav-lineup')?.addEventListener('click', toggleLineupMode);
     document.getElementById('btn-nav-battle')?.addEventListener('click', async () => {
       if (state.battleMode || state._enteringBattle || state.pilotMode) return;
+      state.battleCustomizing = false;
+      state.battleSetupMode = true;
+      document.body.classList.add('battle-setup-mode');
+      document.getElementById('btn-battle-return-setup')?.classList.remove('show');
       if (!state.lineupMode && typeof enterLineup === 'function') {
         await enterLineup();
       }
@@ -14506,10 +14774,66 @@ function _runUniversalCollisionSolver(slotGroup, mountedModels, part) {
         state.menus.scene = false;
       }
       if (typeof syncMenuVisibility === 'function') syncMenuVisibility();
+      if (typeof syncLineupButtons === 'function') syncLineupButtons();
+      if (typeof window.selectBattleArenaUnit === 'function') {
+        window.selectBattleArenaUnit(state.activeUnitId || 'vanguard_rx', { notify: true });
+      }
       setTimeout(() => {
-        const bm = document.getElementById('lineup-battle-menu');
+        const bm = document.getElementById('battle-selected-unit-card') || document.getElementById('lineup-battle-menu');
         if (bm) bm.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }, 60);
+    });
+
+    const _battleReturnBtn = document.getElementById('btn-battle-return-setup');
+    document.getElementById('btn-battle-customize-unit')?.addEventListener('click', async () => {
+      const uid = state.activeUnitId || battleEngine?.ffaRoster?.[0] || battleEngine?.duelP1 || 'vanguard_rx';
+      const spec = UNIT_REGISTRY[uid] || UNIT_REGISTRY.vanguard_rx;
+      state.battleCustomizing = true;
+      state.battleSetupMode = false;
+      document.body.classList.remove('battle-setup-mode');
+      document.getElementById('btn-pilot-return-room')?.classList.remove('show');
+      const retLbl = document.getElementById('lbl-battle-return-unit');
+      if (retLbl) retLbl.textContent = spec ? `(${spec.shortName || spec.name})` : '';
+      _battleReturnBtn?.classList.add('show');
+      if (typeof loadUnit === 'function') await loadUnit(uid);
+      if (state.menus) {
+        state.menus.allHidden = false;
+        state.menus.left = true;
+        state.menus.units = false;
+        if (window.innerWidth <= 960) { state.menus.right = false; state.menus.scene = false; }
+        if (typeof syncMenuVisibility === 'function') syncMenuVisibility();
+      }
+      showToast(`🛠️ Customizing "${spec.name}" — Snap on 8-Zone parts, then click DONE CUSTOMIZING above!`, true);
+    });
+    _battleReturnBtn?.addEventListener('click', async () => {
+      _battleReturnBtn.classList.remove('show');
+      state.battleCustomizing = false;
+      state.battleSetupMode = true;
+      document.body.classList.add('battle-setup-mode');
+      if (!state.lineupMode && typeof enterLineup === 'function') await enterLineup();
+      if (state.menus) {
+        state.menus.allHidden = false;
+        state.menus.units = true;
+        if (window.innerWidth <= 960) { state.menus.left = false; state.menus.right = false; state.menus.scene = false; }
+        if (typeof syncMenuVisibility === 'function') syncMenuVisibility();
+      }
+      const uid = state.activeUnitId || 'vanguard_rx';
+      window.selectBattleArenaUnit?.(uid, { notify: false });
+      const spec = UNIT_REGISTRY[uid];
+      const cnt = window._countBattleUnitCustomParts?.(uid) ?? (state.equippedPacks?.size || 0);
+      if (spec) showToast(`✅ "${spec.name}" ready (${cnt}/8 custom parts) — Click START BATTLE!`, true);
+      setTimeout(() => document.getElementById('battle-selected-unit-card')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
+    });
+    document.getElementById('btn-battle-change-unit')?.addEventListener('click', () => {
+      document.getElementById('unit-drawer')?.scrollTo({ top: 0, behavior: 'smooth' });
+      const inp = document.getElementById('unit-search-input');
+      if (inp) { inp.focus(); inp.select?.(); }
+      showToast('🔎 Pick any Mobile Suit from the list above — Battle Arena stays open!', true);
+    });
+    document.getElementById('btn-battle-close-setup')?.addEventListener('click', () => {
+      state.battleSetupMode = false;
+      document.body.classList.remove('battle-setup-mode');
+      if (typeof exitLineup === 'function') exitLineup(true);
     });
 
     window.addEventListener('keydown', (e) => {
@@ -30616,6 +30940,10 @@ window.__mixamoCatalog = {
           return;
         }
         // Guarantee single-unit hangar chassis is hidden & clean runway layout before snapshotting lineup coordinates
+        state.battleSetupMode = false;
+        state.battleCustomizing = false;
+        document.body.classList.remove('battle-setup-mode');
+        document.getElementById('btn-battle-return-setup')?.classList.remove('show');
         if (typeof mechaRoot !== 'undefined' && mechaRoot) mechaRoot.visible = false;
         if (typeof layoutLineup === 'function') layoutLineup(state.lineupUnits);
 
@@ -31142,19 +31470,25 @@ window.__mixamoCatalog = {
       }
 
       if (!listEl) return;
+      const pmNow = battleEngine.playMode || 'all_ai';
+      const isPilotPlay = pmNow !== 'all_ai';
       listEl.innerHTML = '';
       for (let i = 0; i < targetN; i++) {
         const wrap = document.createElement('div');
-        wrap.className = 'ffa-slot-wrap';
+        wrap.className = 'ffa-slot-wrap' + (i === 0 ? ' is-player-slot' : '');
         const idxSpan = document.createElement('span');
         idxSpan.className = 'ffa-slot-idx';
-        idxSpan.textContent = `#${i + 1}`;
+        idxSpan.textContent = (i === 0 && isPilotPlay) ? 'YOU' : `#${i + 1}`;
         const sel = document.createElement('select');
         sel.className = 'bmatch-select full';
         sel.setAttribute('aria-label', `Battle Royale Fighter ${i + 1}`);
         _populateBattleSelect(sel, allIds, battleEngine.ffaRoster[i]);
         sel.addEventListener('change', (e) => {
           const nextId = e.target.value;
+          if (i === 0 && typeof window.selectBattleArenaUnit === 'function') {
+            window.selectBattleArenaUnit(nextId, { notify: true });
+            return;
+          }
           const prevId = battleEngine.ffaRoster[i];
           const dupIdx = battleEngine.ffaRoster.indexOf(nextId);
           if (dupIdx >= 0 && dupIdx !== i) {
@@ -31304,6 +31638,10 @@ window.__mixamoCatalog = {
           bCapHint.textContent = '';
         }
       }
+      const bMode = battleEngine.matchMode || 'ffa';
+      if (typeof syncBattleSelectedUnitCard === 'function') syncBattleSelectedUnitCard();
+      const firstFfaIdx = document.querySelector('#ffa-roster-list .ffa-slot-wrap.is-player-slot .ffa-slot-idx');
+      if (firstFfaIdx) firstFfaIdx.textContent = (pm !== 'all_ai') ? 'YOU' : '#1';
       if (titleEl) {
         if (pm === 'pilot_human_only' || (pm === 'pilot_mp' && aiCount === 0)) {
           titleEl.textContent = '👥 START ONLINE MULTIPLAYER — ALL HUMANS (0 AI)';
@@ -31350,9 +31688,87 @@ window.__mixamoCatalog = {
       });
     });
 
+    const _countBattleUnitCustomParts = (uid) => {
+      if (state.lineupUniqueLoadouts && state.unitCustomLoadouts?.has?.(uid)) {
+        return state.unitCustomLoadouts.get(uid).size || 0;
+      }
+      return (uid === state.activeUnitId && state.equippedPacks) ? (state.equippedPacks.size || 0) : 0;
+    };
+
+    function syncBattleSelectedUnitCard() {
+      const m = battleEngine.matchMode || 'ffa';
+      const uid = state.activeUnitId
+        || (m === '1v1' ? battleEngine.duelP1 : (m === '2v2' ? battleEngine.teamA?.[0] : battleEngine.ffaRoster?.[0]))
+        || 'vanguard_rx';
+      const nameEl = document.getElementById('lbl-battle-selected-name');
+      const partsEl = document.getElementById('lbl-battle-selected-parts');
+      const sp = UNIT_REGISTRY[uid];
+      if (nameEl) nameEl.textContent = sp ? `You selected "${sp.name}"` : _unitOptionLabel(uid);
+      if (partsEl) {
+        const cnt = _countBattleUnitCustomParts(uid);
+        partsEl.textContent = cnt > 0
+          ? `${cnt}/8 Custom Parts Equipped`
+          : '0/8 Custom Parts (Stock Loadout)';
+      }
+      document.querySelectorAll('#unit-roster .unit-btn').forEach(b => {
+        const isSel = b.dataset.unit === uid;
+        if (state.battleSetupMode) {
+          b.classList.toggle('active', isSel);
+          b.classList.toggle('battle-selected', isSel);
+        } else {
+          b.classList.remove('battle-selected');
+        }
+      });
+    }
+
+    window.selectBattleArenaUnit = function selectBattleArenaUnit(unitId, opts = {}) {
+      const allIds = typeof getAllLineupUnitIds === 'function' ? getAllLineupUnitIds() : Object.keys(UNIT_REGISTRY);
+      const spec = UNIT_REGISTRY[unitId];
+      if (!spec) return;
+      const prevId = state.activeUnitId;
+      state.activeUnitId = unitId;
+      if (typeof pilotEngine !== 'undefined' && pilotEngine) pilotEngine.selectedUnitId = unitId;
+
+      // Sync selected unit into Slot #1 across ALL 3 match formats (swap-dedup, zero clones!)
+      const ffa = Array.isArray(battleEngine.ffaRoster) ? [...battleEngine.ffaRoster] : [];
+      const fDup = ffa.indexOf(unitId);
+      if (fDup > 0) { ffa[fDup] = ffa[0] || prevId; ffa[0] = unitId; }
+      else if (fDup < 0) { ffa[0] = unitId; }
+      battleEngine.ffaRoster = _ensureDistinctIds(ffa, Math.max(2, battleEngine.ffaCount || 4), allIds);
+
+      if (battleEngine.duelP2 === unitId) battleEngine.duelP2 = battleEngine.duelP1 || prevId || allIds.find(x => x !== unitId);
+      battleEngine.duelP1 = unitId;
+
+      const tFlat = [battleEngine.teamA?.[0], battleEngine.teamA?.[1], battleEngine.teamB?.[0], battleEngine.teamB?.[1]];
+      const tDup = tFlat.indexOf(unitId);
+      if (tDup > 0) { tFlat[tDup] = tFlat[0] || prevId; }
+      tFlat[0] = unitId;
+      const tNorm = _ensureDistinctIds(tFlat, Math.min(4, allIds.length), allIds);
+      battleEngine.teamA = [tNorm[0], tNorm[1]].filter(Boolean);
+      battleEngine.teamB = [tNorm[2], tNorm[3]].filter(Boolean);
+
+      refreshDynamicBattleSelectors();
+      syncBattleSelectedUnitCard();
+      const card = document.getElementById('battle-selected-unit-card');
+      if (card) {
+        card.classList.remove('pulse');
+        void card.offsetWidth;
+        card.classList.add('pulse');
+        setTimeout(() => card.classList.remove('pulse'), 520);
+      }
+      if (opts.notify !== false && typeof showToast === 'function') {
+        showToast(`✅ You selected "${spec.name}" — Customize parts or click START BATTLE`, true);
+      }
+    };
+    window._countBattleUnitCustomParts = _countBattleUnitCustomParts;
+
     const _sel1v1P1 = document.getElementById('sel-1v1-p1');
     const _sel1v1P2 = document.getElementById('sel-1v1-p2');
     _sel1v1P1?.addEventListener('change', () => {
+      if (typeof window.selectBattleArenaUnit === 'function') {
+        window.selectBattleArenaUnit(_sel1v1P1.value, { notify: true });
+        return;
+      }
       const prev = battleEngine.duelP1;
       battleEngine.duelP1 = _sel1v1P1.value;
       if (battleEngine.duelP1 === battleEngine.duelP2) {
@@ -31400,6 +31816,10 @@ window.__mixamoCatalog = {
     ];
     _2v2Slots.forEach((slotCfg, sPos) => {
       document.getElementById(slotCfg.elId)?.addEventListener('change', (e) => {
+        if (sPos === 0 && typeof window.selectBattleArenaUnit === 'function') {
+          window.selectBattleArenaUnit(e.target.value, { notify: true });
+          return;
+        }
         const flat = [battleEngine.teamA[0], battleEngine.teamA[1], battleEngine.teamB[0], battleEngine.teamB[1]];
         const prevId = flat[sPos];
         const nextId = e.target.value;
@@ -32795,6 +33215,22 @@ window.switchPilotWeaponSlot = switchPilotWeaponSlot;
   const modeSel = document.getElementById('sel-pilot-mode');
   const aiInp = document.getElementById('input-pilot-ai-count');
 
+  const syncPilotSelectedBanner = (pulse = false) => {
+    const uid = pilotEngine.selectedUnitId || state.activeUnitId || 'vanguard_rx';
+    const sp = (typeof UNIT_REGISTRY !== 'undefined' && UNIT_REGISTRY[uid]) || { name: uid };
+    const nameEl = document.getElementById('lbl-pilot-selected-name');
+    const partsEl = document.getElementById('lbl-pilot-selected-parts');
+    if (nameEl) nameEl.textContent = `✓ You selected "${sp.name || uid}"`;
+    if (partsEl) {
+      const cnt = window._countBattleUnitCustomParts?.(uid) ?? (uid === state.activeUnitId ? (state.equippedPacks?.size || 0) : 0);
+      partsEl.textContent = cnt > 0 ? `${cnt}/8 Custom Parts Equipped` : '0/8 Custom Parts (Stock)';
+    }
+    if (pulse) {
+      const bn = document.getElementById('pilot-selected-unit-banner');
+      if (bn) { bn.classList.remove('pulse'); void bn.offsetWidth; bn.classList.add('pulse'); setTimeout(() => bn.classList.remove('pulse'), 520); }
+    }
+  };
+
   const renderRoster = () => {
     if (!grid || typeof UNIT_REGISTRY === 'undefined') return;
     const q = (searchEl?.value || '').trim().toLowerCase();
@@ -32811,14 +33247,19 @@ window.switchPilotWeaponSlot = switchPilotWeaponSlot;
     grid.innerHTML = specs.map(sp => (
       `<button type="button" class="pl-unit-btn ${sp.id === pilotEngine.selectedUnitId ? 'selected' : ''}" data-puid="${sp.id}">${sp.name || sp.id}</button>`
     )).join('');
+    syncPilotSelectedBanner(false);
   };
   window._renderPilotLobbyRoster = renderRoster;
 
   grid?.addEventListener('click', (e) => {
     const btn = e.target?.closest?.('.pl-unit-btn');
     if (!btn) return;
-    pilotEngine.selectedUnitId = btn.dataset.puid;
+    const uid = btn.dataset.puid;
+    pilotEngine.selectedUnitId = uid;
     renderRoster();
+    syncPilotSelectedBanner(true);
+    const sp = typeof UNIT_REGISTRY !== 'undefined' ? UNIT_REGISTRY[uid] : null;
+    if (typeof showToast === 'function') showToast(`✅ You selected "${sp?.name || uid}"`, true);
     if (window.pilotP2P?.roomHandle) window.pilotP2P.broadcastCallsignUpdate?.();
   });
   searchEl?.addEventListener('keydown', (e) => e.stopPropagation());
@@ -37512,6 +37953,10 @@ async function loadLocalExperimentUnits() {
           btn.innerHTML = `<span>${icon} ${u.name}${badgeHtml}</span>` +
             `<span class="u-sub">${famLabel} • ${u.heightStr?.split(' ')[0] || '18.6'}m</span>`;
           btn.addEventListener('click', () => {
+            if (state.battleSetupMode && typeof window.selectBattleArenaUnit === 'function') {
+              window.selectBattleArenaUnit(btn.dataset.unit, { notify: true });
+              return;
+            }
             if (state.lineupMode) {
               if (btn.dataset.unit === state.activeUnitId) exitLineup(true);
               else loadUnit(btn.dataset.unit);
