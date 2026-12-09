@@ -24267,6 +24267,8 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       victim.vz = (victim.vz || 0) * 0.35 + (koDirZ / koLen) * 210;
       victim.vy = Math.max(victim.vy || 0, victim.y > 16 ? 85 : 135);
       victim.pilotMeleeSwingTimer = 0;
+      victim._swordRecoverTimer = 0;
+      victim._pilotMeleeHitstop = 0;
       victim.pilotShieldFireTimer = 0;
       victim._koAnimStarted = true;
       if (victim.animCtrl?.actions) {
@@ -25765,8 +25767,10 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
           _makeBoneQuatTrack('Rig_Head', t, [[0.01, -s * 0.02, 0], [0.02, -s * 0.01, 0], [0.01, -s * 0.02, 0], [0.01, -s * 0.03, 0], [0.01, -s * 0.02, 0]]),
           _makeBoneQuatTrack('Rig_Arm_R', t, [[-0.24, 0, s * 0.08], [-0.28, 0, s * 0.09], [-0.24, 0, s * 0.08], [-0.22, 0, s * 0.07], [-0.24, 0, s * 0.08]]),
           _makeBoneQuatTrack('Rig_Forearm_R', t, [[-0.42, 0, 0], [-0.46, 0, 0], [-0.42, 0, 0], [-0.40, 0, 0], [-0.42, 0, 0]]),
+          _makeBoneQuatTrack('Rig_Hand_R', t, [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]]),
           _makeBoneQuatTrack('Rig_Arm_L', t, [[-0.28, s * 0.18, -s * 0.14], [-0.32, s * 0.20, -s * 0.15], [-0.28, s * 0.18, -s * 0.14], [-0.26, s * 0.16, -s * 0.13], [-0.28, s * 0.18, -s * 0.14]]),
           _makeBoneQuatTrack('Rig_Forearm_L', t, [[-0.50, 0, 0], [-0.54, 0, 0], [-0.50, 0, 0], [-0.48, 0, 0], [-0.50, 0, 0]]),
+          _makeBoneQuatTrack('Rig_Hand_L', t, [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]]),
           _makeBoneQuatTrack('Rig_Leg_R', t, [[-0.12, 0, s * 0.024], [-0.14, 0, s * 0.024], [-0.12, 0, s * 0.024], [-0.13, 0, s * 0.024], [-0.12, 0, s * 0.024]], true),
           _makeBoneQuatTrack('Rig_Shin_R', t, [[0.20, 0, 0], [0.24, 0, 0], [0.20, 0, 0], [0.22, 0, 0], [0.20, 0, 0]]),
           _makeBoneQuatTrack('Rig_Leg_L', t, [[0.08, 0, -s * 0.024], [0.10, 0, -s * 0.024], [0.08, 0, -s * 0.024], [0.09, 0, -s * 0.024], [0.08, 0, -s * 0.024]], true),
@@ -25804,6 +25808,8 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
             [-0.42, 0, 0], [-0.45, 0, 0], [-0.42, 0, 0], [-0.40, 0, 0],
             [-0.42, 0, 0]
           ]),
+          _makeBoneQuatTrack('Rig_Hand_R', t, t.map(() => [0, 0, 0])),
+          _makeBoneQuatTrack('Rig_Hand_L', t, t.map(() => [0, 0, 0])),
           _makeBoneQuatTrack('Rig_Arm_L', t, [
             [-0.46, s * 0.18, -s * 0.14], [-0.36, s * 0.18, -s * 0.14], [-0.20, s * 0.16, -s * 0.14], [-0.08, s * 0.14, -s * 0.14],
             [-0.14, s * 0.16, -s * 0.14], [-0.26, s * 0.18, -s * 0.14], [-0.38, s * 0.20, -s * 0.14], [-0.50, s * 0.20, -s * 0.14],
@@ -25860,6 +25866,8 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
             [-0.28, -s * 0.06, s * 0.10], [-0.32, -s * 0.08, s * 0.11], [-0.26, -s * 0.04, s * 0.09], [-0.24, -s * 0.02, s * 0.08], [-0.28, -s * 0.06, s * 0.10]
           ]),
           _makeBoneQuatTrack('Rig_Forearm_R', t, [[-0.50, s * 0.08, 0], [-0.56, s * 0.10, 0], [-0.48, s * 0.06, 0], [-0.46, s * 0.06, 0], [-0.50, s * 0.08, 0], [-0.56, s * 0.10, 0], [-0.48, s * 0.06, 0], [-0.46, s * 0.06, 0], [-0.50, s * 0.08, 0]]),
+          _makeBoneQuatTrack('Rig_Hand_R', t, t.map(() => [0, 0, 0])),
+          _makeBoneQuatTrack('Rig_Hand_L', t, t.map(() => [0, 0, 0])),
           _makeBoneQuatTrack('Rig_Arm_L', t, [
             [-0.60, s * 0.34, -s * 0.16], [-0.64, s * 0.38, -s * 0.18], [-0.56, s * 0.32, -s * 0.16], [-0.52, s * 0.28, -s * 0.15],
             [-0.60, s * 0.34, -s * 0.16], [-0.64, s * 0.38, -s * 0.18], [-0.56, s * 0.32, -s * 0.16], [-0.52, s * 0.28, -s * 0.15], [-0.60, s * 0.34, -s * 0.16]
@@ -25896,6 +25904,8 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
             [-0.28, -s * 0.06, s * 0.12], [-0.32, -s * 0.08, s * 0.14], [-0.26, -s * 0.04, s * 0.10], [-0.24, -s * 0.04, s * 0.10], [-0.28, -s * 0.06, s * 0.12]
           ]),
           _makeBoneQuatTrack('Rig_Forearm_R', t, [[-0.48, s * 0.08, 0], [-0.54, s * 0.10, 0], [-0.46, s * 0.06, 0], [-0.44, s * 0.06, 0], [-0.48, s * 0.08, 0], [-0.54, s * 0.10, 0], [-0.46, s * 0.06, 0], [-0.44, s * 0.06, 0], [-0.48, s * 0.08, 0]]),
+          _makeBoneQuatTrack('Rig_Hand_R', t, t.map(() => [0, 0, 0])),
+          _makeBoneQuatTrack('Rig_Hand_L', t, t.map(() => [0, 0, 0])),
           _makeBoneQuatTrack('Rig_Arm_L', t, [
             [-0.54, s * 0.34, -s * 0.18], [-0.58, s * 0.38, -s * 0.20], [-0.50, s * 0.32, -s * 0.16], [-0.48, s * 0.30, -s * 0.16],
             [-0.54, s * 0.34, -s * 0.18], [-0.58, s * 0.38, -s * 0.20], [-0.50, s * 0.32, -s * 0.16], [-0.48, s * 0.30, -s * 0.16], [-0.54, s * 0.34, -s * 0.18]
@@ -25925,6 +25935,8 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
           _makeBoneQuatTrack('Rig_Head', t, [[-0.08, -s * 0.04, 0], [-0.07, -s * 0.02, 0], [-0.09, -s * 0.04, 0], [-0.08, -s * 0.06, 0], [-0.08, -s * 0.04, 0]]),
           _makeBoneQuatTrack('Rig_Arm_R', t, [[-0.24, -s * 0.12, s * 0.14], [-0.28, -s * 0.14, s * 0.16], [-0.24, -s * 0.12, s * 0.14], [-0.20, -s * 0.10, s * 0.12], [-0.24, -s * 0.12, s * 0.14]]),
           _makeBoneQuatTrack('Rig_Forearm_R', t, [[-0.50, s * 0.12, 0], [-0.54, s * 0.14, 0], [-0.50, s * 0.12, 0], [-0.46, s * 0.10, 0], [-0.50, s * 0.12, 0]]),
+          _makeBoneQuatTrack('Rig_Hand_R', t, t.map(() => [0, 0, 0])),
+          _makeBoneQuatTrack('Rig_Hand_L', t, t.map(() => [0, 0, 0])),
           _makeBoneQuatTrack('Rig_Arm_L', t, [[-0.50, s * 0.34, -s * 0.20], [-0.54, s * 0.36, -s * 0.22], [-0.48, s * 0.32, -s * 0.18], [-0.52, s * 0.34, -s * 0.20], [-0.50, s * 0.34, -s * 0.20]]),
           _makeBoneQuatTrack('Rig_Forearm_L', t, [[-0.76, -s * 0.10, 0], [-0.80, -s * 0.10, 0], [-0.74, -s * 0.08, 0], [-0.78, -s * 0.10, 0], [-0.76, -s * 0.10, 0]]),
           _makeBoneQuatTrack('Rig_Leg_R', t, [[-0.48, 0, s * 0.09], [-0.54, 0, s * 0.10], [-0.46, 0, s * 0.09], [-0.50, 0, s * 0.09], [-0.48, 0, s * 0.09]]),
@@ -25944,8 +25956,10 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
           _makeBoneQuatTrack('Rig_Head', t, [[-0.04, -s * 0.04, 0], [-0.03, -s * 0.03, 0], [-0.05, -s * 0.04, 0], [-0.04, -s * 0.05, 0], [-0.04, -s * 0.04, 0]]),
           _makeBoneQuatTrack('Rig_Arm_R', t, [[-0.28, 0, s * 0.10], [-0.32, 0, s * 0.11], [-0.28, 0, s * 0.10], [-0.25, 0, s * 0.09], [-0.28, 0, s * 0.10]]),
           _makeBoneQuatTrack('Rig_Forearm_R', t, [[-0.42, 0, 0], [-0.46, 0, 0], [-0.42, 0, 0], [-0.40, 0, 0], [-0.42, 0, 0]]),
+          _makeBoneQuatTrack('Rig_Hand_R', t, t.map(() => [0, 0, 0])),
           _makeBoneQuatTrack('Rig_Arm_L', t, [[-0.36, s * 0.24, -s * 0.22], [-0.42, s * 0.26, -s * 0.24], [-0.34, s * 0.22, -s * 0.20], [-0.38, s * 0.24, -s * 0.22], [-0.36, s * 0.24, -s * 0.22]]),
           _makeBoneQuatTrack('Rig_Forearm_L', t, [[-0.64, 0, 0], [-0.68, 0, 0], [-0.60, 0, 0], [-0.64, 0, 0], [-0.64, 0, 0]]),
+          _makeBoneQuatTrack('Rig_Hand_L', t, t.map(() => [0, 0, 0])),
           _makeBoneQuatTrack('Rig_Leg_R', t, [[-0.50, 0, s * 0.09], [-0.56, 0, s * 0.10], [-0.48, 0, s * 0.09], [-0.44, 0, s * 0.08], [-0.50, 0, s * 0.09]]),
           _makeBoneQuatTrack('Rig_Shin_R', t, [[0.88, 0, 0], [0.94, 0, 0], [0.84, 0, 0], [0.80, 0, 0], [0.88, 0, 0]]),
           _makeBoneQuatTrack('Rig_Leg_L', t, [[0.24, 0, -s * 0.08], [0.28, 0, -s * 0.08], [0.22, 0, -s * 0.08], [0.20, 0, -s * 0.08], [0.24, 0, -s * 0.08]]),
@@ -26714,7 +26728,12 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
           for (const [nm, act] of actions.entries()) {
             if (LOCO_8WAY.includes(nm) || ONE_SHOTS.includes(nm) || nm === this._activeMixOneShot) continue;
             const cw = act.getEffectiveWeight();
-            act.setEffectiveWeight(cw > 0.001 ? cw * (1.0 - damp) : 0.0);
+            if (cw > 0.002) {
+              act.setEffectiveWeight(cw * (1.0 - damp));
+            } else {
+              act.setEffectiveWeight(0.0);
+              if (CLAMP_ONCE.has(nm) || !act.loop) act.stop();
+            }
           }
           for (const nm of LOCO_8WAY) {
             const act = actions.get(nm);
@@ -27518,8 +27537,10 @@ function _compileMixamoDescriptor(entry, s, pelvisRestY) {
       _makeBoneQuatTrack('Rig_Torso', t, [[0.06, s * calmTy * 0.5, -strafeRoll * 0.5], [0.09, 0, -strafeRoll * 0.5], [0.06, -s * calmTy * 0.5, -strafeRoll * 0.5], [0.09, 0, -strafeRoll * 0.5], [0.06, s * calmTy * 0.5, -strafeRoll * 0.5]], isLoco),
       _makeBoneQuatTrack('Rig_Arm_R', t, [[-0.42 + stride * 0.45 * dir, 0, s * 0.14], [-0.46, 0, s * 0.14], [-0.42 - stride * 0.45 * dir, 0, s * 0.14], [-0.46, 0, s * 0.14], [-0.42 + stride * 0.45 * dir, 0, s * 0.14]], isLoco),
       _makeBoneQuatTrack('Rig_Forearm_R', t, [[-0.58, 0, 0], [-0.66, 0, 0], [-0.52, 0, 0], [-0.66, 0, 0], [-0.58, 0, 0]]),
+      _makeBoneQuatTrack('Rig_Hand_R', t, t.map(() => [0, 0, 0])),
       _makeBoneQuatTrack('Rig_Arm_L', t, [[-0.42 - stride * 0.45 * dir, 0, -s * 0.14], [-0.46, 0, -s * 0.14], [-0.42 + stride * 0.45 * dir, 0, -s * 0.14], [-0.46, 0, -s * 0.14], [-0.42 - stride * 0.45 * dir, 0, -s * 0.14]], isLoco),
       _makeBoneQuatTrack('Rig_Forearm_L', t, [[-0.56, 0, 0], [-0.64, 0, 0], [-0.50, 0, 0], [-0.64, 0, 0], [-0.56, 0, 0]]),
+      _makeBoneQuatTrack('Rig_Hand_L', t, t.map(() => [0, 0, 0])),
       _makeBoneQuatTrack('Rig_Leg_R', t, [[-stride * dir, 0, s * legZ], [0.06, 0, s * legZ], [stride * dir, 0, s * legZ], [-0.08, 0, s * legZ], [-stride * dir, 0, s * legZ]], isLoco),
       _makeBoneQuatTrack('Rig_Shin_R', t, [[isCrouch ? 0.64 : 0.22, 0, 0], [isCrouch ? 0.78 : 0.34, 0, 0], [isCrouch ? 1.02 : 0.66, 0, 0], [isCrouch ? 1.12 : 0.82, 0, 0], [isCrouch ? 0.64 : 0.22, 0, 0]]),
       _makeBoneQuatTrack('Rig_Leg_L', t, [[stride * dir, 0, -s * legZ], [-0.08, 0, -s * legZ], [-stride * dir, 0, -s * legZ], [0.06, 0, -s * legZ], [stride * dir, 0, -s * legZ]], isLoco),
@@ -28679,11 +28700,29 @@ function _buildISBSwordClip(clipName, style, dur, s, restY, leftHanded = false) 
             sp.armR.y.step(dt, tgtArmRy),
             sp.armR.z.step(dt, tgtArmRz)
           );
-          const foreY = rig.forearmR.rotation.y || 0;
+          const foreDecay = Math.exp(-Math.min(dt, 0.05) * 14.0);
+          const foreY = (rig.forearmR.rotation.y || 0) * foreDecay;
           rig.forearmR.rotation.set(Math.max(-2.0, Math.min(-0.02, sp.foreR.x.step(dt, tgtForeRx))), foreY, 0, 'XYZ');
+          if (rig.handR) {
+            rig.handR.rotation.x *= foreDecay;
+            rig.handR.rotation.y *= foreDecay;
+            rig.handR.rotation.z *= foreDecay;
+          }
           _solveWeaponAimIK(c, rig, target, rec, wt, aimW);
         } else {
           sp.armR.x.reset(rig.armR.rotation.x); sp.armR.y.reset(rig.armR.rotation.y); sp.armR.z.reset(rig.armR.rotation.z); sp.foreR.x.reset(rig.forearmR.rotation.x);
+          const resetDecay = Math.exp(-Math.min(dt, 0.05) * 12.0);
+          if (rig.forearmR) rig.forearmR.rotation.set(Math.max(-2.05, Math.min(-0.02, rig.forearmR.rotation.x)), (rig.forearmR.rotation.y || 0) * resetDecay, 0, 'XYZ');
+          if (rig.handR) {
+            rig.handR.rotation.x *= resetDecay;
+            rig.handR.rotation.y *= resetDecay;
+            rig.handR.rotation.z *= resetDecay;
+          }
+          if (rig.handL) {
+            rig.handL.rotation.x *= resetDecay;
+            rig.handL.rotation.y *= resetDecay;
+            rig.handL.rotation.z *= resetDecay;
+          }
         }
 
         // Threat-Aware 3D Shield Guard & Left Arm Layer:
@@ -28724,6 +28763,22 @@ function _buildISBSwordClip(clipName, style, dur, s, restY, leftHanded = false) 
         }
       }
       // FULL-BODY 23-BONE BIOMECHANICAL POST-PASS: flat-planted ankles, auto-opening skirts & strict 1-DoF elbow/knee guards!
+      // Recover wrists & forearm pronation cleanly when no sword strike / stagger / KO owns the rig!
+      if (c.aiState !== 'KO_COLLAPSE' && c.aiState !== 'STAGGERED' && !(c.aiState === 'MELEE_RUSH' && c.meleeStage === 'STRIKE') && !c.animCtrl?.isFullBodyOneShotActive?.()) {
+        const postDecay = Math.exp(-Math.min(dt, 0.05) * 10.0);
+        const wtCur = c.mods?.weaponType;
+        if ((wtCur === 'melee' || wtCur === 'melee_whip' || !target || !target.alive) && rig.handR) {
+          rig.handR.rotation.x *= postDecay;
+          rig.handR.rotation.y *= postDecay;
+          rig.handR.rotation.z *= postDecay;
+          if (rig.forearmR) rig.forearmR.rotation.y *= postDecay;
+        }
+        if (rig.handL && !c.mods?.hasForearmShield) {
+          rig.handL.rotation.x *= postDecay;
+          rig.handL.rotation.y *= postDecay;
+          rig.handL.rotation.z *= postDecay;
+        }
+      }
       if (rig.pelvis) rig.pelvis.rotation.y = Math.max(-0.56, Math.min(0.56, rig.pelvis.rotation.y));
       if (rig.torso) rig.torso.rotation.y = Math.max(-0.56, Math.min(0.56, rig.torso.rotation.y));
       if (rig.head) rig.head.rotation.y = Math.max(-0.65, Math.min(0.65, rig.head.rotation.y));
@@ -33276,7 +33331,14 @@ function updatePilotCombatant(c, dt, elapsed) {
     let torsoDelta = ((pilotEngine.aimYaw - c.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
     torsoDelta = Math.max(-0.85, Math.min(0.85, torsoDelta));
 
-    if (typeof _updatePilotSwordPose === 'function' && _updatePilotSwordPose(c, rig, dt)) {
+    if (activeKind !== 'melee' && ((c.pilotMeleeSwingTimer || 0) > 0 || (c._swordRecoverTimer || 0) > 0)) {
+      c.pilotMeleeSwingTimer = 0;
+      c._swordRecoverTimer = 0;
+      c._pilotMeleeHitstop = 0;
+      c._meleeIdleReset = true;
+    }
+
+    if (activeKind === 'melee' && typeof _updatePilotSwordPose === 'function' && _updatePilotSwordPose(c, rig, dt)) {
       // Driven by 15-Move AAA Kinetic-Chain Sword Choreography + 3D Plasma Slash-Arc VFX!
     } else {
       if (activeKind === 'melee') {
@@ -33287,10 +33349,12 @@ function updatePilotCombatant(c, dt, elapsed) {
           if (rig.forearmR) rig.forearmR.rotation.set(-0.52, 0, 0);
         }
       } else if (rig.armR) {
+        c._meleeIdleReset = true;
         // Seed crisp horizontal aiming pose, then run 3-Pass World-Space Barrel Aim-IK straight onto crosshair aim point!
         rig.armR.rotation.set(-0.76 - pilotEngine.aimPitch * 0.72, 0, 0);
         if (rig.forearmR) rig.forearmR.rotation.set(-0.14, 0, 0);
         if (rig.handR) rig.handR.rotation.set(0, 0, 0);
+        if (rig.handL) rig.handL.rotation.set(0, 0, 0);
         if (typeof _solveWeaponAimIK === 'function') {
           const camDir = new THREE.Vector3();
           camera.getWorldDirection(camDir);
@@ -33398,11 +33462,17 @@ function updateRemoteHumanVisualPose(c, dt, elapsed) {
     const aimP = Number.isFinite(c._remoteAimPitch) ? c._remoteAimPitch : 0;
     let torsoDelta = ((aimY - (c.yaw || 0) + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
     torsoDelta = Math.max(-0.85, Math.min(0.85, torsoDelta));
-    if (typeof _updatePilotSwordPose === 'function' && _updatePilotSwordPose(c, rig, dt)) {
+    const activeSlot = c.pilotSlots?.[c.pilotSlotIdx || 0];
+    const isMeleeSlot = activeSlot ? activeSlot.kind === 'melee' : (c.mods?.weaponType === 'melee');
+    if (!isMeleeSlot && ((c.pilotMeleeSwingTimer || 0) > 0 || (c._swordRecoverTimer || 0) > 0)) {
+      c.pilotMeleeSwingTimer = 0;
+      c._swordRecoverTimer = 0;
+      c._pilotMeleeHitstop = 0;
+      c._meleeIdleReset = true;
+    }
+    if (isMeleeSlot && typeof _updatePilotSwordPose === 'function' && _updatePilotSwordPose(c, rig, dt)) {
       // Remote human melee choreography active!
     } else {
-      const activeSlot = c.pilotSlots?.[c.pilotSlotIdx || 0];
-      const isMeleeSlot = activeSlot ? activeSlot.kind === 'melee' : (c.mods?.weaponType === 'melee');
       if (isMeleeSlot && rig.armR) {
         if (typeof _applyPilotMeleeIdleGuard === 'function') {
           _applyPilotMeleeIdleGuard(c, rig, aimP, Boolean(c._remoteGuard), dt);
@@ -33411,9 +33481,11 @@ function updateRemoteHumanVisualPose(c, dt, elapsed) {
           if (rig.forearmR) rig.forearmR.rotation.set(-0.52, 0, 0);
         }
       } else if (rig.armR) {
+        c._meleeIdleReset = true;
         rig.armR.rotation.set(-0.76 - aimP * 0.72, 0, 0);
         if (rig.forearmR) rig.forearmR.rotation.set(-0.14, 0, 0);
         if (rig.handR) rig.handR.rotation.set(0, 0, 0);
+        if (rig.handL) rig.handL.rotation.set(0, 0, 0);
         if (typeof _solveWeaponAimIK === 'function') {
           const hs = u.heightScale || 1.0;
           const dist = 650;
@@ -35374,13 +35446,13 @@ function _updatePilotSlashArcs() { /* no floating geometric discs to tick */ }
 //   lX,lY,lZ (off-hand shoulder), lfX (off-hand elbow),
 //   legR,shR,legL,shL (grounded lunge / aerial poise), dip (pelvis vertical crouch)
 // =========================================================================
-const _SW_BONE_KEYS = ['pelvis', 'torso', 'head', 'armR', 'forearmR', 'handR', 'armL', 'forearmL', 'legR', 'shinR', 'legL', 'shinL'];
+const _SW_BONE_KEYS = ['pelvis', 'torso', 'head', 'armR', 'forearmR', 'handR', 'armL', 'forearmL', 'handL', 'legR', 'shinR', 'legL', 'shinL'];
 const _SW_CHAIN_LAG = {
   pelvis: 0.00, legR: 0.00, shinR: 0.00, legL: 0.00, shinL: 0.00,
   torso: 0.032, head: 0.020,
   armR: 0.060, armL: 0.052,
   forearmR: 0.088, forearmL: 0.074,
-  handR: 0.108
+  handR: 0.108, handL: 0.108
 };
 // Stance Atlas (_ST), 68-Move Library (_PILOT_SWORD_MOVES) & Multi-Kata Decks (_WEAPON_COMBO_CHAINS)
 // are defined cleanly in 09l1e_pilot_melee_katas.js (loaded right before this partial).
@@ -35446,6 +35518,8 @@ function _applyPoseToRigBone(rig, key, pose, s, aimPitch, useLeft, blendAlpha, s
     rx = pose.fX; ry = pose.fY * m; rz = 0;
   } else if (key === (useLeft ? 'handL' : 'handR')) {
     rx = pose.wX; ry = pose.wY * m; rz = pose.wZ * m;
+  } else if (key === (useLeft ? 'handR' : 'handL')) {
+    rx = 0; ry = 0; rz = 0;
   } else if (key === (useLeft ? 'armR' : 'armL')) {
     rx = pose.lX; ry = pose.lY * s * m; rz = pose.lZ * s * m;
   } else if (key === (useLeft ? 'forearmR' : 'forearmL')) {
@@ -35476,7 +35550,7 @@ function _applyPilotMeleeIdleGuard(c, rig, aimPitch, wantGuard, dt) {
   const s = rig.rSign || -1;
   // Persistent quaternion cache eliminates frame-by-frame jitter against AnimationMixer.update(dt)!
   const damp = 1.0 - Math.exp(-Math.min(dt || 0.016, 0.05) * 14.0);
-  const keys = ['armR', 'forearmR', 'handR', 'armL', 'forearmL'];
+  const keys = ['armR', 'forearmR', 'handR', 'armL', 'forearmL', 'handL'];
   const cache = c._meleeIdleQuats || (c._meleeIdleQuats = {});
   const breath = Math.sin((performance.now() * 0.0022) + (c.idx || 0)) * 0.014;
   for (const k of keys) {
@@ -35488,7 +35562,8 @@ function _applyPilotMeleeIdleGuard(c, rig, aimPitch, wantGuard, dt) {
       const ap = aimPitch || 0;
       if (k === (useLeft ? 'armL' : 'armR')) _SW_EULER.set(guard.aX - ap * 0.42 + breath, guard.aY * m, guard.aZ * m, 'XYZ');
       else if (k === (useLeft ? 'forearmL' : 'forearmR')) _SW_EULER.set(guard.fX - breath * 0.5, guard.fY * m, 0, 'XYZ');
-      else if (k === 'handR') _SW_EULER.set(guard.wX, guard.wY * m, guard.wZ * m, 'XYZ');
+      else if (k === (useLeft ? 'handL' : 'handR')) _SW_EULER.set(guard.wX, guard.wY * m, guard.wZ * m, 'XYZ');
+      else if (k === (useLeft ? 'handR' : 'handL')) _SW_EULER.set(0, 0, 0, 'XYZ');
       else if (k === (useLeft ? 'armR' : 'armL')) _SW_EULER.set(guard.lX + breath * 0.6, guard.lY * s * m, guard.lZ * s * m, 'XYZ');
       else _SW_EULER.set(guard.lfX, 0, 0, 'XYZ');
     }
@@ -35785,8 +35860,8 @@ function _executePilotMeleeActiveFrame(c, move, p) {
     _spawnShockRing?.(hitPt, (c._pilotMeleeOverdrive ? 62 : 38) * hs, saberHex);
     _addTrauma?.(move.trauma || 0.09);
     if (typeof _triggerPilotHitmarker === 'function') _triggerPilotHitmarker();
-    // Local micro-hitstop (45-68ms): creates weighty "metal biting steel" feel without freezing controls
-    c._pilotMeleeHitstop = Math.max(c._pilotMeleeHitstop || 0, spec.hitstop || 0.05);
+    // Local micro-hitstop capped safely at 75ms so multi-target cleaves feel punchy without stalling recovery
+    c._pilotMeleeHitstop = Math.min(0.075, Math.max(c._pilotMeleeHitstop || 0, spec.hitstop || 0.05));
   }
 }
 
@@ -35814,8 +35889,9 @@ function _updatePilotSwordPose(c, rig, dt) {
         rig.pelvis.position.y = rig.pelvis.userData.restPos.y - (c._swordEndDip || 0) * (1 - ease);
       }
       if (c._swordRecoverTimer <= 0.005) {
+        c._swordRecoverTimer = 0;
         c._meleeIdleQuats = c._meleeIdleQuats || {};
-        for (const k of ['armR', 'forearmR', 'handR', 'armL', 'forearmL']) {
+        for (const k of ['armR', 'forearmR', 'handR', 'armL', 'forearmL', 'handL']) {
           if (rig[k]) c._meleeIdleQuats[k] = c._meleeIdleQuats[k] ? c._meleeIdleQuats[k].copy(rig[k].quaternion) : rig[k].quaternion.clone();
         }
         return false;
