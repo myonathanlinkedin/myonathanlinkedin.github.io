@@ -4175,7 +4175,7 @@ will-change: transform, opacity;
       box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.55);
       overflow: hidden;
     }
-    #pilot-minimap { width: 116px; height: 116px; display: block; border-radius: 50%; }
+    #pilot-minimap { width: 100%; height: 100%; display: block; border-radius: 50%; }
     .pv-bars {
       width: 254px; padding: 8px 12px 8px 14px;
       background: linear-gradient(110deg, rgba(6, 12, 26, 0.84) 0%, rgba(10, 20, 40, 0.56) 76%, rgba(8, 14, 28, 0.22) 100%);
@@ -4356,10 +4356,14 @@ will-change: transform, opacity;
       .ph-actions-row { gap: 3px; flex: 0 0 auto; }
       .ph-btn { padding: 4px 6px; font-size: 7.8px; letter-spacing: 0.35px; }
       .ph-wp-lbl { display: none; }
-      /* Band 2 (Top 40px): Left = Compact Vitals Card, Right = Compact Heading Pill (ZERO overlap!) */
-      .pv-radar-wrap { display: none; }
-      #pilot-vitals-hud { left: 8px; top: 40px; bottom: auto; z-index: 435; }
-      .pv-bars { width: 174px; padding: 5px 8px 5px 10px; gap: 3px; }
+      /* Band 2 (Top 40px): Left = Compact Circular Radar + Vitals Card, Right = Compact Heading Pill (ZERO overlap!) */
+      .pv-radar-wrap {
+        width: 70px; height: 70px; flex: 0 0 70px;
+        background: radial-gradient(circle, rgba(8, 15, 28, 0.72) 0%, rgba(8, 15, 28, 0.50) 70%, transparent 100%);
+        border: 1px solid rgba(56, 189, 248, 0.34);
+      }
+      #pilot-vitals-hud { left: 8px; top: 40px; bottom: auto; z-index: 435; align-items: center; gap: 7px; }
+      .pv-bars { width: 166px; padding: 5px 8px 5px 10px; gap: 3px; }
       .pv-ap-lbl { font-size: 7.2px; letter-spacing: 0.8px; }
       .pv-ap-val { font-size: 14px; }
       .pv-row-head { font-size: 7.2px; letter-spacing: 0.3px; white-space: nowrap; gap: 4px; }
