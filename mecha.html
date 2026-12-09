@@ -9138,11 +9138,13 @@ function buildProceduralKinematicRig(model, spec, opts = null) {
   // Manifest-first detachable weapon / hold / backpack / chest-vent lookup sets.
   // Ensures ANY pure-Python procedural unit (greatsword, halberd, bazooka, sniper, railgun, etc.)
   // automatically parents weapons to handR/forearmL and populates native* arrays with 0 per-unit JS edits!
-  const dg = manifest?.detach_groups || null;
-  const manifestRightWepSet = new Set((dg?.native_right_weapon || []).map(s => String(s).toLowerCase()));
-  const manifestLeftHoldSet = new Set((dg?.native_left_hold || []).map(s => String(s).toLowerCase()));
-  const manifestBackpackSet = new Set((dg?.native_backpack || []).map(s => String(s).toLowerCase()));
+  const dg = manifest?.detach_groups || manifest?.detachGroups || null;
+  const manifestRightWepSet = new Set([...(dg?.native_right_weapon || []), ...(dg?.native_weapon_right || [])].map(s => String(s).toLowerCase()));
+  const manifestLeftHoldSet = new Set([...(dg?.native_left_hold || []), ...(dg?.native_hold_left || [])].map(s => String(s).toLowerCase()));
+  const manifestBackpackSet = new Set([...(dg?.native_backpack || []), ...(dg?.dorsal_backpack || [])].map(s => String(s).toLowerCase()));
   const manifestChestVentSet = new Set((dg?.native_chest_vents || []).map(s => String(s).toLowerCase()));
+  const manifestLowerPropSet = new Set((dg?.native_lower_propellant || []).map(s => String(s).toLowerCase()));
+  const manifestShoulderShieldSet = new Set((dg?.native_shoulder_shield || []).map(s => String(s).toLowerCase()));
 
   meshes.forEach(mesh => {
     const n = (mesh.name || '').toLowerCase();
@@ -9161,6 +9163,8 @@ function buildProceduralKinematicRig(model, spec, opts = null) {
       n.includes('rx78_stock_shield') ||
       n.includes('vx02_stock_shield') ||
       n.includes('vx_stock_shield') ||
+      n.includes('zk_stock_shield') ||
+      n.includes('gf_stock_shield') ||
       n.includes('gouf_knight_shield') ||
       n.includes('gouf_shield_') ||
       n.includes('sazabi_shield_')
@@ -9234,6 +9238,12 @@ function buildProceduralKinematicRig(model, spec, opts = null) {
       n.includes('vx_stock_greatsword_') ||
       n.includes('vx_stock_halberd_') ||
       n.includes('vx_stock_bazooka_') ||
+      n.includes('zk_stock_rifle_') ||
+      n.includes('zk_stock_bazooka_') ||
+      n.includes('gf_stock_rifle_') ||
+      n.includes('gf_stock_saber_') ||
+      n.includes('sazabi_stock_rifle_') ||
+      n.includes('sazabi_stock_halberd_') ||
       n.includes('zaku_mg_') ||
       n.includes('gouf_saber_') ||
       n.includes('gouf_heat_saber') ||
@@ -9251,6 +9261,7 @@ function buildProceduralKinematicRig(model, spec, opts = null) {
       n.includes('rx78_stock_shield_') ||
       n.includes('vx02_stock_shield_') ||
       n.includes('vx_stock_shield_') ||
+      n.includes('zk_stock_shield_') ||
       n.includes('gf_stock_shield_') ||
       n.includes('zaku_hawk_') ||
       n.includes('gouf_knight_shield') ||
@@ -9279,6 +9290,7 @@ function buildProceduralKinematicRig(model, spec, opts = null) {
     // automatically hidden when EITHER dorsal_pack OR waist_ordnance is equipped so Sovereign's stock
     // rear rocket tanks/cones never overlap with waist_ordnance pods or dorsal packs!
     if (
+      manifestLowerPropSet.has(n) ||
       n.includes('sazabi_tank_') ||
       (n.includes('sazabi_thruster_') && !n.includes('shoulder'))
     ) {
@@ -9288,7 +9300,7 @@ function buildProceduralKinematicRig(model, spec, opts = null) {
     // automatically hidden when equipping shoulder_pods (restored immediately on unequip!).
     // Zaku-II's iconic default right olive shoulder shield (`zaku_shoulder_shield_olive_r` + hinge)
     // and ALL default head & shoulder horns/spikes remain 100% preserved!
-    if (n.includes('right_curved_tower_shield') || (isZakuRig && n.includes('shoulder_shield'))) {
+    if (manifestShoulderShieldSet.has(n) || n.includes('right_curved_tower_shield') || (isZakuRig && n.includes('shoulder_shield'))) {
       rig.nativeShoulderShieldMeshes.push(mesh);
     }
     // Vanguard-ONLY stock chest intake vents (`chest_vent_duct_r/l` & `chest_vent_louvers_r/l`):
