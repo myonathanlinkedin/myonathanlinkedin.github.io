@@ -2731,7 +2731,7 @@ max-width: none;
 .unit-type-tab.fam-gouf.active { background: rgba(59, 130, 246, 0.22); border-color: #60a5fa; color: #93c5fd; }
 .unit-type-tab.fam-sazabi.active { background: rgba(239, 68, 68, 0.20); border-color: #f87171; color: #fca5a5; }
 #unit-drawer .unit-roster {
-  max-height: 192px; overflow-y: auto; overflow-x: hidden; padding-right: 4px;
+  flex: 0 0 auto; min-height: 136px; max-height: 196px; overflow-y: auto; overflow-x: hidden; padding-right: 4px;
   scrollbar-width: thin; scrollbar-color: rgba(0, 229, 255, 0.58) rgba(15, 23, 42, 0.55);
 }
 #unit-drawer .unit-roster::-webkit-scrollbar { width: 6px; }
@@ -2746,14 +2746,14 @@ max-width: none;
   #unit-drawer {
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+    overflow-y: auto;
   }
   #unit-drawer .unit-filter-bar {
     flex-shrink: 0;
   }
   #unit-drawer .unit-roster {
-    flex: 1 1 auto;
-    max-height: calc(100vh - 340px);
+    flex: 0 0 auto;
+    max-height: 175px;
     min-height: 140px;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
@@ -2932,6 +2932,12 @@ color: #bae6fd;
 border-color: #38bdf8;
 background: rgba(14, 165, 233, 0.30);
 color: #ffffff;
+}
+
+#unit-roster.roster-pick-pulse {
+outline: 1.5px solid #38bdf8;
+box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+border-radius: 7px;
 }
 
 #unit-roster .unit-btn.battle-selected {
@@ -5312,8 +5318,10 @@ max-height: calc(100dvh - 268px) !important;
 #unit-drawer #unit-roster {
 grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
 gap: 5px !important;
-max-height: 150px;
-overflow-y: auto;
+flex: 0 0 auto !important;
+min-height: 140px !important;
+max-height: 170px !important;
+overflow-y: auto !important;
 padding-right: 2px;
 }
 .lineup-carousel-bar {
@@ -14825,7 +14833,18 @@ function _runUniversalCollisionSolver(slotGroup, mountedModels, part) {
       setTimeout(() => document.getElementById('battle-selected-unit-card')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
     });
     document.getElementById('btn-battle-change-unit')?.addEventListener('click', () => {
-      document.getElementById('unit-drawer')?.scrollTo({ top: 0, behavior: 'smooth' });
+      state.battleSetupMode = true;
+      document.body.classList.add('battle-setup-mode');
+      window.selectBattleArenaUnit?.(state.activeUnitId || 'vanguard_rx', { notify: false });
+      const drw = document.getElementById('unit-drawer');
+      if (drw) drw.scrollTo({ top: 0, behavior: 'smooth' });
+      const rosterEl = document.getElementById('unit-roster');
+      if (rosterEl) {
+        rosterEl.classList.remove('roster-pick-pulse');
+        void rosterEl.offsetWidth;
+        rosterEl.classList.add('roster-pick-pulse');
+        setTimeout(() => rosterEl.classList.remove('roster-pick-pulse'), 1400);
+      }
       const inp = document.getElementById('unit-search-input');
       if (inp) { inp.focus(); inp.select?.(); }
       showToast('🔎 Pick any Mobile Suit from the list above — Battle Arena stays open!', true);
