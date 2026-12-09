@@ -30895,7 +30895,19 @@ window.__mixamoCatalog = {
       const battlePool = [];
       const showProgress = desiredIds.length > 6;
       if (showProgress && typeof loadingOverlay !== 'undefined' && loadingOverlay) {
-        loadingLabel.innerText = `DEPLOYING ${desiredIds.length} COMBATANTS TO ORBITAL ARENA...`;
+        const stgName = (battleEngine.stagePreset || 'futuristic_city') === 'futuristic_city' ? 'NEO-RIPTON ARENA' : 'ORBITAL ARENA';
+        const pm = battleEngine.pilotDeployMeta;
+        if (pm) {
+          if (pm.allHumans) {
+            loadingLabel.innerText = `DEPLOYING 1 PILOT + ${pm.openSlots} OPEN P2P SLOTS TO ${stgName}...`;
+          } else if (pm.openDropIn && pm.openSlots > 0) {
+            loadingLabel.innerText = `DEPLOYING ${pm.activeCount} COMBATANTS (1 YOU + ${pm.aiCount} AI · ${pm.openSlots} OPEN SLOTS) TO ${stgName}...`;
+          } else {
+            loadingLabel.innerText = `DEPLOYING ${pm.activeCount} COMBATANTS (1 YOU + ${pm.aiCount} AI) TO ${stgName}...`;
+          }
+        } else {
+          loadingLabel.innerText = `DEPLOYING ${desiredIds.length} COMBATANTS TO ${stgName}...`;
+        }
         loadingOverlay.style.display = 'flex';
         loadingOverlay.style.opacity = '1';
       }
@@ -31937,6 +31949,7 @@ window.__mixamoCatalog = {
     document.getElementById('btn-start-battle')?.addEventListener('click', () => {
       const pm = battleEngine.playMode || 'all_ai';
       if (pm === 'all_ai') {
+        battleEngine.pilotDeployMeta = null;
         enterBattleRoyale();
       } else if (typeof window.enterPilotMode === 'function') {
         const m = battleEngine.matchMode || 'ffa';
@@ -33065,6 +33078,9 @@ async function enterPilotMode(unitId, opts = {}) {
   battleEngine.rosterMode = count === 2 ? '1v1' : (count >= 16 ? '20p_royale' : '4ffa');
   battleEngine.desiredUnitCount = count;
   battleEngine.pilotFocusUnitId = chosenId;
+  const activeCombatants = allHumans ? 1 : Math.min(20, 1 + aiCount);
+  const openReserveSlots = openDropIn ? Math.max(0, count - activeCombatants) : 0;
+  battleEngine.pilotDeployMeta = { activeCount: activeCombatants, aiCount: allHumans ? 0 : aiCount, openSlots: openReserveSlots, allHumans, openDropIn };
 
   pilotEngine.savedCam = { near: camera.near, far: camera.far, fov: camera.fov };
   if (typeof gtaoPass !== 'undefined' && gtaoPass) pilotEngine.savedGtao = gtaoPass.enabled;
@@ -33179,6 +33195,7 @@ function exitPilotMode(restoreCamera = true) {
   battleEngine.pilotAllHumans = false;
   battleEngine.pilotFocusUnitId = null;
   battleEngine.desiredUnitCount = null;
+  battleEngine.pilotDeployMeta = null;
   battleEngine._exitingFromPilot = true;
   if (typeof exitBattleRoyale === 'function') exitBattleRoyale(restoreCamera);
   battleEngine._exitingFromPilot = false;
@@ -33504,6 +33521,7 @@ window.switchPilotWeaponSlot = switchPilotWeaponSlot;
       battleEngine.matchMode = 'ffa';
       battleEngine.ffaCount = Math.max(2, Math.min(20, aiCount + 1));
       battleEngine.desiredUnitCount = battleEngine.ffaCount;
+      battleEngine.pilotDeployMeta = null;
       battleEngine.pilotFocusUnitId = null;
       if (typeof enterBattleRoyale === 'function') enterBattleRoyale();
       return;
