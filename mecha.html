@@ -75,6 +75,7 @@
 
   <style>
     :root {
+      color-scheme: dark;
       --bg-hangar: #040814;
       --bg-panel: rgba(8, 13, 25, 0.82);
       --border-panel: rgba(0, 229, 255, 0.24);
@@ -108,6 +109,46 @@
       font-family: var(--font-sans);
       user-select: none;
       -webkit-font-smoothing: antialiased;
+    }
+
+    /* Unified Sleek Cybernetic Dark Scrollbars (Chrome/Edge/Safari + Firefox fallback) */
+    *::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+
+    *::-webkit-scrollbar-track {
+      background: rgba(5, 10, 22, 0.55);
+      border-radius: 999px;
+      margin: 4px 0;
+    }
+
+    *::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, rgba(0, 229, 255, 0.42), rgba(14, 165, 233, 0.62));
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.22);
+    }
+
+    *::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, rgba(0, 229, 255, 0.78), rgba(56, 189, 248, 0.92));
+      border-color: rgba(125, 211, 252, 0.55);
+    }
+
+    *::-webkit-scrollbar-button {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+
+    *::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+
+    @supports not selector(::-webkit-scrollbar) {
+      * {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(0, 229, 255, 0.52) rgba(5, 10, 22, 0.55);
+      }
     }
 
     #hangar-viewport {
@@ -1993,7 +2034,6 @@ overflow-y: auto;
 overflow-x: hidden;
 padding-right: 4px;
 max-height: calc(88vh - 210px);
-scrollbar-width: thin;
 }
 
 .loadout-grid::-webkit-scrollbar {
@@ -2846,7 +2886,6 @@ max-width: none;
 .unit-type-tab.fam-sazabi.active { background: rgba(239, 68, 68, 0.20); border-color: #f87171; color: #fca5a5; }
 #unit-drawer .unit-roster {
   flex: 0 0 auto; min-height: 136px; max-height: 196px; overflow-y: auto; overflow-x: hidden; padding-right: 4px;
-  scrollbar-width: thin; scrollbar-color: rgba(0, 229, 255, 0.58) rgba(15, 23, 42, 0.55);
 }
 #unit-drawer .unit-roster::-webkit-scrollbar { width: 6px; }
 #unit-drawer .unit-roster::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.55); border-radius: 6px; }
@@ -2916,6 +2955,27 @@ margin: 6px 0 6px;
 z-index: 56;
 max-height: calc(100vh - 150px);
 overflow-y: auto;
+overflow-x: hidden;
+scrollbar-gutter: stable;
+}
+
+#unit-drawer::-webkit-scrollbar {
+width: 5px;
+}
+
+#unit-drawer::-webkit-scrollbar-track {
+background: rgba(5, 10, 22, 0.55);
+border-radius: 999px;
+margin: 6px 0;
+}
+
+#unit-drawer::-webkit-scrollbar-thumb {
+background: linear-gradient(180deg, rgba(0, 229, 255, 0.45), rgba(14, 165, 233, 0.68));
+border-radius: 999px;
+}
+
+#unit-drawer::-webkit-scrollbar-thumb:hover {
+background: linear-gradient(180deg, rgba(0, 229, 255, 0.82), rgba(56, 189, 248, 0.95));
 }
 
 .lineup-battle-menu.visible {
@@ -3417,7 +3477,26 @@ grid-template-columns: 1fr 1fr;
 gap: 4px;
 max-height: 112px;
 overflow-y: auto;
-padding-right: 2px;
+overflow-x: hidden;
+padding-right: 5px;
+}
+
+.ffa-roster-scroll::-webkit-scrollbar {
+width: 4px;
+}
+
+.ffa-roster-scroll::-webkit-scrollbar-track {
+background: rgba(5, 10, 22, 0.55);
+border-radius: 999px;
+}
+
+.ffa-roster-scroll::-webkit-scrollbar-thumb {
+background: linear-gradient(180deg, rgba(0, 229, 255, 0.45), rgba(14, 165, 233, 0.68));
+border-radius: 999px;
+}
+
+.ffa-roster-scroll::-webkit-scrollbar-thumb:hover {
+background: rgba(0, 229, 255, 0.85);
 }
 
 .ffa-slot-wrap {
@@ -4281,7 +4360,6 @@ will-change: transform, opacity;
     .pr-meta-hint { margin-left: auto; color: rgba(148, 163, 184, 0.72); letter-spacing: 0.5px; }
     .pr-list {
       overflow-y: auto; padding: 7px 8px; display: flex; flex-direction: column; gap: 4.5px;
-      scrollbar-width: thin; scrollbar-color: rgba(56, 189, 248, 0.45) rgba(6, 12, 24, 0.4);
     }
     .pr-list::-webkit-scrollbar { width: 5px; }
     .pr-list::-webkit-scrollbar-track { background: rgba(6, 12, 24, 0.45); }
