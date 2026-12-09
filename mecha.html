@@ -20864,27 +20864,41 @@ function _initBattleVFXPool() {
   };
   for (let i = 0; i < 4; i++) _appendWhip(i);
 
-  // 9. Sovereign & Modular Orbital Attack Funnels (12 instances: 6 Sovereign + 6 Modular Dorsal)
-  const MAX_FUNNELS = 12;
-  const funnelGeo = new THREE.CylinderGeometry(1.4, 2.2, 10.5, 6);
+  // 9. Sovereign & Modular Orbital Attack Funnels (24 instances: glowing sculpted Psycommu bit + additive core halo!)
+  const MAX_FUNNELS = 24;
+  const funnelPts = [
+    new THREE.Vector2(0.4, -7.8), new THREE.Vector2(2.6, -6.2), new THREE.Vector2(3.1, -1.5),
+    new THREE.Vector2(2.8, 3.2), new THREE.Vector2(1.9, 7.6), new THREE.Vector2(0.6, 8.2)
+  ];
+  const funnelGeo = new THREE.LatheGeometry(funnelPts, 8);
   funnelGeo.rotateX(Math.PI * 0.5);
   const funnelMat = new THREE.MeshStandardMaterial({
-    color: 0x1e293b,
-    emissive: 0x34d399,
-    emissiveIntensity: 1.55,
-    metalness: 0.72,
-    roughness: 0.28
+    color: 0xe2f8ff,
+    emissive: 0x10ffb8,
+    emissiveIntensity: 2.35,
+    metalness: 0.55,
+    roughness: 0.22
   });
   const funnelInst = new THREE.InstancedMesh(funnelGeo, funnelMat, MAX_FUNNELS);
   funnelInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   funnelInst.frustumCulled = false;
   vfxGroup.add(funnelInst);
+  const funnelGlowGeo = new THREE.SphereGeometry(3.2, 8, 6);
+  const funnelGlowMat = new THREE.MeshBasicMaterial({
+    color: 0x34ffc6, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false
+  });
+  const funnelGlowInst = new THREE.InstancedMesh(funnelGlowGeo, funnelGlowMat, MAX_FUNNELS);
+  funnelGlowInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  funnelGlowInst.frustumCulled = false;
+  vfxGroup.add(funnelGlowInst);
   const funnels = Array.from({ length: MAX_FUNNELS }, (_, idx) => ({
     active: false, attackerIdx: -1, targetIdx: -1,
-    pos: new THREE.Vector3(), dockPos: new THREE.Vector3(),
-    age: 0, maxAge: 3.6, orbitAngle: (idx % 6) * (Math.PI / 3),
-    orbitRadius: 60 + (idx % 3) * 7, orbitY: 85 + (idx % 6) * 14,
-    fireCooldown: 0.55 + (idx % 6) * 0.16, palette: 'emerald'
+    pos: new THREE.Vector3(), dockPos: new THREE.Vector3(), manualAimPos: null,
+    age: 0, maxAge: 4.5, orbitAngle: (idx % 6) * (Math.PI / 3),
+    orbitRadius: 68 + (idx % 3) * 10, orbitY: 165 + (idx % 6) * 18,
+    flankSide: (idx % 2 === 0) ? 1 : -1, flankTier: Math.floor((idx % 6) / 2),
+    stage1Dur: 1.05, stage1Fired: 0, trailTimer: 0,
+    fireCooldown: 0.14 + Math.floor((idx % 6) / 2) * 0.08, palette: 'emerald'
   }));
 
   // 10. Volumetric FBM Explosions & Damage FX: Plasma Fireballs (24), Shockwave Shaders (24), Radiant Sparks (260), Volumetric Smoke (64), Core Flash
@@ -21398,7 +21412,7 @@ function _initBattleVFXPool() {
   _bMat4.makeScale(0, 0, 0);
   for (let i = 0; i < MAX_TRACERS; i++) tracerInst.setMatrixAt(i, _bMat4);
   for (let i = 0; i < MAX_MISSILES; i++) { missileInst.setMatrixAt(i, _bMat4); missileFlameInst.setMatrixAt(i, _bMat4); missileGlowInst.setMatrixAt(i, _bMat4); }
-  for (let i = 0; i < MAX_FUNNELS; i++) funnelInst.setMatrixAt(i, _bMat4);
+  for (let i = 0; i < MAX_FUNNELS; i++) { funnelInst.setMatrixAt(i, _bMat4); funnelGlowInst.setMatrixAt(i, _bMat4); }
   for (let i = 0; i < MAX_SPARKS; i++) sparkInst.setMatrixAt(i, _bMat4);
   for (let i = 0; i < MAX_SMOKE; i++) smokeInst.setMatrixAt(i, _bMat4);
   const _initCol = new THREE.Color(0xffffff);
@@ -21409,6 +21423,7 @@ function _initBattleVFXPool() {
   missileFlameInst.instanceMatrix.needsUpdate = true;
   missileGlowInst.instanceMatrix.needsUpdate = true;
   funnelInst.instanceMatrix.needsUpdate = true;
+  funnelGlowInst.instanceMatrix.needsUpdate = true;
   sparkInst.instanceMatrix.needsUpdate = true;
   smokeInst.instanceMatrix.needsUpdate = true;
   debrisInst.instanceMatrix.needsUpdate = true;
@@ -21417,7 +21432,7 @@ function _initBattleVFXPool() {
     group: vfxGroup, beamMats, beams, muzzleFlashes,
     tracerInst, tracers, missileInst, missileFlameInst, missileGlowInst, missileLights, missiles,
     swordTrails, shieldDomes, megaBeam, megaBeams, whips,
-    funnelInst, funnels, fireballs, shockRings,
+    funnelInst, funnelGlowInst, funnels, fireballs, shockRings,
     sparkInst, sparks, smokeInst, smokes,
     debrisInst, debris,
     coreFlash, jetPlumes, lockLines, groundAnchors, lockReticle, goufDynamicRod,
@@ -22083,7 +22098,6 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
     function _addTrauma(amount) {
       battleEngine.trauma = Math.min(1.0, battleEngine.trauma + amount);
     }
-
     function _spawnMuzzleFlash(pos, scale = 1.0, dir = null, hexColor = 0xfff0aa) {
       const vfx = battleEngine.vfx;
       if (!vfx) return;
@@ -22110,7 +22124,6 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         if (scale >= 1.1) _spawnSmoke(pos, 1, 0.52);
       }
     }
-
     function _spawnBeamBolt(attackerIdx, targetIdx, startPos, targetPos, opts = {}) {
       const vfx = battleEngine.vfx;
       if (!vfx) return;
@@ -22126,7 +22139,6 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       slot.impact = opts.impact || 15;
       slot.isRail = Boolean(opts.isRail);
       slot.isSpecial = Boolean(opts.isSpecial);
-
       slot.pos.copy(startPos);
       slot.dir.subVectors(targetPos, startPos);
       if (slot.dir.lengthSq() < 1e-4) slot.dir.set(0, 0, 1);
@@ -22136,18 +22148,15 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       slot.dir.y += (Math.random() - 0.5) * spread * 0.65;
       slot.dir.z += (Math.random() - 0.5) * spread;
       slot.dir.normalize();
-
       const speed = opts.speed || (slot.isRail ? 1320 : 1080);
       slot.vel.copy(slot.dir).multiplyScalar(speed);
       slot.maxAge = opts.maxAge || 1.85;
-
       const widthScale = opts.widthScale || (slot.isRail ? 1.35 : 1.0);
       const lenScale = opts.lenScale || (slot.isRail ? 1.55 : 1.0);
       slot.mesh.position.copy(startPos);
       slot.mesh.quaternion.setFromUnitVectors(_bZAxis, slot.dir);
       slot.mesh.scale.set(widthScale, widthScale, lenScale);
       slot.mesh.visible = true;
-
       _spawnMuzzleFlash(startPos, slot.isRail ? 1.55 : 1.05, slot.dir, slot.isRail ? 0x38bdf8 : 0xffd166);
       if (slot.isRail) {
         // Mach cone shockwave ring along launch point
@@ -22155,7 +22164,6 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       }
       battleAudio?.playBeamFire(opts.pitch || (slot.isRail ? 1.25 : 1.0));
     }
-
     function _spawnBallisticTracer(attackerIdx, targetIdx, startPos, targetPos, dmg = 40) {
       const vfx = battleEngine.vfx;
       if (!vfx) return;
@@ -22180,7 +22188,6 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       _spawnMuzzleFlash(startPos, 0.86, _spV1, 0xffd166);
       battleAudio?.playAutocannonShot();
     }
-
     function _triggerMegaBeamFromBarrel(attacker, target, originZone = 'aux_weapon', sideSign = 1, isSpecial = false) {
       const vfx = battleEngine.vfx;
       const pool = vfx?.megaBeams || (vfx?.megaBeam ? [vfx.megaBeam] : []);
@@ -22213,7 +22220,6 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       if (anyFired) battleAudio?.playMegaBeamCharge();
       return anyFired;
     }
-
     function _queueItanoSalvo(attackerIdx, targetIdx, zoneKey, count = 6, isBazooka = false, manualAimPos = null) {
       // Symmetrical Simultaneous Left + Right Mirrored Pairs for all bilateral missile/rocket pods!
       const step = zoneKey === 'sazabi_punuk_rockets' ? 0.042 : (isBazooka ? 0.08 : 0.075);
@@ -22226,7 +22232,6 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         });
       }
     }
-
     function _spawnSingleMissile(item) {
       const vfx = battleEngine.vfx;
       if (!vfx) return;
@@ -22235,16 +22240,17 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       if (!attacker || !attacker.alive) return;
       const slot = vfx.missiles.find(m => !m.active);
       if (!slot) return;
-
       const startPos = _spV1;
       const isPunukUnder = (item.zoneKey === 'sazabi_punuk_rockets');
       if (item.isBazooka) _getMuzzleWorldPos(attacker, startPos);
       else if (isPunukUnder) {
-        // Sovereign SIGNATURE WEAPON: Fire rockets symmetrically out of BOTH Left & Right golden punuk nozzles!
+        // Sovereign SIGNATURE WEAPON: Fire rockets symmetrically out of BOTH Left & Right hollow golden hump nozzles!
         if (!attacker._punukNozzlesL) {
-          const allG = (attacker.unitCtx?.chassisParts || []).filter(m => (m.name || '').toLowerCase().includes('sazabi_funnel_gold_') && m.visible);
-          attacker._punukNozzlesL = allG.filter(m => /_l_/i.test(m.name || '')).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
-          attacker._punukNozzlesR = allG.filter(m => /_r_/i.test(m.name || '')).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+          const cParts = attacker.unitCtx?.chassisParts || [];
+          let allG = cParts.filter(m => (m.name || '').toLowerCase().includes('sazabi_funnel_gold_') && m.visible);
+          if (!allG.length) allG = cParts.filter(m => (m.name || '').toLowerCase().includes('backpack_funnel_battery_gold_') && m.visible);
+          attacker._punukNozzlesL = allG.filter(m => /_l($|_)/i.test(m.name || '')).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+          attacker._punukNozzlesR = allG.filter(m => /_r($|_)/i.test(m.name || '')).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
           attacker._punukCycle = 0;
         }
         const sidePool = item.sideSign >= 0 ? attacker._punukNozzlesL : attacker._punukNozzlesR;
@@ -22252,19 +22258,20 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         const nozzle = pool.length > 0 ? pool[(Math.floor(item.idxInSalvo / 2) + (attacker._punukCycle || 0)) % pool.length] : null;
         if (item.idxInSalvo === item.totalInSalvo - 1) attacker._punukCycle = ((attacker._punukCycle || 0) + 3) % Math.max(1, pool.length);
         if (nozzle && nozzle.visible && _getFastWorldCenter(nozzle, startPos) && _isAnchorNearCombatant(attacker, startPos)) {
-          // Exact 3D world position of that individual golden nozzle ring on Sovereign's Left/Right punuk underside!
+          if (pool.length === 1 && /backpack_funnel_battery_gold_/i.test(nozzle.name || '')) {
+            const box = new THREE.Box3().setFromObject(nozzle);
+            const t = ((Math.floor(item.idxInSalvo / 2) % 3) + 0.5) / 3.0;
+            startPos.set(
+              THREE.MathUtils.lerp(box.min.x, box.max.x, t),
+              THREE.MathUtils.lerp(box.min.y, box.min.y + (box.max.y - box.min.y) * 0.25, (item.idxInSalvo % 2)),
+              THREE.MathUtils.lerp(box.min.z, box.max.z, 1.0 - t)
+            );
+          }
         } else {
-          const fwdX = Math.sin(attacker.yaw), fwdZ = Math.cos(attacker.yaw);
-          const rightX = Math.cos(attacker.yaw), rightZ = -Math.sin(attacker.yaw);
-          const hs = attacker.unitCtx.heightScale || 1.28;
-          startPos.set(
-            attacker.x - fwdX * (28 * hs) + rightX * (item.sideSign * (16 + (item.idxInSalvo % 3) * 7) * hs),
-            attacker.y + (116 - (item.idxInSalvo % 2) * 14) * hs,
-            attacker.z - fwdZ * (28 * hs) + rightZ * (item.sideSign * (16 + (item.idxInSalvo % 3) * 7) * hs)
-          );
+          const fwdX = Math.sin(attacker.yaw), fwdZ = Math.cos(attacker.yaw), rightX = Math.cos(attacker.yaw), rightZ = -Math.sin(attacker.yaw), hs = attacker.unitCtx.heightScale || 1.28;
+          startPos.set(attacker.x - fwdX * (28 * hs) + rightX * (item.sideSign * (16 + (item.idxInSalvo % 3) * 7) * hs), attacker.y + (116 - (item.idxInSalvo % 2) * 14) * hs, attacker.z - fwdZ * (28 * hs) + rightZ * (item.sideSign * (16 + (item.idxInSalvo % 3) * 7) * hs));
         }
       } else { const tip = (item.zoneKey === 'dorsal_pack' && attacker.mods?.hasDorsalArtillery) || (item.zoneKey === 'shoulder_pods' && attacker.mods?.hasShoulderBazooka); _getZoneMountPos(attacker, item.zoneKey, item.sideSign, startPos, tip ? 0 : (item.idxInSalvo || 0), tip ? 1 : (item.totalInSalvo || 6)); }
-
       slot.active = true;
       slot.age = 0;
       slot.caliberScale = typeof _getRocketCaliberScale === 'function' ? _getRocketCaliberScale(attacker, item.zoneKey, item.isBazooka) : (item.isBazooka ? 1.55 : 1.0);
@@ -22278,7 +22285,6 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       slot.isBazooka = item.isBazooka;
       slot.pos.copy(startPos);
       slot.p0.copy(startPos);
-
       // Phase 1 Symmetrical Mirrored Outward Flower Bloom control points (clamped arc -> zero teleport!)
       const pairFrac = Math.floor(item.idxInSalvo / 2) / Math.max(1, Math.ceil(item.totalInSalvo / 2) - 1);
       const fanAngle = (0.32 + pairFrac * 0.88) * (item.sideSign || 1);
@@ -22298,7 +22304,6 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
           rightZ * Math.sin(fanAngle) * 1.18 + fwdZ * (item.isBazooka ? 0.96 : 0.48)
         ).normalize();
       }
-
       slot.p1.copy(startPos).addScaledVector(slot.outward, item.isBazooka ? 28 : (isPunukUnder ? 68 : 54));
       if (slot.p1.y < 18) slot.p1.y = 18;
       const tgtCenter = target
@@ -22309,7 +22314,6 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       if (p1Dist > 1e-3) slot.p2.copy(slot.p1).addScaledVector(p1ToTgt, arcStep / p1Dist);
       else slot.p2.copy(slot.p1).addScaledVector(slot.outward, 64);
       slot.p2.y = Math.max(24, slot.p2.y + (item.isBazooka ? 8 : (isPunukUnder ? 38 : 34)));
-
       if (item.isBazooka && (target || slot.manualAimPos)) {
         slot.vel.subVectors(tgtCenter, startPos).normalize().multiplyScalar(slot.speed);
       } else {
@@ -22323,7 +22327,6 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       _spawnSmoke(startPos, 1, 0.72);
       battleAudio?.playRocketLaunch();
     }
-
     function _spawnSparks(pos, count = 18, normalDir = null, speedScale = 1.0) {
       const vfx = battleEngine.vfx;
       if (!vfx) return;
@@ -22345,7 +22348,6 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         spawned++;
       }
     }
-
     function _spawnSmoke(pos, count = 4, scale = 1.0, heat = 0.42) {
       const vfx = battleEngine.vfx;
       if (!vfx) return;
@@ -22367,7 +22369,6 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         spawned++;
       }
     }
-
     function _spawnShockRing(pos, maxRad = 42, hexColor = 0xffd166, alignNormal = null) {
       const vfx = battleEngine.vfx;
       if (!vfx) return;
@@ -22388,11 +22389,9 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       slot.mesh.scale.setScalar(2.0);
       slot.mesh.visible = true;
     }
-
     function _spawnExplosion(pos, scale = 1.0, isKO = false) {
       const vfx = battleEngine.vfx;
       if (!vfx) return;
-
       // 1. Core Flash PointLight + White Sphere
       vfx.coreFlash.active = true;
       vfx.coreFlash.age = 0;
@@ -22403,7 +22402,6 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       vfx.coreFlash.sphere.position.copy(pos);
       vfx.coreFlash.sphere.scale.setScalar(4.0 * scale);
       vfx.coreFlash.sphere.visible = true;
-
       // 2. Stepped-Toon Anime Fireballs (1-3 clustered blobs for KO!)
       const blobs = isKO ? 3 : 1;
       for (let b = 0; b < blobs; b++) {
@@ -22422,22 +22420,18 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         fb.mat.uniforms.uProgress.value = 0.0;
         fb.mesh.visible = true;
       }
-
       // 3. Expanding Plasma Shockwave Rings (horizontal + tilted 45 deg for big hits)
       _spawnShockRing(pos, (isKO ? 95 : 40) * scale, isKO ? 0xff7b00 : 0xffd166);
       if (isKO || scale >= 1.25) {
         _spawnShockRing(pos, 78 * scale, 0xfb7185);
       }
-
       // 4. Bouncing Metal Sparks + Rising Volumetric FBM Ember Smoke
       _spawnSparks(pos, isKO ? 48 : Math.round(16 * scale), null, isKO ? 1.45 : 1.0);
       _spawnSmoke(pos, isKO ? 12 : Math.max(3, Math.round(4 * scale)), isKO ? 2.2 : scale * 1.15, isKO ? 0.95 : 0.72);
-
       // 5. Trauma² Camera Shake + Procedural WebAudio Boom
       _addTrauma(isKO ? 0.78 : Math.min(0.32, 0.14 * scale));
       battleAudio?.playExplosion(isKO ? 1.85 : scale);
     }
-
     function _triggerShieldHexRipple(defender, hitWorldPos, incomingDir) {
       const vfx = battleEngine.vfx;
       if (!vfx) return;
@@ -22458,46 +22452,49 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       dome.hitSlot = (dome.hitSlot + 1) % 4;
       dome.activeTimer = 0.72;
       dome.mesh.visible = true;
-
       // Reflect ricochet sparks off nano shield barrier!
       const refl = _bV3.copy(incomingDir || faceNrm).reflect(faceNrm).normalize();
       _spawnSparks(hitWorldPos, 18, refl, 1.15);
       _addTrauma(0.14);
       battleAudio?.playShieldDeflect();
     }
-
-    function _launchOrbitFunnels(attacker, targetIdx, count = 6, palette = 'emerald') {
+    function _launchOrbitFunnels(attacker, targetIdx, count = 6, palette = 'emerald', manualAimPos = null) {
       const vfx = battleEngine.vfx;
       if (!vfx) return;
-      const dockPos = _bV1;
+      const dockPos = _bV1, s = attacker.unitCtx?.heightScale || 1.2;
       _getNamedBoneAnchor(attacker, 'funnel_pod', 142, -24, dockPos);
+      const isPl = Boolean(attacker.isPlayerControlled && typeof state !== 'undefined' && state.pilotMode && typeof pilotEngine !== 'undefined');
+      const yaw = (isPl && Number.isFinite(pilotEngine.aimYaw)) ? pilotEngine.aimYaw : (attacker.yaw || 0);
+      const rgtX = -Math.cos(yaw), rgtZ = Math.sin(yaw);
       let launched = 0;
-      for (let i = 0; i < vfx.funnels.length && launched < count; i++) {
-        const f = vfx.funnels[i];
-        if (f.active) continue;
-        f.active = true;
-        f.attackerIdx = attacker.idx;
-        f.targetIdx = targetIdx;
-        f.pos.copy(dockPos);
+      const pickSlot = () => {
+        const idle = vfx.funnels.find(f => !f.active);
+        if (idle) return idle;
+        if (!isPl) return null;
+        return vfx.funnels.reduce((best, f) => (!best || f.age > best.age ? f : best), null);
+      };
+      while (launched < count) {
+        const f = pickSlot();
+        if (!f) break;
+        const side = (launched % 2 === 0) ? 1 : -1, tier = Math.floor(launched / 2) % 3;
+        f.active = true; f.attackerIdx = attacker.idx; f.targetIdx = targetIdx;
+        f.manualAimPos = manualAimPos ? manualAimPos.clone() : null;
         f.dockPos.copy(dockPos);
-        f.age = 0;
-        f.maxAge = 3.6;
-        f.orbitAngle = (launched / count) * Math.PI * 2;
-        f.orbitRadius = 58 + (launched % 3) * 8;
-        f.orbitY = 78 + launched * 15;
-        f.fireCooldown = 0.55 + launched * 0.16;
-        f.palette = palette;
+        f.pos.set(dockPos.x + rgtX * side * 26 * s, dockPos.y + (10 + tier * 10) * s, dockPos.z + rgtZ * side * 26 * s);
+        f.age = 0; f.maxAge = 4.6; f.stage1Dur = isPl ? 1.25 : 0.72; f.stage1Fired = 0; f.trailTimer = 0;
+        f.flankSide = side; f.flankTier = tier;
+        f.orbitAngle = (launched / Math.max(1, count)) * Math.PI * 2;
+        f.orbitRadius = 68 + (launched % 3) * 10; f.orbitY = 185 + launched * 16;
+        f.fireCooldown = 0.06 + tier * 0.05; f.palette = palette;
         launched++;
       }
       if (launched > 0) battleAudio?.playRocketLaunch();
     }
-
     // =========================================================================
     // D2. UNIVERSAL 34-NODE VERLET ROPE PHYSICS FOR Stormblade HEAT ROD WHIP
     //     Active in Single-Unit Hangar, All Mecha Units Lineup, AND Battle Royale!
     // =========================================================================
     let goufUniversalWhip = null;
-
     function _ensureGoufUniversalWhip() {
       if (goufUniversalWhip) return goufUniversalWhip;
       const WHIP_NODES = 54;
@@ -22505,7 +22502,6 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       whipGroup.name = 'gouf_universal_verlet_whip_group';
       whipGroup.visible = false;
       scene.add(whipGroup);
-
       // Chamfered barrel-bead lathe profile matching Stormblade's iconic segmented metallic Heat Rod!
       const beadPts = [
         new THREE.Vector2(0.01, -0.44),
@@ -22529,7 +22525,6 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       beadInst.frustumCulled = false;
       beadInst.castShadow = true;
       whipGroup.add(beadInst);
-
       // Seamless inner dark flexible cable core bridging between beads (zero gaps during sharp S-curves!)
       const coreGeo = new THREE.CylinderGeometry(0.62, 0.62, 1.06, 8);
       coreGeo.rotateX(Math.PI * 0.5);
@@ -22544,7 +22539,6 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       coreInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       coreInst.frustumCulled = false;
       whipGroup.add(coreInst);
-
       // Authentic tapered Stormblade shock-stinger dart tip!
       const tipPts = [
         new THREE.Vector2(0.01, -1.2),
@@ -22567,7 +22561,6 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       const tipMesh = new THREE.Mesh(tipGeo, tipMat);
       tipMesh.frustumCulled = false;
       whipGroup.add(tipMesh);
-
       // Curved Verlet-spine electric crackle arc (follows the ACTUAL curved rope nodes when energized!)
       const arcPosArr = new Float32Array(WHIP_NODES * 3);
       const arcGeo = new THREE.BufferGeometry();
@@ -22583,7 +22576,6 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       arcLine.frustumCulled = false;
       arcLine.visible = false;
       whipGroup.add(arcLine);
-
       _bMat4.makeScale(0, 0, 0);
       for (let i = 0; i < WHIP_NODES - 1; i++) {
         beadInst.setMatrixAt(i, _bMat4);
@@ -22591,7 +22583,6 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       }
       beadInst.instanceMatrix.needsUpdate = true;
       coreInst.instanceMatrix.needsUpdate = true;
-
       goufUniversalWhip = {
         active: false,
         initialized: false,
@@ -22618,7 +22609,6 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       };
       return goufUniversalWhip;
     }
-
     function _triggerElectricWhip(attacker, target) {
       const vfx = battleEngine.vfx;
       if (!vfx || !target || Math.hypot(target.x - attacker.x, target.z - attacker.z) > 385) return;
@@ -22643,7 +22633,6 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       }
       battleAudio?.playElectricWhip();
     }
-
     function _hasGoufCustomAuxWeapon(ctxObj) {
       if (ctxObj?.revertedToDefaultWeapon) return false;
       const sr = ctxObj?.socketRig || state.socketRig;
@@ -22661,7 +22650,6 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       }
       return false;
     }
-
     function _restoreGoufStaticHeatRod() {
       if (!goufUniversalWhip) return;
       goufUniversalWhip.hiddenStaticMeshes.forEach(m => {
@@ -22676,7 +22664,6 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       goufUniversalWhip.group.visible = false;
       goufUniversalWhip.arcLine.visible = false;
     }
-
     function _setupGoufDynamicHeatRod(goufCombatant) {
       const whip = _ensureGoufUniversalWhip();
       whip.initialized = false;
@@ -22686,7 +22673,6 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         _restoreGoufStaticHeatRod();
       }
     }
-
     function _resolveActiveGoufContext() {
       // 1. Battle Royale mode
       if (state.battleMode && battleEngine.combatants?.length > 0) {
@@ -22737,7 +22723,6 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       }
       return null;
     }
-
     function _getGoufEmitterAnchorAndDir(ctx, outPos, outExitDir) {
       const rig = ctx.kinematicRig;
       if (ctx.holder) ctx.holder.updateMatrixWorld(true);
@@ -22771,12 +22756,10 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       }
       return false;
     }
-
     function _updateGoufVerletHeatRod(dt, elapsed) {
       // Delegated to universal engine so Battle, Lineup, and Single-Unit share 1 unified 34-node solver!
       updateUniversalGoufHeatRod(dt, elapsed);
     }
-
     function updateUniversalGoufHeatRod(rawDt, elapsed) {
       const ctx = _resolveActiveGoufContext();
       if (!ctx) {
@@ -23839,10 +23822,10 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       }
       const stockSazDorsal = ((c.id === 'enemy_sazabi' || c.unitCtx?.spec?.baseFamily === 'enemy_sazabi') && !c.mods.hasDorsalMissiles && !c.mods.hasDorsalArtillery && !c.mods.hasDorsalFunnels && !c.mods.hasDorsalAero);
       if (stockSazDorsal) {
-        c.actionTag = 'PUNUK STORM';
-        _spawnCombatCallout(headW, 'PUNUK ROCKET STORM!', 'special');
+        c.actionTag = 'HUMP STORM';
+        _spawnCombatCallout(headW, 'HUMP ROCKET STORM!', 'special');
         _queueItanoSalvo(c.idx, target.idx, 'sazabi_punuk_rockets', 10, false);
-        _launchOrbitFunnels(c, target.idx, 3, 'emerald');
+        _launchOrbitFunnels(c, target.idx, 6, 'emerald');
       } else {
         if (c.mods.hasShoulderMissiles) _queueItanoSalvo(c.idx, target.idx, 'shoulder_pods', 5, false);
         if (c.mods.hasDorsalFunnels) _launchOrbitFunnels(c, target.idx, 3, 'cyan');
@@ -24012,8 +23995,8 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         actions.push(() => { c.actionTag = 'SHLDR ROCKETS'; if (c.zoneAnim) c.zoneAnim.shoulder_pods = 1.0; _queueItanoSalvo(c.idx, target.idx, 'shoulder_pods', 6, false); });
       }
       if (c.id === 'enemy_sazabi' && !c.mods.hasDorsalMissiles && !c.mods.hasDorsalArtillery && !c.mods.hasDorsalFunnels && !c.mods.hasDorsalAero) {
-        actions.push(() => { c.actionTag = 'PUNUK ROCKETS'; if (c.zoneAnim) c.zoneAnim.dorsal_pack = 1.0; _queueItanoSalvo(c.idx, target.idx, 'sazabi_punuk_rockets', 6, false); });
-        actions.push(() => { c.actionTag = '3 FUNNELS'; if (c.zoneAnim) c.zoneAnim.dorsal_pack = 1.0; _launchOrbitFunnels(c, target.idx, 3, 'emerald'); });
+        actions.push(() => { c.actionTag = 'HUMP ROCKETS'; if (c.zoneAnim) c.zoneAnim.dorsal_pack = 1.0; _queueItanoSalvo(c.idx, target.idx, 'sazabi_punuk_rockets', 6, false); });
+        actions.push(() => { c.actionTag = '6 FUNNELS'; if (c.zoneAnim) c.zoneAnim.dorsal_pack = 1.0; _launchOrbitFunnels(c, target.idx, 6, 'emerald'); });
       }
       if (c.mods.hasDorsalMissiles) actions.push(() => { c.actionTag = 'DORSAL ROCKETS'; if (c.zoneAnim) c.zoneAnim.dorsal_pack = 1.0; _queueItanoSalvo(c.idx, target.idx, 'dorsal_pack', 6, false); });
       if (c.mods.hasDorsalFunnels) actions.push(() => { c.actionTag = 'ORBIT BITS'; if (c.zoneAnim) c.zoneAnim.dorsal_pack = 1.0; _launchOrbitFunnels(c, target.idx, 3, 'cyan'); });
@@ -28850,13 +28833,11 @@ window.__mixamoCatalog = {
     function _updateBattleVFX(dt, rawDt, elapsed) {
       const vfx = battleEngine.vfx;
       if (!vfx) return;
-
       // Update shared beam shader time uniforms
       Object.values(vfx.beamMats).forEach(m => { m.uniforms.uTime.value = elapsed; });
       (vfx.megaBeams || [vfx.megaBeam]).forEach(mb => {
         if (mb?.mat?.uniforms?.uTime) mb.mat.uniforms.uTime.value = elapsed;
       });
-
       // Process staggered ripple missile queue & thrown handheld rocket weapons
       if (typeof _updateThrownHandRockets === 'function') _updateThrownHandRockets(dt, elapsed);
       for (let i = battleEngine.rippleQueue.length - 1; i >= 0; i--) {
@@ -28867,9 +28848,7 @@ window.__mixamoCatalog = {
           battleEngine.rippleQueue.splice(i, 1);
         }
       }
-
       if (typeof updateCityStageVfxAndZone === 'function') updateCityStageVfxAndZone(dt, elapsed);
-
       // 1. Beams
       const _beamBoundSq = (typeof getActiveArenaPlayRadius === 'function' ? (getActiveArenaPlayRadius() + 1400) ** 2 : 3400 * 3400);
       for (const b of vfx.beams) {
@@ -28902,7 +28881,6 @@ window.__mixamoCatalog = {
           }
         }
       }
-
       // 2. Muzzle Flashes
       for (const f of vfx.muzzleFlashes) {
         if (!f.active) continue;
@@ -28911,7 +28889,6 @@ window.__mixamoCatalog = {
         const s = f.baseScale * (1.0 - f.age / f.dur);
         f.mesh.scale.setScalar(Math.max(0.05, s));
       }
-
       // 3. Ballistic Tracers (InstancedMesh)
       let tracerDirty = false;
       for (let i = 0; i < vfx.tracers.length; i++) {
@@ -28951,7 +28928,6 @@ window.__mixamoCatalog = {
         }
       }
       if (tracerDirty) vfx.tracerInst.instanceMatrix.needsUpdate = true;
-
       // 4. 3-Phase Itano Circus Homing Missiles & Bazooka Rockets
       let missileDirty = false;
       const activeGlowPts = [];
@@ -28969,7 +28945,6 @@ window.__mixamoCatalog = {
         const tgtPos = tgt
           ? _bV1.set(tgt.x, tgt.y + 94 * tgt.unitCtx.heightScale, tgt.z)
           : (m.manualAimPos ? _bV1.copy(m.manualAimPos) : _bV1.copy(m.pos).addScaledVector(m.vel, 0.5));
-
         if (m.age < 0.35 && !m.isBazooka) {
           // Phase 1: Outward Flower Bloom (Cubic Bezier)
           const u = m.age / 0.35;
@@ -29005,7 +28980,6 @@ window.__mixamoCatalog = {
           m.pos.addScaledVector(m.vel, dt);
           if (m.pos.y < 6) { m.pos.y = 6; m.vel.y = Math.abs(m.vel.y) * 0.5; }
         }
-
         // Update missile smoke ribbon trail
         m.trailAcc += dt;
         if (m.trailAcc >= 0.022) {
@@ -29028,7 +29002,6 @@ window.__mixamoCatalog = {
           m.ribbonPos[o + 3] = pt.x + side.x * w; m.ribbonPos[o + 4] = pt.y + side.y * w; m.ribbonPos[o + 5] = pt.z + side.z * w;
         }
         m.ribbonMesh.geometry.attributes.position.needsUpdate = true;
-
         // Check missile impact (city cover obstacle OR combatant target!)
         let exploded = false;
         const calSc = m.caliberScale || (m.isBazooka ? 1.45 : 1.0);
@@ -29057,7 +29030,6 @@ window.__mixamoCatalog = {
           _spawnExplosion(m.pos, Math.min(1.45, 0.52 * calSc), false);
           exploded = true;
         }
-
         if (exploded) {
           m.active = false;
           m.ribbonMesh.visible = false;
@@ -29111,7 +29083,6 @@ window.__mixamoCatalog = {
         if (vfx.missileFlameInst) vfx.missileFlameInst.instanceMatrix.needsUpdate = true;
         if (vfx.missileGlowInst) vfx.missileGlowInst.instanceMatrix.needsUpdate = true;
       }
-
       // 5. Catmull-Rom Smoothed Sword Slash Ribbon Trails (all active combatants up to 20P!)
       const trailCount = Math.min(vfx.swordTrails.length, battleEngine.combatants.length);
       for (let i = 0; i < trailCount; i++) {
@@ -29124,7 +29095,6 @@ window.__mixamoCatalog = {
         trail.activeTimer -= dt;
         const baseW = _bV1, tipW = _bV2;
         _getSwordBaseAndTip(c, baseW, tipW);
-
         // Shift ring buffer & insert Catmull-Rom sub-slice smoothing for fast swings!
         const n = trail.bases.length;
         const shift = (trail.count >= 2 && trail.tips[0].distanceTo(tipW) > 10) ? 2 : 1;
@@ -29142,7 +29112,6 @@ window.__mixamoCatalog = {
         trail.bases[0].copy(baseW);
         trail.tips[0].copy(tipW);
         trail.count = Math.min(n, trail.count + shift);
-
         for (let s = 0; s < n; s++) {
           const idx = Math.min(s, Math.max(0, trail.count - 1));
           const bp = trail.bases[idx], tp = trail.tips[idx];
@@ -29156,7 +29125,6 @@ window.__mixamoCatalog = {
         trail.mat.uniforms.uOpacity.value = Math.min(1.0, trail.activeTimer * 4.0);
         trail.mesh.visible = trail.count >= 2;
       }
-
       // 6. Full-Body Frontal Hex I-Field Nano Shield Domes (all active combatants up to 20P!)
       const domeCount = Math.min(vfx.shieldDomes.length, battleEngine.combatants.length);
       for (let i = 0; i < domeCount; i++) {
@@ -29185,7 +29153,6 @@ window.__mixamoCatalog = {
         }
         dome.mat.uniforms.uTime.value = battleEngine.roundTime;
       }
-
       // 7. 8 Dedicated Per-Unit Bore-Calibrated Continuous Laser Beams — TRUE UNLOCKED 3D RAYCAST (Width & DMG Match Real 3D Muzzle Bore!)
       const megaPool = vfx.megaBeams || (vfx.megaBeam ? [vfx.megaBeam] : []);
       for (const mb of megaPool) {
@@ -29205,7 +29172,6 @@ window.__mixamoCatalog = {
         } else {
           _getMuzzleWorldPos(att, beamOrigin);
         }
-
         const pwrSc = mb.powerScale || 0.85;
         const widSc = mb.widthScale || 1.75;
         const orbSc = Math.max(0.28, Math.min(1.85, widSc * 0.42));
@@ -29293,7 +29259,6 @@ window.__mixamoCatalog = {
           }
         }
       }
-
       // 8. Stormblade Electric Heat Rod Whip
       for (const w of vfx.whips) {
         if (!w.active) continue;
@@ -29315,8 +29280,7 @@ window.__mixamoCatalog = {
         w.mat.uniforms.uTime.value = elapsed;
         w.mat.uniforms.uOpacity.value = Math.sin((1.0 - w.timer / w.maxDur) * Math.PI * 0.5);
       }
-
-      // 9. Orbiting Attack Funnels (6 Sovereign + Modular Dorsal Funnels)
+      // 9. Orbiting Attack Funnels (2-Stage Ground-Visible Wingman Crescent -> Elevated Over-Rooftop Strike Orbit!)
       let funnelDirty = false;
       for (let i = 0; i < vfx.funnels.length; i++) {
         const f = vfx.funnels[i];
@@ -29324,47 +29288,85 @@ window.__mixamoCatalog = {
         funnelDirty = true;
         f.age += dt;
         const att = battleEngine.combatants[f.attackerIdx];
-        let tgt = battleEngine.combatants[f.targetIdx];
-        if (!tgt || !tgt.alive || !_isHostileCombatant(att, tgt)) tgt = battleEngine.combatants.find(c => c.alive && _isHostileCombatant(att, c));
-
+        let tgt = f.targetIdx >= 0 ? battleEngine.combatants[f.targetIdx] : null;
+        if (tgt && (!tgt.alive || !_isHostileCombatant(att, tgt))) tgt = null;
+        if (!tgt && !f.manualAimPos) tgt = battleEngine.combatants.find(c => c.alive && _isHostileCombatant(att, c)) || null;
         if (!att || !att.alive || f.age >= f.maxAge) {
           f.active = false;
           _bMat4.makeScale(0, 0, 0);
           vfx.funnelInst.setMatrixAt(i, _bMat4);
+          vfx.funnelGlowInst?.setMatrixAt(i, _bMat4);
           continue;
         }
-
+        const s = att.unitCtx?.heightScale || 1.2;
+        const isPl = Boolean(att.isPlayerControlled && typeof state !== 'undefined' && state.pilotMode && typeof pilotEngine !== 'undefined');
+        const aimYaw = (isPl && Number.isFinite(pilotEngine.aimYaw)) ? pilotEngine.aimYaw : (att.yaw || 0);
+        const aimPitch = (isPl && Number.isFinite(pilotEngine.aimPitch)) ? Math.max(-0.55, Math.min(0.65, pilotEngine.aimPitch)) : 0;
+        const cp = Math.cos(aimPitch), sp = Math.sin(aimPitch);
+        const dirX = Math.sin(aimYaw) * cp, dirY = sp, dirZ = Math.cos(aimYaw) * cp;
+        const rgtX = -Math.cos(aimYaw), rgtZ = Math.sin(aimYaw);
+        const aimPt = tgt
+          ? _bV2.set(tgt.x, tgt.y + 92 * (tgt.unitCtx?.heightScale || 1.0), tgt.z)
+          : (f.manualAimPos ? _bV2.copy(f.manualAimPos) : _bV2.set(att.x + dirX * 480, Math.max(25, att.y + 150 * s + dirY * 480), att.z + dirZ * 480));
         const desired = _bV1;
-        if (f.age > f.maxAge - 0.65 || !tgt) {
-          // Return & dock to rear pods!
+        let lerpRate = 7.5;
+        if (f.age > f.maxAge - 0.6) {
           _getNamedBoneAnchor(att, 'funnel_pod', 142, -24, desired);
+        } else if (f.age < (f.stage1Dur || 1.25)) {
+          // Stage 1: Wall-aware In-FOV Wingman Crescent (clearly visible on ground in BOTH TPP & FPP!)
+          const tier = f.flankTier || 0, side = f.flankSide || 1;
+          const isFpp = Boolean(isPl && pilotEngine.fppBlend > 0.5 && typeof camera !== 'undefined');
+          const ox = isFpp ? camera.position.x : att.x, oy = isFpp ? camera.position.y : (att.y + 166 * s), oz = isFpp ? camera.position.z : att.z;
+          const fwdD = isFpp ? (88 + tier * 20) : ((68 + tier * 18) * s);
+          const latD = side * (isFpp ? (30 + tier * 12) : ((28 + tier * 14) * s));
+          const upD = (isFpp ? (10 + tier * 12) : ((12 + tier * 16) * s)) + Math.sin(elapsed * 7.5 + i * 1.1) * 3.0;
+          desired.set(ox + dirX * fwdD + rgtX * latD, Math.max((att.supportGroundY || 0) + 45, oy + upD + dirY * fwdD * 0.7), oz + dirZ * fwdD + rgtZ * latD);
+          if (typeof segmentHitsArenaCollider === 'function' && segmentHitsArenaCollider(ox, oy, oz, desired.x, desired.y, desired.z, _bV3)) {
+            desired.lerpVectors(_bV3.set(ox, oy, oz), desired, 0.55); desired.y += 18;
+          }
+          lerpRate = 16.0;
+          f.fireCooldown -= dt;
+          if (f.fireCooldown <= 0 && (f.stage1Fired || 0) < 3) {
+            f.stage1Fired = (f.stage1Fired || 0) + 1; f.fireCooldown = 0.28;
+            const fireTo = (isPl && f.manualAimPos) ? f.manualAimPos.clone() : aimPt.clone();
+            _spawnBeamBolt(att.idx, tgt ? tgt.idx : -1, f.pos.clone(), fireTo, {
+              palette: f.palette, dmg: 28, impact: 4.0, widthScale: isFpp ? 1.05 : 1.38, lenScale: 2.15, speed: 820, pitch: 1.22, isRail: true
+            });
+            _spawnSparks?.(f.pos, 4, _bV3.copy(fireTo).sub(f.pos).normalize(), 0.55);
+          }
         } else {
-          // Hexagonal crossfire orbit around target
-          f.orbitAngle += dt * 1.95;
-          desired.set(
-            tgt.x + Math.cos(f.orbitAngle) * f.orbitRadius,
-            tgt.y + f.orbitY,
-            tgt.z + Math.sin(f.orbitAngle) * f.orbitRadius
-          );
+          // Stage 2: High-Arc Over-Rooftop Strike Orbit raining thick down-strike beams visible from ground!
+          f.orbitAngle += dt * 2.15;
+          desired.set(aimPt.x + Math.cos(f.orbitAngle) * f.orbitRadius, Math.max(aimPt.y + f.orbitY, (att.y || 0) + 195), aimPt.z + Math.sin(f.orbitAngle) * f.orbitRadius);
           f.fireCooldown -= dt;
           if (f.fireCooldown <= 0) {
-            f.fireCooldown = 1.08 + Math.random() * 0.35;
-            const tgtCenter = _bV2.set(tgt.x, tgt.y + 92 * tgt.unitCtx.heightScale, tgt.z);
-            _spawnBeamBolt(att.idx, tgt.idx, f.pos.clone(), tgtCenter, {
-              palette: f.palette, dmg: 24, impact: 3.5, widthScale: 0.72, lenScale: 0.78, speed: 560, pitch: 1.32
+            f.fireCooldown = 0.82 + Math.random() * 0.25;
+            _spawnBeamBolt(att.idx, tgt ? tgt.idx : -1, f.pos.clone(), aimPt.clone(), {
+              palette: f.palette, dmg: 28, impact: 4.0, widthScale: 1.4, lenScale: 2.2, speed: 860, pitch: 1.32, isRail: true
             });
+            _spawnSparks?.(f.pos, 5, _bV3.copy(aimPt).sub(f.pos).normalize(), 0.7);
           }
         }
-        f.pos.lerp(desired, Math.min(1.0, dt * 6.5));
-        const aimDir = tgt
-          ? _bV3.set(tgt.x - f.pos.x, (tgt.y + 92) - f.pos.y, tgt.z - f.pos.z).normalize()
-          : _bV3.set(0, 0, 1);
+        f.pos.lerp(desired, Math.min(1.0, dt * lerpRate));
+        if ((f.trailTimer = (f.trailTimer || 0) - dt) <= 0 && f.age < f.maxAge - 0.6) {
+          f.trailTimer = 0.16;
+          _spawnSparks?.(f.pos, 2, _bV3.set(0, -1, 0), 0.45);
+        }
+        const aimDir = _bV3.copy(aimPt).sub(f.pos);
+        if (aimDir.lengthSq() > 1e-4) aimDir.normalize(); else aimDir.set(0, 0, 1);
         _bQuat.setFromUnitVectors(_bZAxis, aimDir);
-        _bMat4.compose(f.pos, _bQuat, _bScale.set(1.2, 1.2, 1.2));
+        _bMat4.compose(f.pos, _bQuat, _bScale.set(1.55, 1.55, 1.55));
         vfx.funnelInst.setMatrixAt(i, _bMat4);
+        if (vfx.funnelGlowInst) {
+          const gSc = 1.15 + 0.35 * Math.sin(elapsed * 15 + i * 1.3);
+          _bMat4.compose(f.pos, _bQuat, _bScale.set(gSc, gSc, gSc * 1.45));
+          vfx.funnelGlowInst.setMatrixAt(i, _bMat4);
+        }
       }
-      if (funnelDirty) vfx.funnelInst.instanceMatrix.needsUpdate = true;
-
+      if (funnelDirty) {
+        vfx.funnelInst.instanceMatrix.needsUpdate = true;
+        if (vfx.funnelGlowInst) vfx.funnelGlowInst.instanceMatrix.needsUpdate = true;
+      }
       // 10. Multi-Layer Explosions (Core Flash, Fireballs, Shock Rings, Floor-Bouncing Sparks, Smoke)
       if (vfx.coreFlash.active) {
         vfx.coreFlash.age += dt;
@@ -29380,7 +29382,6 @@ window.__mixamoCatalog = {
           vfx.coreFlash.sphere.material.opacity = decay * 0.95;
         }
       }
-
       for (const fb of vfx.fireballs) {
         if (!fb.active) continue;
         fb.age += dt;
@@ -29390,7 +29391,6 @@ window.__mixamoCatalog = {
         fb.mesh.scale.setScalar(Math.max(1.0, fb.maxRad * ease));
         fb.mat.uniforms.uProgress.value = p;
       }
-
       for (const sr of vfx.shockRings) {
         if (!sr.active) continue;
         sr.age += dt;
@@ -30183,7 +30183,7 @@ window.__mixamoCatalog = {
       if (vfx.missileFlameInst) vfx.missileFlameInst.instanceMatrix.needsUpdate = true;
       if (vfx.missileGlowInst) vfx.missileGlowInst.instanceMatrix.needsUpdate = true;
       vfx.missileLights?.forEach(pl => { pl.intensity = 0; });
-      vfx.funnels.forEach((f, i) => { f.active = false; vfx.funnelInst.setMatrixAt(i, _bMat4); });
+      vfx.funnels.forEach((f, i) => { f.active = false; vfx.funnelInst.setMatrixAt(i, _bMat4); vfx.funnelGlowInst?.setMatrixAt(i, _bMat4); });
       vfx.sparks.forEach((s, i) => { s.active = false; vfx.sparkInst.setMatrixAt(i, _bMat4); });
       vfx.smokes.forEach((s, i) => { s.active = false; vfx.smokeInst.setMatrixAt(i, _bMat4); });
       if (vfx.debris && vfx.debrisInst) {
@@ -30193,6 +30193,7 @@ window.__mixamoCatalog = {
       vfx.tracerInst.instanceMatrix.needsUpdate = true;
       vfx.missileInst.instanceMatrix.needsUpdate = true;
       vfx.funnelInst.instanceMatrix.needsUpdate = true;
+      if (vfx.funnelGlowInst) vfx.funnelGlowInst.instanceMatrix.needsUpdate = true;
       vfx.sparkInst.instanceMatrix.needsUpdate = true;
       vfx.smokeInst.instanceMatrix.needsUpdate = true;
     }
@@ -33575,7 +33576,10 @@ function _buildDynamic8ZonePilotSlots(c) {
     }
     const isStockSazabi = (c.id === 'enemy_sazabi' || c.unitCtx?.spec?.baseFamily === 'enemy_sazabi');
     if (isStockSazabi) {
-      addSlot({ kind: 'zone_weapon', zoneId: 'sazabi_punuk', zoneTag: 'BACK', label: 'PUNUK ROCKETS', fireRateHz: 0.8, recoil: 0.026, reticle: 'heavy' });
+      const hasHumpNozzles = (c.unitCtx?.chassisParts || []).some(m => /(sazabi_funnel_gold_|backpack_funnel_battery_gold_)/i.test(m.name || '') && m.visible);
+      if (hasHumpNozzles) {
+        addSlot({ kind: 'zone_weapon', zoneId: 'sazabi_punuk', zoneTag: 'BACK', label: 'HUMP ROCKETS', fireRateHz: 0.8, recoil: 0.026, reticle: 'heavy' });
+      }
       addSlot({ kind: 'zone_weapon', zoneId: 'dorsal_funnels', zoneTag: 'BACK', label: 'ORBIT FUNNELS', fireRateHz: 0.55, recoil: 0.014, reticle: 'heavy' });
     }
   }
@@ -33708,14 +33712,8 @@ function _firePilotZoneWeapon(c, slot, aimTarget, fallbackTarget, tgtIdx) {
     _queueItanoSalvo?.(c.idx, tgtIdx, 'sazabi_punuk_rockets', 8, false, aimTarget);
   } else if (z === 'dorsal_funnels') {
     if (c.zoneAnim) c.zoneAnim.dorsal_pack = 1.0;
-    if (tgtIdx >= 0 && typeof _launchOrbitFunnels === 'function') {
-      _launchOrbitFunnels(c, tgtIdx, 3, pal === 'emerald' ? 'emerald' : 'cyan');
-    } else {
-      // In 0 AI / free-aim mode, fire 3 synchronized funnel plasma beams straight downrange to crosshair!
-      [-1, 0, 1].forEach(s => {
-        _getZoneMountPos?.(c, 'dorsal_pack', s, pA);
-        _spawnBeamBolt?.(c.idx, tgtIdx, pA, aimTarget, { palette: pal, dmg: 118, impact: 11, isRail: true, widthScale: 0.9, lenScale: 1.4, speed: 1360 });
-      });
+    if (typeof _launchOrbitFunnels === 'function') {
+      _launchOrbitFunnels(c, tgtIdx, 6, pal === 'emerald' ? 'emerald' : 'cyan', aimTarget);
     }
   } else if (z === 'dorsal_missile') {
     if (c.zoneAnim) c.zoneAnim.dorsal_pack = 1.0;
