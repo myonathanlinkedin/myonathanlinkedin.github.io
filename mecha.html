@@ -1837,6 +1837,22 @@ background: rgba(168, 85, 247, 0.14);
 border-color: rgba(192, 132, 252, 0.35);
 }
 
+#loadout-modal.vault-browse-mode .loadout-scope-row,
+#loadout-modal.vault-browse-mode .loadout-save-box,
+#loadout-modal.vault-browse-mode .loadout-scope-hint {
+display: none !important;
+}
+
+#loadout-modal:not(.vault-browse-mode) #btn-toggle-vault-save-form {
+display: none !important;
+}
+
+.tool-pill.tool-pill-save {
+color: #fefce8;
+border-color: rgba(0, 229, 255, 0.55);
+background: linear-gradient(135deg, rgba(0, 229, 255, 0.22), rgba(14, 165, 233, 0.16));
+}
+
 .filter-chip.chip-fleet.active {
 border-color: #c084fc;
 background: rgba(168, 85, 247, 0.26);
@@ -5757,6 +5773,7 @@ grid-template-columns: 1fr;
           </button>
         </div>
         <div class="loadout-tool-pills">
+          <button type="button" id="btn-toggle-vault-save-form" class="tool-pill tool-pill-save" title="Show or hide Save Current Config form">💾 + Save Current</button>
           <button id="btn-export-presets" class="tool-pill" title="Export all presets to JSON file">📤 Backup
             JSON</button>
           <label for="input-import-presets" class="tool-pill" title="Import presets from JSON file"
@@ -15931,8 +15948,12 @@ function _runUniversalCollisionSolver(slotGroup, mountedModels, part) {
       if (fEl) fEl.textContent = fleetCnt;
     }
 
-    function openLoadoutModal(preferredScope = null) {
+    function openLoadoutModal(preferredScope = null, mode = 'browse') {
       activeSaveScope = preferredScope || ((state.lineupMode || (state.lineupUniqueLoadouts && state.unitCustomLoadouts?.size > 0)) ? 'all_units' : 'single');
+      const modalEl = document.getElementById('loadout-modal');
+      const isBrowse = mode !== 'save';
+      modalEl?.classList.toggle('vault-browse-mode', isBrowse);
+      if (isBrowse && inputPresetName) inputPresetName.value = '';
       loadoutBackdrop?.classList.add('open');
       syncVaultSaveScopeUi();
       renderPresetsList();
@@ -15940,6 +15961,7 @@ function _runUniversalCollisionSolver(slotGroup, mountedModels, part) {
 
     function closeLoadoutModal() {
       loadoutBackdrop?.classList.remove('open');
+      if (inputPresetName) inputPresetName.value = '';
     }
 
     function saveCurrentBuildAsPreset(customName = '', forcedScope = null) {
@@ -16377,9 +16399,24 @@ function _runUniversalCollisionSolver(slotGroup, mountedModels, part) {
     window.__mechaCancelInlineRename = () => renderPresetsList();
 
     // Bind Loadout UI controls
-    document.getElementById('btn-open-loadouts')?.addEventListener('click', () => openLoadoutModal());
+    const _openSaveModeWithDefaultName = (prefScope = null) => {
+      const sc = prefScope || ((state.lineupMode || (state.lineupUniqueLoadouts && state.unitCustomLoadouts?.size > 0)) ? 'all_units' : 'single');
+      openLoadoutModal(sc, 'save');
+      const unitSpec = UNIT_REGISTRY[state.activeUnitId] || UNIT_REGISTRY.vanguard_rx;
+      if (inputPresetName) {
+        const presets = getSavedPresets();
+        const isUniq = Boolean(state.lineupUniqueLoadouts && state.unitCustomLoadouts?.size > 0);
+        inputPresetName.value = sc === 'all_units'
+          ? `${isUniq ? 'All-Units Unique' : 'All-Units Shared'} #${presets.filter(p => p.scope === 'all_units').length + 1}`
+          : `${unitSpec.name} Custom #${presets.filter(p => p.scope !== 'all_units').length + 1}`;
+        inputPresetName.focus();
+        inputPresetName.select();
+      }
+    };
+    document.getElementById('btn-open-loadouts')?.addEventListener('click', () => openLoadoutModal(null, 'browse'));
     document.getElementById('btn-close-loadouts')?.addEventListener('click', closeLoadoutModal);
-    document.getElementById('btn-drawer-open-vault')?.addEventListener('click', () => openLoadoutModal());
+    document.getElementById('btn-drawer-open-vault')?.addEventListener('click', () => openLoadoutModal(null, 'browse'));
+    document.getElementById('btn-toggle-vault-save-form')?.addEventListener('click', () => _openSaveModeWithDefaultName(activeSaveScope));
     document.getElementById('loadout-scope-bar')?.addEventListener('click', (e) => {
       const b = e.target.closest('.loadout-scope-btn');
       if (!b) return;
@@ -16388,25 +16425,18 @@ function _runUniversalCollisionSolver(slotGroup, mountedModels, part) {
       if (inputPresetName) {
         const unitSpec = UNIT_REGISTRY[state.activeUnitId] || UNIT_REGISTRY.vanguard_rx;
         const isUniq = Boolean(state.lineupUniqueLoadouts && state.unitCustomLoadouts?.size > 0);
+        const presets = getSavedPresets();
         inputPresetName.placeholder = activeSaveScope === 'all_units'
           ? (isUniq ? 'Enter All-Units Unique Fleet Name...' : 'Enter All-Units Shared Fleet Name...')
           : `Enter Single-Unit Name for ${unitSpec.name}...`;
+        if (/Custom #\d+$|^All-Units (Unique|Shared) #\d+$/.test((inputPresetName.value || '').trim())) {
+          inputPresetName.value = activeSaveScope === 'all_units'
+            ? `${isUniq ? 'All-Units Unique' : 'All-Units Shared'} #${presets.filter(p => p.scope === 'all_units').length + 1}`
+            : `${unitSpec.name} Custom #${presets.filter(p => p.scope !== 'all_units').length + 1}`;
+        }
       }
     });
-    document.getElementById('btn-drawer-save-build')?.addEventListener('click', () => {
-      const prefScope = (state.lineupMode || (state.lineupUniqueLoadouts && state.unitCustomLoadouts?.size > 0)) ? 'all_units' : 'single';
-      openLoadoutModal(prefScope);
-      const unitSpec = UNIT_REGISTRY[state.activeUnitId] || UNIT_REGISTRY.vanguard_rx;
-      if (inputPresetName) {
-        const presets = getSavedPresets();
-        const isUniq = Boolean(state.lineupUniqueLoadouts && state.unitCustomLoadouts?.size > 0);
-        inputPresetName.value = prefScope === 'all_units'
-          ? `${isUniq ? 'All-Units Unique' : 'All-Units Shared'} #${presets.filter(p => p.scope === 'all_units').length + 1}`
-          : `${unitSpec.name} Custom #${presets.filter(p => p.scope !== 'all_units').length + 1}`;
-        inputPresetName.focus();
-        inputPresetName.select();
-      }
-    });
+    document.getElementById('btn-drawer-save-build')?.addEventListener('click', () => _openSaveModeWithDefaultName());
     btnSaveNewPreset?.addEventListener('click', () => {
       const name = inputPresetName?.value || '';
       saveCurrentBuildAsPreset(name);
