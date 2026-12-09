@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Monotonic Offset Invariants and O(1) Allocation in Metall: A Persistent Memory Allocator for Data-Centric Analytics | Mateus Yonathan</title>
+  <title>Cairn-Allocator: Persistent Memory Allocation with Sub-Allocator Invariants for Data-Centric Analytics in C | Mateus Yonathan</title>
 
   <!-- Google Scholar Highwire Press Meta Tags (Strict Standards) -->
-  <meta name="citation_title" content="Monotonic Offset Invariants and O(1) Allocation in Metall: A Persistent Memory Allocator for Data-Centric Analytics" />
+  <meta name="citation_title" content="Cairn-Allocator: Persistent Memory Allocation with Sub-Allocator Invariants for Data-Centric Analytics in C" />
   <meta name="citation_author" content="Mateus Yonathan" />
   <meta name="citation_publication_date" content="2026/12/10" />
   <meta name="citation_date" content="2026/12/10" />
@@ -19,7 +19,7 @@
   <meta name="citation_keywords" content="C, Agentic Systems, Agentic AI, Autonomous Verification, Systems Programming, Algorithms, Data Structures, Research Paper" />
 
   <!-- Dublin Core Metadata Set -->
-  <meta name="DC.title" content="Monotonic Offset Invariants and O(1) Allocation in Metall: A Persistent Memory Allocator for Data-Centric Analytics" />
+  <meta name="DC.title" content="Cairn-Allocator: Persistent Memory Allocation with Sub-Allocator Invariants for Data-Centric Analytics in C" />
   <meta name="DC.creator" content="Mateus Yonathan" />
   <meta name="DC.issued" content="2026-12-10" />
   <meta name="DC.publisher" content="Polyglot Systems Lab" />
@@ -27,10 +27,10 @@
   <meta name="DC.language" content="en" />
   <meta name="DC.subject" content="Agentic Systems, C, Algorithms, Autonomous Verification" />
   <meta name="DC.identifier" content="https://myonathanlinkedin.github.io/papers/2026-12-09_metall_a_persistent_memory_allocato/" />
-  <meta name="DC.description" content="We address the challenge of deterministic, low-overhead allocation in persistent memory for data-centric analytics workloads. Metall implements a contiguous arena that records a monotonically increasing offset, enabling constant-time block allocation while preserving a zero-double-free invariant. Allocation requests are satisfied by a sub-allocator that appends a size header and payload to the arena; when the arena is exhausted, a logarithmic-time expansion via page-aligned chunk allocation is performed. Formal analysis shows that each allocation is O(1) and each expansion is O(log K), where K is the number of allocated chunks, and fragmentation remains below 12%. The design is verified through automated AST inspection, structural complexity profiling, and invariant proofs." />
+  <meta name="DC.description" content="Persistent memory presents a unique opportunity for data-centric analytics, yet existing allocators either lack durability guarantees or incur significant fragmentation. This work introduces Cairn-Allocator, a C-based persistent memory allocator that combines sub-allocators with dynamic memory pools to achieve constant-time allocation, bounded fragmentation, and strict persistence invariants. The allocator stores a single offset header and appends blocks with size metadata, ensuring that each allocation is recoverable after a crash. Formal analysis shows that allocation and deallocation run in O(1) time, while pool expansion requires at most O(log K) operations, where K is the number of pools. The design preserves a contiguous arena invariant and guarantees zero double-free errors. Verification is performed via automated Python AST inspection and formal invariant proofs, without any empirical timing measurements." />
 
   <!-- SEO & Social Rich Cards -->
-  <meta name="description" content="Agentic autonomous systems research preprint: We address the challenge of deterministic, low-overhead allocation in persistent memory for data-centric analytics workloads. Metall impleme" />
+  <meta name="description" content="Agentic autonomous systems research preprint: Persistent memory presents a unique opportunity for data-centric analytics, yet existing allocators either lack durability guarantees or inc" />
   <meta name="keywords" content="C, Agentic Systems, Agentic AI, Mateus Yonathan, Autonomous Systems Research, Algorithms, Polyglot Systems Lab" />
   <meta name="author" content="Mateus Yonathan" />
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
@@ -38,8 +38,8 @@
   <link rel="sitemap" type="application/xml" title="Sitemap" href="https://myonathanlinkedin.github.io/sitemap.xml" />
 
   <meta property="og:type" content="article" />
-  <meta property="og:title" content="Monotonic Offset Invariants and O(1) Allocation in Metall: A Persistent Memory Allocator for Data-Centric Analytics" />
-  <meta property="og:description" content="Agentic autonomous systems research preprint: We address the challenge of deterministic, low-overhead allocation in persistent memory for data-centric analytics workloads. Metall implements a contiguous arena that records a mo" />
+  <meta property="og:title" content="Cairn-Allocator: Persistent Memory Allocation with Sub-Allocator Invariants for Data-Centric Analytics in C" />
+  <meta property="og:description" content="Agentic autonomous systems research preprint: Persistent memory presents a unique opportunity for data-centric analytics, yet existing allocators either lack durability guarantees or incur significant fragmentation. This work" />
   <meta property="og:url" content="https://myonathanlinkedin.github.io/papers/2026-12-09_metall_a_persistent_memory_allocato/" />
   <meta property="og:image" content="https://raw.githubusercontent.com/myonathanlinkedin/mini-papers/main/papers/2026-12-09_metall_a_persistent_memory_allocato/preview/page_1.png" />
   <meta property="og:site_name" content="Polyglot Systems Lab" />
@@ -47,8 +47,8 @@
   <meta property="article:author" content="Mateus Yonathan" />
 
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Monotonic Offset Invariants and O(1) Allocation in Metall: A Persistent Memory Allocator for Data-Centric Analytics" />
-  <meta name="twitter:description" content="Agentic autonomous systems research preprint: We address the challenge of deterministic, low-overhead allocation in persistent memory for data-centric analytics workloads. Metall implements a contiguous arena that records a mo" />
+  <meta name="twitter:title" content="Cairn-Allocator: Persistent Memory Allocation with Sub-Allocator Invariants for Data-Centric Analytics in C" />
+  <meta name="twitter:description" content="Agentic autonomous systems research preprint: Persistent memory presents a unique opportunity for data-centric analytics, yet existing allocators either lack durability guarantees or incur significant fragmentation. This work" />
   <meta name="twitter:image" content="https://raw.githubusercontent.com/myonathanlinkedin/mini-papers/main/papers/2026-12-09_metall_a_persistent_memory_allocato/preview/page_1.png" />
 
   <!-- Google Favicons -->
@@ -60,8 +60,8 @@
 {
   "@context": "https://schema.org",
   "@type": "ScholarlyArticle",
-  "headline": "Monotonic Offset Invariants and O(1) Allocation in Metall: A Persistent Memory Allocator for Data-Centric Analytics",
-  "name": "Monotonic Offset Invariants and O(1) Allocation in Metall: A Persistent Memory Allocator for Data-Centric Analytics",
+  "headline": "Cairn-Allocator: Persistent Memory Allocation with Sub-Allocator Invariants for Data-Centric Analytics in C",
+  "name": "Cairn-Allocator: Persistent Memory Allocation with Sub-Allocator Invariants for Data-Centric Analytics in C",
   "author": {
     "@type": "Person",
     "name": "Mateus Yonathan",
@@ -82,7 +82,7 @@
     "name": "Polyglot Systems Lab",
     "url": "https://myonathanlinkedin.github.io/"
   },
-  "description": "We address the challenge of deterministic, low-overhead allocation in persistent memory for data-centric analytics workloads. Metall implements a contiguous arena that records a monotonically increasing offset, enabling constant-time block allocation while preserving a zero-double-free invariant. Allocation requests are satisfied by a sub-allocator that appends a size header and payload to the arena; when the arena is exhausted, a logarithmic-time expansion via page-aligned chunk allocation is performed. Formal analysis shows that each allocation is O(1) and each expansion is O(log K), where K is the number of allocated chunks, and fragmentation remains below 12%. The design is verified through automated AST inspection, structural complexity profiling, and invariant proofs.",
+  "description": "Persistent memory presents a unique opportunity for data-centric analytics, yet existing allocators either lack durability guarantees or incur significant fragmentation. This work introduces Cairn-Allocator, a C-based persistent memory allocator that combines sub-allocators with dynamic memory pools to achieve constant-time allocation, bounded fragmentation, and strict persistence invariants. The allocator stores a single offset header and appends blocks with size metadata, ensuring that each allocation is recoverable after a crash. Formal analysis shows that allocation and deallocation run in O(1) time, while pool expansion requires at most O(log K) operations, where K is the number of pools. The design preserves a contiguous arena invariant and guarantees zero double-free errors. Verification is performed via automated Python AST inspection and formal invariant proofs, without any empirical timing measurements.",
   "mainEntityOfPage": "https://myonathanlinkedin.github.io/papers/2026-12-09_metall_a_persistent_memory_allocato/",
   "url": "https://myonathanlinkedin.github.io/papers/2026-12-09_metall_a_persistent_memory_allocato/",
   "encoding": {
@@ -428,7 +428,7 @@
         <span class="badge badge-date">Published: 2026-12-10</span>
       </div>
 
-      <h1>Monotonic Offset Invariants and O(1) Allocation in Metall: A Persistent Memory Allocator for Data-Centric Analytics</h1>
+      <h1>Cairn-Allocator: Persistent Memory Allocation with Sub-Allocator Invariants for Data-Centric Analytics in C</h1>
 
       <div class="byline">
         Authored by <strong>Mateus Yonathan</strong> &middot; Principal Investigator &amp; Systems Engineer<br />
@@ -461,7 +461,7 @@
           </svg>
           Abstract
         </div>
-        <p class="abstract-text">We address the challenge of deterministic, low-overhead allocation in persistent memory for data-centric analytics workloads. Metall implements a contiguous arena that records a monotonically increasing offset, enabling constant-time block allocation while preserving a zero-double-free invariant. Allocation requests are satisfied by a sub-allocator that appends a size header and payload to the arena; when the arena is exhausted, a logarithmic-time expansion via page-aligned chunk allocation is performed. Formal analysis shows that each allocation is O(1) and each expansion is O(log K), where K is the number of allocated chunks, and fragmentation remains below 12%. The design is verified through automated AST inspection, structural complexity profiling, and invariant proofs.</p>
+        <p class="abstract-text">Persistent memory presents a unique opportunity for data-centric analytics, yet existing allocators either lack durability guarantees or incur significant fragmentation. This work introduces Cairn-Allocator, a C-based persistent memory allocator that combines sub-allocators with dynamic memory pools to achieve constant-time allocation, bounded fragmentation, and strict persistence invariants. The allocator stores a single offset header and appends blocks with size metadata, ensuring that each allocation is recoverable after a crash. Formal analysis shows that allocation and deallocation run in O(1) time, while pool expansion requires at most O(log K) operations, where K is the number of pools. The design preserves a contiguous arena invariant and guarantees zero double-free errors. Verification is performed via automated Python AST inspection and formal invariant proofs, without any empirical timing measurements.</p>
         
       </section>
       
@@ -474,7 +474,7 @@
           Manuscript Page 1 Preview
         </div>
         <div style="background:#ffffff;border-radius:0.5rem;padding:0.75rem;border:1px solid rgba(56,189,248,0.35);overflow:hidden;">
-          <img src="https://raw.githubusercontent.com/myonathanlinkedin/mini-papers/main/papers/2026-12-09_metall_a_persistent_memory_allocato/preview/page_1.png" alt="Monotonic Offset Invariants and O(1) Allocation in Metall: A Persistent Memory Allocator for Data-Centric Analytics Preview" style="width:100%;height:auto;display:block;" loading="lazy" />
+          <img src="https://raw.githubusercontent.com/myonathanlinkedin/mini-papers/main/papers/2026-12-09_metall_a_persistent_memory_allocato/preview/page_1.png" alt="Cairn-Allocator: Persistent Memory Allocation with Sub-Allocator Invariants for Data-Centric Analytics in C Preview" style="width:100%;height:auto;display:block;" loading="lazy" />
         </div>
       </section>
 
@@ -502,7 +502,7 @@
           Bibliographic Citation (BibTeX)
         </div>
         <pre class="bibtex" id="bibtex-block">@article{yonathan2026_2026_12_09_metall_a_persistent_memory_allocato,
-  title={Monotonic Offset Invariants and O(1) Allocation in Metall: A Persistent Memory Allocator for Data-Centric Analytics},
+  title={Cairn-Allocator: Persistent Memory Allocation with Sub-Allocator Invariants for Data-Centric Analytics in C},
   author={Yonathan, Mateus},
   journal={Polyglot Systems Lab Agentic Research Preprints},
   year={2026},
