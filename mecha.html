@@ -10468,87 +10468,41 @@ function setIsolatedZone(zoneKey) {
         lerpRot(rig.legL, -0.18 - bankLag * 0.04, 0, -s * 0.08, dampCore);
         lerpRot(rig.shinL, 0.34, 0, 0, dampCore);
       } else if (stance === 'MeleeSlash') {
-        // ⚔️ Pendekar 2-Beat Iaijutsu Kata Loop (Coil -> Hip-Driven Snap Kesa -> Follow-Through -> Reverse Rising Cut -> Poise!)
-        const p = ((t * 0.42) % 1.0);
-        let hipYaw = 0, torYaw = 0, armPitch = -0.34, armYaw = 0, armRoll = 0.16, elb = -0.58;
-        let pron = 0.0, ulnar = 0.18, dropY = -5.2, stancePitch = 0.10;
-        if (p < 0.24) {
-          // 1. Coiled Wind-up across shoulder (hips coil first, sword chambers)
-          const u = smoothStep01(p / 0.24);
-          dropY = -4.0 - 4.2 * u;
-          hipYaw = s * (-0.34 * u);
-          torYaw = s * (-0.52 * u);
-          armPitch = -0.34 - 0.96 * u;
-          armYaw = s * (-0.42 * u);
-          armRoll = 0.18 + 0.56 * u;
-          elb = -0.55 - 0.65 * u;
-          pron = -0.42 * u;
-          ulnar = 0.12 - 0.26 * u;
-          stancePitch = 0.08 + 0.08 * u;
-        } else if (p < 0.40) {
-          // 2. Explosive Whip-Snap Kesa Slash (pelvis whips ahead -> chest -> shoulder -> wrist snap!)
-          const u = easeOutCubic((p - 0.24) / 0.16);
-          dropY = -8.2 + 1.4 * Math.sin(u * Math.PI);
-          hipYaw = s * (-0.34 + 0.72 * Math.min(1, u * 1.18));
-          torYaw = s * (-0.52 + 1.08 * u);
-          armPitch = -1.30 + 1.84 * u;
-          armYaw = s * (-0.42 + 1.10 * u);
-          armRoll = 0.74 - 1.02 * u;
-          elb = -1.20 + 1.08 * u;
-          pron = -0.42 + 0.88 * u;
-          ulnar = -0.14 + 0.58 * u;
-          stancePitch = 0.16 + 0.06 * u;
-        } else if (p < 0.58) {
-          // 3. Follow-through & reverse coil preparation
-          const u = smoothStep01((p - 0.40) / 0.18);
-          dropY = -8.2 + 1.2 * u;
-          hipYaw = s * (0.38 - 0.18 * u);
-          torYaw = s * (0.56 - 0.26 * u);
-          armPitch = 0.54 - 0.16 * u;
-          armYaw = s * (0.68 + 0.14 * u);
-          armRoll = -0.28 + 0.12 * u;
-          elb = -0.12 - 0.44 * u;
-          pron = 0.46 - 0.58 * u;
-          ulnar = 0.44 - 0.22 * u;
-          stancePitch = 0.22 - 0.06 * u;
-        } else if (p < 0.74) {
-          // 4. Reverse Gyaku Rising Diagonal Cut
-          const u = easeOutCubic((p - 0.58) / 0.16);
-          dropY = -7.0 + 2.8 * u;
-          hipYaw = s * (0.20 - 0.52 * u);
-          torYaw = s * (0.30 - 0.76 * u);
-          armPitch = 0.38 - 1.72 * u;
-          armYaw = s * (0.82 - 1.04 * u);
-          armRoll = -0.16 + 0.62 * u;
-          elb = -0.56 + 0.40 * u;
-          pron = -0.12 - 0.28 * u;
-          ulnar = 0.22 + 0.22 * u;
-          stancePitch = 0.16 - 0.14 * u;
-        } else {
-          // 5. Breath-cushioned Zanshin Guard Settle back into kuda-kuda
-          const u = smoothStep01((p - 0.74) / 0.26);
-          dropY = -4.2 + 0.2 * u;
-          hipYaw = s * (-0.32 * (1 - u));
-          torYaw = s * (-0.46 * (1 - u));
-          armPitch = -1.34 + 1.00 * u;
-          armYaw = s * (-0.22 * (1 - u));
-          armRoll = 0.46 - 0.28 * u;
-          elb = -0.16 - 0.39 * u;
-          pron = -0.40 * (1 - u);
-          ulnar = 0.44 - 0.32 * u;
-          stancePitch = 0.02 + 0.06 * u;
-        }
+        // ⚔️ Universal 4-Kata Flowing Martial Arts Showcase (Diagonal Kesa -> Horizontal Home-Run -> Golf-Swing & Overhead Slam -> Thrust & Reverse Cross!)
+        const cyc = t * 0.36;
+        const kataIdx = Math.floor(cyc) % 4;
+        const p = cyc - Math.floor(cyc);
+        // Keyframe tables [pCut, dropY, stancePitch, hipY, torY, armX, armY, armZ, elb, pron, ulnar]
+        const KATA_FRAMES = [
+          // 0: Diagonal Kesa-Giri -> Reverse Rising Gyaku
+          [[0.00,-4.0,0.08,0,0,-0.34,0,0.18,-0.55,0,0.12],[0.24,-8.2,0.16,-0.34,-0.52,-1.30,-0.42,0.74,-1.20,-0.42,-0.14],[0.40,-7.4,0.22,0.38,0.56,0.54,0.68,-0.28,-0.12,0.46,0.44],[0.58,-7.0,0.16,0.20,0.30,0.38,0.82,-0.16,-0.56,-0.12,0.22],[0.76,-4.2,0.02,-0.32,-0.46,-1.34,-0.22,0.46,-0.16,-0.40,0.44],[1.00,-4.0,0.08,0,0,-0.34,0,0.18,-0.55,0,0.12]],
+          // 1: Wide Horizontal Crescent / Home-Run Smash -> Backhand Return
+          [[0.00,-4.0,0.08,0,0,-0.34,0,0.18,-0.55,0,0.12],[0.24,-8.8,0.14,-0.44,-0.62,-1.18,-0.88,0.56,-0.92,-0.48,0.22],[0.42,-8.2,0.18,0.48,0.66,-1.12,0.92,-0.42,-0.14,0.56,0.48],[0.60,-7.8,0.16,0.36,0.50,-1.26,0.78,-0.34,-0.84,0.32,0.30],[0.78,-7.2,0.14,-0.42,-0.58,-1.24,-0.86,0.52,-0.16,-0.44,0.44],[1.00,-4.0,0.08,0,0,-0.34,0,0.18,-0.55,0,0.12]],
+          // 2: Low Golf-Swing Sky-Launcher -> Overhead Earthshaker Slam
+          [[0.00,-4.0,0.08,0,0,-0.34,0,0.18,-0.55,0,0.12],[0.24,-10.5,0.24,-0.42,-0.58,0.42,-0.66,0.54,-0.88,-0.48,0.34],[0.42,-2.2,-0.12,0.38,0.54,-2.32,0.54,-0.26,-0.18,0.40,0.42],[0.58,-4.5,-0.16,-0.08,-0.12,-2.62,-0.12,0.14,-0.86,0.0,0.12],[0.76,-11.2,0.30,0.22,0.32,0.46,0.18,-0.08,-0.12,0.26,0.50],[1.00,-4.0,0.08,0,0,-0.34,0,0.18,-0.55,0,0.12]],
+          // 3: Coiled Hip-Chamber Thrust -> High-Left Reverse Cross-Cleave
+          [[0.00,-4.0,0.08,0,0,-0.34,0,0.18,-0.55,0,0.12],[0.22,-8.6,0.18,-0.38,-0.54,-0.46,-0.44,0.32,-1.28,-0.18,0.36],[0.38,-9.4,0.24,0.34,0.48,-1.44,0.14,-0.06,-0.08,0.34,0.48],[0.58,-6.0,0.04,0.38,0.52,-2.22,0.58,-0.32,-0.82,0.24,0.18],[0.76,-8.8,0.22,-0.36,-0.52,0.44,-0.64,0.48,-0.14,-0.36,0.46],[1.00,-4.0,0.08,0,0,-0.34,0,0.18,-0.55,0,0.12]]
+        ];
+        const kf = KATA_FRAMES[kataIdx];
+        let seg = 0;
+        while (seg < kf.length - 2 && p >= kf[seg + 1][0]) seg++;
+        const k0 = kf[seg], k1 = kf[seg + 1];
+        const rawU = (p - k0[0]) / Math.max(0.01, k1[0] - k0[0]);
+        const u = (seg === 1 || seg === 3) ? easeOutCubic(rawU) : smoothStep01(rawU);
+        const mixK = (idx) => k0[idx] + (k1[idx] - k0[idx]) * u;
+        const dropY = mixK(1), stancePitch = mixK(2), hipYaw = s * mixK(3), torYaw = s * mixK(4);
+        const armPitch = mixK(5), armYaw = s * mixK(6), armRoll = mixK(7), elb = mixK(8), pron = mixK(9), ulnar = mixK(10);
         lerpPosY(rig.pelvis, dropY, dampLimb);
         lerpRot(rig.pelvis, stancePitch, hipYaw, -hipYaw * 0.14, dampLimb);
         lerpRot(rig.torso, stancePitch * 0.7, torYaw, -torYaw * 0.10, dampLimb);
         lerpRot(rig.head, -stancePitch * 0.4, -(hipYaw + torYaw) * 0.52, 0, dampSpine);
         lerpRot(rig.armR, armPitch, armYaw, s * armRoll, dampLimb);
         lerpRot(rig.forearmR, elb, s * pron * 0.45, 0, dampLimb);
-        lerpRot(rig.armL, -0.44 - Math.abs(torYaw) * 0.3, s * 0.34, -s * 0.20, dampLimb);
+        lerpRot(rig.armL, -0.44 - Math.abs(torYaw) * 0.36, s * (0.34 + (kataIdx === 2 ? 0.16 : 0)), -s * 0.20, dampLimb);
         lerpRot(rig.forearmL, -0.68, -s * 0.16, 0, dampLimb);
-        lerpRot(rig.legR, -0.32 - Math.abs(hipYaw) * 0.22, s * 0.10, s * 0.08, dampCore);
-        lerpRot(rig.shinR, 0.44 + Math.abs(hipYaw) * 0.25, 0, 0, dampCore);
-        lerpRot(rig.legL, 0.18 + Math.abs(hipYaw) * 0.15, -s * 0.08, -s * 0.08, dampCore);
+        lerpRot(rig.legR, -0.32 - Math.abs(hipYaw) * 0.24, s * 0.10, s * 0.08, dampCore);
+        lerpRot(rig.shinR, 0.44 + Math.abs(hipYaw) * 0.28, 0, 0, dampCore);
+        lerpRot(rig.legL, 0.18 + Math.abs(hipYaw) * 0.16, -s * 0.08, -s * 0.08, dampCore);
         lerpRot(rig.shinL, 0.26, 0, 0, dampCore);
         handRx = ulnar; handRy = s * pron * 0.55;
         clavRy = -armYaw * 0.22; clavRz = -s * Math.max(0, -armPitch - 0.6) * 0.14;
@@ -17966,31 +17920,34 @@ function _runUniversalCollisionSolver(slotGroup, mountedModels, part) {
         // firearm_pistol_grip => ALWAYS firearm (even if named "Beam Lance Kit" or "Bazooka Mace"!).
         const isPhysicalMelee = (grip === 'melee_hilt_grip') || (grip !== 'firearm_pistol_grip' && isMeleeWord);
         if (isPhysicalMelee) {
-          const isBunker = /(bunker|pile)/.test(txt);
-          const isPolearm = /(naginata|glaive|halberd|scythe)/.test(txt);
-          const isLance = !isPolearm && /(lance|spear|pike)/.test(txt);
-          const isGreatsword = !isPolearm && !isLance && /(greatsword|great sword|buster|anti-ship|claymore|zweihander|heavy blade)/.test(txt);
-          const isHeavyAxe = !isPolearm && /(axe|tomahawk|hawk|hammer|mace|cleaver)/.test(txt);
-          const isThrowRocket = !isHeavyAxe && !isPolearm && !/(beam|laser|plasma|mega|naginata|glaive|sword|saber)/.test(txt) && (isLance && /(kinetic|fin-nozzle|sturm|faust|rocket|piercer|breach|bunker)/.test(txt));
-          const sub = isBunker ? 'pile_bunker' : (isPolearm ? 'polearm' : (isLance ? 'lance' : (isGreatsword ? 'greatsword' : (isHeavyAxe ? 'axe_heavy' : 'saber'))));
-          stats.meleeMult = isBunker ? 1.58 : (isHeavyAxe ? 1.52 : 1.46);
-          stats.shieldPierce = isBunker ? 0.68 : (isHeavyAxe ? 0.58 : 0.50);
-          stats.staggerDealMult = isBunker ? 1.55 : (isHeavyAxe ? 1.32 : 1.18);
-          stats.speedDelta = isHeavyAxe ? 0.04 : 0.09;
+          const isMaceHammer = /(mace|hammer|warhammer|maul|club|flail|gada)/.test(txt);
+          const isHeavyAxe = !isMaceHammer && /(axe|tomahawk|hawk|cleaver)/.test(txt);
+          const isBunker = !isMaceHammer && !isHeavyAxe && /(bunker|pile)/.test(txt);
+          const isPolearm = !isMaceHammer && !isHeavyAxe && /(naginata|glaive|halberd|scythe)/.test(txt);
+          const isLance = !isMaceHammer && !isHeavyAxe && !isPolearm && /(lance|spear|pike)/.test(txt);
+          const isGreatsword = !isMaceHammer && !isHeavyAxe && !isPolearm && !isLance && /(greatsword|great sword|buster|anti-ship|claymore|zweihander|heavy blade)/.test(txt);
+          const isThrowRocket = !isMaceHammer && !isHeavyAxe && !isPolearm && !/(beam|laser|plasma|mega|naginata|glaive|sword|saber)/.test(txt) && (isLance && /(kinetic|fin-nozzle|sturm|faust|rocket|piercer|breach|bunker)/.test(txt));
+          const sub = isMaceHammer ? 'mace_hammer' : (isHeavyAxe ? 'axe_heavy' : (isBunker ? 'pile_bunker' : (isPolearm ? 'polearm' : (isLance ? 'lance' : (isGreatsword ? 'greatsword' : 'saber')))));
+          stats.meleeMult = isBunker ? 1.58 : (isMaceHammer ? 1.56 : (isHeavyAxe ? 1.52 : 1.46));
+          stats.shieldPierce = isBunker ? 0.68 : (isMaceHammer ? 0.62 : (isHeavyAxe ? 0.58 : 0.50));
+          stats.staggerDealMult = isBunker ? 1.55 : (isMaceHammer ? 1.48 : (isHeavyAxe ? 1.32 : 1.18));
+          stats.speedDelta = (isMaceHammer || isHeavyAxe) ? 0.04 : 0.09;
           stats.firepowerDelta = 0.08;
           return {
             slotGroup: sg,
-            roleBadge: isThrowRocket ? 'THROWABLE ROCKET LANCE' : (isBunker ? 'PILE BUNKER BREACHER' : (isLance ? 'CQC ASSAULT LANCE' : (isHeavyAxe ? 'HEAVY MELEE CHOPPER' : 'CQC MELEE BLADE'))),
-            hudTag: isThrowRocket ? 'THROW ROCKET' : (isBunker ? 'PILE BUNKER' : (isLance ? 'LANCE THRUST' : (isHeavyAxe ? 'HEAVY AXE' : 'MELEE 2.1x'))),
+            roleBadge: isThrowRocket ? 'THROWABLE ROCKET LANCE' : (isMaceHammer ? 'SIEGE WAR-MACE & HAMMER' : (isBunker ? 'PILE BUNKER BREACHER' : (isLance ? 'CQC ASSAULT LANCE' : (isHeavyAxe ? 'HEAVY MELEE CHOPPER' : 'CQC MELEE BLADE')))),
+            hudTag: isThrowRocket ? 'THROW ROCKET' : (isMaceHammer ? 'WAR MACE' : (isBunker ? 'PILE BUNKER' : (isLance ? 'LANCE THRUST' : (isHeavyAxe ? 'HEAVY AXE' : 'MELEE 2.1x')))),
             pros: isThrowRocket ? ['Throws as Explosive Rocket (~2,150 HP)', '+Melee Backup -> Default Weapon', '+Rush Speed'] : [`+${Math.round((stats.meleeMult - 1) * 100)}% Melee`, `${Math.round(stats.shieldPierce * 100)}% Shield Pierce`, '+Rush Speed'],
             cons: ['Zero Gunfire (Must Close or Throw)'],
             effect: isThrowRocket
               ? 'Handheld rocket-profile warhead weapon: launches from hand with blazing yellow exhaust for massive HP damage, then reverts to default weapon!'
-              : (isBunker
-                ? 'Explosive hydraulic Pile Bunker punctures shields (68% pierce) with brutal Stinger Thrust stagger!'
-                : (isLance ? 'Long-reach thrusting polearm specializing in Stinger Thrusts & 360 Cyclone sweeps.'
-                  : (isHeavyAxe ? 'Heavy wide-arc overhead axe/scythe chops & Helm-Breaker slams.'
-                    : 'Agile 8-style kenjutsu saber combos (Cyclone 360, X-Slash, Helm-Breaker, Backhand).'))),
+              : (isMaceHammer
+                ? 'Heavy kinetic War-Mace / Warhammer martial flow: sweeping horizontal crushes, golf-swing sky-launchers, reverse backhand smashes & earthshaker slams!'
+                : (isBunker
+                  ? 'Explosive hydraulic Pile Bunker punctures shields (68% pierce) with iron-gauntlet hooks, cross-smashes & Stinger discharges!'
+                  : (isLance ? 'Long-reach martial lance combining wide shaft sweeps, rising hooks & precision piercing thrusts.'
+                    : (isHeavyAxe ? 'Heavy wide-arc diagonal axe cleaves, rising hooks, cross-rends & execution chops.'
+                      : 'Agile multi-kata kenjutsu saber combos (Kesa, Gyaku, Iaijutsu, Crescent & Thrust).')))),
             flags: { weaponType: 'melee', meleeSubStyle: sub, isMeleePrimary: true, hasHandMegaBeam: false, hasThrowableHandRocket: isThrowRocket },
             stats
           };
@@ -18337,19 +18294,21 @@ function _runUniversalCollisionSolver(slotGroup, mountedModels, part) {
       const ns = names.join(' ');
 
       if (sg === 'aux_weapon') {
-        const isGlaive = /(glaive_shaft|naginata_shaft|naginata_emitter|top_emitter_shroud|bot_emitter_shroud|scythe_boom|scythe_head|halberd)/.test(ns);
-        const isRocketWarheadLance = /(lance_guard_cone|lance_tip_spike)/.test(ns) && /(counterweight_bell|vernier)/.test(ns) && !/(scythe|axe|mace|glaive|naginata|sniper|bazooka|barrel_bl)/.test(ns);
-        const isLance = isRocketWarheadLance || /(lance_guard|lance_tip)/.test(ns);
-        const isAxe = !isGlaive && /(axe_haft|axe_emitter|mace_shaft|mace_head)/.test(ns);
-        const isGreatBlade = /(buster_blade|greatsword|anti_ship_sword)/.test(ns);
-        const isSword = isGreatBlade || /(sword_pommel|crossguard_bar|adapter_melee_grip)/.test(ns);
+        const partNameLow = String(part?.name || '').toLowerCase();
+        const isMaceMesh = /(mace_shaft|mace_head|hammer_head|warhammer|maul_head)/.test(ns) || /(mace|warhammer|hammer|maul|gada)/.test(partNameLow);
+        const isGlaive = !isMaceMesh && /(glaive_shaft|naginata_shaft|naginata_emitter|top_emitter_shroud|bot_emitter_shroud|scythe_boom|scythe_head|halberd)/.test(ns);
+        const isRocketWarheadLance = !isMaceMesh && /(lance_guard_cone|lance_tip_spike)/.test(ns) && /(counterweight_bell|vernier)/.test(ns) && !/(scythe|axe|mace|glaive|naginata|sniper|bazooka|barrel_bl)/.test(ns);
+        const isLance = !isMaceMesh && (isRocketWarheadLance || /(lance_guard|lance_tip)/.test(ns));
+        const isAxe = !isMaceMesh && !isGlaive && /(axe_haft|axe_emitter)/.test(ns);
+        const isGreatBlade = !isMaceMesh && /(buster_blade|greatsword|anti_ship_sword)/.test(ns);
+        const isSword = !isMaceMesh && (isGreatBlade || /(sword_pommel|crossguard_bar|adapter_melee_grip)/.test(ns));
         const isGunMesh = /(sniper_bore|sniper_receiver|rail_coil|barrel_bl|barrel_br|cannon_body|magnum_barrel|magnum_body|muzzle_diffuser|condenser_cell|bazooka_main|teardown_rifle)/.test(ns);
         mods.hasThrowableHandRocket = isRocketWarheadLance;
-        if (isGlaive || isLance || isAxe || isSword || (/(beam_saber)/.test(ns) && !isGunMesh)) {
+        if ((isMaceMesh && !isGunMesh) || isGlaive || isLance || isAxe || isSword || (/(beam_saber)/.test(ns) && !isGunMesh)) {
           mods.weaponType = 'melee';
           mods.isMeleePrimary = true;
           mods.hasHandMegaBeam = false;
-          mods.meleeSubStyle = isRocketWarheadLance ? 'pile_bunker' : (isGlaive ? 'polearm' : (isLance ? 'lance' : (isGreatBlade ? 'greatsword' : (isAxe ? 'axe_heavy' : 'saber'))));
+          mods.meleeSubStyle = isMaceMesh ? 'mace_hammer' : (isRocketWarheadLance ? 'pile_bunker' : (isGlaive ? 'polearm' : (isLance ? 'lance' : (isGreatBlade ? 'greatsword' : (isAxe ? 'axe_heavy' : 'saber')))));
         } else if (/(sniper_bore|sniper_receiver|rail_coil|rail_plasma)/.test(ns)) {
           mods.weaponType = 'railgun'; mods.isMeleePrimary = false; mods.hasHandMegaBeam = true;
         } else if (/(bazooka_main|bazooka_ammo)/.test(ns)) {
@@ -26653,9 +26612,9 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       const clips = _getMechaBattleClips(rig.rSign || -1, restY);
       const actions = new Map();
       const LOCO_8WAY = ['Idle_Sentinel', 'Walk_Stride', 'Run_Sprint', 'Walk_Backward', 'Strafe_Left', 'Strafe_Right'];
-      const NON_LOCO = ['Boost_Skate', 'Aerial_Soar', 'Melee_Combo', 'Sword_Light_Combo', 'Sword_UpperCut', 'Sword_Aerial_Combo', 'Sword_Whirlwind_360', 'Sword_Piercing_Thrust', 'Sword_Cross_X_Slash', 'Sword_Jump_HelmBreaker', 'Sword_Backhand_Sweep', 'Sword_Low_Sweep', 'Sword_Slide_Slash', 'Flying_Kick_Finisher', 'Backflip_Uppercut', 'Sword_And_Shield_Attack', 'LeftHand_Axe_Chop', 'LeftHand_Axe_Sweep', 'LeftHand_Axe_Uppercut', 'Axe_Heavy_Chop', 'Shield_Guard', 'Shield_Guard_Shoulder', 'Stagger_Brace', 'KO_Collapse'];
+      const NON_LOCO = ['Boost_Skate', 'Aerial_Soar', 'Melee_Combo', 'Sword_Light_Combo', 'Sword_UpperCut', 'Sword_Aerial_Combo', 'Sword_Whirlwind_360', 'Sword_Piercing_Thrust', 'Sword_Cross_X_Slash', 'Sword_Jump_HelmBreaker', 'Sword_Backhand_Sweep', 'Sword_Low_Sweep', 'Sword_Slide_Slash', 'Flying_Kick_Finisher', 'Backflip_Uppercut', 'Sword_And_Shield_Attack', 'LeftHand_Axe_Chop', 'LeftHand_Axe_Sweep', 'LeftHand_Axe_Uppercut', 'LeftHand_Axe_Cross', 'LeftHand_Axe_Golf', 'Axe_Heavy_Chop', 'Axe_Cross_Rip', 'Mace_Homerun_Crush', 'Mace_Golf_Launcher', 'Mace_Whirl_Cleave', 'Shield_Guard', 'Shield_Guard_Shoulder', 'Stagger_Brace', 'KO_Collapse'];
       const ONE_SHOTS = ['GetHit_Front', 'GetHit_Back', 'GetHit_Left', 'GetHit_Right', 'Block_Impact', 'Shield_Parry_Bash', 'Dodge_Left', 'Dodge_Right', 'Dodge_Evade', 'Corkscrew_Evade', 'Dive_Roll_Koprol', 'Dodge_Back_Hop', 'Aerial_Evade', 'Hard_Landing', 'Takeoff_Launch', 'PowerUp_Overdrive', 'Taunt_Battlecry'];
-      const CLAMP_ONCE = new Set(['Melee_Combo', 'Sword_Light_Combo', 'Sword_UpperCut', 'Sword_Aerial_Combo', 'Sword_Whirlwind_360', 'Sword_Piercing_Thrust', 'Sword_Cross_X_Slash', 'Sword_Jump_HelmBreaker', 'Sword_Backhand_Sweep', 'Sword_Low_Sweep', 'Sword_Slide_Slash', 'Flying_Kick_Finisher', 'Backflip_Uppercut', 'Sword_And_Shield_Attack', 'LeftHand_Axe_Chop', 'LeftHand_Axe_Sweep', 'LeftHand_Axe_Uppercut', 'Axe_Heavy_Chop', 'KO_Collapse']);
+      const CLAMP_ONCE = new Set(['Melee_Combo', 'Sword_Light_Combo', 'Sword_UpperCut', 'Sword_Aerial_Combo', 'Sword_Whirlwind_360', 'Sword_Piercing_Thrust', 'Sword_Cross_X_Slash', 'Sword_Jump_HelmBreaker', 'Sword_Backhand_Sweep', 'Sword_Low_Sweep', 'Sword_Slide_Slash', 'Flying_Kick_Finisher', 'Backflip_Uppercut', 'Sword_And_Shield_Attack', 'LeftHand_Axe_Chop', 'LeftHand_Axe_Sweep', 'LeftHand_Axe_Uppercut', 'LeftHand_Axe_Cross', 'LeftHand_Axe_Golf', 'Axe_Heavy_Chop', 'Axe_Cross_Rip', 'Mace_Homerun_Crush', 'Mace_Golf_Launcher', 'Mace_Whirl_Cleave', 'KO_Collapse']);
       Object.entries(clips).forEach(([name, clip]) => {
         const act = mixer.clipAction(clip);
         if (CLAMP_ONCE.has(name) || ONE_SHOTS.includes(name)) {
@@ -26779,28 +26738,35 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       };
     }
 
-    const _ALL_GROUND_MELEE_CLIPS = ['Sword_Light_Combo', 'Sword_Cross_X_Slash', 'Sword_Backhand_Sweep', 'Sword_Low_Sweep', 'Sword_Piercing_Thrust', 'Sword_And_Shield_Attack', 'Sword_UpperCut', 'Melee_Combo'];
-    const _HEAVY_MELEE_CLIPS = ['Axe_Heavy_Chop', 'Sword_Low_Sweep', 'Sword_Backhand_Sweep', 'Sword_Jump_HelmBreaker'];
-    const _LANCE_MELEE_CLIPS = ['Sword_Piercing_Thrust', 'Sword_Slide_Slash', 'Sword_And_Shield_Attack'];
-    const _POLEARM_MELEE_CLIPS = ['Sword_Low_Sweep', 'Sword_Backhand_Sweep', 'Sword_Piercing_Thrust', 'Sword_Whirlwind_360'];
-    const _LEFT_AXE_MELEE_CLIPS = ['LeftHand_Axe_Chop', 'LeftHand_Axe_Sweep', 'LeftHand_Axe_Uppercut'];
-    const _MELEE_DUR_MAP = { Sword_Piercing_Thrust: 1.38, Sword_Cross_X_Slash: 1.40, Sword_Backhand_Sweep: 1.42, Sword_Low_Sweep: 1.44, Sword_Slide_Slash: 1.44, Flying_Kick_Finisher: 1.42, Backflip_Uppercut: 1.50, Sword_And_Shield_Attack: 1.48, LeftHand_Axe_Chop: 1.42, LeftHand_Axe_Sweep: 1.42, LeftHand_Axe_Uppercut: 1.42, Sword_Whirlwind_360: 1.48, Sword_Jump_HelmBreaker: 1.58, Sword_UpperCut: 1.50, Sword_Aerial_Combo: 1.52, Axe_Heavy_Chop: 1.46, Sword_Light_Combo: 1.40, Melee_Combo: 1.42 };
-    const _MELEE_TAG_MAP = { Sword_Light_Combo: '3-HIT COMBO', Sword_Whirlwind_360: 'WIDE REAP', Sword_Piercing_Thrust: 'STINGER THRUST', Sword_Cross_X_Slash: 'X-CROSS SLASH', Sword_Jump_HelmBreaker: 'HELM BREAKER', Sword_Backhand_Sweep: 'BACKHAND ARC', Sword_Low_Sweep: 'LOW RISE SWEEP', Sword_Slide_Slash: 'LANCE ADVANCE', Flying_Kick_Finisher: 'FLYING KICK', Backflip_Uppercut: 'RISING DRAGON', Sword_And_Shield_Attack: 'SHIELD & SLASH', LeftHand_Axe_Chop: 'HEAT HAWK CHOP', LeftHand_Axe_Sweep: 'HEAT HAWK SWEEP', LeftHand_Axe_Uppercut: 'HEAT HAWK UPPER', Sword_UpperCut: 'RISING LAUNCH', Sword_Aerial_Combo: 'AERIAL SLASH', Axe_Heavy_Chop: 'HEAVY CHOP', Melee_Combo: 'SABER CLEAVE' };
+    const _ALL_GROUND_MELEE_CLIPS = ['Sword_Light_Combo', 'Sword_Cross_X_Slash', 'Sword_Backhand_Sweep', 'Sword_Whirlwind_360', 'Sword_Low_Sweep', 'Sword_Piercing_Thrust', 'Sword_And_Shield_Attack', 'Sword_UpperCut', 'Sword_Jump_HelmBreaker'];
+    const _MACE_MELEE_CLIPS = ['Mace_Homerun_Crush', 'Mace_Golf_Launcher', 'Mace_Whirl_Cleave', 'Axe_Heavy_Chop', 'Sword_Cross_X_Slash', 'Sword_UpperCut', 'Sword_Jump_HelmBreaker'];
+    const _HEAVY_MELEE_CLIPS = ['Axe_Heavy_Chop', 'Axe_Cross_Rip', 'Mace_Homerun_Crush', 'Mace_Golf_Launcher', 'Sword_Backhand_Sweep', 'Sword_Low_Sweep', 'Sword_Jump_HelmBreaker'];
+    const _LANCE_MELEE_CLIPS = ['Sword_Piercing_Thrust', 'Sword_Whirlwind_360', 'Sword_Backhand_Sweep', 'Sword_UpperCut', 'Sword_Slide_Slash', 'Sword_And_Shield_Attack'];
+    const _POLEARM_MELEE_CLIPS = ['Sword_Whirlwind_360', 'Sword_Low_Sweep', 'Sword_Backhand_Sweep', 'Sword_Cross_X_Slash', 'Sword_Piercing_Thrust', 'Sword_UpperCut'];
+    const _LEFT_AXE_MELEE_CLIPS = ['LeftHand_Axe_Chop', 'LeftHand_Axe_Sweep', 'LeftHand_Axe_Uppercut', 'LeftHand_Axe_Cross', 'LeftHand_Axe_Golf'];
+    const _MELEE_DUR_MAP = { Sword_Piercing_Thrust: 1.38, Sword_Cross_X_Slash: 1.40, Sword_Backhand_Sweep: 1.42, Sword_Low_Sweep: 1.44, Sword_Slide_Slash: 1.44, Flying_Kick_Finisher: 1.42, Backflip_Uppercut: 1.50, Sword_And_Shield_Attack: 1.46, LeftHand_Axe_Chop: 1.42, LeftHand_Axe_Sweep: 1.42, LeftHand_Axe_Uppercut: 1.42, LeftHand_Axe_Cross: 1.40, LeftHand_Axe_Golf: 1.44, Sword_Whirlwind_360: 1.46, Sword_Jump_HelmBreaker: 1.56, Sword_UpperCut: 1.46, Sword_Aerial_Combo: 1.52, Axe_Heavy_Chop: 1.44, Axe_Cross_Rip: 1.42, Mace_Homerun_Crush: 1.46, Mace_Golf_Launcher: 1.44, Mace_Whirl_Cleave: 1.48, Sword_Light_Combo: 1.38, Melee_Combo: 1.40 };
+    const _MELEE_TAG_MAP = { Sword_Light_Combo: '3-HIT COMBO', Sword_Whirlwind_360: 'CYCLONE ARC', Sword_Piercing_Thrust: 'STINGER THRUST', Sword_Cross_X_Slash: 'X-CROSS SLASH', Sword_Jump_HelmBreaker: 'HELM BREAKER', Sword_Backhand_Sweep: 'BACKHAND ARC', Sword_Low_Sweep: 'LOW RISE SWEEP', Sword_Slide_Slash: 'LANCE ADVANCE', Flying_Kick_Finisher: 'FLYING KICK', Backflip_Uppercut: 'RISING DRAGON', Sword_And_Shield_Attack: 'SHIELD & SLASH', LeftHand_Axe_Chop: 'HEAT HAWK CHOP', LeftHand_Axe_Sweep: 'HEAT HAWK SWEEP', LeftHand_Axe_Uppercut: 'HEAT HAWK UPPER', LeftHand_Axe_Cross: 'HEAT HAWK CROSS', LeftHand_Axe_Golf: 'HEAT HAWK LAUNCH', Sword_UpperCut: 'RISING LAUNCH', Sword_Aerial_Combo: 'AERIAL SLASH', Axe_Heavy_Chop: 'HEAVY AXE CLEAVE', Axe_Cross_Rip: 'AXE CROSS REND', Mace_Homerun_Crush: 'GADA HOME-RUN', Mace_Golf_Launcher: 'GADA GOLF-SMASH', Mace_Whirl_Cleave: 'GADA CYCLONE', Melee_Combo: 'SABER CLEAVE' };
 
     function _pickNextMeleeSlashStyle(c) {
       if (!c) return 'Sword_Light_Combo';
       const sub = String(c.mods?.meleeSubStyle || 'saber').toLowerCase();
-      // Weapon-class aware Mixamo routing (curated pure attack clips only — zero random kicks on heavy/lance weapons!)
-      if (!c.mods?.hasLeftHandMelee && c.y <= 36 && window.__mixamoCatalog?.playByStyle && Math.random() < 0.45) {
-        const mixStyle = (sub === 'lance' || sub === 'pile_bunker')
-          ? 'thrust'
-          : ((sub === 'axe_heavy' || sub === 'greatsword')
-            ? (Math.random() < 0.65 ? 'heavy_chop' : 'low_sweep')
-            : (sub === 'polearm'
-              ? (Math.random() < 0.55 ? 'low_sweep' : 'thrust')
-              : (Math.random() < 0.72 ? 'saber_combo' : 'shield_slash')));
+      // Weapon-class aware Mixamo routing with rotating multi-style bags (ZERO single-style collapse!)
+      if (!c.mods?.hasLeftHandMelee && c.y <= 36 && window.__mixamoCatalog?.playByStyle && Math.random() < 0.35) {
+        const mixPools = {
+          mace_hammer: ['heavy_chop', 'low_sweep', 'cross_slash', 'helm'],
+          axe_heavy:   ['heavy_chop', 'low_sweep', 'cross_slash', 'helm'],
+          greatsword:  ['heavy_chop', 'low_sweep', 'cross_slash', 'helm'],
+          polearm:     ['low_sweep', 'thrust', 'cross_slash', 'heavy_chop'],
+          lance:       ['thrust', 'low_sweep', 'shield_slash', 'cross_slash'],
+          pile_bunker: ['thrust', 'heavy_chop', 'low_sweep', 'shield_slash'],
+          saber:       ['saber_combo', 'cross_slash', 'low_sweep', 'thrust', 'shield_slash']
+        };
+        const styles = mixPools[sub] || mixPools.saber;
+        const nextStyleIdx = ((c._mixStyleCursor || 0) % styles.length);
+        c._mixStyleCursor = nextStyleIdx + 1;
+        const mixStyle = styles[nextStyleIdx];
         const res = window.__mixamoCatalog.playByStyle(c, 'melee_sword', mixStyle, 0.14);
-        if (res) {
+        if (res && res.key !== c._lastSwordClip) {
           c._lastSwordClip = res.key; c.activeSwordClip = res.key;
           c.meleeDuration = Math.max(1.24, Math.min(1.58, res.dur || 1.42));
           c._pendingMeleeTag = res.name.slice(0, 16).toUpperCase();
@@ -26810,11 +26776,13 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       }
       const pool = c.mods?.hasLeftHandMelee
         ? _LEFT_AXE_MELEE_CLIPS
-        : ((sub === 'lance' || sub === 'pile_bunker')
-          ? _LANCE_MELEE_CLIPS
-          : ((sub === 'axe_heavy' || sub === 'greatsword')
-            ? _HEAVY_MELEE_CLIPS
-            : (sub === 'polearm' ? _POLEARM_MELEE_CLIPS : _ALL_GROUND_MELEE_CLIPS)));
+        : (sub === 'mace_hammer'
+          ? _MACE_MELEE_CLIPS
+          : ((sub === 'lance' || sub === 'pile_bunker')
+            ? _LANCE_MELEE_CLIPS
+            : ((sub === 'axe_heavy' || sub === 'greatsword')
+              ? _HEAVY_MELEE_CLIPS
+              : (sub === 'polearm' ? _POLEARM_MELEE_CLIPS : _ALL_GROUND_MELEE_CLIPS))));
       if (!c._meleeBag || c._meleeBag.length === 0 || !pool.includes(c._meleeBag[0])) {
         c._meleeBag = [...pool];
         for (let k = c._meleeBag.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); const tmp = c._meleeBag[k]; c._meleeBag[k] = c._meleeBag[j]; c._meleeBag[j] = tmp; }
@@ -27212,189 +27180,11 @@ function _buildHarmonicLocoClip(clipName, nf, ns, dur, s, restY) {
   ]);
 }
 
-/**
- * Synthesizes verified V4 ISB Biomechanical Sword / Axe Combo Clips:
- * Diagonal Kesa-Giri, Flat Horizontal Backhand Slice, Overhead Helm-Breaker,
- * Piercing Thrust, Rising Uppercut, Shield Counter-Slash, & Left-Hand Heat Hawk!
- */
-function _buildISBSwordClip(clipName, style, dur, s, restY, leftHanded = false) {
-  const m = -s; // +1 for VX-01/Helios right-handed, flips cleanly for Rival
-  const hSign = leftHanded ? -1 : 1;
-  const atkSide = leftHanded ? 'L' : 'R';
-  const offSide = leftHanded ? 'R' : 'L';
-  const ts = (arr) => arr.map(v => Number((v * dur).toFixed(4)));
-
-  let t, pelXYZ, pelY, pelX, abdY, abdX, torY, torX;
-  let aPl, aEl, aAx, aFl, aPr, aUl;
-  let oPl, oEl, oAx, oFl;
-  let lRx, sRx, lLx, sLx;
-
-  if (style === 'backhand' || style === 'cross_slash') {
-    // Wide Flat Horizontal Backhand Slice (Cross-Left -> Level Front -> Wide Right!) -> Reverse Kesa-Giri!
-    t = ts([0.00, 0.16, 0.24, 0.34, 0.46, 0.56, 0.68, 0.78, 0.89, 1.00]);
-    pelXYZ = [[0, -2.5, 0], [m * 5, -9, 8], [m * 1, -8.5, 12], [-m * 5, -9, 14.5], [-m * 3.5, -7.5, 11], [-m * 4, -8, 4], [m * 3.5, -10.5, 15], [m * 4, -9, 12], [m * 1.5, -5, 5], [0, -2.5, 0]];
-    pelY = [-0.08, 0.34, 0.10, -0.26, -0.28, -0.24, 0.28, 0.26, 0.08, -0.08];
-    pelX = [0.06, 0.16, 0.12, 0.14, 0.10, 0.12, 0.18, 0.14, 0.09, 0.06];
-    abdY = [0.02, 0.18, 0.06, -0.14, -0.16, -0.14, 0.16, 0.14, 0.04, 0.02];
-    abdX = [0.02, 0.08, 0.05, 0.05, 0.04, 0.04, 0.10, 0.07, 0.04, 0.02];
-    torY = [0.03, 0.24, 0.10, -0.20, -0.22, -0.20, 0.22, 0.18, 0.06, 0.03];
-    torX = [0.02, 0.10, 0.06, 0.06, 0.05, 0.04, 0.12, 0.09, 0.05, 0.02];
-    aPl = [-20, +48, +20, -8, -64, -48, +8, +46, -6, -20];
-    aEl = [36, 76, 84, 86, 84, 128, 76, 40, 34, 36];
-    aAx = [-10, +86, +86, +86, +84, +18, +48, +56, +4, -10];
-    aFl = [46, 84, 42, 16, 18, 74, 14, 36, 42, 46];
-    aPr = [-10, +15, +10, +10, +15, +6, +44, +44, -4, -10];
-    aUl = [24, 34, 40, 44, 42, 18, 46, 44, 28, 24];
-    oPl = [24, -16, 14, 36, 40, 34, -20, -28, 14, 24];
-    oEl = [38, 36, 52, 66, 58, 60, 26, 22, 34, 38];
-    oAx = [34, 22, 42, 52, 46, 44, 10, 8, 30, 34];
-    oFl = [60, 54, 68, 78, 72, 74, 38, 36, 56, 60];
-    lRx = [-0.20, -0.58, -0.48, -0.42, -0.36, -0.46, -0.66, -0.54, -0.32, -0.20];
-    sRx = [0.34, 0.84, 0.70, 0.62, 0.54, 0.72, 0.94, 0.76, 0.48, 0.34];
-    lLx = [0.14, 0.40, 0.32, 0.44, 0.36, 0.30, 0.44, 0.36, 0.22, 0.14];
-    sLx = [0.24, 0.46, 0.48, 0.30, 0.36, 0.44, 0.32, 0.40, 0.32, 0.24];
-  } else if (style === 'helm' || style === 'heavy_chop') {
-    // Sky-High Shrug Leap Overhead Draw -> Crushing Vertical Helm-Breaker Slam -> Horizontal Follow-Up!
-    t = ts([0.00, 0.14, 0.28, 0.38, 0.49, 0.62, 0.74, 0.84, 0.93, 1.00]);
-    pelXYZ = [[0, -2.5, 0], [-m * 2, -10.5, 2], [0, 8.5, 8], [0, 10.0, 10], [m * 3, -13.0, 17], [m * 3, -11.0, 14], [0, -8.5, 12], [-m * 4, -9.0, 14], [-m * 1.5, -5.0, 5], [0, -2.5, 0]];
-    pelY = [-0.08, -0.16, -0.18, -0.16, 0.24, 0.26, 0.12, -0.24, -0.14, -0.08];
-    pelX = [0.05, 0.18, -0.12, -0.14, 0.24, 0.20, 0.14, 0.14, 0.08, 0.05];
-    abdY = [0.02, -0.10, -0.10, -0.08, 0.14, 0.14, 0.08, -0.14, -0.06, 0.02];
-    abdX = [0.02, 0.10, -0.14, -0.16, 0.14, 0.12, 0.06, 0.06, 0.04, 0.02];
-    torY = [0.03, -0.14, -0.14, -0.12, 0.18, 0.18, 0.10, -0.18, -0.08, 0.03];
-    torX = [0.02, 0.10, -0.16, -0.18, 0.18, 0.14, 0.08, 0.08, 0.04, 0.02];
-    aPl = [-20, -34, -18, -12, +4, +24, +40, -14, -46, -20];
-    aEl = [36, 98, 146, 150, 82, 28, 76, 86, 62, 36];
-    aAx = [-10, +16, +4, +4, +16, +28, +84, +84, +32, -10];
-    aFl = [46, 68, 74, 70, 12, 24, 78, 16, 36, 46];
-    aPr = [-10, 0, 0, 0, +6, +14, +14, +10, 0, -10];
-    aUl = [24, 20, 14, 14, 44, 46, 36, 44, 30, 24];
-    oPl = [24, 28, 16, 14, -26, -18, 12, 38, 30, 24];
-    oEl = [38, 66, 96, 100, 28, 30, 50, 64, 48, 38];
-    oAx = [34, 38, 22, 18, 12, 22, 40, 50, 40, 34];
-    oFl = [60, 74, 76, 74, 38, 48, 66, 76, 66, 60];
-    lRx = [-0.20, -0.62, -0.74, -0.72, -0.74, -0.62, -0.50, -0.42, -0.32, -0.20];
-    sRx = [0.34, 0.94, 1.12, 1.10, 1.04, 0.88, 0.72, 0.62, 0.48, 0.34];
-    lLx = [0.14, 0.38, 0.22, 0.20, 0.48, 0.42, 0.34, 0.42, 0.24, 0.14];
-    sLx = [0.24, 0.62, 0.70, 0.68, 0.34, 0.42, 0.46, 0.32, 0.32, 0.24];
-  } else if (style === 'thrust') {
-    // Coiled Fencing Hip-Chamber -> Explosive Full-Extension Stinger Thrust -> Diagonal Recovery Slash!
-    t = ts([0.00, 0.18, 0.28, 0.40, 0.56, 0.68, 0.78, 0.90, 1.00]);
-    pelXYZ = [[0, -2.5, 0], [-m * 3.5, -10.0, -6], [-m * 2, -11.0, 2], [m * 2.5, -12.5, 18], [m * 1.5, -9.5, 14], [-m * 2, -9.5, 8], [m * 3.5, -10.5, 15], [m * 1.5, -5.5, 6], [0, -2.5, 0]];
-    pelY = [-0.08, -0.34, -0.32, 0.26, 0.18, -0.22, 0.28, 0.10, -0.08];
-    pelX = [0.06, 0.18, 0.20, 0.26, 0.18, 0.14, 0.18, 0.10, 0.06];
-    abdY = [0.02, -0.18, -0.18, 0.16, 0.10, -0.12, 0.16, 0.05, 0.02];
-    abdX = [0.02, 0.09, 0.10, 0.14, 0.08, 0.06, 0.10, 0.05, 0.02];
-    torY = [0.03, -0.24, -0.24, 0.22, 0.14, -0.18, 0.22, 0.06, 0.03];
-    torX = [0.02, 0.10, 0.12, 0.18, 0.10, 0.08, 0.12, 0.05, 0.02];
-    aPl = [-20, -38, -42, +6, +4, -36, +12, -8, -20];
-    aEl = [36, 12, 8, 88, 82, 114, 72, 40, 36];
-    aAx = [-10, -18, -20, +34, +30, +24, +50, +6, -10];
-    aFl = [46, 104, 110, 10, 26, 72, 14, 42, 46];
-    aPr = [-10, 0, 0, +28, +24, +14, +44, 0, -10];
-    aUl = [24, 34, 38, 48, 44, 24, 46, 28, 24];
-    oPl = [24, 34, 36, -34, -20, 28, -24, 14, 24];
-    oEl = [38, 52, 56, 22, 34, 54, 24, 34, 38];
-    oAx = [34, 44, 46, 8, 22, 42, 10, 30, 34];
-    oFl = [60, 74, 78, 32, 52, 70, 38, 56, 60];
-    lRx = [-0.20, -0.62, -0.68, -0.80, -0.62, -0.52, -0.66, -0.36, -0.20];
-    sRx = [0.34, 0.96, 1.04, 1.12, 0.90, 0.76, 0.94, 0.54, 0.34];
-    lLx = [0.14, 0.36, 0.42, 0.54, 0.42, 0.34, 0.44, 0.24, 0.14];
-    sLx = [0.24, 0.54, 0.58, 0.30, 0.42, 0.48, 0.32, 0.34, 0.24];
-  } else if (style === 'uppercut' || style === 'low_sweep') {
-    // Low Athletic Crouch Gather -> Rising Diagonal Sky-Launcher Uppercut -> Descending Cross-Cut!
-    t = ts([0.00, 0.18, 0.28, 0.42, 0.56, 0.68, 0.80, 0.91, 1.00]);
-    pelXYZ = [[0, -2.5, 0], [-m * 4, -12.0, -4], [-m * 3, -13.0, 2], [m * 3.5, 4.0, 12], [m * 2, -2.0, 10], [-m * 1.5, -5.0, 8], [m * 3.5, -11.0, 15], [m * 1.5, -5.0, 5], [0, -2.5, 0]];
-    pelY = [-0.08, -0.32, -0.34, 0.26, 0.20, -0.18, 0.28, 0.08, -0.08];
-    pelX = [0.06, 0.22, 0.24, -0.12, -0.04, 0.06, 0.20, 0.10, 0.06];
-    abdY = [0.02, -0.16, -0.18, 0.16, 0.12, -0.10, 0.16, 0.04, 0.02];
-    abdX = [0.02, 0.12, 0.14, -0.10, -0.04, 0.04, 0.12, 0.04, 0.02];
-    torY = [0.03, -0.22, -0.24, 0.22, 0.16, -0.14, 0.22, 0.06, 0.03];
-    torX = [0.02, 0.14, 0.16, -0.14, -0.06, 0.04, 0.14, 0.05, 0.02];
-    aPl = [-20, -44, -48, +18, +12, -24, +20, -8, -20];
-    aEl = [36, 10, 6, 136, 122, 134, 52, 34, 36];
-    aAx = [-10, -24, -26, +42, +36, +12, +48, +6, -10];
-    aFl = [46, 86, 92, 14, 28, 66, 16, 42, 46];
-    aPr = [-10, -24, -28, +26, +20, +6, +42, 0, -10];
-    aUl = [24, 36, 40, 44, 38, 18, 46, 28, 24];
-    oPl = [24, 34, 38, 20, 14, 26, -24, 14, 24];
-    oEl = [38, 44, 48, 72, 62, 68, 26, 34, 38];
-    oAx = [34, 42, 44, 32, 28, 36, 12, 30, 34];
-    oFl = [60, 72, 76, 68, 64, 72, 38, 56, 60];
-    lRx = [-0.20, -0.70, -0.74, -0.24, -0.34, -0.48, -0.68, -0.34, -0.20];
-    sRx = [0.34, 1.12, 1.18, 0.36, 0.52, 0.74, 0.98, 0.52, 0.34];
-    lLx = [0.14, 0.42, 0.46, 0.16, 0.24, 0.32, 0.46, 0.24, 0.14];
-    sLx = [0.24, 0.74, 0.78, 0.26, 0.38, 0.48, 0.34, 0.32, 0.24];
-  } else {
-    // Default `saber_combo` / `shield_slash`: Verified V4 3-Hit Combo!
-    // Hit 1: Diagonal Kesa-Giri -> Hit 2: Flat Horizontal Backhand Slice -> Hit 3: Overhead Helm-Breaker!
-    t = ts([0.00, 0.10, 0.15, 0.20, 0.29, 0.39, 0.45, 0.51, 0.61, 0.72, 0.77, 0.83, 0.90, 0.95, 1.00]);
-    pelXYZ = [[0, -2.5, 0], [-m * 4.5, -6.5, -6], [-m * 2, -8, 2], [m * 4, -10.5, 13], [m * 4.5, -9, 11.5], [m * 5, -9.5, 9], [0, -8.5, 12], [-m * 4.5, -9, 14.5], [-m * 3.5, -7.5, 11], [-m * 1.5, -10.5, 6], [0, 6.5, 9], [m * 3, -12, 16.5], [m * 3, -10.5, 14], [m * 1.2, -5.5, 6], [0, -2.5, 0]];
-    pelY = [-0.08, -0.26, -0.14, 0.22, 0.30, 0.32, 0.12, -0.14, -0.26, -0.14, -0.14, 0.18, 0.16, 0.04, -0.08];
-    pelX = [0.05, 0.08, 0.12, 0.16, 0.14, 0.15, 0.12, 0.13, 0.10, 0.16, -0.10, 0.20, 0.16, 0.09, 0.05];
-    abdY = [0.02, -0.14, -0.06, 0.14, 0.16, 0.18, 0.08, -0.10, -0.16, -0.08, -0.08, 0.12, 0.10, 0.02, 0.02];
-    abdX = [0.02, -0.03, 0.02, 0.08, 0.06, 0.07, 0.05, 0.05, 0.04, 0.08, -0.12, 0.12, 0.10, 0.04, 0.02];
-    torY = [0.03, -0.18, -0.08, 0.18, 0.20, 0.22, 0.10, -0.12, -0.20, -0.10, -0.10, 0.16, 0.14, 0.04, 0.03];
-    torX = [0.02, -0.04, 0.02, 0.10, 0.08, 0.09, 0.06, 0.06, 0.05, 0.09, -0.14, 0.15, 0.12, 0.05, 0.02];
-    aPl = [-22, -52, -26, +8, +48, +48, +20, -8, -64, -46, -14, +2, +16, -8, -22];
-    aEl = [36, 134, 108, 76, 38, 76, 84, 86, 84, 122, 146, 86, 28, 34, 36];
-    aAx = [-10, +12, +32, +48, +58, +86, +86, +86, +84, +32, +5, +14, +22, +4, -10];
-    aFl = [46, 78, 34, 14, 36, 84, 42, 16, 18, 54, 68, 12, 24, 42, 46];
-    aPr = [-10, 0, +24, +44, +44, +15, +10, +10, +15, +5, 0, 0, +10, -4, -10];
-    aUl = [24, 16, 38, 46, 46, 34, 40, 44, 42, 26, 14, 44, 46, 30, 24];
-    oPl = style === 'shield_slash'
-      ? [24, 42, 36, -18, -26, -10, 20, 44, 44, 28, 18, -22, -14, 14, 24]
-      : [24, 38, 18, -22, -32, -16, 14, 36, 40, 26, 16, -24, -16, 12, 24];
-    oEl = style === 'shield_slash'
-      ? [38, 88, 82, 36, 24, 40, 62, 78, 64, 66, 92, 30, 30, 36, 38]
-      : [38, 64, 50, 26, 20, 36, 52, 66, 58, 64, 92, 28, 30, 36, 38];
-    oAx = [34, 48, 32, 10, 5, 22, 42, 52, 46, 36, 20, 12, 22, 30, 34];
-    oFl = style === 'shield_slash'
-      ? [60, 32, 26, 38, 34, 54, 68, 78, 72, 74, 76, 38, 48, 56, 60]
-      : [60, 76, 62, 36, 34, 54, 68, 78, 72, 74, 76, 38, 48, 56, 60];
-    lRx = [-0.20, -0.42, -0.52, -0.66, -0.58, -0.60, -0.48, -0.42, -0.36, -0.62, -0.72, -0.70, -0.60, -0.34, -0.20];
-    sRx = [0.34, 0.66, 0.78, 0.92, 0.80, 0.84, 0.70, 0.62, 0.54, 0.94, 1.10, 0.98, 0.86, 0.52, 0.34];
-    lLx = [0.14, 0.28, 0.34, 0.44, 0.38, 0.40, 0.32, 0.44, 0.36, 0.38, 0.22, 0.46, 0.42, 0.24, 0.14];
-    sLx = [0.24, 0.44, 0.50, 0.32, 0.40, 0.46, 0.48, 0.30, 0.36, 0.62, 0.70, 0.34, 0.42, 0.34, 0.24];
-  }
-
-  const pelR = [], abdR = [], torR = [], neckR = [], headR = [], legR = [], shinR = [], legL = [], shinL = [];
-  for (let i = 0; i < t.length; i++) {
-    const py = pelY[i] * m * hSign, ay = abdY[i] * m * hSign, ty = torY[i] * m * hSign;
-    const totY = py + ay + ty, totX = pelX[i] + abdX[i] + torX[i];
-    pelR.push([pelX[i], py, py * 0.16]);
-    abdR.push([abdX[i], ay, ay * 0.18]);
-    torR.push([torX[i], ty, ty * 0.18]);
-    neckR.push([-totX * 0.34, -totY * 0.42, 0]);
-    headR.push([-totX * 0.44, -totY * 0.50, 0]);
-    legR.push([leftHanded ? lLx[i] : lRx[i], 0, s * 0.05]);
-    shinR.push([leftHanded ? sLx[i] : sRx[i], 0, 0]);
-    legL.push([leftHanded ? lRx[i] : lLx[i], 0, -s * 0.05]);
-    shinL.push([leftHanded ? sRx[i] : sLx[i], 0, 0]);
-  }
-  if (leftHanded) {
-    pelXYZ = pelXYZ.map(p => [-p[0], p[1], p[2]]);
-  }
-
-  return new THREE.AnimationClip(clipName, dur, [
-    _makePelvisPosTrack(restY, t, pelXYZ),
-    _makeBoneQuatTrack('Rig_Pelvis', t, pelR, false, s),
-    _makeBoneQuatTrack('Rig_Abdomen', t, abdR, false, s),
-    _makeBoneQuatTrack('Rig_Torso', t, torR, false, s),
-    _makeBoneQuatTrack('Rig_Neck', t, neckR, false, s),
-    _makeBoneQuatTrack('Rig_Head', t, headR, false, s),
-    ..._makeISBArmTracks(atkSide, s, t, aPl, aEl, aAx, aFl, aPr, aUl),
-    ..._makeISBArmTracks(offSide, s, t, oPl, oEl, oAx, oFl, null, null),
-    _makeBoneQuatTrack('Rig_Leg_R', t, legR, false, s),
-    _makeBoneQuatTrack('Rig_Shin_R', t, shinR, false, s),
-    _makeBoneQuatTrack('Rig_Leg_L', t, legL, false, s),
-    _makeBoneQuatTrack('Rig_Shin_L', t, shinL, false, s)
-  ]);
-}
+// `_buildISBSwordClip` (11 distinct ISB Y-X-Y' melee styles) lives in 09i7b_mixamo_melee_styles.js.
 
 /**
- * Upgrades core 8-way locomotion & all sword/axe clips inside `_getMechaBattleClips`
- * to our verified 23-bone ISB Y-X-Y' Biomechanical standard!
+ * Upgrades core 8-way locomotion & all sword/mace/axe clips inside `_getMechaBattleClips`
+ * to our verified 23-bone ISB Y-X-Y' Biomechanical standard with ZERO duplicate mappings!
  */
 function _applyISBBiomechUpgrades(clips, s, restY) {
   // 1. Authentic tamani-coding Soldier.glb Idle/Walk/Run + synchronized 8-way blendspace!
@@ -27405,22 +27195,28 @@ function _applyISBBiomechUpgrades(clips, s, restY) {
   clips.Strafe_Right = _buildHarmonicLocoClip('Strafe_Right', 0.0, 1.0, 1.033, s, restY);
   clips.Strafe_Left = _buildHarmonicLocoClip('Strafe_Left', 0.0, -1.0, 1.033, s, restY);
 
-  // 2. All Core Right-Handed Sword & Axe Clips -> True ISB Y-X-Y' Biomechanics + Strict 1-DoF Elbow!
+  // 2. All Core Right-Handed Sword, Mace/Gada, Axe & Polearm Clips -> 11 Distinct ISB Choreographies!
   clips.Melee_Combo = _buildISBSwordClip('Melee_Combo', 'saber_combo', 1.40, s, restY, false);
-  clips.Sword_Light_Combo = _buildISBSwordClip('Sword_Light_Combo', 'saber_combo', 1.40, s, restY, false);
+  clips.Sword_Light_Combo = _buildISBSwordClip('Sword_Light_Combo', 'saber_combo', 1.38, s, restY, false);
   clips.Sword_Backhand_Sweep = _buildISBSwordClip('Sword_Backhand_Sweep', 'backhand', 1.42, s, restY, false);
   clips.Sword_Cross_X_Slash = _buildISBSwordClip('Sword_Cross_X_Slash', 'cross_slash', 1.40, s, restY, false);
-  clips.Sword_Whirlwind_360 = _buildISBSwordClip('Sword_Whirlwind_360', 'backhand', 1.46, s, restY, false);
+  clips.Sword_Whirlwind_360 = _buildISBSwordClip('Sword_Whirlwind_360', 'whirlwind_arc', 1.46, s, restY, false);
   clips.Sword_Jump_HelmBreaker = _buildISBSwordClip('Sword_Jump_HelmBreaker', 'helm', 1.56, s, restY, false);
-  clips.Axe_Heavy_Chop = _buildISBSwordClip('Axe_Heavy_Chop', 'heavy_chop', 1.46, s, restY, false);
+  clips.Axe_Heavy_Chop = _buildISBSwordClip('Axe_Heavy_Chop', 'heavy_chop', 1.44, s, restY, false);
+  clips.Axe_Cross_Rip = _buildISBSwordClip('Axe_Cross_Rip', 'cross_slash', 1.42, s, restY, false);
+  clips.Mace_Homerun_Crush = _buildISBSwordClip('Mace_Homerun_Crush', 'mace_homerun', 1.46, s, restY, false);
+  clips.Mace_Golf_Launcher = _buildISBSwordClip('Mace_Golf_Launcher', 'mace_golf_smash', 1.44, s, restY, false);
+  clips.Mace_Whirl_Cleave = _buildISBSwordClip('Mace_Whirl_Cleave', 'whirlwind_arc', 1.48, s, restY, false);
   clips.Sword_Piercing_Thrust = _buildISBSwordClip('Sword_Piercing_Thrust', 'thrust', 1.38, s, restY, false);
-  clips.Sword_UpperCut = _buildISBSwordClip('Sword_UpperCut', 'uppercut', 1.48, s, restY, false);
-  clips.Sword_And_Shield_Attack = _buildISBSwordClip('Sword_And_Shield_Attack', 'shield_slash', 1.48, s, restY, false);
+  clips.Sword_UpperCut = _buildISBSwordClip('Sword_UpperCut', 'uppercut', 1.46, s, restY, false);
+  clips.Sword_And_Shield_Attack = _buildISBSwordClip('Sword_And_Shield_Attack', 'shield_slash', 1.46, s, restY, false);
 
-  // 3. Ironclad Left-Hand Heat Hawk Axe Clips -> Mirror-Symmetric ISB Biomechanics!
+  // 3. Ironclad Left-Hand Heat Hawk Axe Clips -> 5 Distinct Mirror-Symmetric ISB Choreographies!
   clips.LeftHand_Axe_Chop = _buildISBSwordClip('LeftHand_Axe_Chop', 'heavy_chop', 1.42, s, restY, true);
   clips.LeftHand_Axe_Sweep = _buildISBSwordClip('LeftHand_Axe_Sweep', 'backhand', 1.42, s, restY, true);
   clips.LeftHand_Axe_Uppercut = _buildISBSwordClip('LeftHand_Axe_Uppercut', 'uppercut', 1.42, s, restY, true);
+  clips.LeftHand_Axe_Cross = _buildISBSwordClip('LeftHand_Axe_Cross', 'cross_slash', 1.40, s, restY, true);
+  clips.LeftHand_Axe_Golf = _buildISBSwordClip('LeftHand_Axe_Golf', 'mace_golf_smash', 1.44, s, restY, true);
 }
 
 function _compileMixamoDescriptor(entry, s, pelvisRestY) {
@@ -27435,13 +27231,18 @@ function _compileMixamoDescriptor(entry, s, pelvisRestY) {
   const clipKey = `Mixamo_${name.replace(/[^A-Za-z0-9]+/g, '_')}`;
   const nl = name.toLowerCase();
 
-  if (style === 'thrust' || style === 'saber_combo' || style === 'cross_slash' || style === 'heavy_chop' || style === 'low_sweep' || style === 'uppercut' || style === 'helm' || style === 'shield_slash') {
-    const mappedStyle = nl.includes('horizontal') || nl.includes('backhand') || nl.includes('spin') || nl.includes('360') ? 'backhand'
-      : (nl.includes('stab') || nl.includes('thrust') ? 'thrust'
-        : (nl.includes('jump') || nl.includes('downward') || nl.includes('heavy') ? 'helm'
-          : (nl.includes('upper') || nl.includes('low') || nl.includes('slide') ? 'uppercut' : style)));
+  if (style === 'thrust' || style === 'saber_combo' || style === 'cross_slash' || style === 'heavy_chop' || style === 'low_sweep' || style === 'uppercut' || style === 'helm' || style === 'shield_slash' || style === 'mace_homerun' || style === 'mace_golf_smash' || style === 'whirlwind_arc') {
+    const mappedStyle = nl.includes('one hand club') ? 'mace_homerun'
+      : (nl.includes('two hand club') ? 'mace_golf_smash'
+        : (nl.includes('spin') || nl.includes('360') ? 'whirlwind_arc'
+          : (nl.includes('dual weapon') || nl.includes('cross') ? 'cross_slash'
+            : (nl.includes('horizontal') || nl.includes('backhand') ? 'backhand'
+              : (nl.includes('stab') || nl.includes('thrust') ? 'thrust'
+                : (nl.includes('jump') ? 'helm'
+                  : (nl.includes('downward') || nl.includes('great sword attack') || nl.includes('two hand sword') ? 'heavy_chop'
+                    : (nl.includes('upper') || nl.includes('low') || nl.includes('slide') ? 'uppercut' : style))))))));
     const clip = _buildISBSwordClip(clipKey, mappedStyle, dur, s, pelvisRestY, false);
-    clip.userData = { mixamoName: name, mixamoPage: page, mixamoStyle: style };
+    clip.userData = { mixamoName: name, mixamoPage: page, mixamoStyle: style, mappedStyle };
     _mixamoCompiledCache.set(cacheKey, clip);
     return clip;
   }
@@ -27873,6 +27674,316 @@ window.__mixamoCatalog = {
   playOnCombatant: _playMixamoCatalogMotion,
   playByStyle: _playMixamoByStyle
 };
+// =========================================================================
+// 14I-7B. 11-STYLE ISB Y-X-Y' BIOMECHANICAL MELEE CHOREOGRAPHY ENGINE
+//         Dedicated martial arts clip generator for ALL weapon classes:
+//         - mace_homerun   : Wide 2-Handed Baseball Home-Run Crush -> Reverse Ribs-Breaker
+//         - mace_golf_smash: Low Golf-Swing Sky-Launcher -> High Reverse Diagonal Meteor
+//         - whirlwind_arc  : Flowing Figure-8 Infinity Crescent Horizon Sweep
+//         - cross_slash    : Twin Diagonal X-Cross Cleave (High-R->Low-L into High-L->Low-R)
+//         - heavy_chop     : Heavy Diagonal War-Axe Cleave -> Rising Backhand Hook
+//         - helm           : Leaping Sky-High Overhead Helm-Breaker Slam -> Recovery Sweep
+//         - backhand       : Wide 180-Deg Flat Horizontal Backhand Whip -> Diagonal Cut
+//         - thrust         : Coiled Hip-Chamber -> Stinger Thrust -> High Sweeping Recovery
+//         - uppercut       : Low Crouch Gather -> Rising Sky-Launcher -> Cross-Cut
+//         - shield_slash   : Shield-Bash Check -> Counter Slash -> Overhead Riposte
+//         - saber_combo    : 3-Hit Kenjutsu Flow (Kesa -> Backhand -> Helm)
+//         Strict ISB guarantees: 0 antipodal flips, 0 broken elbows (10..115 deg 1-DoF).
+// =========================================================================
+function _buildISBSwordClip(clipName, style, dur, s, restY, leftHanded = false) {
+  const m = -s; // +1 for VX-01/Helios right-handed, flips cleanly for Rival
+  const hSign = leftHanded ? -1 : 1;
+  const atkSide = leftHanded ? 'L' : 'R';
+  const offSide = leftHanded ? 'R' : 'L';
+  const ts = (arr) => arr.map(v => Number((v * dur).toFixed(4)));
+
+  let t, pelXYZ, pelY, pelX, abdY, abdX, torY, torX;
+  let aPl, aEl, aAx, aFl, aPr, aUl;
+  let oPl, oEl, oAx, oFl;
+  let lRx, sRx, lLx, sLx;
+
+  if (style === 'mace_homerun') {
+    // Wide Two-Handed Hip Coil -> Explosive Horizontal Baseball Home-Run Smash -> Reverse Backhand Crush!
+    t = ts([0.00, 0.16, 0.26, 0.38, 0.50, 0.62, 0.74, 0.86, 0.94, 1.00]);
+    pelXYZ = [[0, -2.5, 0], [-m * 5.0, -9.5, -5], [-m * 4.0, -10.5, 2], [m * 5.5, -11.0, 15], [m * 5.0, -9.0, 13], [m * 4.5, -10.0, 9], [-m * 4.5, -10.5, 14], [-m * 4.0, -8.5, 10], [-m * 1.5, -5.0, 4], [0, -2.5, 0]];
+    pelY = [-0.08, -0.34, -0.36, 0.34, 0.36, 0.32, -0.32, -0.30, -0.14, -0.08];
+    pelX = [0.06, 0.16, 0.18, 0.16, 0.12, 0.14, 0.18, 0.14, 0.09, 0.06];
+    abdY = [0.02, -0.18, -0.20, 0.20, 0.20, 0.18, -0.18, -0.16, -0.06, 0.02];
+    abdX = [0.02, 0.08, 0.09, 0.08, 0.06, 0.07, 0.09, 0.07, 0.04, 0.02];
+    torY = [0.03, -0.24, -0.26, 0.26, 0.26, 0.24, -0.24, -0.22, -0.08, 0.03];
+    torX = [0.02, 0.10, 0.11, 0.10, 0.07, 0.08, 0.11, 0.08, 0.04, 0.02];
+    aPl = [-22, -66, -70, +16, +58, +54, -18, -62, -34, -22];
+    aEl = [38, 78, 82, 88, 84, 72, 86, 82, 54, 38];
+    aAx = [-10, -24, -28, +78, +84, +82, +42, -16, -12, -10];
+    aFl = [48, 82, 86, 16, 22, 74, 16, 24, 40, 48];
+    aPr = [-10, -32, -36, +42, +48, +22, -14, -26, -12, -10];
+    aUl = [24, 30, 32, 46, 46, 36, 44, 40, 28, 24];
+    oPl = [24, 52, 56, -16, -34, -20, 34, 44, 30, 24];
+    oEl = [38, 72, 76, 48, 32, 56, 70, 62, 46, 38];
+    oAx = [34, 48, 52, 18, 10, 32, 48, 42, 36, 34];
+    oFl = [60, 74, 78, 44, 36, 62, 72, 66, 62, 60];
+    lRx = [-0.20, -0.44, -0.52, -0.72, -0.64, -0.54, -0.46, -0.42, -0.30, -0.20];
+    sRx = [0.34, 0.72, 0.84, 1.02, 0.90, 0.78, 0.68, 0.60, 0.46, 0.34];
+    lLx = [0.14, 0.34, 0.40, 0.50, 0.44, 0.36, 0.46, 0.40, 0.24, 0.14];
+    sLx = [0.24, 0.52, 0.58, 0.34, 0.40, 0.46, 0.34, 0.40, 0.32, 0.24];
+  } else if (style === 'mace_golf_smash') {
+    // Deep Low-Right Golf Gather -> Explosive Rising Diagonal Sky-Launcher -> High-Left Reverse Crushing Arc!
+    t = ts([0.00, 0.17, 0.28, 0.42, 0.54, 0.66, 0.79, 0.90, 1.00]);
+    pelXYZ = [[0, -2.5, 0], [-m * 4.5, -13.0, -5], [-m * 3.5, -14.0, 2], [m * 4.0, 4.5, 13], [m * 3.5, 1.0, 11], [m * 2.0, -4.0, 9], [-m * 4.5, -12.0, 16], [-m * 2.0, -6.0, 6], [0, -2.5, 0]];
+    pelY = [-0.08, -0.36, -0.38, 0.32, 0.34, 0.28, -0.32, -0.14, -0.08];
+    pelX = [0.06, 0.26, 0.28, -0.14, -0.08, 0.04, 0.26, 0.12, 0.06];
+    abdY = [0.02, -0.20, -0.22, 0.18, 0.18, 0.16, -0.18, -0.06, 0.02];
+    abdX = [0.02, 0.14, 0.16, -0.12, -0.06, 0.04, 0.16, 0.06, 0.02];
+    torY = [0.03, -0.26, -0.28, 0.24, 0.24, 0.22, -0.24, -0.08, 0.03];
+    torX = [0.02, 0.16, 0.18, -0.16, -0.08, 0.04, 0.18, 0.06, 0.02];
+    aPl = [-20, -56, -60, +28, +42, +46, -24, -30, -20];
+    aEl = [36, 6, 2, 142, 136, 128, 30, 34, 36];
+    aAx = [-10, -34, -38, +52, +62, +68, +18, -4, -10];
+    aFl = [46, 78, 84, 14, 24, 62, 14, 38, 46];
+    aPr = [-10, -36, -42, +38, +42, +26, -22, -10, -10];
+    aUl = [24, 38, 42, 46, 42, 24, 46, 30, 24];
+    oPl = [24, 42, 46, 24, 18, -14, 38, 28, 24];
+    oEl = [38, 46, 48, 86, 78, 72, 34, 36, 38];
+    oAx = [34, 46, 48, 32, 28, 24, 40, 34, 34];
+    oFl = [60, 74, 78, 62, 56, 66, 48, 56, 60];
+    lRx = [-0.20, -0.74, -0.78, -0.22, -0.32, -0.44, -0.72, -0.36, -0.20];
+    sRx = [0.34, 1.18, 1.24, 0.34, 0.50, 0.68, 1.04, 0.54, 0.34];
+    lLx = [0.14, 0.44, 0.48, 0.18, 0.24, 0.34, 0.50, 0.24, 0.14];
+    sLx = [0.24, 0.78, 0.82, 0.26, 0.36, 0.48, 0.36, 0.32, 0.24];
+  } else if (style === 'whirlwind_arc') {
+    // Flowing Figure-8 Infinity Crescent Sweep: Low-R->Mid-L -> High-L->Mid-R -> High-R->Low-L!
+    t = ts([0.00, 0.14, 0.28, 0.42, 0.56, 0.70, 0.82, 0.92, 1.00]);
+    pelXYZ = [[0, -2.5, 0], [-m * 4.5, -10.5, -2], [m * 5.0, -9.0, 12], [m * 4.0, -5.0, 10], [-m * 5.0, -7.5, 13], [-m * 4.0, -10.0, 8], [m * 4.5, -11.5, 15], [m * 2.0, -5.5, 6], [0, -2.5, 0]];
+    pelY = [-0.08, -0.34, 0.34, 0.30, -0.34, -0.32, 0.32, 0.12, -0.08];
+    pelX = [0.06, 0.20, 0.16, 0.04, 0.10, 0.16, 0.22, 0.10, 0.06];
+    abdY = [0.02, -0.18, 0.20, 0.16, -0.20, -0.18, 0.18, 0.06, 0.02];
+    abdX = [0.02, 0.10, 0.08, 0.02, 0.05, 0.08, 0.12, 0.04, 0.02];
+    torY = [0.03, -0.24, 0.26, 0.22, -0.26, -0.24, 0.24, 0.08, 0.03];
+    torX = [0.02, 0.12, 0.10, 0.02, 0.06, 0.10, 0.14, 0.05, 0.02];
+    aPl = [-20, -64, +54, +48, -62, -52, +48, +10, -20];
+    aEl = [36, 46, 86, 124, 96, 118, 42, 34, 36];
+    aAx = [-10, -24, +84, +72, +82, +24, +56, +12, -10];
+    aFl = [46, 68, 16, 46, 16, 64, 16, 40, 46];
+    aPr = [-10, -26, +44, +24, +10, +8, +42, 0, -10];
+    aUl = [24, 32, 44, 30, 44, 24, 46, 28, 24];
+    oPl = [24, 44, -26, -18, 42, 38, -28, 12, 24];
+    oEl = [38, 62, 34, 48, 66, 64, 28, 34, 38];
+    oAx = [34, 46, 12, 24, 48, 46, 12, 30, 34];
+    oFl = [60, 74, 42, 54, 76, 72, 38, 56, 60];
+    lRx = [-0.20, -0.58, -0.64, -0.42, -0.50, -0.56, -0.70, -0.34, -0.20];
+    sRx = [0.34, 0.90, 0.94, 0.62, 0.74, 0.84, 1.02, 0.50, 0.34];
+    lLx = [0.14, 0.38, 0.44, 0.30, 0.42, 0.38, 0.48, 0.24, 0.14];
+    sLx = [0.24, 0.56, 0.36, 0.42, 0.34, 0.46, 0.34, 0.32, 0.24];
+  } else if (style === 'cross_slash') {
+    // True Twin Diagonal X-Cross Cleave: High-R->Low-L Slash into High-L->Low-R Reverse X-Slash!
+    t = ts([0.00, 0.15, 0.25, 0.38, 0.50, 0.62, 0.76, 0.88, 1.00]);
+    pelXYZ = [[0, -2.5, 0], [-m * 4.0, -7.5, -4], [-m * 1.5, -8.5, 4], [m * 4.5, -11.0, 14], [m * 4.0, -7.5, 11], [m * 3.5, -6.5, 7], [-m * 4.5, -11.5, 15], [-m * 2.0, -5.5, 5], [0, -2.5, 0]];
+    pelY = [-0.08, -0.32, -0.18, 0.32, 0.34, 0.30, -0.32, -0.14, -0.08];
+    pelX = [0.06, 0.08, 0.14, 0.22, 0.14, 0.08, 0.22, 0.10, 0.06];
+    abdY = [0.02, -0.18, -0.10, 0.18, 0.20, 0.18, -0.18, -0.06, 0.02];
+    abdX = [0.02, 0.02, 0.06, 0.12, 0.06, 0.02, 0.12, 0.04, 0.02];
+    torY = [0.03, -0.24, -0.14, 0.24, 0.26, 0.24, -0.24, -0.08, 0.03];
+    torX = [0.02, 0.02, 0.08, 0.14, 0.08, 0.02, 0.14, 0.05, 0.02];
+    aPl = [-20, -50, -20, +46, +52, +48, -50, -28, -20];
+    aEl = [36, 134, 92, 34, 96, 132, 32, 34, 36];
+    aAx = [-10, +14, +40, +58, +72, +78, +14, -4, -10];
+    aFl = [46, 78, 22, 16, 56, 74, 16, 40, 46];
+    aPr = [-10, +4, +32, +46, +34, +18, -22, -10, -10];
+    aUl = [24, 18, 42, 46, 30, 20, 46, 28, 24];
+    oPl = [24, 38, 12, -26, -20, -16, 38, 28, 24];
+    oEl = [38, 66, 44, 24, 44, 62, 30, 36, 38];
+    oAx = [34, 46, 28, 10, 26, 42, 36, 34, 34];
+    oFl = [60, 74, 52, 36, 54, 68, 44, 56, 60];
+    lRx = [-0.20, -0.44, -0.56, -0.70, -0.56, -0.46, -0.68, -0.34, -0.20];
+    sRx = [0.34, 0.68, 0.84, 0.98, 0.80, 0.68, 0.96, 0.50, 0.34];
+    lLx = [0.14, 0.30, 0.36, 0.48, 0.38, 0.32, 0.48, 0.24, 0.14];
+    sLx = [0.24, 0.46, 0.50, 0.34, 0.42, 0.48, 0.34, 0.32, 0.24];
+  } else if (style === 'heavy_chop') {
+    // Heavy War-Axe Diagonal Cleaver: High-R Cocked Shoulder -> Crushing Diagonal Cut -> Rising Backhand Hook!
+    t = ts([0.00, 0.18, 0.30, 0.44, 0.56, 0.68, 0.80, 0.91, 1.00]);
+    pelXYZ = [[0, -2.5, 0], [-m * 4.5, -8.5, -5], [-m * 3.0, -7.0, 1], [m * 4.5, -13.0, 16], [m * 4.0, -10.5, 13], [m * 3.0, -9.5, 10], [-m * 4.5, -6.5, 14], [-m * 2.0, -4.5, 5], [0, -2.5, 0]];
+    pelY = [-0.08, -0.36, -0.34, 0.32, 0.30, 0.24, -0.32, -0.14, -0.08];
+    pelX = [0.06, 0.04, -0.06, 0.28, 0.22, 0.18, 0.04, 0.08, 0.06];
+    abdY = [0.02, -0.20, -0.18, 0.18, 0.16, 0.14, -0.18, -0.06, 0.02];
+    abdX = [0.02, -0.02, -0.08, 0.16, 0.12, 0.10, -0.02, 0.04, 0.02];
+    torY = [0.03, -0.26, -0.24, 0.24, 0.22, 0.18, -0.24, -0.08, 0.03];
+    torX = [0.02, -0.02, -0.10, 0.18, 0.14, 0.12, -0.02, 0.04, 0.02];
+    aPl = [-20, -54, -48, +38, +44, +40, -54, -30, -20];
+    aEl = [36, 136, 144, 24, 28, 46, 118, 56, 36];
+    aAx = [-10, +16, +12, +46, +52, +68, +26, 0, -10];
+    aFl = [46, 92, 96, 14, 24, 66, 18, 40, 46];
+    aPr = [-10, -8, -10, +36, +38, +24, -18, -10, -10];
+    aUl = [24, 16, 14, 46, 44, 34, 42, 28, 24];
+    oPl = [24, 42, 40, -26, -22, -14, 38, 28, 24];
+    oEl = [38, 72, 76, 26, 28, 44, 68, 44, 38];
+    oAx = [34, 48, 48, 12, 16, 30, 46, 36, 34];
+    oFl = [60, 78, 80, 38, 44, 58, 74, 62, 60];
+    lRx = [-0.20, -0.46, -0.42, -0.76, -0.66, -0.56, -0.44, -0.32, -0.20];
+    sRx = [0.34, 0.74, 0.68, 1.08, 0.94, 0.80, 0.64, 0.48, 0.34];
+    lLx = [0.14, 0.34, 0.30, 0.52, 0.44, 0.38, 0.40, 0.24, 0.14];
+    sLx = [0.24, 0.54, 0.50, 0.34, 0.40, 0.46, 0.34, 0.32, 0.24];
+  } else if (style === 'backhand') {
+    // Wide Flat Horizontal Backhand Slice (Cross-Left -> Level Front -> Wide Right!) -> Reverse Kesa-Giri!
+    t = ts([0.00, 0.16, 0.24, 0.34, 0.46, 0.56, 0.68, 0.78, 0.89, 1.00]);
+    pelXYZ = [[0, -2.5, 0], [m * 5, -9, 8], [m * 1, -8.5, 12], [-m * 5, -9, 14.5], [-m * 3.5, -7.5, 11], [-m * 4, -8, 4], [m * 3.5, -10.5, 15], [m * 4, -9, 12], [m * 1.5, -5, 5], [0, -2.5, 0]];
+    pelY = [-0.08, 0.34, 0.10, -0.26, -0.28, -0.24, 0.28, 0.26, 0.08, -0.08];
+    pelX = [0.06, 0.16, 0.12, 0.14, 0.10, 0.12, 0.18, 0.14, 0.09, 0.06];
+    abdY = [0.02, 0.18, 0.06, -0.14, -0.16, -0.14, 0.16, 0.14, 0.04, 0.02];
+    abdX = [0.02, 0.08, 0.05, 0.05, 0.04, 0.04, 0.10, 0.07, 0.04, 0.02];
+    torY = [0.03, 0.24, 0.10, -0.20, -0.22, -0.20, 0.22, 0.18, 0.06, 0.03];
+    torX = [0.02, 0.10, 0.06, 0.06, 0.05, 0.04, 0.12, 0.09, 0.05, 0.02];
+    aPl = [-20, +48, +20, -8, -64, -48, +8, +46, -6, -20];
+    aEl = [36, 76, 84, 86, 84, 128, 76, 40, 34, 36];
+    aAx = [-10, +86, +86, +86, +84, +18, +48, +56, +4, -10];
+    aFl = [46, 84, 42, 16, 18, 74, 14, 36, 42, 46];
+    aPr = [-10, +15, +10, +10, +15, +6, +44, +44, -4, -10];
+    aUl = [24, 34, 40, 44, 42, 18, 46, 44, 28, 24];
+    oPl = [24, -16, 14, 36, 40, 34, -20, -28, 14, 24];
+    oEl = [38, 36, 52, 66, 58, 60, 26, 22, 34, 38];
+    oAx = [34, 22, 42, 52, 46, 44, 10, 8, 30, 34];
+    oFl = [60, 54, 68, 78, 72, 74, 38, 36, 56, 60];
+    lRx = [-0.20, -0.58, -0.48, -0.42, -0.36, -0.46, -0.66, -0.54, -0.32, -0.20];
+    sRx = [0.34, 0.84, 0.70, 0.62, 0.54, 0.72, 0.94, 0.76, 0.48, 0.34];
+    lLx = [0.14, 0.40, 0.32, 0.44, 0.36, 0.30, 0.44, 0.36, 0.22, 0.14];
+    sLx = [0.24, 0.46, 0.48, 0.30, 0.36, 0.44, 0.32, 0.40, 0.32, 0.24];
+  } else if (style === 'helm') {
+    // Sky-High Shrug Leap Overhead Draw -> Crushing Vertical Helm-Breaker Slam -> Horizontal Follow-Up!
+    t = ts([0.00, 0.14, 0.28, 0.38, 0.49, 0.62, 0.74, 0.84, 0.93, 1.00]);
+    pelXYZ = [[0, -2.5, 0], [-m * 2, -10.5, 2], [0, 8.5, 8], [0, 10.0, 10], [m * 3, -13.0, 17], [m * 3, -11.0, 14], [0, -8.5, 12], [-m * 4, -9.0, 14], [-m * 1.5, -5.0, 5], [0, -2.5, 0]];
+    pelY = [-0.08, -0.16, -0.18, -0.16, 0.24, 0.26, 0.12, -0.24, -0.14, -0.08];
+    pelX = [0.05, 0.18, -0.12, -0.14, 0.24, 0.20, 0.14, 0.14, 0.08, 0.05];
+    abdY = [0.02, -0.10, -0.10, -0.08, 0.14, 0.14, 0.08, -0.14, -0.06, 0.02];
+    abdX = [0.02, 0.10, -0.14, -0.16, 0.14, 0.12, 0.06, 0.06, 0.04, 0.02];
+    torY = [0.03, -0.14, -0.14, -0.12, 0.18, 0.18, 0.10, -0.18, -0.08, 0.03];
+    torX = [0.02, 0.10, -0.16, -0.18, 0.18, 0.14, 0.08, 0.08, 0.04, 0.02];
+    aPl = [-20, -34, -18, -12, +4, +24, +40, -14, -46, -20];
+    aEl = [36, 98, 146, 150, 82, 28, 76, 86, 62, 36];
+    aAx = [-10, +16, +4, +4, +16, +28, +84, +84, +32, -10];
+    aFl = [46, 68, 74, 70, 12, 24, 78, 16, 36, 46];
+    aPr = [-10, 0, 0, 0, +6, +14, +14, +10, 0, -10];
+    aUl = [24, 20, 14, 14, 44, 46, 36, 44, 30, 24];
+    oPl = [24, 28, 16, 14, -26, -18, 12, 38, 30, 24];
+    oEl = [38, 66, 96, 100, 28, 30, 50, 64, 48, 38];
+    oAx = [34, 38, 22, 18, 12, 22, 40, 50, 40, 34];
+    oFl = [60, 74, 76, 74, 38, 48, 66, 76, 66, 60];
+    lRx = [-0.20, -0.62, -0.74, -0.72, -0.74, -0.62, -0.50, -0.42, -0.32, -0.20];
+    sRx = [0.34, 0.94, 1.12, 1.10, 1.04, 0.88, 0.72, 0.62, 0.48, 0.34];
+    lLx = [0.14, 0.38, 0.22, 0.20, 0.48, 0.42, 0.34, 0.42, 0.24, 0.14];
+    sLx = [0.24, 0.62, 0.70, 0.68, 0.34, 0.42, 0.46, 0.32, 0.32, 0.24];
+  } else if (style === 'thrust') {
+    // Coiled Fencing Hip-Chamber -> Explosive Full-Extension Stinger Thrust -> Diagonal Recovery Slash!
+    t = ts([0.00, 0.18, 0.28, 0.40, 0.56, 0.68, 0.78, 0.90, 1.00]);
+    pelXYZ = [[0, -2.5, 0], [-m * 3.5, -10.0, -6], [-m * 2, -11.0, 2], [m * 2.5, -12.5, 18], [m * 1.5, -9.5, 14], [-m * 2, -9.5, 8], [m * 3.5, -10.5, 15], [m * 1.5, -5.5, 6], [0, -2.5, 0]];
+    pelY = [-0.08, -0.34, -0.32, 0.26, 0.18, -0.22, 0.28, 0.10, -0.08];
+    pelX = [0.06, 0.18, 0.20, 0.26, 0.18, 0.14, 0.18, 0.10, 0.06];
+    abdY = [0.02, -0.18, -0.18, 0.16, 0.10, -0.12, 0.16, 0.05, 0.02];
+    abdX = [0.02, 0.09, 0.10, 0.14, 0.08, 0.06, 0.10, 0.05, 0.02];
+    torY = [0.03, -0.24, -0.24, 0.22, 0.14, -0.18, 0.22, 0.06, 0.03];
+    torX = [0.02, 0.10, 0.12, 0.18, 0.10, 0.08, 0.12, 0.05, 0.02];
+    aPl = [-20, -38, -42, +6, +4, -36, +12, -8, -20];
+    aEl = [36, 12, 8, 88, 82, 114, 72, 40, 36];
+    aAx = [-10, -18, -20, +34, +30, +24, +50, +6, -10];
+    aFl = [46, 104, 110, 10, 26, 72, 14, 42, 46];
+    aPr = [-10, 0, 0, +28, +24, +14, +44, 0, -10];
+    aUl = [24, 34, 38, 48, 44, 24, 46, 28, 24];
+    oPl = [24, 34, 36, -34, -20, 28, -24, 14, 24];
+    oEl = [38, 52, 56, 22, 34, 54, 24, 34, 38];
+    oAx = [34, 44, 46, 8, 22, 42, 10, 30, 34];
+    oFl = [60, 74, 78, 32, 52, 70, 38, 56, 60];
+    lRx = [-0.20, -0.62, -0.68, -0.80, -0.62, -0.52, -0.66, -0.36, -0.20];
+    sRx = [0.34, 0.96, 1.04, 1.12, 0.90, 0.76, 0.94, 0.54, 0.34];
+    lLx = [0.14, 0.36, 0.42, 0.54, 0.42, 0.34, 0.44, 0.24, 0.14];
+    sLx = [0.24, 0.54, 0.58, 0.30, 0.42, 0.48, 0.32, 0.34, 0.24];
+  } else if (style === 'uppercut' || style === 'low_sweep') {
+    // Low Athletic Crouch Gather -> Rising Diagonal Sky-Launcher Uppercut -> Descending Cross-Cut!
+    t = ts([0.00, 0.18, 0.28, 0.42, 0.56, 0.68, 0.80, 0.91, 1.00]);
+    pelXYZ = [[0, -2.5, 0], [-m * 4, -12.0, -4], [-m * 3, -13.0, 2], [m * 3.5, 4.0, 12], [m * 2, -2.0, 10], [-m * 1.5, -5.0, 8], [m * 3.5, -11.0, 15], [m * 1.5, -5.0, 5], [0, -2.5, 0]];
+    pelY = [-0.08, -0.32, -0.34, 0.26, 0.20, -0.18, 0.28, 0.08, -0.08];
+    pelX = [0.06, 0.22, 0.24, -0.12, -0.04, 0.06, 0.20, 0.10, 0.06];
+    abdY = [0.02, -0.16, -0.18, 0.16, 0.12, -0.10, 0.16, 0.04, 0.02];
+    abdX = [0.02, 0.12, 0.14, -0.10, -0.04, 0.04, 0.12, 0.04, 0.02];
+    torY = [0.03, -0.22, -0.24, 0.22, 0.16, -0.14, 0.22, 0.06, 0.03];
+    torX = [0.02, 0.14, 0.16, -0.14, -0.06, 0.04, 0.14, 0.05, 0.02];
+    aPl = [-20, -44, -48, +18, +12, -24, +20, -8, -20];
+    aEl = [36, 10, 6, 136, 122, 134, 52, 34, 36];
+    aAx = [-10, -24, -26, +42, +36, +12, +48, +6, -10];
+    aFl = [46, 86, 92, 14, 28, 66, 16, 42, 46];
+    aPr = [-10, -24, -28, +26, +20, +6, +42, 0, -10];
+    aUl = [24, 36, 40, 44, 38, 18, 46, 28, 24];
+    oPl = [24, 34, 38, 20, 14, 26, -24, 14, 24];
+    oEl = [38, 44, 48, 72, 62, 68, 26, 34, 38];
+    oAx = [34, 42, 44, 32, 28, 36, 12, 30, 34];
+    oFl = [60, 72, 76, 68, 64, 72, 38, 56, 60];
+    lRx = [-0.20, -0.70, -0.74, -0.24, -0.34, -0.48, -0.68, -0.34, -0.20];
+    sRx = [0.34, 1.12, 1.18, 0.36, 0.52, 0.74, 0.98, 0.52, 0.34];
+    lLx = [0.14, 0.42, 0.46, 0.16, 0.24, 0.32, 0.46, 0.24, 0.14];
+    sLx = [0.24, 0.74, 0.78, 0.26, 0.38, 0.48, 0.34, 0.32, 0.24];
+  } else {
+    // Default `saber_combo` / `shield_slash`: Verified V4 3-Hit Combo!
+    // Hit 1: Diagonal Kesa-Giri -> Hit 2: Flat Horizontal Backhand Slice -> Hit 3: Overhead Helm-Breaker!
+    t = ts([0.00, 0.10, 0.15, 0.20, 0.29, 0.39, 0.45, 0.51, 0.61, 0.72, 0.77, 0.83, 0.90, 0.95, 1.00]);
+    pelXYZ = [[0, -2.5, 0], [-m * 4.5, -6.5, -6], [-m * 2, -8, 2], [m * 4, -10.5, 13], [m * 4.5, -9, 11.5], [m * 5, -9.5, 9], [0, -8.5, 12], [-m * 4.5, -9, 14.5], [-m * 3.5, -7.5, 11], [-m * 1.5, -10.5, 6], [0, 6.5, 9], [m * 3, -12, 16.5], [m * 3, -10.5, 14], [m * 1.2, -5.5, 6], [0, -2.5, 0]];
+    pelY = [-0.08, -0.26, -0.14, 0.22, 0.30, 0.32, 0.12, -0.14, -0.26, -0.14, -0.14, 0.18, 0.16, 0.04, -0.08];
+    pelX = [0.05, 0.08, 0.12, 0.16, 0.14, 0.15, 0.12, 0.13, 0.10, 0.16, -0.10, 0.20, 0.16, 0.09, 0.05];
+    abdY = [0.02, -0.14, -0.06, 0.14, 0.16, 0.18, 0.08, -0.10, -0.16, -0.08, -0.08, 0.12, 0.10, 0.02, 0.02];
+    abdX = [0.02, -0.03, 0.02, 0.08, 0.06, 0.07, 0.05, 0.05, 0.04, 0.08, -0.12, 0.12, 0.10, 0.04, 0.02];
+    torY = [0.03, -0.18, -0.08, 0.18, 0.20, 0.22, 0.10, -0.12, -0.20, -0.10, -0.10, 0.16, 0.14, 0.04, 0.03];
+    torX = [0.02, -0.04, 0.02, 0.10, 0.08, 0.09, 0.06, 0.06, 0.05, 0.09, -0.14, 0.15, 0.12, 0.05, 0.02];
+    aPl = [-22, -52, -26, +8, +48, +48, +20, -8, -64, -46, -14, +2, +16, -8, -22];
+    aEl = [36, 134, 108, 76, 38, 76, 84, 86, 84, 122, 146, 86, 28, 34, 36];
+    aAx = [-10, +12, +32, +48, +58, +86, +86, +86, +84, +32, +5, +14, +22, +4, -10];
+    aFl = [46, 78, 34, 14, 36, 84, 42, 16, 18, 54, 68, 12, 24, 42, 46];
+    aPr = [-10, 0, +24, +44, +44, +15, +10, +10, +15, +5, 0, 0, +10, -4, -10];
+    aUl = [24, 16, 38, 46, 46, 34, 40, 44, 42, 26, 14, 44, 46, 30, 24];
+    oPl = style === 'shield_slash'
+      ? [24, 42, 36, -18, -26, -10, 20, 44, 44, 28, 18, -22, -14, 14, 24]
+      : [24, 38, 18, -22, -32, -16, 14, 36, 40, 26, 16, -24, -16, 12, 24];
+    oEl = style === 'shield_slash'
+      ? [38, 88, 82, 36, 24, 40, 62, 78, 64, 66, 92, 30, 30, 36, 38]
+      : [38, 64, 50, 26, 20, 36, 52, 66, 58, 64, 92, 28, 30, 36, 38];
+    oAx = [34, 48, 32, 10, 5, 22, 42, 52, 46, 36, 20, 12, 22, 30, 34];
+    oFl = style === 'shield_slash'
+      ? [60, 32, 26, 38, 34, 54, 68, 78, 72, 74, 76, 38, 48, 56, 60]
+      : [60, 76, 62, 36, 34, 54, 68, 78, 72, 74, 76, 38, 48, 56, 60];
+    lRx = [-0.20, -0.42, -0.52, -0.66, -0.58, -0.60, -0.48, -0.42, -0.36, -0.62, -0.72, -0.70, -0.60, -0.34, -0.20];
+    sRx = [0.34, 0.66, 0.78, 0.92, 0.80, 0.84, 0.70, 0.62, 0.54, 0.94, 1.10, 0.98, 0.86, 0.52, 0.34];
+    lLx = [0.14, 0.28, 0.34, 0.44, 0.38, 0.40, 0.32, 0.44, 0.36, 0.38, 0.22, 0.46, 0.42, 0.24, 0.14];
+    sLx = [0.24, 0.44, 0.50, 0.32, 0.40, 0.46, 0.48, 0.30, 0.36, 0.62, 0.70, 0.34, 0.42, 0.34, 0.24];
+  }
+
+  const pelR = [], abdR = [], torR = [], neckR = [], headR = [], legR = [], shinR = [], legL = [], shinL = [];
+  for (let i = 0; i < t.length; i++) {
+    const py = pelY[i] * m * hSign, ay = abdY[i] * m * hSign, ty = torY[i] * m * hSign;
+    const totY = py + ay + ty, totX = pelX[i] + abdX[i] + torX[i];
+    pelR.push([pelX[i], py, py * 0.16]);
+    abdR.push([abdX[i], ay, ay * 0.18]);
+    torR.push([torX[i], ty, ty * 0.18]);
+    neckR.push([-totX * 0.34, -totY * 0.42, 0]);
+    headR.push([-totX * 0.44, -totY * 0.50, 0]);
+    legR.push([leftHanded ? lLx[i] : lRx[i], 0, s * 0.05]);
+    shinR.push([leftHanded ? sLx[i] : sRx[i], 0, 0]);
+    legL.push([leftHanded ? lRx[i] : lLx[i], 0, -s * 0.05]);
+    shinL.push([leftHanded ? sRx[i] : sLx[i], 0, 0]);
+  }
+  if (leftHanded) {
+    pelXYZ = pelXYZ.map(p => [-p[0], p[1], p[2]]);
+  }
+
+  return new THREE.AnimationClip(clipName, dur, [
+    _makePelvisPosTrack(restY, t, pelXYZ),
+    _makeBoneQuatTrack('Rig_Pelvis', t, pelR, false, s),
+    _makeBoneQuatTrack('Rig_Abdomen', t, abdR, false, s),
+    _makeBoneQuatTrack('Rig_Torso', t, torR, false, s),
+    _makeBoneQuatTrack('Rig_Neck', t, neckR, false, s),
+    _makeBoneQuatTrack('Rig_Head', t, headR, false, s),
+    ..._makeISBArmTracks(atkSide, s, t, aPl, aEl, aAx, aFl, aPr, aUl),
+    ..._makeISBArmTracks(offSide, s, t, oPl, oEl, oAx, oFl, null, null),
+    _makeBoneQuatTrack('Rig_Leg_R', t, legR, false, s),
+    _makeBoneQuatTrack('Rig_Shin_R', t, shinR, false, s),
+    _makeBoneQuatTrack('Rig_Leg_L', t, legL, false, s),
+    _makeBoneQuatTrack('Rig_Shin_L', t, shinL, false, s)
+  ]);
+}
     // =========================================================================
     // 14I-8. TAMANI-CODING CHARACTER CONTROLS + BATTLE WALK/RUN FUSION
     //        Integrates https://github.com/tamani-coding/threejs-character-controls-example
@@ -28388,7 +28499,7 @@ window.__mixamoCatalog = {
           }
         } else if (c.aiState === 'MELEE_RUSH' && c.meleeStage === 'STRIKE') {
           c._mixCurStateTag = 'melee_strike';
-          const defaultMeleeClip = c.mods.meleeSubStyle === 'axe_heavy' ? 'Axe_Heavy_Chop' : 'Sword_Light_Combo';
+          const defaultMeleeClip = c.mods.meleeSubStyle === 'mace_hammer' ? 'Mace_Homerun_Crush' : (c.mods.meleeSubStyle === 'axe_heavy' ? 'Axe_Heavy_Chop' : 'Sword_Light_Combo');
           const swordClip = c.activeSwordClip || (c.y > 32 ? 'Sword_Aerial_Combo' : defaultMeleeClip);
           c.animCtrl.switchTo(swordClip, 0.09, c.meleePhase < 0.04);
         } else if (c.aiState === 'MELEE_RUSH') {
@@ -28464,7 +28575,7 @@ window.__mixamoCatalog = {
         localAimYaw = Math.max(-0.85, Math.min(0.85, localAimYaw));
 
         const wt = c.mods.weaponType;
-        const isAxe = (wt === 'melee' && c.mods.meleeSubStyle === 'axe_heavy');
+        const isAxe = (wt === 'melee' && (c.mods.meleeSubStyle === 'axe_heavy' || c.mods.meleeSubStyle === 'mace_hammer'));
         const isSaber = (wt === 'melee' && !isAxe);
         const isWhip = (wt === 'melee_whip');
         const isFirearm = (!isAxe && !isSaber && !isWhip);
@@ -34318,7 +34429,7 @@ function _buildDynamic8ZonePilotSlots(c) {
 
   // 1. RIGHT-HAND PRIMARY WEAPON (Equipped Custom aux_weapon OR Stock Native Weapon)
   if (wt === 'melee' || wt === 'melee_whip') {
-    const mDef = wt === 'melee_whip' ? 'HEAT ROD' : (mods.meleeSubStyle === 'axe' ? 'HEAT HAWK' : 'BEAM SABER');
+    const mDef = wt === 'melee_whip' ? 'HEAT ROD' : (mods.meleeSubStyle === 'mace_hammer' ? 'WAR MACE' : (mods.meleeSubStyle === 'axe_heavy' ? 'HEAT HAWK' : 'BEAM SABER'));
     addSlot({
       kind: 'melee', weaponType: wt, zoneTag: 'R-ARM', label: _shortPilotPartLabel(c, 'aux_weapon', mDef),
       handMeshMode: hasMountedAuxWep ? 'aux' : 'native',
@@ -34600,16 +34711,18 @@ function _firePilotZoneWeapon(c, slot, aimTarget, fallbackTarget, tgtIdx) {
   }
 }
 // =========================================================================
-// 09L1E. AAA WEAPON-CLASS MELEE KATA LIBRARY (68 WEIGHTED, HAND-CONTINUOUS MOVES)
+// 09L1E. AAA WEAPON-CLASS MELEE KATA LIBRARY (100+ WEIGHTED, HAND-CONTINUOUS MOVES)
 // Architecture:
-//   - 38 Biomechanical Stance Nodes (12-Bone Pose + Wrist Edge Alignment)
-//   - 68 Distinct 4-Phase Non-Uniform Strikes across ALL 6 Weapon Classes:
-//       * saber       : 5 Ground Katas (20 hits) + Strafe L/R + Backstep + Shield Riposte + 3 Dash + 2 Aerial Katas (6 hits) = 33 moves
-//       * greatsword  : 3 Ground Katas (9 hits) + Strafe + Dash + 2 Aerial = 13 moves
-//       * axe_heavy   : 3 Ground Katas (9 hits) + Strafe + Dash + 2 Aerial = 13 moves
-//       * polearm     : 3 Ground Katas (10 hits) + Strafe + Dash + 2 Aerial = 14 moves
-//       * lance/bunker: 3 Ground Katas (9+1 hits) + Strafe + Dash + 2 Aerial = 14 moves
-//       * melee_whip  : 2 Ground Katas (6 hits) + Dash + 2 Aerial = 9 moves
+//   - 48 Biomechanical Stance Nodes (12-Bone Pose + Wrist Edge Alignment)
+//   - Full Martial Variety across ALL 8 Weapon Classes (ZERO single-motion loops!):
+//       * saber       : 5 Ground Katas + 3 Dash + Strafe L/R + Backstep + Riposte + 2 Aerial Katas
+//       * greatsword  : 4 Ground Katas + 3 Dash + Strafe L/R + Backstep + Riposte + 2 Aerial Katas
+//       * mace_hammer : 4 Ground Katas (Gada/Warhammer Golf-Swing, Home-Run, Cyclone, Earthshaker) + 3 Dash + Strafe + 2 Aerial
+//       * axe_heavy   : 4 Ground Katas (Heat Hawk, Berserker, Cyclone Axe, Executioner) + 3 Dash + Strafe + 2 Aerial
+//       * polearm     : 4 Ground Katas + 3 Dash + Strafe L/R + Backstep + Riposte + 2 Aerial Katas
+//       * lance       : 3 Ground Katas (Sweeps + Rising Hooks + Cleaves + Piercing Thrusts) + 3 Dash + Strafe + 2 Aerial
+//       * pile_bunker : 3 Ground Katas (Gauntlet Hooks + Uppercuts + Cross-Smashes + Bunker Discharge) + 3 Dash + Strafe + 2 Aerial
+//       * melee_whip  : 3 Ground Katas + 2 Dash + Strafe L/R + Backstep + Riposte + 2 Aerial Katas
 //   - STRICT Continuity Law: Inside every Kata, End-Stance(N) flows naturally into Windup(N+1).
 //   - ZERO ground frontflips / barrel rolls / foot-pivot clipping!
 // =========================================================================
@@ -34659,7 +34772,19 @@ const _ST = {
   gsOverHead:  _mkPose({ pY: -0.10, tY: -0.12, tX: -0.24, aX: -2.92, aY: 0.12, aZ: -0.14, fX: -0.78, wX: -0.32, wZ: 0.0, lX: -2.68, lY: 0.32, lZ: -0.26, lfX: -0.82, legR: 0.26, shR: 0.42, legL: -0.28, shL: 0.46, dip: 7 }),
   gsSlamDown:  _mkPose({ pY: 0.12, tY: 0.16, tX: 0.42, aX: -0.42, aY: -0.12, aZ: 0.08, fX: -0.14, wX: 0.48, wZ: 0.0, lX: -0.58, lY: 0.16, lZ: 0.12, lfX: -0.32, legR: -0.62, shR: 0.78, legL: 0.56, shL: 0.58, dip: 16 }),
 
-  // ---- AXE / HEAT HAWK / HAMMER / MACE STANCES ----
+  // ---- MACE / GADA / WARHAMMER MOMENTUM FLOW STANCES ----
+  mcGuard:     _mkPose({ pY: -0.26, tY: -0.30, tX: 0.12, aX: -1.32, aY: 0.42, aZ: -0.38, fX: -0.94, wX: -0.10, wZ: -0.26, lX: -0.84, lY: 0.54, lZ: -0.12, lfX: -0.82, legR: -0.26, shR: 0.38, legL: 0.28, shL: 0.34, dip: 6 }),
+  mcGolfLowR:  _mkPose({ pY: -0.58, tY: -0.64, tX: 0.34, tZ: -0.14, aX: -0.26, aY: 0.78, aZ: -0.56, fX: -0.52, wX: 0.30, wZ: -0.64, lX: -0.76, lY: 0.66, lZ: -0.14, lfX: -0.74, legR: 0.38, shR: 0.62, legL: -0.42, shL: 0.64, dip: 15 }),
+  mcSkyHighL:  _mkPose({ pY: 0.54, tY: 0.60, tX: -0.16, tZ: 0.12, aX: -2.62, aY: -0.62, aZ: 0.44, fX: -0.28, wX: -0.26, wZ: 0.46, lX: -1.48, lY: -0.18, lZ: 0.32, lfX: -0.46, legR: -0.36, shR: 0.42, legL: 0.42, shL: 0.36, dip: 4 }),
+  mcWideBackR: _mkPose({ pY: -0.66, tY: -0.72, tX: 0.14, tZ: -0.12, aX: -1.38, aY: 0.98, aZ: -0.62, fX: -0.62, wX: 0.12, wZ: -0.96, lX: -1.04, lY: 0.78, lZ: -0.18, lfX: -0.86, legR: 0.30, shR: 0.46, legL: -0.38, shL: 0.50, dip: 9 }),
+  mcHomeRunL:  _mkPose({ pY: 0.66, tY: 0.74, tX: 0.18, tZ: 0.12, aX: -1.24, aY: -0.92, aZ: 0.54, fX: -0.16, wX: 0.22, wZ: 0.94, lX: 0.36, lY: -0.34, lZ: 0.46, lfX: -0.42, legR: -0.58, shR: 0.68, legL: 0.52, shL: 0.46, dip: 11 }),
+  mcRevBackL:  _mkPose({ pY: 0.60, tY: 0.66, tX: 0.20, tZ: 0.12, aX: -1.12, aY: -0.86, aZ: 0.48, fX: -0.96, wX: 0.18, wZ: 0.74, lX: -0.54, lY: -0.26, lZ: 0.38, lfX: -0.64, legR: -0.46, shR: 0.60, legL: 0.46, shL: 0.50, dip: 12 }),
+  mcRevCrushR: _mkPose({ pY: -0.62, tY: -0.68, tX: 0.16, tZ: -0.12, aX: -1.52, aY: 0.94, aZ: -0.58, fX: -0.18, wX: 0.20, wZ: -0.90, lX: -0.88, lY: 0.64, lZ: 0.10, lfX: -0.72, legR: 0.28, shR: 0.42, legL: -0.44, shL: 0.54, dip: 10 }),
+  mcEarthRaise:_mkPose({ pY: -0.16, tY: -0.18, tX: -0.28, aX: -2.96, aY: 0.18, aZ: -0.20, fX: -0.88, wX: -0.34, wZ: -0.06, lX: -2.52, lY: 0.42, lZ: -0.22, lfX: -0.86, legR: 0.32, shR: 0.48, legL: -0.32, shL: 0.52, dip: 6 }),
+  mcEarthSlam: _mkPose({ pY: 0.18, tY: 0.22, tX: 0.46, aX: -0.36, aY: -0.16, aZ: 0.12, fX: -0.12, wX: 0.52, wZ: 0.08, lX: -0.48, lY: 0.18, lZ: 0.18, lfX: -0.34, legR: -0.66, shR: 0.84, legL: 0.58, shL: 0.62, dip: 18 }),
+  mcLowSweepL: _mkPose({ pY: 0.58, tY: 0.64, tX: 0.34, tZ: 0.12, aX: -0.40, aY: -0.86, aZ: 0.46, fX: -0.22, wX: 0.32, wZ: 0.86, lX: 0.38, lY: -0.28, lZ: 0.48, lfX: -0.44, legR: -0.60, shR: 0.76, legL: 0.52, shL: 0.56, dip: 16 }),
+
+  // ---- AXE / HEAT HAWK / CLEAVER STANCES ----
   axGuard:     _mkPose({ pY: -0.20, tY: -0.22, tX: 0.10, aX: -1.16, aY: 0.24, aZ: -0.30, fX: -0.72, wZ: -0.18, lX: -0.62, lY: 0.40, lZ: 0.12, lfX: -0.68, legR: -0.24, shR: 0.34, legL: 0.24, shL: 0.30, dip: 5 }),
   axCockHigh:  _mkPose({ pY: -0.52, tY: -0.56, tX: -0.14, tZ: -0.10, aX: -2.68, aY: 0.48, aZ: -0.48, fX: -1.04, wX: -0.30, wZ: -0.34, lX: -0.78, lY: 0.58, lZ: 0.14, lfX: -0.82, legR: 0.28, shR: 0.40, legL: -0.32, shL: 0.44, dip: 7 }),
   axHackLow:   _mkPose({ pY: 0.48, tY: 0.54, tX: 0.30, tZ: 0.10, aX: -0.44, aY: -0.62, aZ: 0.34, fX: -0.20, wX: 0.42, wZ: 0.38, lX: 0.46, lY: -0.28, lZ: 0.48, lfX: -0.40, legR: -0.54, shR: 0.68, legL: 0.48, shL: 0.48, dip: 13 }),
@@ -34675,7 +34800,7 @@ const _ST = {
   plLowSweepL: _mkPose({ pY: 0.56, tY: 0.62, tX: 0.32, tZ: 0.12, aX: -0.46, aY: -0.84, aZ: 0.44, fX: -0.24, wX: 0.28, wZ: 0.84, lX: -0.52, lY: -0.24, lZ: 0.32, lfX: -0.56, legR: -0.58, shR: 0.74, legL: 0.52, shL: 0.54, dip: 15 }),
   plLowSweepR: _mkPose({ pY: -0.56, tY: -0.62, tX: 0.30, tZ: -0.12, aX: -0.48, aY: 0.86, aZ: -0.48, fX: -0.38, wX: 0.24, wZ: -0.86, lX: -0.96, lY: 0.66, lZ: -0.16, lfX: -0.70, legR: 0.34, shR: 0.54, legL: -0.40, shL: 0.58, dip: 14 }),
 
-  // ---- LANCE / PILE BUNKER GUARDED PIERCER STANCES ----
+  // ---- LANCE / PILE BUNKER GUARDED PIERCER & SWEEP STANCES ----
   lnGuard:     _mkPose({ pY: -0.26, tY: -0.24, tX: 0.14, aX: -0.76, aY: 0.22, aZ: -0.18, fX: -0.98, wX: 0.36, lX: -1.14, lY: 0.52, lZ: -0.06, lfX: -0.66, legR: -0.28, shR: 0.38, legL: 0.30, shL: 0.36, dip: 6 }),
   lnDrawBack:  _mkPose({ pY: -0.48, tY: -0.52, tX: 0.18, aX: -0.42, aY: 0.38, aZ: -0.22, fX: -1.38, wX: 0.42, lX: -1.22, lY: 0.56, lZ: -0.04, lfX: -0.72, legR: 0.34, shR: 0.50, legL: -0.38, shL: 0.54, dip: 10 }),
   lnDrive:     _mkPose({ pY: 0.34, tY: 0.38, tX: 0.30, aX: -1.52, aY: -0.06, aZ: -0.02, fX: -0.04, wX: 0.46, lX: -0.62, lY: 0.24, lZ: 0.26, lfX: -0.56, legR: -0.66, shR: 0.74, legL: 0.60, shL: 0.52, dip: 13 }),
@@ -34716,41 +34841,30 @@ function _mkMove(id, tag, cls, dur, tAntic, tImpact, tFollow, opts) {
 }
 
 // =========================================================================
-// 68 DISTINCT HAND-CONTINUOUS MOVES ACROSS ALL 6 WEAPON CLASSES
+// 106 DISTINCT HAND-CONTINUOUS MOVES ACROSS ALL 8 WEAPON CLASSES
 // =========================================================================
 const _PILOT_SWORD_MOVES = {
   // ---------------- 1. BEAM SABER / KATANA (33 MOVES) ----------------
-  // Kata I: Kenjutsu Flow (High-R -> Low-L -> High-R -> Mid-L -> Thrust)
   sb_1_kesa:         _mkMove('sb_1_kesa', 'KESA-GIRI', 'saber', 0.66, 0.30, 0.54, 0.78, { reach: 218, arcDot: 0.22, dmg: 195, impact: 20, lunge: 165, poses: [_ST.sbHighR, _ST.sbLowL, _over(_ST.sbLowL, { pY: 0.52, tY: 0.58, aY: -0.74, wZ: 0.52 }), _ST.sbLowL] }),
   sb_2_gyaku:        _mkMove('sb_2_gyaku', 'GYAKU-KESA', 'saber', 0.64, 0.28, 0.52, 0.76, { reach: 218, arcDot: 0.22, dmg: 205, impact: 22, lunge: 175, poses: [_ST.sbLowL, _ST.sbHighR, _over(_ST.sbHighR, { pY: -0.54, tY: -0.58, aX: -2.28, aY: 0.58 }), _ST.sbMidR] }),
   sb_3_nagi:         _mkMove('sb_3_nagi', 'NAGI SWEEP', 'saber', 0.68, 0.30, 0.54, 0.78, { reach: 232, arcDot: 0.08, dmg: 220, impact: 26, lunge: 185, poses: [_ST.sbMidR, _ST.sbMidL, _over(_ST.sbMidL, { pY: 0.66, tY: 0.74, aY: -0.90 }), _ST.sbChamber] }),
   sb_4_tsuki:        _mkMove('sb_4_tsuki', 'TSUKI FINISHER', 'saber', 0.78, 0.34, 0.56, 0.80, { reach: 268, arcDot: 0.42, dmg: 278, impact: 34, lunge: 275, trauma: 0.13, poses: [_ST.sbChamber, _ST.sbThrust, _over(_ST.sbThrust, { tX: 0.32, aX: -1.52, wX: 0.48 }), _ST.sbGuard] }),
-
-  // Kata II: Iaijutsu Draw & Rising Dragon (Hip-L -> High-R -> Center-Low -> Mid-R -> High-L)
   sb_5_iai_draw:     _mkMove('sb_5_iai_draw', 'IAI FLASH DRAW', 'saber', 0.68, 0.32, 0.54, 0.78, { reach: 230, arcDot: 0.14, dmg: 215, impact: 24, lunge: 215, trauma: 0.10, poses: [_ST.sbIaiHip, _ST.sbHighR, _over(_ST.sbHighR, { pY: -0.56, tY: -0.60, aX: -2.38, aY: 0.56 }), _ST.sbOver] }),
   sb_6_oroshi:       _mkMove('sb_6_oroshi', 'KIRI-OROSHI', 'saber', 0.70, 0.32, 0.56, 0.78, { reach: 224, arcDot: 0.28, dmg: 225, impact: 28, lunge: 180, trauma: 0.11, poses: [_ST.sbOver, _ST.sbVertLow, _over(_ST.sbVertLow, { tX: 0.38, dip: 15 }), _ST.sbLowL] }),
   sb_7_suihei:       _mkMove('sb_7_suihei', 'SUIHEI BACKHAND', 'saber', 0.66, 0.28, 0.52, 0.76, { reach: 232, arcDot: 0.08, dmg: 215, impact: 24, lunge: 175, poses: [_ST.sbMidL, _ST.sbMidR, _over(_ST.sbMidR, { pY: -0.64, tY: -0.70, aY: 0.94 }), _ST.sbLowR] }),
   sb_8_kiriage:      _mkMove('sb_8_kiriage', 'KIRI-AGE FANG', 'saber', 0.76, 0.32, 0.56, 0.80, { reach: 230, arcDot: 0.22, dmg: 270, impact: 34, lunge: 220, trauma: 0.13, poses: [_ST.sbLowR, _ST.sbHighL, _over(_ST.sbHighL, { pY: 0.54, tY: 0.60, aX: -2.48 }), _ST.sbGuard] }),
-
-  // Kata III: Duelist Fencing (Jab -> Parry-Cut -> Cross Cleave -> Heart Piercer)
   sb_9_feint_jab:    _mkMove('sb_9_feint_jab', 'DUELIST JAB', 'saber', 0.60, 0.28, 0.52, 0.76, { reach: 248, arcDot: 0.40, dmg: 185, impact: 18, lunge: 195, poses: [_ST.sbChamber, _ST.sbThrust, _over(_ST.sbThrust, { aX: -1.42 }), _ST.sbMidL] }),
   sb_10_parry_cut:   _mkMove('sb_10_parry_cut', 'PARRY COUNTER', 'saber', 0.64, 0.28, 0.52, 0.76, { reach: 222, arcDot: 0.16, dmg: 205, impact: 22, lunge: 170, poses: [_ST.sbMidL, _ST.sbHighSweepR, _over(_ST.sbHighSweepR, { pY: -0.62, tY: -0.68 }), _ST.sbHighR] }),
   sb_11_cross_cut:   _mkMove('sb_11_cross_cut', 'CROSS DIAGONAL', 'saber', 0.66, 0.30, 0.54, 0.78, { reach: 226, arcDot: 0.18, dmg: 225, impact: 26, lunge: 190, poses: [_ST.sbHighR, _ST.sbLowL, _over(_ST.sbLowL, { pY: 0.52, tY: 0.58 }), _ST.sbChamber] }),
   sb_12_stinger:     _mkMove('sb_12_stinger', 'HEART STINGER', 'saber', 0.80, 0.34, 0.56, 0.80, { reach: 282, arcDot: 0.44, dmg: 290, impact: 36, lunge: 315, trauma: 0.14, poses: [_ST.sbChamber, _ST.sbThrust, _over(_ST.sbThrust, { tX: 0.34, dip: 15 }), _ST.sbGuard] }),
-
-  // Kata IV: Crescent Lotus (Low Ankle -> Shoulder Arc -> High Horizontal -> Guillotine)
   sb_13_low_cresc:   _mkMove('sb_13_low_cresc', 'LOW CRESCENT', 'saber', 0.66, 0.30, 0.54, 0.78, { reach: 234, arcDot: 0.08, dmg: 205, impact: 24, lunge: 185, poses: [_ST.sbLowR, _ST.sbLowL, _over(_ST.sbLowL, { pY: 0.54, tY: 0.60, dip: 13 }), _ST.sbMidL] }),
   sb_14_shld_arc:    _mkMove('sb_14_shld_arc', 'SHOULDER ARC', 'saber', 0.66, 0.28, 0.52, 0.76, { reach: 224, arcDot: 0.18, dmg: 215, impact: 24, lunge: 180, poses: [_ST.sbMidL, _ST.sbHighSweepR, _over(_ST.sbHighSweepR, { aX: -2.14 }), _ST.sbHighSweepR] }),
   sb_15_beheader:    _mkMove('sb_15_beheader', 'HIGH HORIZONTAL', 'saber', 0.68, 0.30, 0.54, 0.78, { reach: 236, arcDot: 0.08, dmg: 230, impact: 28, lunge: 195, poses: [_ST.sbHighSweepR, _ST.sbHighSweepL, _over(_ST.sbHighSweepL, { pY: 0.64, tY: 0.70 }), _ST.sbOver] }),
   sb_16_guillotine:  _mkMove('sb_16_guillotine', 'GUILLOTINE CUT', 'saber', 0.82, 0.36, 0.58, 0.82, { reach: 238, arcDot: 0.26, dmg: 295, impact: 38, lunge: 230, trauma: 0.15, poses: [_ST.sbOver, _ST.sbVertLow, _over(_ST.sbVertLow, { tX: 0.42, dip: 16 }), _ST.sbGuard] }),
-
-  // Kata V: Reverse-Cut Shinobi (Underhand -> Backhand Reverse -> Rising Cross -> Heavy Severance)
   sb_17_gut_slice:   _mkMove('sb_17_gut_slice', 'UNDERHAND SLICE', 'saber', 0.64, 0.28, 0.52, 0.76, { reach: 218, arcDot: 0.20, dmg: 200, impact: 22, lunge: 180, poses: [_ST.sbLowR, _ST.sbHighL, _over(_ST.sbHighL, { pY: 0.52, tY: 0.58 }), _ST.sbHighL] }),
   sb_18_rev_arc:     _mkMove('sb_18_rev_arc', 'REVERSE CLEAVE', 'saber', 0.66, 0.30, 0.54, 0.78, { reach: 222, arcDot: 0.18, dmg: 215, impact: 24, lunge: 185, poses: [_ST.sbHighL, _ST.sbLowR, _over(_ST.sbLowR, { pY: -0.54, tY: -0.58 }), _ST.sbLowR] }),
   sb_19_cross_ret:   _mkMove('sb_19_cross_ret', 'CROSS RETURN', 'saber', 0.66, 0.28, 0.52, 0.76, { reach: 224, arcDot: 0.18, dmg: 220, impact: 26, lunge: 180, poses: [_ST.sbLowR, _ST.sbHighR, _over(_ST.sbHighR, { aX: -2.60 }), _ST.sbHighR] }),
   sb_20_severance:   _mkMove('sb_20_severance', 'FINAL SEVERANCE', 'saber', 0.78, 0.34, 0.58, 0.82, { reach: 236, arcDot: 0.20, dmg: 285, impact: 36, lunge: 240, trauma: 0.14, poses: [_ST.sbHighR, _ST.sbLowL, _over(_ST.sbLowL, { pY: 0.58, tY: 0.64, dip: 14 }), _ST.sbGuard] }),
-
-  // Saber Directional, Guard Riposte, Dash & Dual Aerial Katas
   sb_strafe_l:       _mkMove('sb_strafe_l', 'LEFT STEP CRESCENT', 'saber', 0.64, 0.28, 0.52, 0.76, { reach: 228, arcDot: 0.10, dmg: 210, impact: 24, lunge: 165, poses: [_ST.sbMidR, _ST.sbMidL, _over(_ST.sbMidL, { pY: 0.64, tY: 0.70 }), _ST.sbLowL] }),
   sb_strafe_r:       _mkMove('sb_strafe_r', 'RIGHT PIVOT CUT', 'saber', 0.64, 0.28, 0.52, 0.76, { reach: 228, arcDot: 0.10, dmg: 210, impact: 24, lunge: 165, poses: [_ST.sbMidL, _ST.sbMidR, _over(_ST.sbMidR, { pY: -0.64, tY: -0.70 }), _ST.sbHighR] }),
   sb_backstep:       _mkMove('sb_backstep', 'FADE COUNTER-ARC', 'saber', 0.66, 0.28, 0.52, 0.78, { reach: 230, arcDot: 0.12, dmg: 205, impact: 26, lunge: 95, poses: [_ST.sbFadeBack, _ST.sbMidL, _over(_ST.sbMidL, { pY: 0.56 }), _ST.sbChamber] }),
@@ -34765,83 +34879,160 @@ const _PILOT_SWORD_MOVES = {
   sb_air_5:          _mkMove('sb_air_5', 'AIR RISING FANG', 'saber', 0.66, 0.28, 0.52, 0.76, { reach: 226, arcDot: 0.18, dmg: 220, impact: 26, lunge: 190, poses: [_ST.airMidL, _ST.airHighR, _over(_ST.airHighR, { pY: -0.56 }), _ST.airOver] }),
   sb_air_6:          _mkMove('sb_air_6', 'METEOR PLUNGE', 'saber', 0.80, 0.34, 0.58, 0.82, { reach: 248, arcDot: 0.26, dmg: 285, impact: 36, lunge: 225, trauma: 0.14, poses: [_ST.airOver, _ST.airDive, _over(_ST.airDive, { tX: 0.48 }), _ST.sbGuard] }),
 
-  // ---------------- 2. GREATSWORD / HEAVY BLADE (13 MOVES) ----------------
-  gs_1_cleave:       _mkMove('gs_1_cleave', 'HEAVY CLEAVE', 'greatsword', 0.94, 0.36, 0.60, 0.82, { reach: 258, arcDot: 0.14, dmg: 290, impact: 34, lunge: 165, trauma: 0.12, poses: [_ST.gsHighR, _ST.gsLowL, _over(_ST.gsLowL, { pY: 0.60, tY: 0.66, aY: -0.84 }), _ST.gsLowL] }),
-  gs_2_rising:       _mkMove('gs_2_rising', 'RISING GREAT-ARC', 'greatsword', 0.92, 0.34, 0.58, 0.80, { reach: 258, arcDot: 0.18, dmg: 305, impact: 36, lunge: 175, trauma: 0.12, poses: [_ST.gsLowL, _ST.gsHighR, _over(_ST.gsHighR, { aX: -2.52 }), _ST.gsOverHead] }),
-  gs_3_slam:         _mkMove('gs_3_slam', 'EXECUTION SLAM', 'greatsword', 1.08, 0.40, 0.64, 0.84, { reach: 274, arcDot: 0.26, dmg: 390, impact: 48, lunge: 215, trauma: 0.18, poses: [_ST.gsOverHead, _ST.gsSlamDown, _over(_ST.gsSlamDown, { tX: 0.48, dip: 18 }), _ST.gsGuard] }),
-  gs_4_drag_up:      _mkMove('gs_4_drag_up', 'GROUND-DRAG RISE', 'greatsword', 0.94, 0.36, 0.60, 0.82, { reach: 260, arcDot: 0.16, dmg: 295, impact: 36, lunge: 180, trauma: 0.13, poses: [_ST.gsLowR, _ST.gsHighL, _over(_ST.gsHighL, { pY: 0.54, tY: 0.60 }), _ST.gsMidL] }),
-  gs_5_buster_h:     _mkMove('gs_5_buster_h', 'BUSTER HORIZONTAL', 'greatsword', 0.94, 0.34, 0.60, 0.82, { reach: 270, arcDot: 0.04, dmg: 315, impact: 38, lunge: 185, trauma: 0.13, poses: [_ST.gsMidL, _ST.gsMidR, _over(_ST.gsMidR, { pY: -0.68, tY: -0.74 }), _ST.gsHighR] }),
-  gs_6_drop_cut:     _mkMove('gs_6_drop_cut', 'TITAN GUILLOTINE', 'greatsword', 1.06, 0.38, 0.62, 0.84, { reach: 272, arcDot: 0.22, dmg: 380, impact: 46, lunge: 220, trauma: 0.17, poses: [_ST.gsHighR, _ST.gsSlamDown, _over(_ST.gsSlamDown, { tX: 0.46, dip: 17 }), _ST.gsGuard] }),
-  gs_7_half_thr:     _mkMove('gs_7_half_thr', 'GREAT HILT-THRUST', 'greatsword', 0.88, 0.34, 0.58, 0.80, { reach: 282, arcDot: 0.38, dmg: 295, impact: 36, lunge: 235, trauma: 0.12, poses: [_ST.sbChamber, _ST.sbThrust, _over(_ST.sbThrust, { tX: 0.34 }), _ST.gsMidL] }),
-  gs_8_back_swp:     _mkMove('gs_8_back_swp', 'BACKHAND BUSTER', 'greatsword', 0.92, 0.34, 0.58, 0.80, { reach: 268, arcDot: 0.06, dmg: 310, impact: 38, lunge: 180, trauma: 0.13, poses: [_ST.gsMidL, _ST.gsMidR, _over(_ST.gsMidR, { pY: -0.68 }), _ST.gsHighR] }),
-  gs_9_titan_rend:   _mkMove('gs_9_titan_rend', 'COLOSSUS REND', 'greatsword', 1.04, 0.38, 0.62, 0.84, { reach: 270, arcDot: 0.14, dmg: 375, impact: 46, lunge: 215, trauma: 0.17, poses: [_ST.gsHighR, _ST.gsLowL, _over(_ST.gsLowL, { pY: 0.64, tY: 0.70, dip: 16 }), _ST.gsGuard] }),
-  gs_strafe:         _mkMove('gs_strafe', 'MOMENTUM PIVOT', 'greatsword', 0.90, 0.34, 0.58, 0.80, { reach: 264, arcDot: 0.06, dmg: 305, impact: 36, lunge: 170, trauma: 0.13, poses: [_ST.gsMidR, _ST.gsMidL, _over(_ST.gsMidL, { pY: 0.68 }), _ST.gsLowL] }),
-  gs_dash:           _mkMove('gs_dash', 'BUSTER DASH SWEEP', 'greatsword', 0.92, 0.34, 0.58, 0.82, { reach: 268, arcDot: 0.10, dmg: 325, impact: 38, lunge: 315, trauma: 0.14, poses: [_ST.gsHighR, _ST.gsLowL, _over(_ST.gsLowL, { pY: 0.62, tY: 0.68 }), _ST.gsGuard] }),
-  gs_air_1:          _mkMove('gs_air_1', 'HEAVY AIR CLEAVE', 'greatsword', 0.90, 0.34, 0.58, 0.80, { reach: 258, arcDot: 0.14, dmg: 300, impact: 34, lunge: 180, trauma: 0.12, poses: [_ST.airHighR, _ST.airLowL, _over(_ST.airLowL, { pY: 0.58 }), _ST.airOver] }),
-  gs_air_2:          _mkMove('gs_air_2', 'HELM-BREAKER', 'greatsword', 1.04, 0.38, 0.62, 0.84, { reach: 270, arcDot: 0.24, dmg: 380, impact: 46, lunge: 205, trauma: 0.18, poses: [_ST.airOver, _ST.airDive, _over(_ST.airDive, { tX: 0.48 }), _ST.gsGuard] }),
+  // ---------------- 2. GREATSWORD / HEAVY BLADE (18 MOVES — 4 KATAS + 3 DASH + 2 AERIAL) ----------------
+  gs_1_cleave:       _mkMove('gs_1_cleave', 'HEAVY CLEAVE', 'greatsword', 0.90, 0.34, 0.58, 0.80, { reach: 258, arcDot: 0.14, dmg: 290, impact: 34, lunge: 170, trauma: 0.12, poses: [_ST.gsHighR, _ST.gsLowL, _over(_ST.gsLowL, { pY: 0.60, tY: 0.66, aY: -0.84 }), _ST.gsLowL] }),
+  gs_2_rising:       _mkMove('gs_2_rising', 'RISING GREAT-ARC', 'greatsword', 0.88, 0.32, 0.56, 0.78, { reach: 258, arcDot: 0.18, dmg: 305, impact: 36, lunge: 180, trauma: 0.12, poses: [_ST.gsLowL, _ST.gsHighR, _over(_ST.gsHighR, { aX: -2.52 }), _ST.gsOverHead] }),
+  gs_3_slam:         _mkMove('gs_3_slam', 'EXECUTION SLAM', 'greatsword', 1.04, 0.38, 0.62, 0.84, { reach: 274, arcDot: 0.26, dmg: 390, impact: 48, lunge: 220, trauma: 0.18, poses: [_ST.gsOverHead, _ST.gsSlamDown, _over(_ST.gsSlamDown, { tX: 0.48, dip: 18 }), _ST.gsGuard] }),
+  gs_4_drag_up:      _mkMove('gs_4_drag_up', 'GROUND-DRAG RISE', 'greatsword', 0.90, 0.34, 0.58, 0.80, { reach: 260, arcDot: 0.16, dmg: 295, impact: 36, lunge: 185, trauma: 0.13, poses: [_ST.gsLowR, _ST.gsHighL, _over(_ST.gsHighL, { pY: 0.54, tY: 0.60 }), _ST.gsMidL] }),
+  gs_5_buster_h:     _mkMove('gs_5_buster_h', 'BUSTER HORIZONTAL', 'greatsword', 0.90, 0.34, 0.58, 0.80, { reach: 270, arcDot: 0.04, dmg: 315, impact: 38, lunge: 185, trauma: 0.13, poses: [_ST.gsMidL, _ST.gsMidR, _over(_ST.gsMidR, { pY: -0.68, tY: -0.74 }), _ST.gsMidR] }),
+  gs_6_cross_rend:   _mkMove('gs_6_cross_rend', 'HORIZON SEVERANCE', 'greatsword', 1.00, 0.36, 0.60, 0.82, { reach: 274, arcDot: 0.06, dmg: 380, impact: 46, lunge: 225, trauma: 0.17, poses: [_ST.gsMidR, _ST.gsMidL, _over(_ST.gsMidL, { pY: 0.72, tY: 0.78 }), _ST.gsGuard] }),
+  gs_7_half_thr:     _mkMove('gs_7_half_thr', 'GREAT HILT-THRUST', 'greatsword', 0.86, 0.32, 0.56, 0.78, { reach: 282, arcDot: 0.38, dmg: 295, impact: 36, lunge: 240, trauma: 0.12, poses: [_ST.sbChamber, _ST.sbThrust, _over(_ST.sbThrust, { tX: 0.34 }), _ST.gsHighL] }),
+  gs_8_rev_fall:     _mkMove('gs_8_rev_fall', 'REVERSE DIAGONAL', 'greatsword', 0.90, 0.34, 0.58, 0.80, { reach: 266, arcDot: 0.16, dmg: 315, impact: 38, lunge: 185, trauma: 0.13, poses: [_ST.gsHighL, _ST.gsLowR, _over(_ST.gsLowR, { pY: -0.60, tY: -0.66 }), _ST.gsLowR] }),
+  gs_9_sky_fang:     _mkMove('gs_9_sky_fang', 'COLOSSUS UPPERCUT', 'greatsword', 0.98, 0.36, 0.60, 0.82, { reach: 268, arcDot: 0.18, dmg: 375, impact: 46, lunge: 220, trauma: 0.17, poses: [_ST.gsLowR, _ST.mcSkyHighL, _over(_ST.mcSkyHighL, { pY: 0.60, tY: 0.66 }), _ST.gsGuard] }),
+  gs_10_low_swp:     _mkMove('gs_10_low_swp', 'LOW ANKLE CLEAVE', 'greatsword', 0.88, 0.32, 0.56, 0.78, { reach: 270, arcDot: 0.06, dmg: 295, impact: 34, lunge: 185, trauma: 0.12, poses: [_ST.gsLowR, _ST.mcLowSweepL, _over(_ST.mcLowSweepL, { pY: 0.64, tY: 0.70 }), _ST.gsMidL] }),
+  gs_11_high_swp:    _mkMove('gs_11_high_swp', 'HIGH CROWN ARC', 'greatsword', 0.90, 0.34, 0.58, 0.80, { reach: 268, arcDot: 0.08, dmg: 315, impact: 38, lunge: 190, trauma: 0.13, poses: [_ST.sbHighSweepR, _ST.sbHighSweepL, _over(_ST.sbHighSweepL, { pY: 0.66, tY: 0.72 }), _ST.gsHighR] }),
+  gs_12_titan_drop:  _mkMove('gs_12_titan_drop', 'TITAN GUILLOTINE', 'greatsword', 1.02, 0.38, 0.62, 0.84, { reach: 272, arcDot: 0.22, dmg: 385, impact: 48, lunge: 225, trauma: 0.18, poses: [_ST.gsHighR, _ST.gsSlamDown, _over(_ST.gsSlamDown, { tX: 0.46, dip: 17 }), _ST.gsGuard] }),
+  gs_strafe_l:       _mkMove('gs_strafe_l', 'LEFT PIVOT BUSTER', 'greatsword', 0.88, 0.32, 0.56, 0.78, { reach: 264, arcDot: 0.06, dmg: 305, impact: 36, lunge: 170, trauma: 0.13, poses: [_ST.gsMidR, _ST.gsMidL, _over(_ST.gsMidL, { pY: 0.68 }), _ST.gsLowL] }),
+  gs_strafe_r:       _mkMove('gs_strafe_r', 'RIGHT BACKHAND ARC', 'greatsword', 0.88, 0.32, 0.56, 0.78, { reach: 264, arcDot: 0.06, dmg: 305, impact: 36, lunge: 170, trauma: 0.13, poses: [_ST.gsMidL, _ST.gsMidR, _over(_ST.gsMidR, { pY: -0.68 }), _ST.gsHighR] }),
+  gs_dash_1:         _mkMove('gs_dash_1', 'BUSTER DASH SWEEP', 'greatsword', 0.90, 0.32, 0.56, 0.80, { reach: 268, arcDot: 0.10, dmg: 325, impact: 38, lunge: 315, trauma: 0.14, poses: [_ST.gsMidR, _ST.gsMidL, _over(_ST.gsMidL, { pY: 0.66, tY: 0.72 }), _ST.gsGuard] }),
+  gs_dash_2:         _mkMove('gs_dash_2', 'DRAG-UP LAUNCHER', 'greatsword', 0.90, 0.32, 0.56, 0.80, { reach: 264, arcDot: 0.16, dmg: 330, impact: 40, lunge: 320, trauma: 0.14, poses: [_ST.gsLowR, _ST.gsHighL, _over(_ST.gsHighL, { pY: 0.56 }), _ST.gsGuard] }),
+  gs_dash_3:         _mkMove('gs_dash_3', 'COLOSSUS PIERCE', 'greatsword', 0.88, 0.32, 0.56, 0.80, { reach: 288, arcDot: 0.36, dmg: 335, impact: 42, lunge: 345, trauma: 0.15, poses: [_ST.sbChamber, _ST.sbThrust, _over(_ST.sbThrust, { tX: 0.34 }), _ST.gsGuard] }),
+  gs_air_1:          _mkMove('gs_air_1', 'HEAVY AIR CLEAVE', 'greatsword', 0.88, 0.32, 0.56, 0.80, { reach: 258, arcDot: 0.14, dmg: 300, impact: 34, lunge: 180, trauma: 0.12, poses: [_ST.airHighR, _ST.airLowL, _over(_ST.airLowL, { pY: 0.58 }), _ST.airMidL] }),
+  gs_air_2:          _mkMove('gs_air_2', 'AIR HORIZ BUSTER', 'greatsword', 0.88, 0.32, 0.56, 0.80, { reach: 266, arcDot: 0.08, dmg: 315, impact: 38, lunge: 190, trauma: 0.13, poses: [_ST.airMidL, _ST.airMidR, _over(_ST.airMidR, { pY: -0.64 }), _ST.airOver] }),
+  gs_air_3:          _mkMove('gs_air_3', 'HELM-BREAKER', 'greatsword', 1.02, 0.36, 0.60, 0.84, { reach: 270, arcDot: 0.24, dmg: 380, impact: 46, lunge: 205, trauma: 0.18, poses: [_ST.airOver, _ST.airDive, _over(_ST.airDive, { tX: 0.48 }), _ST.gsGuard] }),
 
-  // ---------------- 3. HEAT HAWK / AXE / HAMMER / MACE (13 MOVES) ----------------
-  ax_1_hack:         _mkMove('ax_1_hack', 'HEAT HAWK HACK', 'axe_heavy', 0.80, 0.34, 0.58, 0.80, { reach: 220, arcDot: 0.22, dmg: 255, impact: 32, lunge: 170, trauma: 0.11, poses: [_ST.axCockHigh, _ST.axHackLow, _over(_ST.axHackLow, { pY: 0.56, tY: 0.62, dip: 15 }), _ST.axHackLow] }),
-  ax_2_hook:         _mkMove('ax_2_hook', 'BACKHAND RIP', 'axe_heavy', 0.78, 0.32, 0.56, 0.78, { reach: 220, arcDot: 0.16, dmg: 265, impact: 34, lunge: 180, trauma: 0.11, poses: [_ST.axHackLow, _ST.axRipRight, _over(_ST.axRipRight, { pY: -0.56, tY: -0.62 }), _ST.gsOverHead] }),
-  ax_3_crush:        _mkMove('ax_3_crush', 'CRUSHING CHOP', 'axe_heavy', 0.94, 0.38, 0.62, 0.82, { reach: 238, arcDot: 0.28, dmg: 350, impact: 44, lunge: 215, trauma: 0.16, poses: [_ST.gsOverHead, _ST.gsSlamDown, _over(_ST.gsSlamDown, { tX: 0.46, dip: 17 }), _ST.axGuard] }),
-  ax_4_low_hook:     _mkMove('ax_4_low_hook', 'RISING AXE HOOK', 'axe_heavy', 0.78, 0.32, 0.56, 0.78, { reach: 222, arcDot: 0.18, dmg: 255, impact: 32, lunge: 185, trauma: 0.11, poses: [_ST.axLowHook, _ST.sbHighL, _over(_ST.sbHighL, { pY: 0.52, tY: 0.58 }), _ST.sbHighL] }),
-  ax_5_rev_smash:    _mkMove('ax_5_rev_smash', 'REVERSE SMASH', 'axe_heavy', 0.80, 0.32, 0.56, 0.78, { reach: 226, arcDot: 0.14, dmg: 270, impact: 36, lunge: 180, trauma: 0.12, poses: [_ST.sbHighL, _ST.axRipRight, _over(_ST.axRipRight, { pY: -0.58, tY: -0.64 }), _ST.gsOverHead] }),
-  ax_6_maul_slam:    _mkMove('ax_6_maul_slam', 'OVERHEAD MAUL', 'axe_heavy', 0.96, 0.38, 0.62, 0.84, { reach: 240, arcDot: 0.28, dmg: 360, impact: 46, lunge: 220, trauma: 0.17, poses: [_ST.gsOverHead, _ST.gsSlamDown, _over(_ST.gsSlamDown, { tX: 0.48, dip: 18 }), _ST.axGuard] }),
-  ax_7_pommel:       _mkMove('ax_7_pommel', 'SHIELD BREAKER', 'axe_heavy', 0.74, 0.30, 0.54, 0.78, { reach: 215, arcDot: 0.26, dmg: 240, impact: 38, lunge: 205, trauma: 0.12, poses: [_ST.sbShldBash, _ST.sbMidR, _over(_ST.sbMidR, { pY: -0.56 }), _ST.axCockHigh] }),
-  ax_8_wide_rend:    _mkMove('ax_8_wide_rend', 'WIDE AXE REND', 'axe_heavy', 0.82, 0.34, 0.58, 0.80, { reach: 230, arcDot: 0.12, dmg: 275, impact: 36, lunge: 185, trauma: 0.13, poses: [_ST.axCockHigh, _ST.axHackLow, _over(_ST.axHackLow, { pY: 0.58 }), _ST.gsOverHead] }),
-  ax_9_split_chop:   _mkMove('ax_9_split_chop', 'EXECUTION SPLIT', 'axe_heavy', 0.94, 0.38, 0.62, 0.82, { reach: 238, arcDot: 0.28, dmg: 355, impact: 46, lunge: 225, trauma: 0.17, poses: [_ST.gsOverHead, _ST.gsSlamDown, _over(_ST.gsSlamDown, { dip: 18 }), _ST.axGuard] }),
-  ax_strafe:         _mkMove('ax_strafe', 'SIDESTEP HOOK', 'axe_heavy', 0.78, 0.32, 0.56, 0.78, { reach: 224, arcDot: 0.14, dmg: 260, impact: 32, lunge: 165, trauma: 0.11, poses: [_ST.sbMidR, _ST.axHackLow, _over(_ST.axHackLow, { pY: 0.56 }), _ST.axHackLow] }),
-  ax_dash:           _mkMove('ax_dash', 'LEAPING CHOP', 'axe_heavy', 0.84, 0.34, 0.58, 0.80, { reach: 242, arcDot: 0.24, dmg: 298, impact: 38, lunge: 315, trauma: 0.14, poses: [_ST.axCockHigh, _ST.axHackLow, _over(_ST.axHackLow, { dip: 16 }), _ST.axGuard] }),
-  ax_air_1:          _mkMove('ax_air_1', 'AIR AXE HACK', 'axe_heavy', 0.80, 0.34, 0.58, 0.80, { reach: 224, arcDot: 0.22, dmg: 260, impact: 32, lunge: 180, poses: [_ST.airHighR, _ST.airLowL, _over(_ST.airLowL, { pY: 0.54 }), _ST.airOver] }),
-  ax_air_2:          _mkMove('ax_air_2', 'METEOR SMASH', 'axe_heavy', 0.92, 0.36, 0.60, 0.82, { reach: 240, arcDot: 0.26, dmg: 340, impact: 44, lunge: 205, trauma: 0.16, poses: [_ST.airOver, _ST.airDive, _over(_ST.airDive, { tX: 0.46 }), _ST.axGuard] }),
+  // ---------------- 3. WAR-MACE / GADA / WARHAMMER (21 MOVES — 4 FLOWING KATAS + 3 DASH + 2 AERIAL) ----------------
+  // Kata I: GADA CYCLONE (Diagonal Crush -> Rising Golf Launcher -> Baseball Home-Run -> Earthshaker)
+  mc_1_diag_crush:   _mkMove('mc_1_diag_crush', 'GADA DIAGONAL CRUSH', 'mace_hammer', 0.84, 0.32, 0.56, 0.80, { reach: 236, arcDot: 0.18, dmg: 275, impact: 38, lunge: 175, trauma: 0.13, poses: [_ST.gsHighR, _ST.mcLowSweepL, _over(_ST.mcLowSweepL, { pY: 0.62, tY: 0.68, dip: 16 }), _ST.mcGolfLowR] }),
+  mc_2_golf_launch:  _mkMove('mc_2_golf_launch', 'GOLF-SWING LAUNCHER', 'mace_hammer', 0.86, 0.32, 0.56, 0.80, { reach: 240, arcDot: 0.18, dmg: 295, impact: 42, lunge: 195, trauma: 0.14, poses: [_ST.mcGolfLowR, _ST.mcSkyHighL, _over(_ST.mcSkyHighL, { pY: 0.62, tY: 0.68, aX: -2.74 }), _ST.mcWideBackR] }),
+  mc_3_homerun:      _mkMove('mc_3_homerun', 'HOME-RUN SMASH', 'mace_hammer', 0.90, 0.34, 0.58, 0.82, { reach: 254, arcDot: 0.04, dmg: 325, impact: 48, lunge: 210, trauma: 0.16, poses: [_ST.mcWideBackR, _ST.mcHomeRunL, _over(_ST.mcHomeRunL, { pY: 0.74, tY: 0.80, aY: -0.98 }), _ST.mcEarthRaise] }),
+  mc_4_earthshaker:  _mkMove('mc_4_earthshaker', 'EARTHSHAKER SLAM', 'mace_hammer', 1.02, 0.38, 0.62, 0.84, { reach: 252, arcDot: 0.26, dmg: 395, impact: 56, lunge: 230, trauma: 0.19, poses: [_ST.mcEarthRaise, _ST.mcEarthSlam, _over(_ST.mcEarthSlam, { tX: 0.50, dip: 20 }), _ST.mcGuard] }),
 
-  // ---------------- 4. POLEARM (HALBERD / NAGINATA / GLAIVE / SCYTHE — 14 MOVES) ----------------
-  pl_1_jab:          _mkMove('pl_1_jab', 'POLEARM THRUST', 'polearm', 0.76, 0.32, 0.56, 0.78, { reach: 280, arcDot: 0.38, dmg: 235, impact: 26, lunge: 190, trauma: 0.09, poses: [_ST.plChamber, _ST.plThrust, _over(_ST.plThrust, { tX: 0.28 }), _ST.plWideR] }),
-  pl_2_reap:         _mkMove('pl_2_reap', 'WIDE REAP SWEEP', 'polearm', 0.86, 0.34, 0.60, 0.82, { reach: 284, arcDot: 0.04, dmg: 275, impact: 32, lunge: 175, trauma: 0.12, poses: [_ST.plWideR, _ST.plWideL, _over(_ST.plWideL, { pY: 0.72, tY: 0.78 }), _ST.plWideL] }),
-  pl_3_crescent:     _mkMove('pl_3_crescent', 'CRESCENT HOOK', 'polearm', 0.88, 0.34, 0.58, 0.80, { reach: 286, arcDot: 0.08, dmg: 295, impact: 36, lunge: 195, trauma: 0.13, poses: [_ST.plWideL, _ST.plWideR, _over(_ST.plWideR, { pY: -0.68, tY: -0.74, aX: -1.68 }), _ST.gsOverHead] }),
-  pl_4_chop:         _mkMove('pl_4_chop', 'HALBERD CHOP', 'polearm', 0.96, 0.38, 0.62, 0.84, { reach: 288, arcDot: 0.24, dmg: 345, impact: 42, lunge: 215, trauma: 0.15, poses: [_ST.gsOverHead, _ST.gsSlamDown, _over(_ST.gsSlamDown, { tX: 0.44 }), _ST.plGuard] }),
-  pl_5_high_reap:    _mkMove('pl_5_high_reap', 'SCYTHE HIGH REAP', 'polearm', 0.86, 0.34, 0.58, 0.80, { reach: 284, arcDot: 0.10, dmg: 270, impact: 32, lunge: 180, trauma: 0.12, poses: [_ST.gsHighR, _ST.plLowSweepL, _over(_ST.plLowSweepL, { pY: 0.62, tY: 0.68 }), _ST.plLowSweepL] }),
-  pl_6_ankle_reap:   _mkMove('pl_6_ankle_reap', 'LOW ANKLE REAP', 'polearm', 0.86, 0.34, 0.58, 0.80, { reach: 288, arcDot: 0.04, dmg: 280, impact: 34, lunge: 185, trauma: 0.12, poses: [_ST.plLowSweepL, _ST.plLowSweepR, _over(_ST.plLowSweepR, { pY: -0.62, tY: -0.68 }), _ST.plLowSweepR] }),
-  pl_7_rise_hook:    _mkMove('pl_7_rise_hook', 'RISING REAPER', 'polearm', 0.92, 0.36, 0.60, 0.82, { reach: 284, arcDot: 0.16, dmg: 330, impact: 40, lunge: 210, trauma: 0.15, poses: [_ST.plLowSweepR, _ST.gsHighL, _over(_ST.gsHighL, { pY: 0.54, tY: 0.60 }), _ST.plGuard] }),
+  // Kata II: IRON MAUL (Low Ankle Sweep -> Cross-Body Backhand Ribs-Breaker -> High Reverse Arc)
+  mc_5_ankle_sweep:  _mkMove('mc_5_ankle_sweep', 'LOW ANKLE CRUSHER', 'mace_hammer', 0.84, 0.32, 0.56, 0.80, { reach: 248, arcDot: 0.06, dmg: 270, impact: 38, lunge: 185, trauma: 0.13, poses: [_ST.mcGolfLowR, _ST.mcLowSweepL, _over(_ST.mcLowSweepL, { pY: 0.66, tY: 0.72 }), _ST.mcRevBackL] }),
+  mc_6_back_ribs:    _mkMove('mc_6_back_ribs', 'BACKHAND RIB-BREAKER', 'mace_hammer', 0.86, 0.32, 0.56, 0.80, { reach: 248, arcDot: 0.08, dmg: 300, impact: 44, lunge: 195, trauma: 0.14, poses: [_ST.mcRevBackL, _ST.mcRevCrushR, _over(_ST.mcRevCrushR, { pY: -0.70, tY: -0.76, aY: 1.00 }), _ST.sbHighSweepR] }),
+  mc_7_high_whirl:   _mkMove('mc_7_high_whirl', 'CROWN CYCLONE SMASH', 'mace_hammer', 0.94, 0.36, 0.60, 0.82, { reach: 254, arcDot: 0.06, dmg: 365, impact: 50, lunge: 215, trauma: 0.17, poses: [_ST.sbHighSweepR, _ST.sbHighSweepL, _over(_ST.sbHighSweepL, { pY: 0.70, tY: 0.76 }), _ST.mcGuard] }),
+
+  // Kata III: WARHAMMER BREAKER (Shield-Ram Bash -> Underhand Jaw-Crusher -> Reverse Diagonal Meteor)
+  mc_8_shld_ram:     _mkMove('mc_8_shld_ram', 'IRON RAM COUNTER', 'mace_hammer', 0.78, 0.30, 0.54, 0.78, { reach: 228, arcDot: 0.24, dmg: 260, impact: 44, lunge: 215, trauma: 0.13, poses: [_ST.sbShldBash, _ST.mcRevCrushR, _over(_ST.mcRevCrushR, { pY: -0.62 }), _ST.mcGolfLowR] }),
+  mc_9_jaw_upper:    _mkMove('mc_9_jaw_upper', 'RISING JAW-CRUSHER', 'mace_hammer', 0.84, 0.32, 0.56, 0.80, { reach: 236, arcDot: 0.20, dmg: 295, impact: 44, lunge: 205, trauma: 0.14, poses: [_ST.mcGolfLowR, _ST.gsHighL, _over(_ST.gsHighL, { pY: 0.56, tY: 0.62 }), _ST.gsHighL] }),
+  mc_10_rev_meteor:  _mkMove('mc_10_rev_meteor', 'REVERSE DIAGONAL MAUL', 'mace_hammer', 0.96, 0.36, 0.60, 0.82, { reach: 248, arcDot: 0.16, dmg: 375, impact: 52, lunge: 220, trauma: 0.17, poses: [_ST.gsHighL, _ST.gsLowR, _over(_ST.gsLowR, { pY: -0.62, tY: -0.68, dip: 16 }), _ST.mcGuard] }),
+
+  // Kata IV: SIEGE WALTZ (Graceful Figure-8 Pendulum Flow: Mid-L -> Backhand Mid-R -> Rising Cross -> Vaulting Slam)
+  mc_11_pendulum_r:  _mkMove('mc_11_pendulum_r', 'PENDULUM BACK-SWEEP', 'mace_hammer', 0.84, 0.32, 0.56, 0.80, { reach: 248, arcDot: 0.08, dmg: 280, impact: 40, lunge: 185, trauma: 0.13, poses: [_ST.mcHomeRunL, _ST.mcWideBackR, _over(_ST.mcWideBackR, { pY: -0.70, tY: -0.76 }), _ST.mcWideBackR] }),
+  mc_12_pendulum_l:  _mkMove('mc_12_pendulum_l', 'FIGURE-8 CRESCENT', 'mace_hammer', 0.86, 0.32, 0.56, 0.80, { reach: 252, arcDot: 0.06, dmg: 310, impact: 44, lunge: 195, trauma: 0.14, poses: [_ST.mcWideBackR, _ST.mcSkyHighL, _over(_ST.mcSkyHighL, { pY: 0.60, tY: 0.66 }), _ST.mcEarthRaise] }),
+  mc_13_judgment:    _mkMove('mc_13_judgment', 'TITAN JUDGMENT DROP', 'mace_hammer', 1.00, 0.38, 0.62, 0.84, { reach: 256, arcDot: 0.24, dmg: 390, impact: 56, lunge: 235, trauma: 0.19, poses: [_ST.mcEarthRaise, _ST.axHackLow, _over(_ST.axHackLow, { pY: 0.60, tY: 0.66, dip: 18 }), _ST.mcGuard] }),
+
+  // Mace Directional, Dash & Dual Aerial Katas
+  mc_strafe_l:       _mkMove('mc_strafe_l', 'LEFT PIVOT HOME-RUN', 'mace_hammer', 0.84, 0.32, 0.56, 0.80, { reach: 250, arcDot: 0.06, dmg: 295, impact: 42, lunge: 175, trauma: 0.14, poses: [_ST.mcWideBackR, _ST.mcHomeRunL, _over(_ST.mcHomeRunL, { pY: 0.72 }), _ST.mcRevBackL] }),
+  mc_strafe_r:       _mkMove('mc_strafe_r', 'RIGHT BACKHAND MAUL', 'mace_hammer', 0.84, 0.32, 0.56, 0.80, { reach: 250, arcDot: 0.06, dmg: 295, impact: 42, lunge: 175, trauma: 0.14, poses: [_ST.mcRevBackL, _ST.mcRevCrushR, _over(_ST.mcRevCrushR, { pY: -0.68 }), _ST.mcWideBackR] }),
+  mc_dash_1:         _mkMove('mc_dash_1', 'CHARGING HOME-RUN', 'mace_hammer', 0.88, 0.32, 0.56, 0.80, { reach: 258, arcDot: 0.06, dmg: 330, impact: 48, lunge: 330, trauma: 0.16, poses: [_ST.mcWideBackR, _ST.mcHomeRunL, _over(_ST.mcHomeRunL, { pY: 0.72, tY: 0.78 }), _ST.mcGuard] }),
+  mc_dash_2:         _mkMove('mc_dash_2', 'BOOST GOLF-LAUNCHER', 'mace_hammer', 0.86, 0.32, 0.56, 0.80, { reach: 248, arcDot: 0.18, dmg: 325, impact: 46, lunge: 325, trauma: 0.15, poses: [_ST.mcGolfLowR, _ST.mcSkyHighL, _over(_ST.mcSkyHighL, { pY: 0.60 }), _ST.mcGuard] }),
+  mc_dash_3:         _mkMove('mc_dash_3', 'LEAPING EARTHSHAKER', 'mace_hammer', 0.94, 0.34, 0.58, 0.82, { reach: 254, arcDot: 0.24, dmg: 365, impact: 54, lunge: 340, trauma: 0.18, poses: [_ST.mcEarthRaise, _ST.mcEarthSlam, _over(_ST.mcEarthSlam, { dip: 19 }), _ST.mcGuard] }),
+  mc_air_1:          _mkMove('mc_air_1', 'AIR CYCLONE SWING', 'mace_hammer', 0.84, 0.32, 0.56, 0.80, { reach: 246, arcDot: 0.08, dmg: 295, impact: 42, lunge: 190, trauma: 0.14, poses: [_ST.airMidR, _ST.airMidL, _over(_ST.airMidL, { pY: 0.66 }), _ST.airMidL] }),
+  mc_air_2:          _mkMove('mc_air_2', 'AIR REVERSE CRUSH', 'mace_hammer', 0.84, 0.32, 0.56, 0.80, { reach: 246, arcDot: 0.14, dmg: 305, impact: 44, lunge: 195, trauma: 0.14, poses: [_ST.airMidL, _ST.airHighR, _over(_ST.airHighR, { pY: -0.58 }), _ST.airOver] }),
+  mc_air_3:          _mkMove('mc_air_3', 'SKY METEOR MAUL', 'mace_hammer', 0.96, 0.36, 0.60, 0.82, { reach: 254, arcDot: 0.26, dmg: 380, impact: 54, lunge: 215, trauma: 0.18, poses: [_ST.airOver, _ST.airDive, _over(_ST.airDive, { tX: 0.50 }), _ST.mcGuard] }),
+
+  // ---------------- 4. HEAT HAWK / BATTLEAXE / CLEAVER (20 MOVES — ZERO DUPLICATE ARCS!) ----------------
+  // Kata I: HEAT HAWK (Diagonal Hack -> Backhand Rip -> Horizontal Cleave -> Execution Chop)
+  ax_1_hack:         _mkMove('ax_1_hack', 'HEAT HAWK HACK', 'axe_heavy', 0.78, 0.32, 0.56, 0.78, { reach: 224, arcDot: 0.20, dmg: 255, impact: 32, lunge: 175, trauma: 0.11, poses: [_ST.axCockHigh, _ST.axHackLow, _over(_ST.axHackLow, { pY: 0.56, tY: 0.62, dip: 15 }), _ST.axHackLow] }),
+  ax_2_hook:         _mkMove('ax_2_hook', 'BACKHAND RIP', 'axe_heavy', 0.76, 0.30, 0.54, 0.78, { reach: 226, arcDot: 0.14, dmg: 265, impact: 34, lunge: 180, trauma: 0.11, poses: [_ST.axHackLow, _ST.axRipRight, _over(_ST.axRipRight, { pY: -0.56, tY: -0.62 }), _ST.sbMidR] }),
+  ax_3_horiz_reap:   _mkMove('ax_3_horiz_reap', 'WIDE AXE REAP', 'axe_heavy', 0.82, 0.32, 0.56, 0.80, { reach: 240, arcDot: 0.06, dmg: 295, impact: 38, lunge: 195, trauma: 0.13, poses: [_ST.sbMidR, _ST.sbMidL, _over(_ST.sbMidL, { pY: 0.68, tY: 0.74 }), _ST.gsOverHead] }),
+  ax_4_crush:        _mkMove('ax_4_crush', 'CRUSHING CHOP', 'axe_heavy', 0.92, 0.36, 0.60, 0.82, { reach: 242, arcDot: 0.26, dmg: 360, impact: 46, lunge: 220, trauma: 0.16, poses: [_ST.gsOverHead, _ST.gsSlamDown, _over(_ST.gsSlamDown, { tX: 0.46, dip: 17 }), _ST.axGuard] }),
+
+  // Kata II: BERSERKER (Rising Low Hook -> Reverse Diagonal Cleave -> High Horizontal Beheader)
+  ax_5_low_hook:     _mkMove('ax_5_low_hook', 'RISING AXE HOOK', 'axe_heavy', 0.76, 0.30, 0.54, 0.78, { reach: 226, arcDot: 0.18, dmg: 255, impact: 32, lunge: 185, trauma: 0.11, poses: [_ST.axLowHook, _ST.sbHighL, _over(_ST.sbHighL, { pY: 0.54, tY: 0.60 }), _ST.sbHighL] }),
+  ax_6_rev_cleave:   _mkMove('ax_6_rev_cleave', 'REVERSE CROSS REND', 'axe_heavy', 0.80, 0.32, 0.56, 0.78, { reach: 230, arcDot: 0.16, dmg: 280, impact: 36, lunge: 185, trauma: 0.12, poses: [_ST.sbHighL, _ST.axLowHook, _over(_ST.axLowHook, { pY: -0.56, tY: -0.62 }), _ST.sbHighSweepR] }),
+  ax_7_behead_arc:   _mkMove('ax_7_behead_arc', 'BERSERKER BEHEAD', 'axe_heavy', 0.88, 0.34, 0.58, 0.82, { reach: 244, arcDot: 0.06, dmg: 350, impact: 44, lunge: 215, trauma: 0.16, poses: [_ST.sbHighSweepR, _ST.sbHighSweepL, _over(_ST.sbHighSweepL, { pY: 0.68, tY: 0.74 }), _ST.axGuard] }),
+
+  // Kata III: BREAKER (Shield-Check Smash -> Low Ankle Cleave -> Sky-Launcher Uppercut)
+  ax_8_pommel:       _mkMove('ax_8_pommel', 'SHIELD BREAKER', 'axe_heavy', 0.74, 0.30, 0.54, 0.78, { reach: 220, arcDot: 0.24, dmg: 245, impact: 38, lunge: 205, trauma: 0.12, poses: [_ST.sbShldBash, _ST.axRipRight, _over(_ST.axRipRight, { pY: -0.58 }), _ST.mcGolfLowR] }),
+  ax_9_low_sweep:    _mkMove('ax_9_low_sweep', 'LOW LEG CLEAVE', 'axe_heavy', 0.80, 0.32, 0.56, 0.78, { reach: 238, arcDot: 0.06, dmg: 275, impact: 36, lunge: 190, trauma: 0.13, poses: [_ST.mcGolfLowR, _ST.mcLowSweepL, _over(_ST.mcLowSweepL, { pY: 0.64, tY: 0.70 }), _ST.mcLowSweepL] }),
+  ax_10_sky_rip:     _mkMove('ax_10_sky_rip', 'VALKYRIE UPPERCUT', 'axe_heavy', 0.90, 0.34, 0.58, 0.82, { reach: 238, arcDot: 0.18, dmg: 355, impact: 46, lunge: 220, trauma: 0.16, poses: [_ST.mcLowSweepL, _ST.sbHighR, _over(_ST.sbHighR, { pY: -0.58, tY: -0.64, aX: -2.66 }), _ST.axGuard] }),
+
+  // Kata IV: TOMAHAWK WALTZ (Cross-Left Backhand -> Rising Diagonal Fang -> Heavy Figure-8 Rend)
+  ax_11_cross_back:  _mkMove('ax_11_cross_back', 'TOMAHAWK BACKHAND', 'axe_heavy', 0.78, 0.30, 0.54, 0.78, { reach: 234, arcDot: 0.08, dmg: 265, impact: 34, lunge: 185, trauma: 0.12, poses: [_ST.sbMidL, _ST.sbMidR, _over(_ST.sbMidR, { pY: -0.66, tY: -0.72 }), _ST.axLowHook] }),
+  ax_12_fang_rise:   _mkMove('ax_12_fang_rise', 'UNDERHAND FANG', 'axe_heavy', 0.80, 0.32, 0.56, 0.78, { reach: 232, arcDot: 0.18, dmg: 280, impact: 36, lunge: 195, trauma: 0.13, poses: [_ST.axLowHook, _ST.mcSkyHighL, _over(_ST.mcSkyHighL, { pY: 0.58, tY: 0.64 }), _ST.axCockHigh] }),
+  ax_13_split_rend:  _mkMove('ax_13_split_rend', 'EXECUTION SPLIT', 'axe_heavy', 0.92, 0.36, 0.60, 0.82, { reach: 242, arcDot: 0.22, dmg: 365, impact: 46, lunge: 225, trauma: 0.17, poses: [_ST.axCockHigh, _ST.mcEarthSlam, _over(_ST.mcEarthSlam, { dip: 18 }), _ST.axGuard] }),
+
+  ax_strafe_l:       _mkMove('ax_strafe_l', 'LEFT SIDESTEP REAP', 'axe_heavy', 0.78, 0.30, 0.54, 0.78, { reach: 234, arcDot: 0.08, dmg: 265, impact: 34, lunge: 170, trauma: 0.11, poses: [_ST.sbMidR, _ST.sbMidL, _over(_ST.sbMidL, { pY: 0.66 }), _ST.axHackLow] }),
+  ax_strafe_r:       _mkMove('ax_strafe_r', 'RIGHT BACKHAND RIP', 'axe_heavy', 0.78, 0.30, 0.54, 0.78, { reach: 234, arcDot: 0.08, dmg: 265, impact: 34, lunge: 170, trauma: 0.11, poses: [_ST.sbMidL, _ST.axRipRight, _over(_ST.axRipRight, { pY: -0.62 }), _ST.axCockHigh] }),
+  ax_dash_1:         _mkMove('ax_dash_1', 'LEAPING CHOP', 'axe_heavy', 0.84, 0.32, 0.56, 0.80, { reach: 244, arcDot: 0.22, dmg: 305, impact: 38, lunge: 315, trauma: 0.14, poses: [_ST.axCockHigh, _ST.axHackLow, _over(_ST.axHackLow, { dip: 16 }), _ST.axGuard] }),
+  ax_dash_2:         _mkMove('ax_dash_2', 'BOOST AXE CYCLONE', 'axe_heavy', 0.82, 0.32, 0.56, 0.80, { reach: 248, arcDot: 0.06, dmg: 300, impact: 38, lunge: 325, trauma: 0.14, poses: [_ST.sbMidR, _ST.sbMidL, _over(_ST.sbMidL, { pY: 0.68 }), _ST.axGuard] }),
+  ax_dash_3:         _mkMove('ax_dash_3', 'RISING HOOK LUNGE', 'axe_heavy', 0.82, 0.32, 0.56, 0.80, { reach: 240, arcDot: 0.18, dmg: 300, impact: 40, lunge: 320, trauma: 0.14, poses: [_ST.axLowHook, _ST.sbHighL, _over(_ST.sbHighL, { pY: 0.56 }), _ST.axGuard] }),
+  ax_air_1:          _mkMove('ax_air_1', 'AIR AXE HACK', 'axe_heavy', 0.80, 0.32, 0.56, 0.80, { reach: 228, arcDot: 0.20, dmg: 265, impact: 32, lunge: 185, poses: [_ST.airHighR, _ST.airLowL, _over(_ST.airLowL, { pY: 0.54 }), _ST.airMidL] }),
+  ax_air_2:          _mkMove('ax_air_2', 'AIR HORIZ CLEAVE', 'axe_heavy', 0.80, 0.32, 0.56, 0.80, { reach: 236, arcDot: 0.08, dmg: 275, impact: 34, lunge: 190, poses: [_ST.airMidL, _ST.airMidR, _over(_ST.airMidR, { pY: -0.62 }), _ST.airOver] }),
+  ax_air_3:          _mkMove('ax_air_3', 'METEOR SMASH', 'axe_heavy', 0.92, 0.36, 0.60, 0.82, { reach: 244, arcDot: 0.26, dmg: 345, impact: 44, lunge: 205, trauma: 0.16, poses: [_ST.airOver, _ST.airDive, _over(_ST.airDive, { tX: 0.46 }), _ST.axGuard] }),
+
+  // ---------------- 5. POLEARM (HALBERD / NAGINATA / GLAIVE / SCYTHE — 18 MOVES) ----------------
+  pl_1_jab:          _mkMove('pl_1_jab', 'POLEARM THRUST', 'polearm', 0.76, 0.30, 0.54, 0.78, { reach: 280, arcDot: 0.38, dmg: 235, impact: 26, lunge: 190, trauma: 0.09, poses: [_ST.plChamber, _ST.plThrust, _over(_ST.plThrust, { tX: 0.28 }), _ST.plWideR] }),
+  pl_2_reap:         _mkMove('pl_2_reap', 'WIDE REAP SWEEP', 'polearm', 0.84, 0.32, 0.58, 0.80, { reach: 286, arcDot: 0.04, dmg: 275, impact: 32, lunge: 175, trauma: 0.12, poses: [_ST.plWideR, _ST.plWideL, _over(_ST.plWideL, { pY: 0.72, tY: 0.78 }), _ST.plWideL] }),
+  pl_3_crescent:     _mkMove('pl_3_crescent', 'CRESCENT HOOK', 'polearm', 0.86, 0.32, 0.56, 0.80, { reach: 286, arcDot: 0.08, dmg: 295, impact: 36, lunge: 195, trauma: 0.13, poses: [_ST.plWideL, _ST.plWideR, _over(_ST.plWideR, { pY: -0.68, tY: -0.74, aX: -1.68 }), _ST.gsOverHead] }),
+  pl_4_chop:         _mkMove('pl_4_chop', 'HALBERD CHOP', 'polearm', 0.94, 0.36, 0.60, 0.82, { reach: 288, arcDot: 0.24, dmg: 345, impact: 42, lunge: 215, trauma: 0.15, poses: [_ST.gsOverHead, _ST.gsSlamDown, _over(_ST.gsSlamDown, { tX: 0.44 }), _ST.plGuard] }),
+  pl_5_high_reap:    _mkMove('pl_5_high_reap', 'SCYTHE HIGH REAP', 'polearm', 0.84, 0.32, 0.56, 0.80, { reach: 284, arcDot: 0.10, dmg: 270, impact: 32, lunge: 180, trauma: 0.12, poses: [_ST.gsHighR, _ST.plLowSweepL, _over(_ST.plLowSweepL, { pY: 0.62, tY: 0.68 }), _ST.plLowSweepL] }),
+  pl_6_ankle_reap:   _mkMove('pl_6_ankle_reap', 'LOW ANKLE REAP', 'polearm', 0.84, 0.32, 0.56, 0.80, { reach: 288, arcDot: 0.04, dmg: 280, impact: 34, lunge: 185, trauma: 0.12, poses: [_ST.plLowSweepL, _ST.plLowSweepR, _over(_ST.plLowSweepR, { pY: -0.62, tY: -0.68 }), _ST.plLowSweepR] }),
+  pl_7_rise_hook:    _mkMove('pl_7_rise_hook', 'RISING REAPER', 'polearm', 0.90, 0.34, 0.58, 0.82, { reach: 284, arcDot: 0.16, dmg: 330, impact: 40, lunge: 210, trauma: 0.15, poses: [_ST.plLowSweepR, _ST.gsHighL, _over(_ST.gsHighL, { pY: 0.54, tY: 0.60 }), _ST.plGuard] }),
   pl_8_adv_jab:      _mkMove('pl_8_adv_jab', 'PHALANX JAB', 'polearm', 0.74, 0.30, 0.54, 0.78, { reach: 286, arcDot: 0.40, dmg: 245, impact: 28, lunge: 230, trauma: 0.10, poses: [_ST.plChamber, _ST.plThrust, _over(_ST.plThrust, { tX: 0.28 }), _ST.plLowSweepR] }),
   pl_9_shaft_up:     _mkMove('pl_9_shaft_up', 'SHAFT DEFLECT-CUT', 'polearm', 0.82, 0.32, 0.56, 0.78, { reach: 274, arcDot: 0.14, dmg: 270, impact: 32, lunge: 180, trauma: 0.12, poses: [_ST.plLowSweepR, _ST.plWideL, _over(_ST.plWideL, { aX: -1.68 }), _ST.plWideR] }),
-  pl_10_full_arc:    _mkMove('pl_10_full_arc', 'FULL-ARC CLEAVE', 'polearm', 0.94, 0.36, 0.60, 0.82, { reach: 294, arcDot: 0.04, dmg: 340, impact: 42, lunge: 205, trauma: 0.15, poses: [_ST.plWideR, _ST.plWideL, _over(_ST.plWideL, { pY: 0.74, tY: 0.80 }), _ST.plGuard] }),
-  pl_strafe:         _mkMove('pl_strafe', 'SIDESTEP SWEEP', 'polearm', 0.82, 0.32, 0.56, 0.78, { reach: 284, arcDot: 0.06, dmg: 270, impact: 30, lunge: 170, trauma: 0.11, poses: [_ST.plWideR, _ST.plWideL, _over(_ST.plWideL, { pY: 0.70 }), _ST.plWideL] }),
-  pl_dash:           _mkMove('pl_dash', 'SKATING POLE-SWEEP', 'polearm', 0.84, 0.32, 0.58, 0.80, { reach: 290, arcDot: 0.06, dmg: 295, impact: 34, lunge: 325, trauma: 0.12, poses: [_ST.plWideR, _ST.plWideL, _over(_ST.plWideL, { pY: 0.70 }), _ST.plGuard] }),
-  pl_air_1:          _mkMove('pl_air_1', 'AIR REAP', 'polearm', 0.82, 0.32, 0.58, 0.80, { reach: 280, arcDot: 0.08, dmg: 265, impact: 30, lunge: 185, poses: [_ST.airHighR, _ST.airLowL, _over(_ST.airLowL, { pY: 0.58 }), _ST.airOver] }),
-  pl_air_2:          _mkMove('pl_air_2', 'AIR DOWN-REAP', 'polearm', 0.90, 0.36, 0.60, 0.82, { reach: 284, arcDot: 0.22, dmg: 325, impact: 38, lunge: 200, trauma: 0.14, poses: [_ST.airOver, _ST.airDive, _over(_ST.airDive, { tX: 0.44 }), _ST.plGuard] }),
+  pl_10_full_arc:    _mkMove('pl_10_full_arc', 'FULL-ARC CLEAVE', 'polearm', 0.92, 0.34, 0.58, 0.82, { reach: 294, arcDot: 0.04, dmg: 340, impact: 42, lunge: 205, trauma: 0.15, poses: [_ST.plWideR, _ST.plWideL, _over(_ST.plWideL, { pY: 0.74, tY: 0.80 }), _ST.plGuard] }),
+  pl_11_high_arc:    _mkMove('pl_11_high_arc', 'SKY HALBERD ARC', 'polearm', 0.84, 0.32, 0.56, 0.80, { reach: 286, arcDot: 0.08, dmg: 280, impact: 34, lunge: 190, trauma: 0.13, poses: [_ST.sbHighSweepR, _ST.sbHighSweepL, _over(_ST.sbHighSweepL, { pY: 0.66 }), _ST.gsHighL] }),
+  pl_12_rev_cleave:  _mkMove('pl_12_rev_cleave', 'REVERSE SCYTHE FALL', 'polearm', 0.88, 0.34, 0.58, 0.80, { reach: 288, arcDot: 0.14, dmg: 315, impact: 38, lunge: 205, trauma: 0.14, poses: [_ST.gsHighL, _ST.plLowSweepR, _over(_ST.plLowSweepR, { pY: -0.64 }), _ST.plGuard] }),
+  pl_strafe_l:       _mkMove('pl_strafe_l', 'LEFT SIDESTEP SWEEP', 'polearm', 0.82, 0.32, 0.56, 0.78, { reach: 284, arcDot: 0.06, dmg: 270, impact: 30, lunge: 170, trauma: 0.11, poses: [_ST.plWideR, _ST.plWideL, _over(_ST.plWideL, { pY: 0.70 }), _ST.plWideL] }),
+  pl_strafe_r:       _mkMove('pl_strafe_r', 'RIGHT CRESCENT RIP', 'polearm', 0.82, 0.32, 0.56, 0.78, { reach: 284, arcDot: 0.06, dmg: 270, impact: 30, lunge: 170, trauma: 0.11, poses: [_ST.plWideL, _ST.plWideR, _over(_ST.plWideR, { pY: -0.68 }), _ST.plWideR] }),
+  pl_dash_1:         _mkMove('pl_dash_1', 'SKATING POLE-SWEEP', 'polearm', 0.84, 0.32, 0.56, 0.80, { reach: 290, arcDot: 0.06, dmg: 295, impact: 34, lunge: 325, trauma: 0.12, poses: [_ST.plWideR, _ST.plWideL, _over(_ST.plWideL, { pY: 0.70 }), _ST.plGuard] }),
+  pl_dash_2:         _mkMove('pl_dash_2', 'BOOST HALBERD THRUST', 'polearm', 0.80, 0.30, 0.54, 0.78, { reach: 298, arcDot: 0.38, dmg: 290, impact: 36, lunge: 345, trauma: 0.13, poses: [_ST.plChamber, _ST.plThrust, _over(_ST.plThrust, { tX: 0.30 }), _ST.plGuard] }),
+  pl_dash_3:         _mkMove('pl_dash_3', 'REAPING UPPER-LUNGE', 'polearm', 0.84, 0.32, 0.56, 0.80, { reach: 286, arcDot: 0.16, dmg: 305, impact: 36, lunge: 320, trauma: 0.13, poses: [_ST.plLowSweepR, _ST.gsHighL, _over(_ST.gsHighL, { pY: 0.56 }), _ST.plGuard] }),
+  pl_air_1:          _mkMove('pl_air_1', 'AIR REAP', 'polearm', 0.80, 0.30, 0.56, 0.80, { reach: 280, arcDot: 0.08, dmg: 265, impact: 30, lunge: 185, poses: [_ST.airHighR, _ST.airLowL, _over(_ST.airLowL, { pY: 0.58 }), _ST.airMidL] }),
+  pl_air_2:          _mkMove('pl_air_2', 'AIR HORIZ GLAIVE', 'polearm', 0.82, 0.30, 0.56, 0.80, { reach: 286, arcDot: 0.06, dmg: 280, impact: 34, lunge: 195, poses: [_ST.airMidL, _ST.airMidR, _over(_ST.airMidR, { pY: -0.64 }), _ST.airOver] }),
+  pl_air_3:          _mkMove('pl_air_3', 'AIR DOWN-REAP', 'polearm', 0.90, 0.36, 0.60, 0.82, { reach: 284, arcDot: 0.22, dmg: 325, impact: 38, lunge: 200, trauma: 0.14, poses: [_ST.airOver, _ST.airDive, _over(_ST.airDive, { tX: 0.44 }), _ST.plGuard] }),
 
-  // ---------------- 5. LANCE & PILE BUNKER (14 MOVES) ----------------
-  ln_1_jab:          _mkMove('ln_1_jab', 'GUARDED JAB', 'lance', 0.72, 0.30, 0.54, 0.78, { reach: 274, arcDot: 0.46, dmg: 235, impact: 28, lunge: 205, trauma: 0.10, poses: [_ST.lnDrawBack, _ST.lnDrive, _over(_ST.lnDrive, { aX: -1.56 }), _ST.lnDrawBack] }),
-  ln_2_heavy:        _mkMove('ln_2_heavy', 'PIERCING DRIVE', 'lance', 0.84, 0.36, 0.58, 0.80, { reach: 294, arcDot: 0.46, dmg: 285, impact: 36, lunge: 270, trauma: 0.13, poses: [_ST.lnDrawBack, _ST.lnDrive, _over(_ST.lnDrive, { tX: 0.34, dip: 15 }), _ST.lnRecoil] }),
-  ln_3_finish:       _mkMove('ln_3_finish', 'STINGER IMPALE', 'lance', 0.92, 0.38, 0.60, 0.84, { reach: 312, arcDot: 0.48, dmg: 355, impact: 46, lunge: 345, trauma: 0.17, poses: [_ST.lnDrawBack, _ST.lnDrive, _ST.lnRecoil, _ST.lnGuard] }),
-  ln_4_low_skew:     _mkMove('ln_4_low_skew', 'LOW KNEE SKEWER', 'lance', 0.74, 0.30, 0.54, 0.78, { reach: 278, arcDot: 0.46, dmg: 245, impact: 30, lunge: 215, trauma: 0.10, poses: [_ST.lnDrawBack, _ST.lnLowDrive, _over(_ST.lnLowDrive, { dip: 17 }), _ST.lnDrawBack] }),
-  ln_5_hi_skew:      _mkMove('ln_5_hi_skew', 'COCKPIT SKEWER', 'lance', 0.82, 0.34, 0.58, 0.80, { reach: 296, arcDot: 0.46, dmg: 290, impact: 36, lunge: 265, trauma: 0.13, poses: [_ST.lnDrawBack, _ST.lnHighDrive, _over(_ST.lnHighDrive, { aX: -1.94 }), _ST.lnRecoil] }),
-  ln_6_shld_fin:     _mkMove('ln_6_shld_fin', 'ARMOR BREACHER', 'lance', 0.92, 0.38, 0.60, 0.84, { reach: 310, arcDot: 0.48, dmg: 350, impact: 46, lunge: 335, trauma: 0.17, poses: [_ST.sbShldBash, _ST.lnDrive, _ST.lnRecoil, _ST.lnGuard] }),
-  ln_7_shld_chk:     _mkMove('ln_7_shld_chk', 'SHIELD CHECK POKE', 'lance', 0.72, 0.30, 0.54, 0.78, { reach: 268, arcDot: 0.42, dmg: 240, impact: 34, lunge: 210, trauma: 0.11, poses: [_ST.sbShldBash, _ST.lnDrive, _over(_ST.lnDrive, { aX: -1.48 }), _ST.lnDrawBack] }),
-  ln_8_deflect:      _mkMove('ln_8_deflect', 'DEFLECTING CLEAR', 'lance', 0.80, 0.32, 0.56, 0.80, { reach: 276, arcDot: 0.24, dmg: 265, impact: 34, lunge: 190, trauma: 0.12, poses: [_ST.lnDrawBack, _ST.lnDeflectL, _over(_ST.lnDeflectL, { pY: 0.52 }), _ST.lnDrawBack] }),
-  ln_9_torque:       _mkMove('ln_9_torque', 'FULL-TORQUE LANCE', 'lance', 0.94, 0.38, 0.60, 0.84, { reach: 314, arcDot: 0.48, dmg: 360, impact: 48, lunge: 350, trauma: 0.17, poses: [_ST.lnDrawBack, _ST.lnDrive, _ST.lnRecoil, _ST.lnGuard] }),
-  pb_3_bunker:       _mkMove('pb_3_bunker', 'PILE DISCHARGE', 'pile_bunker', 0.96, 0.40, 0.58, 0.84, { reach: 248, arcDot: 0.46, dmg: 400, impact: 56, lunge: 285, trauma: 0.20, poses: [_ST.lnDrawBack, _ST.lnDrive, _over(_ST.lnRecoil, { tX: -0.06, aX: -1.06, fX: -0.82 }), _ST.lnGuard] }),
-  ln_strafe:         _mkMove('ln_strafe', 'SIDESTEP COUNTER', 'lance', 0.74, 0.30, 0.54, 0.78, { reach: 276, arcDot: 0.44, dmg: 250, impact: 30, lunge: 195, trauma: 0.10, poses: [_ST.lnDrawBack, _ST.lnDrive, _ST.lnRecoil, _ST.lnDrawBack] }),
-  ln_dash:           _mkMove('ln_dash', 'JOUSTING CHARGE', 'lance', 0.84, 0.32, 0.56, 0.80, { reach: 318, arcDot: 0.48, dmg: 325, impact: 42, lunge: 395, trauma: 0.15, poses: [_ST.lnDrawBack, _ST.lnDrive, _ST.lnRecoil, _ST.lnGuard] }),
-  ln_air_1:          _mkMove('ln_air_1', 'AIR PIERCE', 'lance', 0.78, 0.32, 0.56, 0.80, { reach: 285, arcDot: 0.44, dmg: 265, impact: 32, lunge: 250, poses: [_ST.lnDrawBack, _ST.lnDrive, _ST.lnRecoil, _ST.lnGuard] }),
-  ln_air_2:          _mkMove('ln_air_2', 'DIVE LANCE', 'lance', 0.88, 0.36, 0.58, 0.82, { reach: 298, arcDot: 0.42, dmg: 340, impact: 44, lunge: 295, trauma: 0.16, poses: [_ST.airOver, _ST.airDive, _ST.lnRecoil, _ST.lnGuard] }),
+  // ---------------- 6. LANCE & PILE BUNKER (20 VARIED MOVES — SWEEPS + HOOKS + CLEAVES + THRUSTS!) ----------------
+  ln_1_jab:          _mkMove('ln_1_jab', 'GUARDED JAB', 'lance', 0.72, 0.30, 0.54, 0.78, { reach: 274, arcDot: 0.44, dmg: 235, impact: 28, lunge: 205, trauma: 0.10, poses: [_ST.lnDrawBack, _ST.lnDrive, _over(_ST.lnDrive, { aX: -1.56 }), _ST.plWideR] }),
+  ln_2_shaft_sweep:  _mkMove('ln_2_shaft_sweep', 'LANCE SHAFT SWEEP', 'lance', 0.82, 0.32, 0.56, 0.80, { reach: 286, arcDot: 0.08, dmg: 275, impact: 34, lunge: 185, trauma: 0.12, poses: [_ST.plWideR, _ST.plWideL, _over(_ST.plWideL, { pY: 0.70, tY: 0.76 }), _ST.lnDrawBack] }),
+  ln_3_finish:       _mkMove('ln_3_finish', 'STINGER IMPALE', 'lance', 0.90, 0.36, 0.58, 0.82, { reach: 312, arcDot: 0.46, dmg: 355, impact: 46, lunge: 345, trauma: 0.17, poses: [_ST.lnDrawBack, _ST.lnHighDrive, _ST.lnRecoil, _ST.lnGuard] }),
+  ln_4_low_skew:     _mkMove('ln_4_low_skew', 'LOW KNEE SKEWER', 'lance', 0.74, 0.30, 0.54, 0.78, { reach: 278, arcDot: 0.44, dmg: 245, impact: 30, lunge: 215, trauma: 0.10, poses: [_ST.lnDrawBack, _ST.lnLowDrive, _over(_ST.lnLowDrive, { dip: 17 }), _ST.axLowHook] }),
+  ln_5_rise_hook:    _mkMove('ln_5_rise_hook', 'RISING LANCE HOOK', 'lance', 0.82, 0.32, 0.56, 0.80, { reach: 282, arcDot: 0.16, dmg: 285, impact: 36, lunge: 200, trauma: 0.13, poses: [_ST.axLowHook, _ST.mcSkyHighL, _over(_ST.mcSkyHighL, { pY: 0.56, tY: 0.62 }), _ST.gsHighR] }),
+  ln_6_diag_cleave:  _mkMove('ln_6_diag_cleave', 'VALKYRIE CLEAVE', 'lance', 0.90, 0.36, 0.58, 0.82, { reach: 294, arcDot: 0.18, dmg: 350, impact: 44, lunge: 245, trauma: 0.16, poses: [_ST.gsHighR, _ST.gsLowL, _over(_ST.gsLowL, { pY: 0.58, tY: 0.64 }), _ST.lnGuard] }),
+  ln_7_shld_chk:     _mkMove('ln_7_shld_chk', 'SHIELD CHECK SWEEP', 'lance', 0.74, 0.30, 0.54, 0.78, { reach: 268, arcDot: 0.24, dmg: 245, impact: 34, lunge: 210, trauma: 0.11, poses: [_ST.sbShldBash, _ST.lnDeflectL, _over(_ST.lnDeflectL, { pY: 0.54 }), _ST.plWideL] }),
+  ln_8_back_clear:   _mkMove('ln_8_back_clear', 'BACKHAND CLEAR-ARC', 'lance', 0.80, 0.32, 0.56, 0.80, { reach: 282, arcDot: 0.10, dmg: 270, impact: 34, lunge: 190, trauma: 0.12, poses: [_ST.plWideL, _ST.plWideR, _over(_ST.plWideR, { pY: -0.66, tY: -0.72 }), _ST.lnDrawBack] }),
+  ln_9_torque:       _mkMove('ln_9_torque', 'FULL-TORQUE LANCE', 'lance', 0.92, 0.36, 0.60, 0.82, { reach: 314, arcDot: 0.46, dmg: 360, impact: 48, lunge: 350, trauma: 0.17, poses: [_ST.lnDrawBack, _ST.lnDrive, _ST.lnRecoil, _ST.lnGuard] }),
 
-  // ---------------- 6. HEAT ROD WHIP (9 MOVES) ----------------
-  wh_1_fore:         _mkMove('wh_1_fore', 'HEAT ROD LASH', 'melee_whip', 0.78, 0.32, 0.56, 0.80, { reach: 295, arcDot: 0.26, dmg: 225, impact: 28, lunge: 135, whip: true, poses: [_ST.sbMidR, _ST.sbMidL, _over(_ST.sbMidL, { wX: 0.48, wZ: 0.92 }), _ST.sbMidL] }),
-  wh_2_back:         _mkMove('wh_2_back', 'BACKHAND CRACK', 'melee_whip', 0.78, 0.32, 0.56, 0.80, { reach: 295, arcDot: 0.26, dmg: 235, impact: 30, lunge: 145, whip: true, poses: [_ST.sbMidL, _ST.sbMidR, _over(_ST.sbMidR, { wX: 0.42, wZ: -0.92 }), _ST.sbHighR] }),
-  wh_3_snap:         _mkMove('wh_3_snap', 'OVERHEAD SNAP', 'melee_whip', 0.88, 0.36, 0.60, 0.82, { reach: 312, arcDot: 0.32, dmg: 290, impact: 38, lunge: 165, trauma: 0.13, whip: true, poses: [_ST.sbHighR, _ST.sbLowL, _over(_ST.sbLowL, { wX: 0.52 }), _ST.sbGuard] }),
-  wh_4_low_swp:      _mkMove('wh_4_low_swp', 'LOW COIL SWEEP', 'melee_whip', 0.78, 0.32, 0.56, 0.80, { reach: 298, arcDot: 0.16, dmg: 230, impact: 28, lunge: 140, whip: true, poses: [_ST.sbLowR, _ST.sbLowL, _over(_ST.sbLowL, { wX: 0.48 }), _ST.sbLowL] }),
-  wh_5_rise_crk:     _mkMove('wh_5_rise_crk', 'RISING VOLT CRACK', 'melee_whip', 0.78, 0.32, 0.56, 0.80, { reach: 298, arcDot: 0.24, dmg: 245, impact: 32, lunge: 150, whip: true, poses: [_ST.sbLowL, _ST.sbHighR, _over(_ST.sbHighR, { wX: 0.46 }), _ST.sbChamber] }),
-  wh_6_tip_pierce:   _mkMove('wh_6_tip_pierce', 'LIGHTNING TIP-SNAP', 'melee_whip', 0.86, 0.34, 0.58, 0.82, { reach: 318, arcDot: 0.36, dmg: 295, impact: 40, lunge: 185, trauma: 0.14, whip: true, poses: [_ST.sbChamber, _ST.sbThrust, _over(_ST.sbThrust, { wX: 0.54 }), _ST.sbGuard] }),
-  wh_dash:           _mkMove('wh_dash', 'DASH VOLT LASH', 'melee_whip', 0.80, 0.32, 0.56, 0.80, { reach: 308, arcDot: 0.26, dmg: 260, impact: 34, lunge: 270, whip: true, poses: [_ST.sbMidR, _ST.sbMidL, _over(_ST.sbMidL, { wX: 0.50 }), _ST.sbGuard] }),
-  wh_air_1:          _mkMove('wh_air_1', 'AIR VOLT LASH', 'melee_whip', 0.80, 0.32, 0.56, 0.80, { reach: 298, arcDot: 0.24, dmg: 245, impact: 30, lunge: 165, whip: true, poses: [_ST.airMidR, _ST.airMidL, _over(_ST.airMidL, { wX: 0.48 }), _ST.airOver] }),
-  wh_air_2:          _mkMove('wh_air_2', 'SKY THUNDER SNAP', 'melee_whip', 0.88, 0.36, 0.60, 0.82, { reach: 312, arcDot: 0.30, dmg: 295, impact: 38, lunge: 185, trauma: 0.14, whip: true, poses: [_ST.airOver, _ST.airDive, _over(_ST.airDive, { wX: 0.52 }), _ST.sbGuard] })
+  // Pile Bunker dedicated martial arts (Iron Gauntlet Hooks, Uppercuts, Cross-Smashes + Explosive Pile Discharge!)
+  pb_1_haymaker:     _mkMove('pb_1_haymaker', 'IRON HAYMAKER HOOK', 'pile_bunker', 0.78, 0.30, 0.54, 0.78, { reach: 236, arcDot: 0.12, dmg: 270, impact: 40, lunge: 210, trauma: 0.13, poses: [_ST.mcWideBackR, _ST.mcHomeRunL, _over(_ST.mcHomeRunL, { pY: 0.68, tY: 0.74 }), _ST.mcRevBackL] }),
+  pb_2_back_smash:   _mkMove('pb_2_back_smash', 'GAUNTLET BACKHAND', 'pile_bunker', 0.80, 0.32, 0.56, 0.80, { reach: 238, arcDot: 0.14, dmg: 285, impact: 42, lunge: 200, trauma: 0.14, poses: [_ST.mcRevBackL, _ST.mcRevCrushR, _over(_ST.mcRevCrushR, { pY: -0.66 }), _ST.lnDrawBack] }),
+  pb_3_bunker:       _mkMove('pb_3_bunker', 'PILE DISCHARGE', 'pile_bunker', 0.94, 0.38, 0.58, 0.84, { reach: 252, arcDot: 0.44, dmg: 405, impact: 56, lunge: 285, trauma: 0.20, poses: [_ST.lnDrawBack, _ST.lnDrive, _over(_ST.lnRecoil, { tX: -0.06, aX: -1.06, fX: -0.82 }), _ST.lnGuard] }),
+  pb_4_piston_up:    _mkMove('pb_4_piston_up', 'PISTON UPPERCUT', 'pile_bunker', 0.80, 0.32, 0.56, 0.80, { reach: 236, arcDot: 0.20, dmg: 285, impact: 44, lunge: 215, trauma: 0.14, poses: [_ST.mcGolfLowR, _ST.mcSkyHighL, _over(_ST.mcSkyHighL, { pY: 0.58 }), _ST.mcEarthRaise] }),
+  pb_5_hammer_drop:  _mkMove('pb_5_hammer_drop', 'BUNKER HAMMER-SLAM', 'pile_bunker', 0.90, 0.36, 0.60, 0.82, { reach: 244, arcDot: 0.24, dmg: 350, impact: 50, lunge: 230, trauma: 0.17, poses: [_ST.mcEarthRaise, _ST.mcEarthSlam, _over(_ST.mcEarthSlam, { dip: 18 }), _ST.lnGuard] }),
+
+  ln_strafe_l:       _mkMove('ln_strafe_l', 'LEFT PIVOT SWEEP', 'lance', 0.78, 0.30, 0.54, 0.78, { reach: 282, arcDot: 0.10, dmg: 260, impact: 32, lunge: 185, trauma: 0.11, poses: [_ST.plWideR, _ST.plWideL, _over(_ST.plWideL, { pY: 0.68 }), _ST.lnDrawBack] }),
+  ln_strafe_r:       _mkMove('ln_strafe_r', 'RIGHT BACKHAND CLEAR', 'lance', 0.78, 0.30, 0.54, 0.78, { reach: 282, arcDot: 0.10, dmg: 260, impact: 32, lunge: 185, trauma: 0.11, poses: [_ST.plWideL, _ST.plWideR, _over(_ST.plWideR, { pY: -0.64 }), _ST.lnDrawBack] }),
+  ln_dash_1:         _mkMove('ln_dash_1', 'JOUSTING CHARGE', 'lance', 0.82, 0.32, 0.56, 0.80, { reach: 318, arcDot: 0.46, dmg: 325, impact: 42, lunge: 395, trauma: 0.15, poses: [_ST.lnDrawBack, _ST.lnDrive, _ST.lnRecoil, _ST.lnGuard] }),
+  ln_dash_2:         _mkMove('ln_dash_2', 'BOOST SHAFT SWEEP', 'lance', 0.82, 0.32, 0.56, 0.80, { reach: 292, arcDot: 0.08, dmg: 310, impact: 38, lunge: 340, trauma: 0.14, poses: [_ST.plWideR, _ST.plWideL, _over(_ST.plWideL, { pY: 0.70 }), _ST.lnGuard] }),
+  ln_dash_3:         _mkMove('ln_dash_3', 'RISING DRAGOON HOOK', 'lance', 0.82, 0.32, 0.56, 0.80, { reach: 288, arcDot: 0.18, dmg: 315, impact: 40, lunge: 335, trauma: 0.14, poses: [_ST.axLowHook, _ST.mcSkyHighL, _over(_ST.mcSkyHighL, { pY: 0.56 }), _ST.lnGuard] }),
+  ln_air_1:          _mkMove('ln_air_1', 'AIR SWEEP LANCE', 'lance', 0.78, 0.30, 0.56, 0.80, { reach: 285, arcDot: 0.12, dmg: 265, impact: 32, lunge: 230, poses: [_ST.airMidR, _ST.airMidL, _over(_ST.airMidL, { pY: 0.62 }), _ST.airOver] }),
+  ln_air_2:          _mkMove('ln_air_2', 'AIR PIERCE', 'lance', 0.78, 0.30, 0.56, 0.80, { reach: 292, arcDot: 0.42, dmg: 280, impact: 36, lunge: 260, poses: [_ST.lnDrawBack, _ST.lnDrive, _ST.lnRecoil, _ST.airOver] }),
+  ln_air_3:          _mkMove('ln_air_3', 'DIVE LANCE', 'lance', 0.88, 0.36, 0.58, 0.82, { reach: 298, arcDot: 0.38, dmg: 345, impact: 44, lunge: 295, trauma: 0.16, poses: [_ST.airOver, _ST.airDive, _ST.lnRecoil, _ST.lnGuard] }),
+
+  // ---------------- 7. HEAT ROD WHIP (12 MOVES — 3 KATAS + 2 DASH + 2 AERIAL) ----------------
+  wh_1_fore:         _mkMove('wh_1_fore', 'HEAT ROD LASH', 'melee_whip', 0.76, 0.30, 0.54, 0.78, { reach: 295, arcDot: 0.24, dmg: 225, impact: 28, lunge: 135, whip: true, poses: [_ST.sbMidR, _ST.sbMidL, _over(_ST.sbMidL, { wX: 0.48, wZ: 0.92 }), _ST.sbMidL] }),
+  wh_2_back:         _mkMove('wh_2_back', 'BACKHAND CRACK', 'melee_whip', 0.76, 0.30, 0.54, 0.78, { reach: 295, arcDot: 0.24, dmg: 235, impact: 30, lunge: 145, whip: true, poses: [_ST.sbMidL, _ST.sbMidR, _over(_ST.sbMidR, { wX: 0.42, wZ: -0.92 }), _ST.sbHighR] }),
+  wh_3_snap:         _mkMove('wh_3_snap', 'OVERHEAD SNAP', 'melee_whip', 0.86, 0.34, 0.58, 0.82, { reach: 312, arcDot: 0.30, dmg: 290, impact: 38, lunge: 165, trauma: 0.13, whip: true, poses: [_ST.sbHighR, _ST.sbLowL, _over(_ST.sbLowL, { wX: 0.52 }), _ST.sbGuard] }),
+  wh_4_low_swp:      _mkMove('wh_4_low_swp', 'LOW COIL SWEEP', 'melee_whip', 0.76, 0.30, 0.54, 0.78, { reach: 298, arcDot: 0.14, dmg: 230, impact: 28, lunge: 140, whip: true, poses: [_ST.sbLowR, _ST.sbLowL, _over(_ST.sbLowL, { wX: 0.48 }), _ST.sbLowL] }),
+  wh_5_rise_crk:     _mkMove('wh_5_rise_crk', 'RISING VOLT CRACK', 'melee_whip', 0.76, 0.30, 0.54, 0.78, { reach: 298, arcDot: 0.22, dmg: 245, impact: 32, lunge: 150, whip: true, poses: [_ST.sbLowL, _ST.sbHighR, _over(_ST.sbHighR, { wX: 0.46 }), _ST.sbChamber] }),
+  wh_6_tip_pierce:   _mkMove('wh_6_tip_pierce', 'LIGHTNING TIP-SNAP', 'melee_whip', 0.84, 0.34, 0.58, 0.82, { reach: 318, arcDot: 0.34, dmg: 295, impact: 40, lunge: 185, trauma: 0.14, whip: true, poses: [_ST.sbChamber, _ST.sbThrust, _over(_ST.sbThrust, { wX: 0.54 }), _ST.sbGuard] }),
+  wh_7_high_lash:    _mkMove('wh_7_high_lash', 'CROWN VOLT ARC', 'melee_whip', 0.78, 0.30, 0.54, 0.78, { reach: 302, arcDot: 0.12, dmg: 240, impact: 30, lunge: 150, whip: true, poses: [_ST.sbHighSweepR, _ST.sbHighSweepL, _over(_ST.sbHighSweepL, { wX: 0.48 }), _ST.sbHighL] }),
+  wh_8_rev_coil:     _mkMove('wh_8_rev_coil', 'REVERSE PLASMA LASH', 'melee_whip', 0.78, 0.30, 0.54, 0.78, { reach: 300, arcDot: 0.18, dmg: 250, impact: 32, lunge: 155, whip: true, poses: [_ST.sbHighL, _ST.sbLowR, _over(_ST.sbLowR, { wX: 0.46 }), _ST.sbOver] }),
+  wh_9_thunder_drop: _mkMove('wh_9_thunder_drop', 'THUNDERCRACK DROP', 'melee_whip', 0.86, 0.34, 0.58, 0.82, { reach: 314, arcDot: 0.28, dmg: 300, impact: 40, lunge: 175, trauma: 0.14, whip: true, poses: [_ST.sbOver, _ST.sbVertLow, _over(_ST.sbVertLow, { wX: 0.54 }), _ST.sbGuard] }),
+  wh_dash_1:         _mkMove('wh_dash_1', 'DASH VOLT LASH', 'melee_whip', 0.78, 0.30, 0.54, 0.78, { reach: 308, arcDot: 0.24, dmg: 260, impact: 34, lunge: 270, whip: true, poses: [_ST.sbMidR, _ST.sbMidL, _over(_ST.sbMidL, { wX: 0.50 }), _ST.sbGuard] }),
+  wh_dash_2:         _mkMove('wh_dash_2', 'BOOST COIL SNAP', 'melee_whip', 0.80, 0.30, 0.56, 0.80, { reach: 312, arcDot: 0.24, dmg: 265, impact: 36, lunge: 280, whip: true, poses: [_ST.sbLowR, _ST.sbHighL, _over(_ST.sbHighL, { wX: 0.48 }), _ST.sbGuard] }),
+  wh_air_1:          _mkMove('wh_air_1', 'AIR VOLT LASH', 'melee_whip', 0.78, 0.30, 0.54, 0.78, { reach: 298, arcDot: 0.24, dmg: 245, impact: 30, lunge: 165, whip: true, poses: [_ST.airMidR, _ST.airMidL, _over(_ST.airMidL, { wX: 0.48 }), _ST.airMidL] }),
+  wh_air_2:          _mkMove('wh_air_2', 'AIR REVERSE CRACK', 'melee_whip', 0.78, 0.30, 0.54, 0.78, { reach: 300, arcDot: 0.20, dmg: 255, impact: 32, lunge: 170, whip: true, poses: [_ST.airMidL, _ST.airHighR, _over(_ST.airHighR, { wX: 0.48 }), _ST.airOver] }),
+  wh_air_3:          _mkMove('wh_air_3', 'SKY THUNDER SNAP', 'melee_whip', 0.86, 0.34, 0.58, 0.82, { reach: 312, arcDot: 0.30, dmg: 295, impact: 38, lunge: 185, trauma: 0.14, whip: true, poses: [_ST.airOver, _ST.airDive, _over(_ST.airDive, { wX: 0.52 }), _ST.sbGuard] })
 };
 
 // =========================================================================
-// MULTI-KATA DECKS & CONTEXTUAL ROUTING TABLES PER WEAPON CLASS
-// Each ground Kata is a complete 3-4 hit martial form with end-pose -> start-pose continuity!
+// MULTI-KATA DECKS & CONTEXTUAL ROUTING TABLES PER WEAPON CLASS (ALL 8 CLASSES!)
+// Every directional/dash/aerial/ground pool has multiple distinct non-repeating moves!
 // =========================================================================
 const _WEAPON_COMBO_CHAINS = {
   saber: {
@@ -34853,7 +35044,10 @@ const _WEAPON_COMBO_CHAINS = {
       { name: 'SHINOBI',    seq: ['sb_17_gut_slice', 'sb_18_rev_arc', 'sb_19_cross_ret', 'sb_20_severance'] }
     ],
     dashes: ['sb_dash_lunge', 'sb_dash_slicer', 'sb_dash_low'],
-    strafeL: 'sb_strafe_l', strafeR: 'sb_strafe_r', backstep: 'sb_backstep', riposte: 'sb_riposte',
+    strafeL: ['sb_strafe_l', 'sb_13_low_cresc'],
+    strafeR: ['sb_strafe_r', 'sb_10_parry_cut'],
+    backstep: ['sb_backstep', 'sb_18_rev_arc'],
+    riposte: ['sb_riposte', 'sb_5_iai_draw'],
     aerialKatas: [
       { name: 'AIR KESA',  seq: ['sb_air_1', 'sb_air_2', 'sb_air_3'] },
       { name: 'AIR LOTUS', seq: ['sb_air_4', 'sb_air_5', 'sb_air_6'] }
@@ -34863,66 +35057,124 @@ const _WEAPON_COMBO_CHAINS = {
   greatsword: {
     katas: [
       { name: 'TITAN',      seq: ['gs_1_cleave', 'gs_2_rising', 'gs_3_slam'] },
-      { name: 'COLOSSUS',   seq: ['gs_4_drag_up', 'gs_5_buster_h', 'gs_6_drop_cut'] },
-      { name: 'JUGGERNAUT', seq: ['gs_7_half_thr', 'gs_8_back_swp', 'gs_9_titan_rend'] }
+      { name: 'COLOSSUS',   seq: ['gs_4_drag_up', 'gs_5_buster_h', 'gs_6_cross_rend'] },
+      { name: 'JUGGERNAUT', seq: ['gs_7_half_thr', 'gs_8_rev_fall', 'gs_9_sky_fang'] },
+      { name: 'BUSTER ARC', seq: ['gs_10_low_swp', 'gs_11_high_swp', 'gs_12_titan_drop'] }
     ],
-    dashes: ['gs_dash'],
-    strafeL: 'gs_strafe', strafeR: 'gs_strafe', backstep: 'gs_1_cleave', riposte: 'gs_7_half_thr',
-    aerialKatas: [{ name: 'HELM-BREAKER', seq: ['gs_air_1', 'gs_air_2'] }],
+    dashes: ['gs_dash_1', 'gs_dash_2', 'gs_dash_3'],
+    strafeL: ['gs_strafe_l', 'gs_10_low_swp'],
+    strafeR: ['gs_strafe_r', 'gs_8_rev_fall'],
+    backstep: ['gs_1_cleave', 'gs_4_drag_up'],
+    riposte: ['gs_7_half_thr', 'gs_5_buster_h'],
+    aerialKatas: [
+      { name: 'HELM-BREAKER', seq: ['gs_air_1', 'gs_air_3'] },
+      { name: 'SKY BUSTER',   seq: ['gs_air_2', 'gs_air_3'] }
+    ],
     idle: _ST.gsGuard
+  },
+  mace_hammer: {
+    katas: [
+      { name: 'GADA CYCLONE', seq: ['mc_1_diag_crush', 'mc_2_golf_launch', 'mc_3_homerun', 'mc_4_earthshaker'] },
+      { name: 'IRON MAUL',    seq: ['mc_5_ankle_sweep', 'mc_6_back_ribs', 'mc_7_high_whirl'] },
+      { name: 'WARHAMMER',    seq: ['mc_8_shld_ram', 'mc_9_jaw_upper', 'mc_10_rev_meteor'] },
+      { name: 'SIEGE WALTZ',  seq: ['mc_11_pendulum_r', 'mc_12_pendulum_l', 'mc_13_judgment'] }
+    ],
+    dashes: ['mc_dash_1', 'mc_dash_2', 'mc_dash_3'],
+    strafeL: ['mc_strafe_l', 'mc_5_ankle_sweep'],
+    strafeR: ['mc_strafe_r', 'mc_11_pendulum_r'],
+    backstep: ['mc_6_back_ribs', 'mc_2_golf_launch'],
+    riposte: ['mc_8_shld_ram', 'mc_3_homerun'],
+    aerialKatas: [
+      { name: 'METEOR GADA', seq: ['mc_air_1', 'mc_air_3'] },
+      { name: 'SKY CRUSHER', seq: ['mc_air_2', 'mc_air_3'] }
+    ],
+    idle: _ST.mcGuard
   },
   axe_heavy: {
     katas: [
-      { name: 'HEAT HAWK',  seq: ['ax_1_hack', 'ax_2_hook', 'ax_3_crush'] },
-      { name: 'BERSERKER',  seq: ['ax_4_low_hook', 'ax_5_rev_smash', 'ax_6_maul_slam'] },
-      { name: 'BREAKER',    seq: ['ax_7_pommel', 'ax_8_wide_rend', 'ax_9_split_chop'] }
+      { name: 'HEAT HAWK',  seq: ['ax_1_hack', 'ax_2_hook', 'ax_3_horiz_reap', 'ax_4_crush'] },
+      { name: 'BERSERKER',  seq: ['ax_5_low_hook', 'ax_6_rev_cleave', 'ax_7_behead_arc'] },
+      { name: 'BREAKER',    seq: ['ax_8_pommel', 'ax_9_low_sweep', 'ax_10_sky_rip'] },
+      { name: 'TOMAHAWK',   seq: ['ax_11_cross_back', 'ax_12_fang_rise', 'ax_13_split_rend'] }
     ],
-    dashes: ['ax_dash'],
-    strafeL: 'ax_strafe', strafeR: 'ax_strafe', backstep: 'ax_1_hack', riposte: 'ax_7_pommel',
-    aerialKatas: [{ name: 'METEOR AXE', seq: ['ax_air_1', 'ax_air_2'] }],
+    dashes: ['ax_dash_1', 'ax_dash_2', 'ax_dash_3'],
+    strafeL: ['ax_strafe_l', 'ax_9_low_sweep'],
+    strafeR: ['ax_strafe_r', 'ax_11_cross_back'],
+    backstep: ['ax_2_hook', 'ax_5_low_hook'],
+    riposte: ['ax_8_pommel', 'ax_3_horiz_reap'],
+    aerialKatas: [
+      { name: 'METEOR AXE', seq: ['ax_air_1', 'ax_air_3'] },
+      { name: 'SKY CLEAVE', seq: ['ax_air_2', 'ax_air_3'] }
+    ],
     idle: _ST.axGuard
   },
   polearm: {
     katas: [
       { name: 'NAGINATA',   seq: ['pl_1_jab', 'pl_2_reap', 'pl_3_crescent', 'pl_4_chop'] },
       { name: 'GRIM REAP',  seq: ['pl_5_high_reap', 'pl_6_ankle_reap', 'pl_7_rise_hook'] },
-      { name: 'PHALANX',    seq: ['pl_8_adv_jab', 'pl_9_shaft_up', 'pl_10_full_arc'] }
+      { name: 'PHALANX',    seq: ['pl_8_adv_jab', 'pl_9_shaft_up', 'pl_10_full_arc'] },
+      { name: 'SKY GLAIVE', seq: ['pl_11_high_arc', 'pl_12_rev_cleave', 'pl_4_chop'] }
     ],
-    dashes: ['pl_dash'],
-    strafeL: 'pl_strafe', strafeR: 'pl_strafe', backstep: 'pl_1_jab', riposte: 'pl_8_adv_jab',
-    aerialKatas: [{ name: 'SKY REAP', seq: ['pl_air_1', 'pl_air_2'] }],
+    dashes: ['pl_dash_1', 'pl_dash_2', 'pl_dash_3'],
+    strafeL: ['pl_strafe_l', 'pl_6_ankle_reap'],
+    strafeR: ['pl_strafe_r', 'pl_3_crescent'],
+    backstep: ['pl_5_high_reap', 'pl_9_shaft_up'],
+    riposte: ['pl_8_adv_jab', 'pl_2_reap'],
+    aerialKatas: [
+      { name: 'SKY REAP',   seq: ['pl_air_1', 'pl_air_3'] },
+      { name: 'AIR GLAIVE', seq: ['pl_air_2', 'pl_air_3'] }
+    ],
     idle: _ST.plGuard
   },
   lance: {
     katas: [
-      { name: 'KNIGHT',     seq: ['ln_1_jab', 'ln_2_heavy', 'ln_3_finish'] },
-      { name: 'SKEWER',     seq: ['ln_4_low_skew', 'ln_5_hi_skew', 'ln_6_shld_fin'] },
-      { name: 'PHALANX',    seq: ['ln_7_shld_chk', 'ln_8_deflect', 'ln_9_torque'] }
+      { name: 'KNIGHT',     seq: ['ln_1_jab', 'ln_2_shaft_sweep', 'ln_3_finish'] },
+      { name: 'DRAGOON',    seq: ['ln_4_low_skew', 'ln_5_rise_hook', 'ln_6_diag_cleave'] },
+      { name: 'PHALANX',    seq: ['ln_7_shld_chk', 'ln_8_back_clear', 'ln_9_torque'] }
     ],
-    dashes: ['ln_dash'],
-    strafeL: 'ln_strafe', strafeR: 'ln_strafe', backstep: 'ln_1_jab', riposte: 'ln_7_shld_chk',
-    aerialKatas: [{ name: 'DIVE LANCE', seq: ['ln_air_1', 'ln_air_2'] }],
+    dashes: ['ln_dash_1', 'ln_dash_2', 'ln_dash_3'],
+    strafeL: ['ln_strafe_l', 'ln_2_shaft_sweep'],
+    strafeR: ['ln_strafe_r', 'ln_8_back_clear'],
+    backstep: ['ln_5_rise_hook', 'ln_7_shld_chk'],
+    riposte: ['ln_7_shld_chk', 'ln_1_jab'],
+    aerialKatas: [
+      { name: 'DIVE LANCE',   seq: ['ln_air_1', 'ln_air_3'] },
+      { name: 'SKY DRAGOON',  seq: ['ln_air_2', 'ln_air_3'] }
+    ],
     idle: _ST.lnGuard
   },
   pile_bunker: {
     katas: [
-      { name: 'BUNKER',     seq: ['ln_1_jab', 'ln_2_heavy', 'pb_3_bunker'] },
-      { name: 'BREACH',     seq: ['ln_4_low_skew', 'ln_5_hi_skew', 'pb_3_bunker'] },
-      { name: 'HYDRAULIC',  seq: ['ln_7_shld_chk', 'ln_8_deflect', 'pb_3_bunker'] }
+      { name: 'BUNKER',     seq: ['pb_1_haymaker', 'pb_2_back_smash', 'pb_3_bunker'] },
+      { name: 'BREACH',     seq: ['pb_4_piston_up', 'ln_8_back_clear', 'pb_5_hammer_drop'] },
+      { name: 'HYDRAULIC',  seq: ['ln_7_shld_chk', 'pb_1_haymaker', 'pb_3_bunker'] }
     ],
-    dashes: ['ln_dash'],
-    strafeL: 'ln_strafe', strafeR: 'ln_strafe', backstep: 'ln_1_jab', riposte: 'ln_7_shld_chk',
-    aerialKatas: [{ name: 'BUNKER DIVE', seq: ['ln_air_1', 'ln_air_2'] }],
+    dashes: ['ln_dash_1', 'ln_dash_2', 'ln_dash_3'],
+    strafeL: ['pb_1_haymaker', 'ln_strafe_l'],
+    strafeR: ['pb_2_back_smash', 'ln_strafe_r'],
+    backstep: ['pb_4_piston_up', 'ln_7_shld_chk'],
+    riposte: ['ln_7_shld_chk', 'pb_3_bunker'],
+    aerialKatas: [
+      { name: 'BUNKER DIVE',  seq: ['ln_air_1', 'ln_air_3'] },
+      { name: 'PISTON PLUNGE',seq: ['ln_air_2', 'ln_air_3'] }
+    ],
     idle: _ST.lnGuard
   },
   melee_whip: {
     katas: [
-      { name: 'HEAT ROD',   seq: ['wh_1_fore', 'wh_2_back', 'wh_3_snap'] },
-      { name: 'VOLT COIL',  seq: ['wh_4_low_swp', 'wh_5_rise_crk', 'wh_6_tip_pierce'] }
+      { name: 'HEAT ROD',    seq: ['wh_1_fore', 'wh_2_back', 'wh_3_snap'] },
+      { name: 'VOLT COIL',   seq: ['wh_4_low_swp', 'wh_5_rise_crk', 'wh_6_tip_pierce'] },
+      { name: 'STORM LASH',  seq: ['wh_7_high_lash', 'wh_8_rev_coil', 'wh_9_thunder_drop'] }
     ],
-    dashes: ['wh_dash'],
-    strafeL: 'wh_1_fore', strafeR: 'wh_2_back', backstep: 'wh_4_low_swp', riposte: 'wh_6_tip_pierce',
-    aerialKatas: [{ name: 'SKY VOLT', seq: ['wh_air_1', 'wh_air_2'] }],
+    dashes: ['wh_dash_1', 'wh_dash_2'],
+    strafeL: ['wh_1_fore', 'wh_4_low_swp'],
+    strafeR: ['wh_2_back', 'wh_7_high_lash'],
+    backstep: ['wh_5_rise_crk', 'wh_8_rev_coil'],
+    riposte: ['wh_6_tip_pierce', 'wh_3_snap'],
+    aerialKatas: [
+      { name: 'SKY VOLT',  seq: ['wh_air_1', 'wh_air_3'] },
+      { name: 'AIR STORM', seq: ['wh_air_2', 'wh_air_3'] }
+    ],
     idle: _ST.sbGuard
   }
 };
@@ -34986,6 +35238,7 @@ const _PILOT_RIBBON_FRAG = `
 const _WEAPON_BLADE_SPECS = {
   saber:       { baseOff: 10, tipLen: 88,  hitstop: 0.048, cancelAt: 0.68, comboWindowMs: 1180 },
   greatsword:  { baseOff: 12, tipLen: 122, hitstop: 0.064, cancelAt: 0.72, comboWindowMs: 1320 },
+  mace_hammer: { baseOff: 14, tipLen: 96,  hitstop: 0.066, cancelAt: 0.72, comboWindowMs: 1320 },
   axe_heavy:   { baseOff: 16, tipLen: 78,  hitstop: 0.058, cancelAt: 0.70, comboWindowMs: 1250 },
   polearm:     { baseOff: 22, tipLen: 132, hitstop: 0.054, cancelAt: 0.70, comboWindowMs: 1280 },
   lance:       { baseOff: 16, tipLen: 118, hitstop: 0.056, cancelAt: 0.70, comboWindowMs: 1220 },
@@ -35008,16 +35261,18 @@ function _resolvePilotMeleeClass(c) {
   }
   if (slot?.handMeshMode === 'dynamic_saber') return { cls: 'saber', useLeft: false };
   if (wt === 'melee_whip' || /(whip|heat rod|heat_rod)/.test(txt)) return { cls: 'melee_whip', useLeft: false };
+  if (sub === 'mace_hammer' || /(mace|hammer|warhammer|maul|club|flail|gada|mace_shaft|mace_head)/.test(txt)) return { cls: 'mace_hammer', useLeft };
+  if (sub === 'axe_heavy' || /(axe|tomahawk|hawk|cleaver|axe_haft|axe_emitter)/.test(txt)) return { cls: 'axe_heavy', useLeft };
   if (sub === 'pile_bunker' || /(pile|bunker)/.test(txt)) return { cls: 'pile_bunker', useLeft };
   if (sub === 'polearm' || /(naginata|glaive|halberd|scythe)/.test(txt)) return { cls: 'polearm', useLeft };
   if (sub === 'lance' || /(lance|spear|pike)/.test(txt)) return { cls: 'lance', useLeft };
   if (sub === 'greatsword' || /(greatsword|great sword|buster_blade|buster blade|anti-ship|claymore|zweihander|heavy blade)/.test(txt)) return { cls: 'greatsword', useLeft };
-  if (sub === 'axe_heavy' || /(axe|tomahawk|hawk|hammer|mace|cleaver)/.test(txt)) return { cls: 'axe_heavy', useLeft };
   return { cls: 'saber', useLeft };
 }
 
 function _getPilotMeleeColor(c, cls) {
   const fam = c?.unitCtx?.spec?.baseFamily || c?.id || '';
+  if (cls === 'mace_hammer') return 0xf59e0b;
   if (cls === 'axe_heavy') return 0xf97316;
   if (cls === 'pile_bunker') return 0xfbbf24;
   if (cls === 'melee_whip') return 0x38bdf8;
@@ -35280,10 +35535,18 @@ function _triggerPilotSwordStrike(c, camDir, hs, opts = {}) {
   const isAirborne = !battleEngine.noFlyMode && ((c.y || 0) > (c.supportGroundY || 0) + 18);
   const hSpd = Math.hypot(c.vx || 0, c.vz || 0);
   const wantGuard = Boolean(pilotEngine.mouseDownR || pilotEngine.touchAds);
-  const wantDash = Boolean((codes.ShiftLeft || codes.ShiftRight || keys.shift || codes.KeyW || keys.w || pilotEngine.stickSprint || pilotEngine.touchSprint) && hSpd > 245 && !isAirborne);
+  // Dash attack triggers strictly on intentional SPRINT + momentum (NEVER on regular W walk!)
+  const wantDash = Boolean((codes.ShiftLeft || codes.ShiftRight || keys.shift || pilotEngine.stickSprint || pilotEngine.touchSprint) && hSpd > 275 && !isAirborne);
   const holdLeft = Boolean(codes.KeyA || keys.a || codes.ArrowLeft || keys.arrowleft || (pilotEngine.stickX || 0) < -0.45);
   const holdRight = Boolean(codes.KeyD || keys.d || codes.ArrowRight || keys.arrowright || (pilotEngine.stickX || 0) > 0.45);
   const holdBack = Boolean(codes.KeyS || keys.s || codes.ArrowDown || keys.arrowdown || (pilotEngine.stickY || 0) > 0.45);
+
+  const _drawMoveFromPool = (poolOrSingle, deckField) => {
+    const arr = Array.isArray(poolOrSingle) ? poolOrSingle : (poolOrSingle ? [poolOrSingle] : []);
+    if (arr.length === 0) return null;
+    if (arr.length === 1) return arr[0];
+    return arr[_drawNextKataIdx(c, cls, arr, deckField)];
+  };
 
   // Maintain active Kata & step index cleanly; draw fresh non-repeating Kata on new combo or rollover!
   const chainExpired = (now > (c.pilotMeleeComboResetAt || 0)) || (c._pilotMeleeLastClass !== cls);
@@ -35323,29 +35586,44 @@ function _triggerPilotSwordStrike(c, camDir, hs, opts = {}) {
     }
     nextComboIdx = 0;
   } else if (wantGuard && chain.riposte && comboIdx === 0) {
-    moveKey = chain.riposte;
+    moveKey = _drawMoveFromPool(chain.riposte, 'riposte');
     kataLabel = 'RIPOSTE';
     nextComboIdx = 1;
   } else if (wantDash && Array.isArray(chain.dashes) && chain.dashes.length > 0 && comboIdx === 0) {
-    c._pilotDashIdx = ((c._pilotDashIdx || 0) % chain.dashes.length);
-    moveKey = chain.dashes[c._pilotDashIdx];
-    c._pilotDashIdx = (c._pilotDashIdx + 1) % chain.dashes.length;
+    moveKey = _drawMoveFromPool(chain.dashes, 'dash');
     kataLabel = 'DASH';
     nextComboIdx = 1;
   } else if (comboIdx === 0 && holdLeft && !holdRight && chain.strafeL) {
-    moveKey = chain.strafeL;
+    moveKey = _drawMoveFromPool(chain.strafeL, 'strafeL');
     kataLabel = 'STRAFE-L';
     nextComboIdx = 1;
   } else if (comboIdx === 0 && holdRight && !holdLeft && chain.strafeR) {
-    moveKey = chain.strafeR;
+    moveKey = _drawMoveFromPool(chain.strafeR, 'strafeR');
     kataLabel = 'STRAFE-R';
     nextComboIdx = 1;
   } else if (comboIdx === 0 && holdBack && chain.backstep) {
-    moveKey = chain.backstep;
+    moveKey = _drawMoveFromPool(chain.backstep, 'backstep');
     kataLabel = 'COUNTER';
     nextComboIdx = 1;
   } else {
     moveKey = activeKata.seq[comboIdx];
+  }
+
+  // Strict Anti-Repeat Guarantee: never replay the exact same move ID back-to-back across taps/pauses!
+  if (!opts.overdrive && moveKey && moveKey === c._pilotLastMoveId && gKatas.length > 1) {
+    const altIdx = _drawNextKataIdx(c, cls, gKatas, 'ground');
+    const altKata = gKatas[altIdx] || activeKata;
+    const altCand = altKata.seq.find(id => id !== c._pilotLastMoveId);
+    if (altCand) {
+      activeKata = altKata;
+      c._pilotGroundKataIdx = altIdx;
+      moveKey = altCand;
+      kataLabel = altKata.name;
+      seqLen = altKata.seq.length;
+      const foundPos = altKata.seq.indexOf(altCand);
+      comboIdx = foundPos >= 0 ? foundPos : 0;
+      nextComboIdx = comboIdx + 1;
+    }
   }
 
   // Advance ground Kata automatically upon finishing the last strike of current Kata!
@@ -35359,6 +35637,7 @@ function _triggerPilotSwordStrike(c, camDir, hs, opts = {}) {
   }
 
   const move = _PILOT_SWORD_MOVES[moveKey] || _PILOT_SWORD_MOVES.sb_1_kesa;
+  c._pilotLastMoveId = move.id;
   const spdMult = (c.pilotOverdriveTimer > 0) ? 1.12 : 1.0;
   const dur = move.dur / spdMult;
 
@@ -35614,8 +35893,11 @@ function _resolveNativeRightWeaponSlot(c) {
   if (/(gouf_saber|gouf_heat_saber)/.test(joined) || bWt === 'melee_whip') {
     return { kind: 'melee', weaponType: 'melee', zoneTag: 'MELEE', label: 'HEAT SABER', handMeshMode: 'native', fireRateHz: 2.0, recoil: 0.010, reticle: 'melee' };
   }
-  if (/(greatsword|halberd|axe|hawk|lance)/.test(joined)) {
-    const lbl = joined.includes('halberd') ? 'HALBERD' : (joined.includes('greatsword') ? 'GREATSWORD' : 'BEAM SABER');
+  if (/(greatsword|halberd|axe|hawk|lance|mace|hammer|scythe|glaive|naginata)/.test(joined)) {
+    const lbl = /(mace|hammer)/.test(joined) ? 'WAR MACE'
+      : (joined.includes('halberd') ? 'HALBERD'
+        : (joined.includes('greatsword') ? 'GREATSWORD'
+          : (/(axe|hawk)/.test(joined) ? 'BATTLEAXE' : 'BEAM SABER')));
     return { kind: 'melee', weaponType: 'melee', zoneTag: 'MELEE', label: lbl, handMeshMode: 'native', fireRateHz: 1.6, recoil: 0.012, reticle: 'melee' };
   }
   if (/(zaku_mg|autocannon|machinegun)/.test(joined) || bWt === 'autocannon') {
@@ -38084,6 +38366,18 @@ window.__mechaDebug = {
   stepBattle: (dt = 0.05, elapsed = 0) => (typeof updateBattleArena === 'function' ? updateBattleArena(dt, elapsed) : null),
   getCinemaRecorder: () => (typeof cinemaRecorder !== 'undefined' ? cinemaRecorder : null),
   pickNextMeleeSlashStyle: (c) => (typeof _pickNextMeleeSlashStyle === 'function' ? _pickNextMeleeSlashStyle(c) : null),
+  evaluatePartTacticalProfile: (pt, sg) => (typeof evaluatePartTacticalProfile === 'function' ? evaluatePartTacticalProfile(pt, sg) : null),
+  resolvePilotMeleeClass: (c) => (typeof _resolvePilotMeleeClass === 'function' ? _resolvePilotMeleeClass(c) : null),
+  triggerPilotSwordStrike: (c, dir, hs, opts) => (typeof _triggerPilotSwordStrike === 'function' ? _triggerPilotSwordStrike(c, dir || new THREE.Vector3(0, 0, 1), hs || 1.0, opts || {}) : null),
+  sampleHangarMeleeKatas: () => {
+    const r = { rSign: -1, pelvis: new THREE.Object3D(), torso: new THREE.Object3D(), head: new THREE.Object3D(), armR: new THREE.Object3D(), forearmR: new THREE.Object3D(), handR: new THREE.Object3D(), armL: new THREE.Object3D(), forearmL: new THREE.Object3D(), legR: new THREE.Object3D(), shinR: new THREE.Object3D(), legL: new THREE.Object3D(), shinL: new THREE.Object3D() };
+    r.pelvis.userData.restPos = new THREE.Vector3(0, 102, 0);
+    return [0, 1, 2, 3].map(k => {
+      const tVal = (k + 0.36) / 0.36;
+      for (let i = 0; i < 30; i++) updateKinematicRigPose(r, 'MeleeSlash', tVal, 0.05);
+      return [Number(r.armR.rotation.x.toFixed(2)), Number(r.armR.rotation.y.toFixed(2)), Number(r.armR.rotation.z.toFixed(2))];
+    });
+  },
   runBattleMonteCarlo: (n = 200) => (typeof runBattleMonteCarlo === 'function' ? runBattleMonteCarlo(n) : null),
   getBattleState: () => (typeof battleEngine !== 'undefined' ? {
     battleMode: state.battleMode,
