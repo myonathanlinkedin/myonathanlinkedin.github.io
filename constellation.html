@@ -1295,7 +1295,6 @@
       #btn-constellation-music,
       #btn-constellation-track,
       #btn-constellation-rec,
-      #btn-constellation-rec-3d,
       #btn-toggle-right,
       #btn-virtual-office,
       #btn-back-catalog,
@@ -1612,13 +1611,9 @@
         <span class="btn-text-full">⏭ Equatorial</span>
         <span class="btn-text-short">⏭</span>
       </button>
-      <button type="button" id="btn-constellation-rec" class="hud-btn rec-nav-pill" title="Record Full Galaxy Presentation to MPEG-4 (.mp4) with Audio (Hotkey: R)">
+      <button type="button" id="btn-constellation-rec" class="hud-btn rec-nav-pill" title="Record Galaxy Presentation to MPEG-4 (.mp4) with Audio (Hotkey: R)">
         <span class="btn-text-full">⏺ Record MP4</span>
         <span class="btn-text-short">⏺ MP4</span>
-      </button>
-      <button type="button" id="btn-constellation-rec-3d" class="hud-btn rec-nav-pill" title="Record Pure 3D Galaxy Canvas Only to MPEG-4 (.mp4) + Soundtrack">
-        <span class="btn-text-full">🎬 3D MP4</span>
-        <span class="btn-text-short">🎬 3D</span>
       </button>
       <button type="button" id="btn-constellation-gfx" class="hud-btn" aria-expanded="false" aria-controls="gfx-panel" title="Graphics Quality Preset (LOW / MED / HIGH / ULTRA)">
         <span class="btn-text-full">🖥️ GFX</span>
@@ -4707,22 +4702,15 @@ const cinemaRecorder = (function createGalaxyCinemaRecorder() {
 
   function _syncUi() {
     const scrBtn = document.getElementById('btn-constellation-rec');
-    const cnvBtn = document.getElementById('btn-constellation-rec-3d');
     const pill = document.getElementById('rec-status-pill');
     const timerEl = document.getElementById('rec-timer-label');
     const elapsedStr = isRecording ? _fmtTime(performance.now() - startMs) : '00:00';
 
     if (scrBtn) {
-      scrBtn.classList.toggle('recording', isRecording && recMode === 'screen');
-      scrBtn.innerHTML = (isRecording && recMode === 'screen')
+      scrBtn.classList.toggle('recording', isRecording);
+      scrBtn.innerHTML = isRecording
         ? `<span class="btn-text-full">⏹ Stop (${elapsedStr})</span><span class="btn-text-short">⏹ ${elapsedStr}</span>`
         : `<span class="btn-text-full">⏺ Record MP4</span><span class="btn-text-short">⏺ MP4</span>`;
-    }
-    if (cnvBtn) {
-      cnvBtn.classList.toggle('recording', isRecording && recMode === 'canvas');
-      cnvBtn.innerHTML = (isRecording && recMode === 'canvas')
-        ? `<span class="btn-text-full">⏹ Stop 3D (${elapsedStr})</span><span class="btn-text-short">⏹ 3D</span>`
-        : `<span class="btn-text-full">🎬 3D MP4</span><span class="btn-text-short">🎬 3D</span>`;
     }
     if (pill) pill.classList.toggle('visible', isRecording);
     if (timerEl) timerEl.textContent = `MP4 ${recMode === 'screen' ? 'FULL' : '3D'} ${elapsedStr}`;
@@ -5080,10 +5068,6 @@ const cinemaRecorder = (function createGalaxyCinemaRecorder() {
   document.getElementById('btn-constellation-rec')?.addEventListener('click', (e) => {
     e.stopPropagation();
     toggle('screen');
-  });
-  document.getElementById('btn-constellation-rec-3d')?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    toggle('canvas');
   });
   document.getElementById('btn-rec-stop-pill')?.addEventListener('click', (e) => {
     e.stopPropagation();

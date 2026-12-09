@@ -831,13 +831,9 @@
         <span class="btn-text-full">⏭ Bossa Antigua</span>
         <span class="btn-text-short">⏭</span>
       </button>
-      <button type="button" id="btn-office-rec" class="top-btn rec-nav-pill" title="Record Full Virtual Office Presentation to MPEG-4 (.mp4) with Audio (Hotkey: R)">
+      <button type="button" id="btn-office-rec" class="top-btn rec-nav-pill" title="Record Virtual Office Presentation to MPEG-4 (.mp4) with Audio (Hotkey: R)">
         <span class="btn-text-full">⏺ Record MP4</span>
         <span class="btn-text-short">⏺ MP4</span>
-      </button>
-      <button type="button" id="btn-office-rec-3d" class="top-btn rec-nav-pill" title="Record Pure 3D Virtual Office Canvas Only to MPEG-4 (.mp4) + Soundtrack">
-        <span class="btn-text-full">🎬 3D MP4</span>
-        <span class="btn-text-short">🎬 3D</span>
       </button>
       <button type="button" id="btn-office-theme" class="top-btn" title="Toggle Night Mode / Bright White Studio">
         <span class="btn-text-full">🌙 Night Mode</span>
@@ -7030,22 +7026,15 @@ const cinemaRecorder = (function createOfficeCinemaRecorder() {
 
   function _syncUi() {
     const scrBtn = document.getElementById('btn-office-rec');
-    const cnvBtn = document.getElementById('btn-office-rec-3d');
     const pill = document.getElementById('rec-status-pill');
     const timerEl = document.getElementById('rec-timer-label');
     const elapsedStr = isRecording ? _fmtTime(performance.now() - startMs) : '00:00';
 
     if (scrBtn) {
-      scrBtn.classList.toggle('recording', isRecording && recMode === 'screen');
-      scrBtn.innerHTML = (isRecording && recMode === 'screen')
+      scrBtn.classList.toggle('recording', isRecording);
+      scrBtn.innerHTML = isRecording
         ? `<span class="btn-text-full">⏹ Stop (${elapsedStr})</span><span class="btn-text-short">⏹ ${elapsedStr}</span>`
         : `<span class="btn-text-full">⏺ Record MP4</span><span class="btn-text-short">⏺ MP4</span>`;
-    }
-    if (cnvBtn) {
-      cnvBtn.classList.toggle('recording', isRecording && recMode === 'canvas');
-      cnvBtn.innerHTML = (isRecording && recMode === 'canvas')
-        ? `<span class="btn-text-full">⏹ Stop 3D (${elapsedStr})</span><span class="btn-text-short">⏹ 3D</span>`
-        : `<span class="btn-text-full">🎬 3D MP4</span><span class="btn-text-short">🎬 3D</span>`;
     }
     if (pill) pill.classList.toggle('visible', isRecording);
     if (timerEl) timerEl.textContent = `MP4 ${recMode === 'screen' ? 'FULL' : '3D'} ${elapsedStr}`;
@@ -7403,10 +7392,6 @@ const cinemaRecorder = (function createOfficeCinemaRecorder() {
   document.getElementById('btn-office-rec')?.addEventListener('click', (e) => {
     e.stopPropagation();
     toggle('screen');
-  });
-  document.getElementById('btn-office-rec-3d')?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    toggle('canvas');
   });
   document.getElementById('btn-rec-stop-pill')?.addEventListener('click', (e) => {
     e.stopPropagation();
