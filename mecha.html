@@ -21904,8 +21904,8 @@ function _initBattleVFXPool() {
   }
 
   const MAX_SPARKS = 260;
-  const sparkGeo = new THREE.OctahedronGeometry(1.15, 0);
-  sparkGeo.scale(0.55, 0.55, 4.4);
+  const sparkGeo = new THREE.CylinderGeometry(0.015, 0.24, 5.2, 6, 1, false);
+  sparkGeo.rotateX(Math.PI * 0.5);
   const sparkMat = new THREE.ShaderMaterial({
     uniforms: { uTime: { value: 0 } },
     vertexShader: `
@@ -21925,10 +21925,13 @@ function _initBattleVFXPool() {
       varying vec3 vViewPos;
       varying vec3 vLocal;
       void main() {
-        float rim = clamp(abs(dot(normalize(vNormalW), normalize(vViewPos))), 0.0, 1.0);
-        float tip = clamp(1.0 - abs(vLocal.z) * 0.16, 0.0, 1.0);
-        vec3 col = mix(vec3(1.0, 0.42, 0.08), vec3(1.0, 0.98, 0.86), pow(rim * tip, 0.65));
-        gl_FragColor = vec4(col * 2.2, clamp(0.65 + rim * 0.35, 0.0, 1.0));
+        float rim = pow(clamp(abs(dot(normalize(vNormalW), normalize(vViewPos))), 0.0, 1.0), 0.72);
+        float along = clamp((vLocal.z + 2.6) / 5.2, 0.0, 1.0);
+        float streak = smoothstep(0.0, 0.35, along) * smoothstep(1.0, 0.82, along);
+        vec3 col = mix(vec3(1.0, 0.34, 0.02), vec3(1.0, 0.92, 0.58), pow(along, 1.35) * 0.82 + rim * 0.18);
+        float a = clamp(rim * (0.28 + streak * 0.92), 0.0, 1.0);
+        if (a < 0.02) discard;
+        gl_FragColor = vec4(col * 3.1, a);
       }
     `,
     transparent: true,
@@ -22269,37 +22272,62 @@ function _initBattleVFXPool() {
   // 15. Universal 34-Node Verlet Rope Physics Stormblade Heat Rod (runs in Single-Unit, Lineup & Battle!)
   const goufDynamicRod = _ensureGoufUniversalWhip();
 
-  // 16. Detachable Tumbling 3D Battle-Scarred Armor-Break Debris Shards (sheared panel plates + scorched metal/slag shader!)
-  const MAX_DEBRIS = 48;
-  const debrisGeo = new THREE.BoxGeometry(7.2, 1.45, 5.4, 3, 1, 2);
-  {
-    const posAttr = debrisGeo.attributes.position;
-    for (let k = 0; k < posAttr.count; k++) {
-      let vx = posAttr.getX(k), vy = posAttr.getY(k), vz = posAttr.getZ(k);
-      // Shear rectangular plate deterministically into jagged sheared armor fragment
-      const taper = 1.0 - Math.max(0, vx / 3.6) * 0.28 + Math.sin(vz * 1.3 + vx * 0.9) * 0.14;
-      const notch = (Math.abs(vx) > 2.0 && Math.abs(vz) > 1.4) ? 0.78 : 1.0;
-      vx *= notch;
-      vz *= taper * (vx < 0 && vz < 0 ? 0.76 : 1.0);
-      vy *= (Math.abs(vx) > 2.4 || Math.abs(vz) > 1.9) ? 0.62 : 1.0;
-      posAttr.setXYZ(k, vx, vy, vz);
-    }
-    debrisGeo.computeVertexNormals();
-  }
-  const debrisLifeArr = new Float32Array(MAX_DEBRIS);
-  const debrisLifeAttr = new THREE.InstancedBufferAttribute(debrisLifeArr, 1);
-  debrisLifeAttr.setUsage(THREE.DynamicDrawUsage);
-  debrisGeo.setAttribute('aDebrisLife', debrisLifeAttr);
+  // 16. Detachable Tumbling 3D Titanium Battle Shrapnel (4 hard-surface archetypes + continuous scorch PBR shader!)
+  const _buildShrapnelArchetypeGeos = () => {
+    const _jitter = (g, fn) => {
+      g.center();
+      const pa = g.attributes.position;
+      for (let k = 0; k < pa.count; k++) fn(pa, k, pa.getX(k), pa.getY(k), pa.getZ(k));
+      g.computeVertexNormals();
+      return g;
+    };
+    const s0 = new THREE.Shape();
+    s0.moveTo(-1.45, -1.02); s0.lineTo(1.02, -1.16); s0.lineTo(1.66, -0.32);
+    s0.lineTo(0.80, 0.22); s0.lineTo(1.26, 0.90); s0.lineTo(-0.32, 1.22);
+    s0.lineTo(-1.34, 0.48); s0.lineTo(-0.88, -0.16); s0.closePath();
+    const g0 = _jitter(new THREE.ExtrudeGeometry(s0, { depth: 0.26, bevelEnabled: true, bevelThickness: 0.065, bevelSize: 0.075, bevelSegments: 1, curveSegments: 1 }),
+      (pa, k, x, y, z) => pa.setXYZ(k, x, y, z + (x * x * 0.08 - y * y * 0.05) + Math.max(0, x - 0.35) * 0.22));
+
+    const s1 = new THREE.Shape();
+    s1.moveTo(-1.75, -0.28); s1.lineTo(1.65, -0.22); s1.lineTo(1.38, 0.13);
+    s1.lineTo(0.34, 0.06); s1.lineTo(0.22, 0.48); s1.lineTo(-1.20, 0.38);
+    s1.lineTo(-1.75, 0.09); s1.closePath();
+    const g1 = _jitter(new THREE.ExtrudeGeometry(s1, { depth: 0.38, bevelEnabled: true, bevelThickness: 0.045, bevelSize: 0.045, bevelSegments: 1 }),
+      (pa, k, x, y, z) => pa.setXYZ(k, x, y + Math.sin(x * 1.1) * 0.12, z + x * x * 0.05));
+
+    const s2 = new THREE.Shape();
+    s2.moveTo(-1.65, -0.05); s2.lineTo(0.26, -0.44); s2.lineTo(1.72, 0.05); s2.lineTo(0.14, 0.32); s2.closePath();
+    const g2 = _jitter(new THREE.ExtrudeGeometry(s2, { depth: 0.15, bevelEnabled: true, bevelThickness: 0.032, bevelSize: 0.038, bevelSegments: 1 }),
+      (pa, k, x, y, z) => pa.setXYZ(k, x, y, z + x * y * 0.22));
+
+    const s3 = new THREE.Shape();
+    s3.moveTo(-1.05, -0.20); s3.lineTo(0.38, -0.35); s3.lineTo(1.14, 0.09); s3.lineTo(0.16, 0.30); s3.lineTo(-0.70, 0.18); s3.closePath();
+    const g3 = _jitter(new THREE.ExtrudeGeometry(s3, { depth: 0.18, bevelEnabled: true, bevelThickness: 0.032, bevelSize: 0.032, bevelSegments: 1 }),
+      (pa, k, x, y, z) => pa.setXYZ(k, x, y, z));
+
+    return [g0, g1, g2, g3];
+  };
+
+  const MAX_DEBRIS_PER_TYPE = 16;
+  const debrisGeos = _buildShrapnelArchetypeGeos();
+  const MAX_DEBRIS = MAX_DEBRIS_PER_TYPE * debrisGeos.length;
+  debrisGeos.forEach((geo) => {
+    const lifeAttr = new THREE.InstancedBufferAttribute(new Float32Array(MAX_DEBRIS_PER_TYPE), 1);
+    lifeAttr.setUsage(THREE.DynamicDrawUsage);
+    geo.setAttribute('aDebrisLife', lifeAttr);
+  });
 
   const debrisMat = new THREE.MeshStandardMaterial({
     color: 0xffffff,
     map: typeof mechaPBR !== 'undefined' ? mechaPBR.albedoDetailMap : null,
     bumpMap: typeof mechaPBR !== 'undefined' ? mechaPBR.bumpMap : null,
-    bumpScale: 0.08,
-    metalness: 0.56,
-    roughness: 0.42
+    bumpScale: 0.06,
+    metalness: 0.84,
+    roughness: 0.28,
+    envMapIntensity: 1.42,
+    flatShading: true
   });
-  debrisMat.customProgramCacheKey = () => 'mecha_debris_shard_scorch_v1';
+  debrisMat.customProgramCacheKey = () => 'mecha_shrapnel_pbr_v2';
   debrisMat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -22307,50 +22335,80 @@ function _initBattleVFXPool() {
         `#include <common>
           attribute float aDebrisLife;
           varying float vDebrisLife;
-          varying vec3 vDebrisLocal;`
+          varying vec3 vShrapLocal;
+          varying vec3 vShrapNrm;`
       )
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
           vDebrisLife = aDebrisLife;
-          vDebrisLocal = position;`
+          vShrapLocal = position;
+          vShrapNrm = normal;`
       );
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
         `#include <common>
           varying float vDebrisLife;
-          varying vec3 vDebrisLocal;
-          float _dh(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }`
+          varying vec3 vShrapLocal;
+          varying vec3 vShrapNrm;
+          float _shHash3(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
+          float _shNoise(vec3 p) {
+            vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+            return mix(
+              mix(mix(_shHash3(i), _shHash3(i + vec3(1,0,0)), f.x), mix(_shHash3(i + vec3(0,1,0)), _shHash3(i + vec3(1,1,0)), f.x), f.y),
+              mix(mix(_shHash3(i + vec3(0,0,1)), _shHash3(i + vec3(1,0,1)), f.x), mix(_shHash3(i + vec3(0,1,1)), _shHash3(i + vec3(1,1,1)), f.x), f.y),
+              f.z
+            );
+          }`
       )
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
-          float rimD = length(vDebrisLocal.xz / vec2(3.4, 2.5));
-          float grain = _dh(floor(vDebrisLocal * 3.5));
-          float tearMask = smoothstep(0.58, 0.96, rimD + (grain - 0.5) * 0.28);
-          float scorchMask = smoothstep(0.32, 0.85, rimD + grain * 0.22);
-          // Bare sheared gunmetal & soot charring along jagged fractured armor seams
-          vec3 shearedSteel = vec3(0.16, 0.19, 0.24);
-          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.36, scorchMask * 0.65);
-          diffuseColor.rgb = mix(diffuseColor.rgb, shearedSteel, tearMask);`
+          float n1 = _shNoise(vShrapLocal * 3.8);
+          float n2 = _shNoise(vShrapLocal * 9.5 + vec3(4.1));
+          float shearCoord = vShrapLocal.x * 0.85 + vShrapLocal.y * 0.35 + (n1 - 0.5) * 0.65;
+          float bareEdge = smoothstep(0.65, 1.35, shearCoord);
+          float innerBack = smoothstep(-0.12, -0.45, vShrapNrm.z);
+          float sootBand = smoothstep(0.05, 0.85, shearCoord + (n2 - 0.5) * 0.35) * (1.0 - bareEdge * 0.55);
+          vec3 armorTone = diffuseColor.rgb * (0.58 + 0.18 * n2);
+          vec3 gunmetalSteel = vec3(0.20, 0.23, 0.28);
+          vec3 carbonSoot = vec3(0.035, 0.04, 0.05);
+          diffuseColor.rgb = mix(armorTone, carbonSoot, sootBand * 0.72);
+          diffuseColor.rgb = mix(diffuseColor.rgb, gunmetalSteel, max(bareEdge * 0.78, innerBack * 0.88));`
+      )
+      .replace(
+        '#include <roughnessmap_fragment>',
+        `#include <roughnessmap_fragment>
+          float edgeN = _shNoise(vShrapLocal * 4.5);
+          float isBare = smoothstep(0.65, 1.35, vShrapLocal.x * 0.85 + (edgeN - 0.5) * 0.6);
+          roughnessFactor = mix(0.34, 0.20, isBare);`
       )
       .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
-          float rimHeat = smoothstep(0.70, 1.05, length(vDebrisLocal.xz / vec2(3.3, 2.4)) + _dh(floor(vDebrisLocal * 4.0)) * 0.22);
-          float cool = max(0.0, 1.0 - vDebrisLife * 0.92);
-          totalEmissiveRadiance += vec3(1.65, 0.44, 0.06) * rimHeat * cool;`
+          float tearLine = smoothstep(1.02, 1.48, vShrapLocal.x * 0.92 + vShrapLocal.y * 0.32 + (_shNoise(vShrapLocal * 6.5) - 0.5) * 0.35);
+          float cool = pow(max(0.0, 1.0 - vDebrisLife * 1.45), 2.8);
+          totalEmissiveRadiance += mix(vec3(0.95, 0.16, 0.01), vec3(1.9, 0.55, 0.08), tearLine) * tearLine * cool * 0.75;`
       );
   };
-  const debrisInst = new THREE.InstancedMesh(debrisGeo, debrisMat, MAX_DEBRIS);
-  debrisInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  debrisInst.frustumCulled = false;
-  vfxGroup.add(debrisInst);
-  const debris = Array.from({ length: MAX_DEBRIS }, () => ({
-    active: false, pos: new THREE.Vector3(), vel: new THREE.Vector3(),
+  const debrisInstList = debrisGeos.map((geo) => {
+    const inst = new THREE.InstancedMesh(geo, debrisMat, MAX_DEBRIS_PER_TYPE);
+    inst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    inst.frustumCulled = false;
+    vfxGroup.add(inst);
+    return inst;
+  });
+  const debrisInst = debrisInstList[0];
+  const debris = Array.from({ length: MAX_DEBRIS }, (_, idx) => ({
+    active: false,
+    archIdx: Math.floor(idx / MAX_DEBRIS_PER_TYPE),
+    archSlot: idx % MAX_DEBRIS_PER_TYPE,
+    pos: new THREE.Vector3(), vel: new THREE.Vector3(),
     rot: new THREE.Euler(), angVel: new THREE.Vector3(),
-    age: 0, maxAge: 2.2, scale: 1.0
+    age: 0, maxAge: 1.7, scale: 1.0,
+    scaleVec: new THREE.Vector3(1, 1, 1),
+    groundBounced: false
   }));
 
   // Zero-initialize InstancedMesh matrices offscreen so nothing shows before activation
@@ -22361,8 +22419,11 @@ function _initBattleVFXPool() {
   for (let i = 0; i < MAX_SPARKS; i++) sparkInst.setMatrixAt(i, _bMat4);
   for (let i = 0; i < MAX_SMOKE; i++) smokeInst.setMatrixAt(i, _bMat4);
   const _initCol = new THREE.Color(0xffffff);
-  for (let i = 0; i < MAX_DEBRIS; i++) { debrisInst.setMatrixAt(i, _bMat4); debrisInst.setColorAt(i, _initCol); }
-  if (debrisInst.instanceColor) debrisInst.instanceColor.needsUpdate = true;
+  debrisInstList.forEach((inst) => {
+    for (let s = 0; s < MAX_DEBRIS_PER_TYPE; s++) { inst.setMatrixAt(s, _bMat4); inst.setColorAt(s, _initCol); }
+    inst.instanceMatrix.needsUpdate = true;
+    if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+  });
   tracerInst.instanceMatrix.needsUpdate = true;
   missileInst.instanceMatrix.needsUpdate = true;
   missileFlameInst.instanceMatrix.needsUpdate = true;
@@ -22371,7 +22432,61 @@ function _initBattleVFXPool() {
   funnelGlowInst.instanceMatrix.needsUpdate = true;
   sparkInst.instanceMatrix.needsUpdate = true;
   smokeInst.instanceMatrix.needsUpdate = true;
-  debrisInst.instanceMatrix.needsUpdate = true;
+
+  const stepDebris = (dt, onGroundImpact) => {
+    const dirty = debrisInstList.map(() => false);
+    const attrs = debrisInstList.map(inst => inst.geometry?.getAttribute?.('aDebrisLife') || null);
+    const dragMul = Math.max(0.75, 1.0 - dt * 0.45);
+    for (let i = 0; i < debris.length; i++) {
+      const db = debris[i];
+      if (!db.active) continue;
+      const aIdx = db.archIdx;
+      const slot = db.archSlot;
+      const inst = debrisInstList[aIdx];
+      const lifeAttr = attrs[aIdx];
+      dirty[aIdx] = true;
+      db.age += dt;
+      if (db.age >= db.maxAge) {
+        db.active = false;
+        _bMat4.makeScale(0, 0, 0);
+        inst.setMatrixAt(slot, _bMat4);
+        if (lifeAttr) lifeAttr.setX(slot, 1.0);
+        continue;
+      }
+      db.vel.multiplyScalar(dragMul);
+      db.vel.y -= 360 * dt;
+      db.pos.addScaledVector(db.vel, dt);
+      if (db.pos.y < 0.55) {
+        db.pos.y = 0.55;
+        if (!db.groundBounced && Math.abs(db.vel.y) > 45 && onGroundImpact) onGroundImpact(db.pos);
+        db.groundBounced = true;
+        db.vel.y = Math.abs(db.vel.y) * 0.30;
+        db.vel.x *= 0.62; db.vel.z *= 0.62;
+        db.angVel.multiplyScalar(0.68);
+      }
+      db.rot.x += db.angVel.x * dt; db.rot.y += db.angVel.y * dt; db.rot.z += db.angVel.z * dt;
+      const lifeFrac = Math.min(1.0, db.age / Math.max(0.01, db.maxAge));
+      const fade = db.age > db.maxAge * 0.78 ? Math.max(0.01, 1 - (db.age - db.maxAge * 0.78) / (db.maxAge * 0.22)) : 1.0;
+      _bQuat.setFromEuler(db.rot);
+      _bScale.set(db.scaleVec.x * fade, db.scaleVec.y * fade, db.scaleVec.z * fade);
+      _bMat4.compose(db.pos, _bQuat, _bScale);
+      inst.setMatrixAt(slot, _bMat4);
+      if (lifeAttr) lifeAttr.setX(slot, lifeFrac);
+    }
+    debrisInstList.forEach((inst, aIdx) => {
+      if (!dirty[aIdx]) return;
+      inst.instanceMatrix.needsUpdate = true;
+      if (attrs[aIdx]) attrs[aIdx].needsUpdate = true;
+    });
+  };
+  const resetDebris = () => {
+    _bMat4.makeScale(0, 0, 0);
+    debris.forEach((d) => {
+      d.active = false; d.groundBounced = false;
+      debrisInstList[d.archIdx]?.setMatrixAt(d.archSlot, _bMat4);
+    });
+    debrisInstList.forEach(inst => { inst.instanceMatrix.needsUpdate = true; });
+  };
 
   return {
     group: vfxGroup, beamMats, beams, muzzleFlashes,
@@ -22379,7 +22494,7 @@ function _initBattleVFXPool() {
     swordTrails, shieldDomes, megaBeam, megaBeams, whips,
     funnelInst, funnelGlowInst, funnels, fireballs, shockRings,
     sparkInst, sparks, smokeInst, smokes,
-    debrisInst, debris,
+    debrisInst, debrisInstList, debris, stepDebris, resetDebris,
     coreFlash, jetPlumes, lockLines, groundAnchors, lockReticle, goufDynamicRod,
     ensureCombatantCapacity
   };
@@ -23281,15 +23396,15 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         if (sp.active) continue;
         sp.active = true;
         sp.age = 0;
-        sp.maxAge = 0.38 + Math.random() * 0.45;
-        sp.scale = 0.75 + Math.random() * 0.9;
+        sp.maxAge = 0.26 + Math.random() * 0.30;
+        sp.scale = 0.68 + Math.random() * 0.78;
         sp.pos.copy(pos);
         const rx = (Math.random() - 0.5) * 2;
-        const ry = (Math.random() - 0.15) * 1.8;
+        const ry = (Math.random() - 0.12) * 1.85;
         const rz = (Math.random() - 0.5) * 2;
         sp.vel.set(rx, ry, rz).normalize();
         if (normalDir) sp.vel.addScaledVector(normalDir, 0.85).normalize();
-        sp.vel.multiplyScalar((95 + Math.random() * 175) * speedScale);
+        sp.vel.multiplyScalar((135 + Math.random() * 215) * speedScale);
         spawned++;
       }
     }
@@ -24382,40 +24497,55 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
     }
 
     const _UNIT_DEBRIS_PALETTES = {
-      vanguard_rx: [0xeef2f7, 0xe2e8f0, 0x2563eb, 0xdc2626, 0xfacc15],
-      enemy_zaku:  [0x4d7c3f, 0x3f6234, 0x65a30d, 0x334155],
-      enemy_gouf:  [0x1d4ed8, 0x2563eb, 0x38bdf8, 0x1e293b],
-      enemy_sazabi:[0xb91c1c, 0x991b1b, 0xdc2626, 0xeab308]
+      vanguard_rx: [0x94a3b8, 0x264b8c, 0x384354, 0x8b2828, 0x242c38],
+      enemy_zaku:  [0x3c5e34, 0x2d4429, 0x3b4758, 0x242c38],
+      enemy_gouf:  [0x1d428a, 0x26549c, 0x334155, 0x1e293b],
+      enemy_sazabi:[0x8c1c1c, 0x6e1818, 0x384354, 0x997018]
     };
     const _debrisColorTmp = new THREE.Color();
 
     function _spawnArmorDebris(pos, count = 8, scale = 1.0, victimOrColors = null) {
       const vfx = battleEngine.vfx;
-      if (!vfx?.debris || !vfx.debrisInst) return;
-      let palette = [0x94a3b8, 0x475569];
+      const list = vfx?.debrisInstList || (vfx?.debrisInst ? [vfx.debrisInst] : null);
+      if (!vfx?.debris || !list) return;
+      let palette = [0x475569, 0x334155, 0x64748b];
       if (Array.isArray(victimOrColors) && victimOrColors.length > 0) {
         palette = victimOrColors;
       } else if (victimOrColors && victimOrColors.id && _UNIT_DEBRIS_PALETTES[victimOrColors.id]) {
         palette = _UNIT_DEBRIS_PALETTES[victimOrColors.id];
       }
+      const dirtyInst = new Set();
       let spawned = 0;
-      for (let i = 0; i < vfx.debris.length && spawned < count; i++) {
-        const db = vfx.debris[i];
+      const startOff = Math.floor(Math.random() * vfx.debris.length);
+      for (let k = 0; k < vfx.debris.length && spawned < count; k++) {
+        const db = vfx.debris[(startOff + k) % vfx.debris.length];
         if (db.active) continue;
         db.active = true;
         db.age = 0;
-        db.maxAge = 1.65 + Math.random() * 1.1;
-        db.scale = (0.7 + Math.random() * 0.95) * scale;
-        db.pos.copy(pos);
-        db.vel.set((Math.random() - 0.5) * 230, 95 + Math.random() * 165, (Math.random() - 0.5) * 230);
-        db.rot.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
-        db.angVel.set((Math.random() - 0.5) * 14, (Math.random() - 0.5) * 14, (Math.random() - 0.5) * 14);
-        const hex = palette[spawned % palette.length];
+        db.groundBounced = false;
+        db.maxAge = 1.25 + Math.random() * 0.85;
+        const archIdx = db.archIdx ?? 0;
+        const archBias = archIdx === 3 ? 0.65 : (archIdx === 2 ? 0.88 : 1.0);
+        db.scale = (0.72 + Math.random() * 0.78) * scale * archBias;
+        db.scaleVec.set(
+          db.scale * (0.78 + Math.random() * 0.52),
+          db.scale * (0.75 + Math.random() * 0.45),
+          db.scale * (0.82 + Math.random() * 0.45)
+        );
+        db.pos.set(pos.x + (Math.random() - 0.5) * 10, pos.y + (Math.random() - 0.5) * 10, pos.z + (Math.random() - 0.5) * 10);
+        db.vel.set((Math.random() - 0.5) * 320, 115 + Math.random() * 195, (Math.random() - 0.5) * 320);
+        db.rot.set(Math.random() * 6.28, Math.random() * 6.28, Math.random() * 6.28);
+        db.angVel.set((Math.random() - 0.5) * 24, (Math.random() - 0.5) * 24, (Math.random() - 0.5) * 24);
+        const inst = list[archIdx] || list[0];
+        const slot = db.archSlot ?? 0;
+        // Blend metallic structural darks into 40% of shards so explosion mixes outer plating & internal skeleton
+        const hex = (spawned % 5 >= 3) ? (spawned % 2 === 0 ? 0x334155 : 0x475569) : palette[spawned % palette.length];
         _debrisColorTmp.setHex(hex);
-        vfx.debrisInst.setColorAt(i, _debrisColorTmp);
+        inst.setColorAt(slot, _debrisColorTmp);
+        dirtyInst.add(inst);
         spawned++;
       }
-      if (spawned > 0 && vfx.debrisInst.instanceColor) vfx.debrisInst.instanceColor.needsUpdate = true;
+      dirtyInst.forEach(inst => { if (inst.instanceColor) inst.instanceColor.needsUpdate = true; });
     }
 
     function _sampleMeshColors(objs, fallbackPalette) {
@@ -30617,46 +30747,10 @@ function _buildISBSwordClip(clipName, style, dur, s, restY, leftHanded = false) 
         if (smokeHeatAttr) smokeHeatAttr.needsUpdate = true;
       }
 
-      // 10b. Detachable Tumbling 3D Flaming Armor-Break Debris Shards (gravity + spin + floor bounce + cooling heat shader!)
-      if (vfx.debris && vfx.debrisInst) {
-        const debrisLifeAttr = vfx.debrisInst.geometry?.getAttribute?.('aDebrisLife');
-        let debrisDirty = false;
-        for (let i = 0; i < vfx.debris.length; i++) {
-          const db = vfx.debris[i];
-          if (!db.active) continue;
-          debrisDirty = true;
-          db.age += dt;
-          if (db.age >= db.maxAge) {
-            db.active = false;
-            _bMat4.makeScale(0, 0, 0);
-            vfx.debrisInst.setMatrixAt(i, _bMat4);
-            if (debrisLifeAttr) debrisLifeAttr.setX(i, 1.0);
-            continue;
-          }
-          db.vel.y -= 310 * dt;
-          db.pos.addScaledVector(db.vel, dt);
-          if (db.pos.y < 2.2) {
-            db.pos.y = 2.2;
-            db.vel.y = Math.abs(db.vel.y) * 0.38;
-            db.vel.x *= 0.68;
-            db.vel.z *= 0.68;
-            db.angVel.multiplyScalar(0.74);
-          }
-          db.rot.x += db.angVel.x * dt;
-          db.rot.y += db.angVel.y * dt;
-          db.rot.z += db.angVel.z * dt;
-          const lifeFrac = Math.min(1.0, db.age / Math.max(0.01, db.maxAge));
-          const fade = db.age > db.maxAge * 0.72 ? Math.max(0.01, 1 - (db.age - db.maxAge * 0.72) / (db.maxAge * 0.28)) : 1.0;
-          _bQuat.setFromEuler(db.rot);
-          _bMat4.compose(db.pos, _bQuat, _bScale.setScalar(db.scale * fade));
-          vfx.debrisInst.setMatrixAt(i, _bMat4);
-          if (debrisLifeAttr) debrisLifeAttr.setX(i, lifeFrac);
-        }
-        if (debrisDirty) {
-          vfx.debrisInst.instanceMatrix.needsUpdate = true;
-          if (debrisLifeAttr) debrisLifeAttr.needsUpdate = true;
-        }
-      }
+      // 10b. Detachable Tumbling 3D Titanium Shrapnel (gravity + drag + floor bounce sparks + cooling shear shader!)
+      vfx.stepDebris?.(dt, (pos) => {
+        if (typeof _spawnSparks === 'function') _spawnSparks(pos, 3, _bUp, 0.55);
+      });
 
       // 11. Stormblade 22-Node Verlet Rope Physics Dynamic Heat Rod Whip
       _updateGoufVerletHeatRod(dt, elapsed);
@@ -31338,7 +31432,8 @@ function _buildISBSwordClip(clipName, style, dur, s, restY, leftHanded = false) 
       vfx.funnels.forEach((f, i) => { f.active = false; vfx.funnelInst.setMatrixAt(i, _bMat4); vfx.funnelGlowInst?.setMatrixAt(i, _bMat4); });
       vfx.sparks.forEach((s, i) => { s.active = false; vfx.sparkInst.setMatrixAt(i, _bMat4); });
       vfx.smokes.forEach((s, i) => { s.active = false; vfx.smokeInst.setMatrixAt(i, _bMat4); });
-      if (vfx.debris && vfx.debrisInst) {
+      if (vfx.resetDebris) vfx.resetDebris();
+      else if (vfx.debris && vfx.debrisInst) {
         vfx.debris.forEach((d, i) => { d.active = false; vfx.debrisInst.setMatrixAt(i, _bMat4); });
         vfx.debrisInst.instanceMatrix.needsUpdate = true;
       }
