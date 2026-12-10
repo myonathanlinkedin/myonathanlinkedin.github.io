@@ -2275,6 +2275,97 @@ text-overflow: ellipsis;
 box-shadow: 0 8px 26px rgba(0, 0, 0, 0.6), 0 0 18px rgba(0, 229, 255, 0.22);
 }
 
+.auto-gfx-notice {
+position: fixed;
+bottom: 90px;
+left: 50%;
+transform: translateX(-50%);
+z-index: 165;
+display: none;
+flex-direction: column;
+gap: 7px;
+width: min(92vw, 420px);
+padding: 12px 14px;
+border-radius: 12px;
+background: rgba(8, 14, 28, 0.96);
+border: 1px solid rgba(56, 189, 248, 0.55);
+box-shadow: 0 14px 36px rgba(0, 0, 0, 0.68), 0 0 22px rgba(0, 229, 255, 0.16);
+backdrop-filter: blur(12px);
+pointer-events: auto;
+}
+
+.auto-gfx-notice.visible {
+display: flex;
+}
+
+.auto-gfx-head {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+flex-wrap: wrap;
+}
+
+.auto-gfx-title {
+font-family: var(--font-display);
+font-size: 11px;
+font-weight: 800;
+color: #38bdf8;
+letter-spacing: 0.6px;
+}
+
+.auto-gfx-pill {
+font-family: var(--font-mono);
+font-size: 9.2px;
+font-weight: 700;
+color: #e0f2fe;
+background: rgba(14, 165, 233, 0.2);
+border: 1px solid rgba(56, 189, 248, 0.45);
+border-radius: 99px;
+padding: 2px 8px;
+}
+
+.auto-gfx-msg {
+margin: 0;
+font-family: var(--font-ui);
+font-size: 11.4px;
+line-height: 1.45;
+color: #cbd5e1;
+}
+
+.auto-gfx-actions {
+display: flex;
+justify-content: flex-end;
+gap: 8px;
+margin-top: 2px;
+}
+
+.auto-gfx-btn {
+font-family: var(--font-mono);
+font-size: 10px;
+font-weight: 700;
+border-radius: 7px;
+padding: 6px 12px;
+cursor: pointer;
+transition: filter 0.15s ease, transform 0.1s ease;
+}
+
+.auto-gfx-btn:hover {
+filter: brightness(1.12);
+}
+
+.auto-gfx-btn.secondary {
+background: rgba(255, 255, 255, 0.06);
+border: 1px solid rgba(148, 163, 184, 0.35);
+color: #e2e8f0;
+}
+
+.auto-gfx-btn.primary {
+background: linear-gradient(120deg, #0284c7, #0ea5e9);
+border: 1px solid rgba(56, 189, 248, 0.8);
+color: #ffffff;
+}
+
 /* Teardown 3D Engineering Callout Leaders Overlay */
 #callout-layer {
 position: fixed;
@@ -2497,6 +2588,7 @@ body.wallpaper-capture-clean #callout-layer,
 body.wallpaper-capture-clean #lineup-labels-layer,
 body.wallpaper-capture-clean #battle-hud-layer,
 body.wallpaper-capture-clean #pilot-hud-layer,
+body.wallpaper-capture-clean #auto-gfx-notice,
 body.wallpaper-capture-clean #btn-restore-top {
 opacity: 0 !important;
 pointer-events: none !important;
@@ -2820,6 +2912,12 @@ border-radius: 14px;
 line-height: 1.38;
 max-width: min(92vw, 440px);
 width: max-content;
+}
+
+.auto-gfx-notice {
+bottom: 136px;
+width: calc(100vw - 24px);
+max-width: 390px;
 }
 
 .guide-grid {
@@ -5892,6 +5990,17 @@ grid-template-columns: 1fr;
     </div>
   </div>
   <div id="mecha-toast" class="mecha-toast"></div>
+  <div id="auto-gfx-notice" class="auto-gfx-notice" role="status" aria-live="polite" aria-hidden="true">
+    <div class="auto-gfx-head">
+      <span class="auto-gfx-title">⚡ Adaptive Performance Active</span>
+      <span id="auto-gfx-tier-pill" class="auto-gfx-pill">ECO • FLAT 60FPS</span>
+    </div>
+    <p id="auto-gfx-msg" class="auto-gfx-msg"></p>
+    <div class="auto-gfx-actions">
+      <button type="button" id="btn-auto-gfx-settings" class="auto-gfx-btn secondary">GFX Settings</button>
+      <button type="button" id="btn-auto-gfx-ok" class="auto-gfx-btn primary">OK, Got It</button>
+    </div>
+  </div>
 
   <!-- Persistent Application Menu Visibility Bar (Show/Hide & Show/Hide All) -->
   <nav id="hud-vis-bar" aria-label="Menu Visibility Controls">
@@ -7395,20 +7504,53 @@ grid-template-columns: 1fr;
       });
     }
 
+    function dismissAutoGfxNotice() {
+      const box = document.getElementById('auto-gfx-notice');
+      if (!box) return;
+      box.classList.remove('visible');
+      box.setAttribute('aria-hidden', 'true');
+    }
     function showAutoGfxNotice(tierKey, reasonText, delayMs = 0) {
       const label = GPU_TIERS[tierKey]?.label || tierKey;
-      const msg = `⚡ Smooth Experience Mode: Visual settings automatically adjusted to ${label}${reasonText ? ' (' + reasonText + ')' : ''} to maintain responsive performance on this hardware. Adjustable anytime in GFX.`;
-      const emit = () => { if (typeof showToast === 'function') showToast(msg, true); };
-      if (delayMs > 0 || typeof showToast !== 'function') {
-        setTimeout(emit, Math.max(delayMs, 650));
+      const emit = () => {
+        const box = document.getElementById('auto-gfx-notice');
+        const pill = document.getElementById('auto-gfx-tier-pill');
+        const msgEl = document.getElementById('auto-gfx-msg');
+        if (box && msgEl) {
+          if (pill) pill.textContent = label;
+          msgEl.textContent = `Visual preset was automatically adjusted${reasonText ? ' (' + reasonText + ')' : ''} to keep 3D frame rates smooth on this device. You can switch quality anytime in GFX.`;
+          box.classList.add('visible');
+          box.setAttribute('aria-hidden', 'false');
+        } else if (typeof showToast === 'function') {
+          showToast(`⚡ Smooth Performance Mode: Visual settings adjusted to ${label}.`, true);
+        }
+      };
+      if (delayMs > 0) {
+        setTimeout(emit, delayMs);
       } else {
         emit();
       }
     }
+    document.getElementById('btn-auto-gfx-ok')?.addEventListener('click', dismissAutoGfxNotice);
+    document.getElementById('btn-auto-gfx-settings')?.addEventListener('click', () => {
+      dismissAutoGfxNotice();
+      if (state.menus) {
+        state.menus.allHidden = false;
+        state.menus.gfx = true;
+        if (window.innerWidth <= 960) {
+          state.menus.units = false;
+          state.menus.left = false;
+          state.menus.right = false;
+          state.menus.scene = false;
+        }
+        if (typeof syncMenuVisibility === 'function') syncMenuVisibility();
+      }
+    });
     window.__mechaApplyGpuTier = applyGpuQualityTier;
 
     if (gpuTierBadge) {
       gpuTierBadge.addEventListener('click', () => {
+        dismissAutoGfxNotice();
         const order = ['ECO', 'LOW', 'MEDIUM', 'HIGH', 'ULTRA'];
         const nxt = order[(order.indexOf(state.gpuTier) + 1) % order.length];
         applyGpuQualityTier(nxt, true);
@@ -7417,6 +7559,7 @@ grid-template-columns: 1fr;
     }
     document.querySelectorAll('.gfx-q-btn').forEach(btn => {
       btn.addEventListener('click', () => {
+        dismissAutoGfxNotice();
         const t = btn.dataset.gfxTier;
         if (!GPU_TIERS[t]) return;
         applyGpuQualityTier(t, true);
@@ -11415,10 +11558,11 @@ function setIsolatedZone(zoneKey) {
     }
 
     state.glbBufferCache = state.glbBufferCache || {};
+    state.glbInFlight = state.glbInFlight || {};
     function fetchLineupGltf(spec) {
       const vTag = _isLocalMechaHost
         ? String(Date.now())
-        : encodeURIComponent((state.catalog?.last_synthesized_utc || Date.now()) + '_v20261201_r99');
+        : encodeURIComponent((state.catalog?.last_synthesized_utc || '20261210_stable') + '_v20261201_r99');
       const url = spec.glbUrl.includes('?')
         ? (_isLocalMechaHost ? `${spec.glbUrl}&t=${vTag}` : spec.glbUrl)
         : `${spec.glbUrl}?v=${vTag}`;
@@ -11428,15 +11572,18 @@ function setIsolatedZone(zoneKey) {
           gltfLoader.parse(cachedBuf.slice(0), '', resolve, reject);
         });
       }
-      return new Promise((resolve, reject) => {
-        fetch(url, { cache: 'no-store' })
+      if (!state.glbInFlight[spec.id]) {
+        state.glbInFlight[spec.id] = fetch(url, { cache: _isLocalMechaHost ? 'no-store' : 'default' })
           .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.arrayBuffer(); })
           .then(buf => {
             state.glbBufferCache[spec.id] = buf;
-            gltfLoader.parse(buf.slice(0), '', resolve, reject);
+            return buf;
           })
-          .catch(() => gltfLoader.load(url, resolve, undefined, reject));
-      });
+          .finally(() => { delete state.glbInFlight[spec.id]; });
+      }
+      return state.glbInFlight[spec.id].then(buf => new Promise((resolve, reject) => {
+        gltfLoader.parse(buf.slice(0), '', resolve, reject);
+      })).catch(() => new Promise((resolve, reject) => gltfLoader.load(url, resolve, undefined, reject)));
     }
 
     async function buildLineupUnit(spec, opts = {}) {
@@ -22426,35 +22573,20 @@ function _initBattleVFXPool() {
     envMapIntensity: 1.55,
     flatShading: true
   });
-  debrisMat.customProgramCacheKey = () => 'mecha_shrapnel_pbr_v3';
+  debrisMat.customProgramCacheKey = () => 'mecha_shrapnel_pbr_v4';
   debrisMat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
-      .replace(
-        '#include <common>',
-        `#include <common>
+      .replace('#include <common>', `#include <common>
           attribute float aDebrisLife;
-          varying float vDebrisLife;
-          varying vec3 vShrapLocal;
-          varying vec3 vShrapNrm;
-          varying vec3 vShrapViewDir;`
-      )
-      .replace(
-        '#include <begin_vertex>',
-        `#include <begin_vertex>
-          vDebrisLife = aDebrisLife;
-          vShrapLocal = position;
-          vShrapNrm = normal;
+          varying float vDebrisLife; varying vec3 vShrapLocal; varying vec3 vShrapNrm; varying vec3 vShrapViewNrm; varying vec3 vShrapViewDir;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+          vDebrisLife = aDebrisLife; vShrapLocal = position; vShrapNrm = normal;
+          vShrapViewNrm = normalize(normalMatrix * mat3(instanceMatrix) * normal);
           vec4 mvShrap = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
-          vShrapViewDir = normalize(-mvShrap.xyz);`
-      );
+          vShrapViewDir = normalize(-mvShrap.xyz);`);
     shader.fragmentShader = shader.fragmentShader
-      .replace(
-        '#include <common>',
-        `#include <common>
-          varying float vDebrisLife;
-          varying vec3 vShrapLocal;
-          varying vec3 vShrapNrm;
-          varying vec3 vShrapViewDir;
+      .replace('#include <common>', `#include <common>
+          varying float vDebrisLife; varying vec3 vShrapLocal; varying vec3 vShrapNrm; varying vec3 vShrapViewNrm; varying vec3 vShrapViewDir;
           float _shHash3(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
           float _shNoise(vec3 p) {
             vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -22463,11 +22595,9 @@ function _initBattleVFXPool() {
               mix(mix(_shHash3(i + vec3(0,0,1)), _shHash3(i + vec3(1,0,1)), f.x), mix(_shHash3(i + vec3(0,1,1)), _shHash3(i + vec3(1,1,1)), f.x), f.y),
               f.z
             );
-          }`
-      )
-      .replace(
-        '#include <color_fragment>',
-        `#include <color_fragment>
+          }`);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <color_fragment>', `#include <color_fragment>
           float n1 = _shNoise(vShrapLocal * 2.9);
           float n2 = _shNoise(vShrapLocal * 7.2 + vec3(4.1));
           float shearCoord = vShrapLocal.x * 0.65 + vShrapLocal.y * 0.28 + (n1 - 0.5) * 0.80;
@@ -22492,7 +22622,7 @@ function _initBattleVFXPool() {
         `#include <emissivemap_fragment>
           float tearLine = smoothstep(1.30, 1.85, vShrapLocal.x * 0.72 + vShrapLocal.y * 0.26 + (_shNoise(vShrapLocal * 5.0) - 0.5) * 0.42);
           float cool = pow(max(0.0, 1.0 - vDebrisLife * 1.15), 2.1);
-          float rimSpec = pow(1.0 - max(0.0, dot(normalize(vNormal), normalize(vShrapViewDir))), 2.2);
+          float rimSpec = pow(1.0 - max(0.0, dot(normalize(vShrapViewNrm), normalize(vShrapViewDir))), 2.2);
           totalEmissiveRadiance += vec3(0.24, 0.30, 0.40) * rimSpec * (1.0 - vDebrisLife * 0.5);
           totalEmissiveRadiance += mix(vec3(1.1, 0.22, 0.02), vec3(2.2, 0.72, 0.14), tearLine) * tearLine * cool;`
       );
@@ -31921,30 +32051,43 @@ function _buildISBSwordClip(clipName, style, dur, s, restY, leftHanded = false) 
         loadingOverlay.style.opacity = '1';
       }
       try {
+        const slots = new Array(desiredIds.length);
+        const pendingBuilds = [];
         for (let di = 0; di < desiredIds.length; di++) {
           const id = desiredIds[di];
           seenPerId[id] = (seenPerId[id] || 0) + 1;
           const copyNum = seenPerId[id];
           const tag = totalPerId[id] > 1 ? `#${copyNum}` : '';
-
-          let ctx = (state.lineupUnits || []).find(u => u.id === id && !usedExisting.has(u));
-          if (ctx) {
-            usedExisting.add(ctx);
-            ctx.instanceTag = tag;
+          const existing = (state.lineupUnits || []).find(u => u.id === id && !usedExisting.has(u));
+          if (existing) {
+            usedExisting.add(existing);
+            existing.instanceTag = tag;
+            slots[di] = existing;
           } else if (typeof buildLineupUnit === 'function' && UNIT_REGISTRY[id]) {
             const needFreshClone = copyNum > 1 || Boolean(state.lineupCache?.[id] && usedExisting.has(state.lineupCache[id]));
-            ctx = await buildLineupUnit(UNIT_REGISTRY[id], { freshBattleClone: needFreshClone, instanceTag: tag });
-            if (ctx) {
-              usedExisting.add(ctx);
-              ctx.instanceTag = tag;
-              if (typeof lineupRoot !== 'undefined' && lineupRoot && ctx.holder && ctx.holder.parent !== lineupRoot) {
-                lineupRoot.add(ctx.holder);
-              }
-              battleEngine.extraBattleUnits.push(ctx);
-            }
+            pendingBuilds.push({ di, id, tag, needFreshClone });
           }
-          if (ctx) battlePool.push(ctx);
         }
+        const BATCH_SIZE = 6;
+        for (let b = 0; b < pendingBuilds.length; b += BATCH_SIZE) {
+          const chunk = pendingBuilds.slice(b, b + BATCH_SIZE);
+          const built = await Promise.all(chunk.map(item =>
+            buildLineupUnit(UNIT_REGISTRY[item.id], { freshBattleClone: item.needFreshClone, instanceTag: item.tag })
+              .then(ctx => ({ item, ctx }))
+              .catch(() => ({ item, ctx: null }))
+          ));
+          built.forEach(({ item, ctx }) => {
+            if (!ctx) return;
+            usedExisting.add(ctx);
+            ctx.instanceTag = item.tag;
+            if (typeof lineupRoot !== 'undefined' && lineupRoot && ctx.holder && ctx.holder.parent !== lineupRoot) {
+              lineupRoot.add(ctx.holder);
+            }
+            battleEngine.extraBattleUnits.push(ctx);
+            slots[item.di] = ctx;
+          });
+        }
+        slots.forEach(ctx => { if (ctx) battlePool.push(ctx); });
       } finally {
         if (showProgress && typeof loadingOverlay !== 'undefined' && loadingOverlay) {
           loadingOverlay.style.opacity = '0';

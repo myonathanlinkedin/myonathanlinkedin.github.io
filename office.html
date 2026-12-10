@@ -7506,19 +7506,41 @@ const cinemaRecorder = (function createOfficeCinemaRecorder() {
       return isCoarseMobile ? 'LOW' : 'HIGH';
     }
 
+    function dismissOfficeAutoGfxBanner() {
+      const banner = document.getElementById('office-auto-gfx-toast');
+      if (banner) banner.style.display = 'none';
+    }
+
     function showOfficeAutoGfxBanner(tierKey, reasonText) {
       let banner = document.getElementById('office-auto-gfx-toast');
+      const bottomPx = window.innerWidth <= 900 ? '132px' : '88px';
       if (!banner) {
         banner = document.createElement('div');
         banner.id = 'office-auto-gfx-toast';
-        banner.style.cssText = 'position:fixed;bottom:86px;left:50%;transform:translateX(-50%);z-index:9999;max-width:min(92vw,520px);padding:9px 14px;border-radius:10px;background:rgba(15,23,42,0.94);border:1px solid rgba(56,189,248,0.45);color:#e2e8f0;font-family:var(--font-mono);font-size:0.72rem;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,0.45);pointer-events:none;transition:opacity 0.25s ease;';
+        banner.setAttribute('role', 'status');
+        banner.setAttribute('aria-live', 'polite');
+        banner.style.cssText = `position:fixed;bottom:${bottomPx};left:50%;transform:translateX(-50%);z-index:9999;width:min(92vw,420px);padding:12px 14px;border-radius:12px;background:rgba(15,23,42,0.96);border:1px solid rgba(56,189,248,0.52);color:#e2e8f0;font-family:var(--font-ui);box-shadow:0 14px 36px rgba(0,0,0,0.62);backdrop-filter:blur(10px);pointer-events:auto;display:flex;flex-direction:column;gap:7px;`;
         document.body.appendChild(banner);
+      } else {
+        banner.style.bottom = bottomPx;
       }
       const lbl = OFFICE_GPU_TIERS[tierKey]?.label || tierKey;
-      banner.textContent = `⚡ Smooth Experience Mode: Graphics tuned to ${lbl}${reasonText ? ' (' + reasonText + ')' : ''} to maintain responsive performance on your device. Adjust anytime in GFX.`;
-      banner.style.opacity = '1';
-      clearTimeout(banner._t);
-      banner._t = setTimeout(() => { banner.style.opacity = '0'; }, 4400);
+      const reasonHtml = reasonText ? ` (${String(reasonText).replace(/[<>&]/g, '')})` : '';
+      banner.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <span style="font-family:var(--font-mono);font-size:0.74rem;font-weight:700;color:#38bdf8;">⚡ Adaptive Performance Active</span>
+          <span style="font-family:var(--font-mono);font-size:0.66rem;font-weight:700;color:#e0f2fe;background:rgba(14,165,233,0.2);border:1px solid rgba(56,189,248,0.45);border-radius:99px;padding:2px 8px;">${lbl}</span>
+        </div>
+        <p style="margin:0;font-size:0.74rem;line-height:1.45;color:#cbd5e1;">Graphics preset was automatically adjusted${reasonHtml} to keep the 3D Virtual Office smooth on this device.</p>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" id="btn-office-auto-gfx-settings" style="font-family:var(--font-mono);font-size:0.68rem;font-weight:700;border-radius:7px;padding:5px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(148,163,184,0.35);color:#e2e8f0;cursor:pointer;">GFX Settings</button>
+          <button type="button" id="btn-office-auto-gfx-ok" style="font-family:var(--font-mono);font-size:0.68rem;font-weight:700;border-radius:7px;padding:5px 12px;background:#0284c7;border:1px solid rgba(56,189,248,0.8);color:#fff;cursor:pointer;">OK, Got It</button>
+        </div>`;
+      banner.style.display = 'flex';
+      document.getElementById('btn-office-auto-gfx-ok')?.addEventListener('click', dismissOfficeAutoGfxBanner);
+      document.getElementById('btn-office-auto-gfx-settings')?.addEventListener('click', () => {
+        dismissOfficeAutoGfxBanner();
+        window.__officeGfxCtrl?.setOpen?.(true);
+      });
     }
 
     function initOfficeGfxMenu(sceneEngine, drawerCtrl, hudCtrl) {
@@ -7607,6 +7629,7 @@ const cinemaRecorder = (function createOfficeCinemaRecorder() {
       }
       if (gpuTierBadge) {
         gpuTierBadge.addEventListener('click', () => {
+          dismissOfficeAutoGfxBanner();
           const order = ['ECO', 'LOW', 'MEDIUM', 'HIGH', 'ULTRA'];
           const nxt = order[(order.indexOf(activeTier) + 1) % order.length];
           applyTier(nxt, true);
@@ -7614,6 +7637,7 @@ const cinemaRecorder = (function createOfficeCinemaRecorder() {
       }
       document.querySelectorAll('#gfx-panel .gfx-q-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
+          dismissOfficeAutoGfxBanner();
           const t = btn.dataset.gfxTier;
           if (!OFFICE_GPU_TIERS[t]) return;
           applyTier(t, true);
