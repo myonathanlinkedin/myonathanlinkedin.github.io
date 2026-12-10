@@ -4847,6 +4847,22 @@ will-change: transform, opacity;
       background: linear-gradient(155deg, rgba(217, 119, 6, 0.72), rgba(92, 45, 6, 0.88));
       box-shadow: 0 0 14px rgba(245, 158, 11, 0.34), inset 0 1px 0 rgba(254, 243, 199, 0.25);
     }
+    .pt-act-btn.boost.latched {
+      border-color: #fde68a;
+      background: linear-gradient(155deg, rgba(245, 158, 11, 0.95), rgba(146, 64, 14, 0.95));
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.72), inset 0 1px 0 rgba(254, 243, 199, 0.5);
+      transform: scale(0.96);
+    }
+    /* Volume mixer reused inside Pilot mode: lift above touch controls & pause overlay */
+    body.pilot-mode-active #battle-audio-popover {
+      z-index: 660; top: 74px; bottom: auto; width: min(320px, calc(100vw - 16px));
+    }
+    .ph-btn.ph-btn-vol.active { background: rgba(14, 165, 233, 0.36); border-color: #38bdf8; color: #ffffff; }
+    body.pilot-mixer-open #pilot-look-zone { pointer-events: none; }
+    @media (max-width: 960px), (pointer: coarse) {
+      /* Sit below the radar + AP/Shield vitals card (ends ~y=112px) so nothing covers the mixer */
+      body.pilot-mode-active #battle-audio-popover { top: 120px; }
+    }
     .pt-act-btn.guard {
       border-color: rgba(148, 163, 184, 0.72);
       background: linear-gradient(155deg, rgba(51, 65, 85, 0.82), rgba(15, 23, 42, 0.92));
@@ -6663,6 +6679,7 @@ grid-template-columns: 1fr;
         <button id="btn-pilot-view" class="ph-btn ph-btn-cam" title="Switch 3rd Person ↔ 1st Person Camera (Press V)">📷 3RD</button>
         <button id="btn-pilot-lock" class="ph-btn" title="Mouse Follow / Lock Pointer (Press L)">🖱️ [L] LOCK</button>
         <button id="btn-pilot-shoulder" class="ph-btn" title="Swap Left/Right Shoulder Camera (Press X)">[X] ⇄ R</button>
+        <button id="btn-pilot-audio" class="ph-btn ph-btn-vol" title="BGM &amp; SFX Volume Mixer" aria-label="BGM and SFX Volume Mixer">🎚️ <span class="ph-wp-lbl">VOL</span></button>
         <button id="btn-pilot-pause" class="ph-btn" title="Pause / Controls &amp; Settings (Press P)">⏸ PAUSE</button>
       </div>
     </div>
@@ -6738,7 +6755,7 @@ grid-template-columns: 1fr;
       <div id="pilot-stick-left"><div id="pilot-stick-knob"></div></div>
       <div class="pt-actions">
         <button id="btn-pt-fly" class="pt-act-btn fly" title="Fly Up (Same as Desktop SPACE)"><span class="pt-ic">▲</span><span class="pt-lbl">FLY</span></button>
-        <button id="btn-pt-boost" class="pt-act-btn boost" title="Boost Dash / Sprint (Same as Desktop SHIFT)"><span class="pt-ic">⚡</span><span class="pt-lbl">BOOST</span></button>
+        <button id="btn-pt-boost" class="pt-act-btn boost" title="Sprint: tap to latch ON, tap again or release the stick to stop (Same as Desktop SHIFT)"><span class="pt-ic">⏩</span><span class="pt-lbl">SPRINT</span></button>
         <button id="btn-pt-guard" class="pt-act-btn guard" title="Shield Guard / Aim Zoom (Same as Desktop RMB)"><span class="pt-ic">🛡</span><span class="pt-lbl" id="lbl-pt-guard">GUARD</span></button>
         <button id="btn-pt-fire" class="pt-act-btn fire" title="Attack / Fire Active Weapon (Same as Desktop LMB)"><span class="pt-ic">⚔</span><span class="pt-lbl" id="lbl-pt-fire">SLASH</span></button>
       </div>
@@ -33168,11 +33185,21 @@ function _buildISBSwordClip(clipName, style, dur, s, restY, leftHanded = false) 
     const _closeAudioPopover = () => {
       _audioPopover?.classList.remove('visible');
       _audioMixerBtn?.classList.remove('active');
+      _pilotAudioBtn?.classList.remove('active');
+      document.body.classList.remove('pilot-mixer-open');
     };
+    const _pilotAudioBtn = document.getElementById('btn-pilot-audio');
     _audioMixerBtn?.addEventListener('click', (e) => {
       e.stopPropagation();
       const open = _audioPopover?.classList.toggle('visible');
       _audioMixerBtn.classList.toggle('active', Boolean(open));
+    });
+    _pilotAudioBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = _audioPopover?.classList.toggle('visible');
+      _pilotAudioBtn.classList.toggle('active', Boolean(open));
+      // The Pilot look-pad sits above the mixer; release it while the mixer is open so sliders/close are tappable.
+      document.body.classList.toggle('pilot-mixer-open', Boolean(open));
     });
     document.getElementById('btn-mixer-close')?.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -33180,7 +33207,7 @@ function _buildISBSwordClip(clipName, style, dur, s, restY, leftHanded = false) 
     });
     document.addEventListener('pointerdown', (e) => {
       if (!_audioPopover?.classList.contains('visible')) return;
-      if (_audioPopover.contains(e.target) || _audioMixerBtn?.contains(e.target)) return;
+      if (_audioPopover.contains(e.target) || _audioMixerBtn?.contains(e.target) || _pilotAudioBtn?.contains(e.target)) return;
       _closeAudioPopover();
     });
     window.addEventListener('keydown', (e) => {
@@ -33508,6 +33535,10 @@ function _pilotClearInputs() {
   pilotEngine.mouseDownL = false; pilotEngine.mouseDownR = false;
   pilotEngine.stickX = 0; pilotEngine.stickY = 0;
   pilotEngine.stickSprint = false; pilotEngine.touchFly = false; pilotEngine.touchSprint = false; pilotEngine.touchBoost = false; pilotEngine.touchAds = false;
+  document.getElementById('btn-pt-boost')?.classList.remove('latched');
+  document.body.classList.remove('pilot-mixer-open');
+  document.getElementById('battle-audio-popover')?.classList.remove('visible');
+  document.getElementById('btn-pilot-audio')?.classList.remove('active');
 }
 
 function setPilotSelfHeadVisible(c, visible) {
@@ -35002,17 +35033,21 @@ window.switchPilotWeaponSlot = switchPilotWeaponSlot;
   // Mobile Left Thumbstick + Right Look Pad + Action Cluster
   const stick = document.getElementById('pilot-stick-left'), knob = document.getElementById('pilot-stick-knob');
   let stickTid = null;
+  // SPRINT is an explicit latch button (tap ON / tap OFF) so the right thumb can keep looking.
+  // Pushing the stick to its edge no longer auto-sprints (that fired boost rockets on every walk).
+  const sprintBtn = document.getElementById('btn-pt-boost');
+  const setSprintLatch = (on) => { pilotEngine.touchSprint = Boolean(on); sprintBtn?.classList.toggle('latched', Boolean(on)); };
   const updateStick = (tx, ty) => {
     const r = stick.getBoundingClientRect(), maxR = r.width * 0.42;
     let dx = (tx - (r.left + r.width * 0.5)) / maxR, dy = (ty - (r.top + r.height * 0.5)) / maxR;
     const m = Math.hypot(dx, dy);
     if (m > 1) { dx /= m; dy /= m; }
-    pilotEngine.stickX = dx; pilotEngine.stickY = dy; pilotEngine.stickSprint = m > 0.86;
+    pilotEngine.stickX = dx; pilotEngine.stickY = dy; pilotEngine.stickSprint = false;
     if (knob) knob.style.transform = `translate(calc(-50% + ${dx * maxR}px), calc(-50% + ${dy * maxR}px))`;
   };
   stick?.addEventListener('touchstart', (e) => { if (stickTid === null && e.changedTouches[0]) { stickTid = e.changedTouches[0].identifier; updateStick(e.changedTouches[0].clientX, e.changedTouches[0].clientY); } }, { passive: true });
   stick?.addEventListener('touchmove', (e) => { for (const t of e.changedTouches) if (t.identifier === stickTid) updateStick(t.clientX, t.clientY); }, { passive: true });
-  const resetStick = () => { stickTid = null; pilotEngine.stickX = 0; pilotEngine.stickY = 0; pilotEngine.stickSprint = false; if (knob) knob.style.transform = 'translate(-50%, -50%)'; };
+  const resetStick = () => { stickTid = null; pilotEngine.stickX = 0; pilotEngine.stickY = 0; pilotEngine.stickSprint = false; setSprintLatch(false); if (knob) knob.style.transform = 'translate(-50%, -50%)'; };
   stick?.addEventListener('touchend', resetStick, { passive: true });
   stick?.addEventListener('touchcancel', resetStick, { passive: true });
 
@@ -35046,7 +35081,7 @@ window.switchPilotWeaponSlot = switchPilotWeaponSlot;
     if (p0 && p0.pilotSlots?.[p0.pilotSlotIdx]?.kind === 'melee') p0._pilotMeleeBuffered = true;
   }, () => { pilotEngine.mouseDownL = false; });
   bindHold('btn-pt-fly',   () => { pilotEngine.touchFly = true; },    () => { pilotEngine.touchFly = false; });
-  bindHold('btn-pt-boost', () => { pilotEngine.touchSprint = true; }, () => { pilotEngine.touchSprint = false; });
+  sprintBtn?.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); setSprintLatch(!pilotEngine.touchSprint); });
   bindHold('btn-pt-guard', () => { pilotEngine.touchAds = true; },    () => { pilotEngine.touchAds = false; });
 })();
 
