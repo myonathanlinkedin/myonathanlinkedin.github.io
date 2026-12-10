@@ -21904,7 +21904,7 @@ function _initBattleVFXPool() {
   }
 
   const MAX_SPARKS = 260;
-  const sparkGeo = new THREE.CylinderGeometry(0.015, 0.24, 5.2, 6, 1, false);
+  const sparkGeo = new THREE.CylinderGeometry(0.02, 0.46, 10.4, 6, 1, false);
   sparkGeo.rotateX(Math.PI * 0.5);
   const sparkMat = new THREE.ShaderMaterial({
     uniforms: { uTime: { value: 0 } },
@@ -21926,7 +21926,7 @@ function _initBattleVFXPool() {
       varying vec3 vLocal;
       void main() {
         float rim = pow(clamp(abs(dot(normalize(vNormalW), normalize(vViewPos))), 0.0, 1.0), 0.72);
-        float along = clamp((vLocal.z + 2.6) / 5.2, 0.0, 1.0);
+        float along = clamp((vLocal.z + 5.2) / 10.4, 0.0, 1.0);
         float streak = smoothstep(0.0, 0.35, along) * smoothstep(1.0, 0.82, along);
         vec3 col = mix(vec3(1.0, 0.34, 0.02), vec3(1.0, 0.92, 0.58), pow(along, 1.35) * 0.82 + rim * 0.18);
         float a = clamp(rim * (0.28 + streak * 0.92), 0.0, 1.0);
@@ -22305,6 +22305,9 @@ function _initBattleVFXPool() {
     const g3 = _jitter(new THREE.ExtrudeGeometry(s3, { depth: 0.18, bevelEnabled: true, bevelThickness: 0.032, bevelSize: 0.032, bevelSegments: 1 }),
       (pa, k, x, y, z) => pa.setXYZ(k, x, y, z));
 
+    // Calibrate cleanly to 180-unit mecha height (0.45-0.80m armor plates + 0.30m splinters)
+    [g0, g1, g2].forEach(g => g.scale(2.15, 2.15, 2.15));
+    g3.scale(1.65, 1.65, 1.65);
     return [g0, g1, g2, g3];
   };
 
@@ -22322,12 +22325,12 @@ function _initBattleVFXPool() {
     map: typeof mechaPBR !== 'undefined' ? mechaPBR.albedoDetailMap : null,
     bumpMap: typeof mechaPBR !== 'undefined' ? mechaPBR.bumpMap : null,
     bumpScale: 0.06,
-    metalness: 0.84,
-    roughness: 0.28,
-    envMapIntensity: 1.42,
+    metalness: 0.78,
+    roughness: 0.25,
+    envMapIntensity: 1.55,
     flatShading: true
   });
-  debrisMat.customProgramCacheKey = () => 'mecha_shrapnel_pbr_v2';
+  debrisMat.customProgramCacheKey = () => 'mecha_shrapnel_pbr_v3';
   debrisMat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -22336,14 +22339,17 @@ function _initBattleVFXPool() {
           attribute float aDebrisLife;
           varying float vDebrisLife;
           varying vec3 vShrapLocal;
-          varying vec3 vShrapNrm;`
+          varying vec3 vShrapNrm;
+          varying vec3 vShrapViewDir;`
       )
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
           vDebrisLife = aDebrisLife;
           vShrapLocal = position;
-          vShrapNrm = normal;`
+          vShrapNrm = normal;
+          vec4 mvShrap = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+          vShrapViewDir = normalize(-mvShrap.xyz);`
       );
     shader.fragmentShader = shader.fragmentShader
       .replace(
@@ -22352,6 +22358,7 @@ function _initBattleVFXPool() {
           varying float vDebrisLife;
           varying vec3 vShrapLocal;
           varying vec3 vShrapNrm;
+          varying vec3 vShrapViewDir;
           float _shHash3(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
           float _shNoise(vec3 p) {
             vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -22365,31 +22372,33 @@ function _initBattleVFXPool() {
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
-          float n1 = _shNoise(vShrapLocal * 3.8);
-          float n2 = _shNoise(vShrapLocal * 9.5 + vec3(4.1));
-          float shearCoord = vShrapLocal.x * 0.85 + vShrapLocal.y * 0.35 + (n1 - 0.5) * 0.65;
-          float bareEdge = smoothstep(0.65, 1.35, shearCoord);
-          float innerBack = smoothstep(-0.12, -0.45, vShrapNrm.z);
-          float sootBand = smoothstep(0.05, 0.85, shearCoord + (n2 - 0.5) * 0.35) * (1.0 - bareEdge * 0.55);
-          vec3 armorTone = diffuseColor.rgb * (0.58 + 0.18 * n2);
-          vec3 gunmetalSteel = vec3(0.20, 0.23, 0.28);
-          vec3 carbonSoot = vec3(0.035, 0.04, 0.05);
-          diffuseColor.rgb = mix(armorTone, carbonSoot, sootBand * 0.72);
-          diffuseColor.rgb = mix(diffuseColor.rgb, gunmetalSteel, max(bareEdge * 0.78, innerBack * 0.88));`
+          float n1 = _shNoise(vShrapLocal * 2.9);
+          float n2 = _shNoise(vShrapLocal * 7.2 + vec3(4.1));
+          float shearCoord = vShrapLocal.x * 0.65 + vShrapLocal.y * 0.28 + (n1 - 0.5) * 0.80;
+          float bareEdge = smoothstep(0.85, 1.65, shearCoord);
+          float innerBack = smoothstep(-0.14, -0.50, vShrapNrm.z);
+          float sootBand = smoothstep(0.15, 1.15, shearCoord + (n2 - 0.5) * 0.40) * (1.0 - bareEdge * 0.60);
+          vec3 armorTone = diffuseColor.rgb * (0.78 + 0.16 * n2);
+          vec3 titaniumSteel = vec3(0.36, 0.41, 0.48);
+          vec3 carbonSoot = vec3(0.05, 0.06, 0.08);
+          diffuseColor.rgb = mix(armorTone, carbonSoot, sootBand * 0.58);
+          diffuseColor.rgb = mix(diffuseColor.rgb, titaniumSteel, max(bareEdge * 0.80, innerBack * 0.85));`
       )
       .replace(
         '#include <roughnessmap_fragment>',
         `#include <roughnessmap_fragment>
-          float edgeN = _shNoise(vShrapLocal * 4.5);
-          float isBare = smoothstep(0.65, 1.35, vShrapLocal.x * 0.85 + (edgeN - 0.5) * 0.6);
-          roughnessFactor = mix(0.34, 0.20, isBare);`
+          float edgeN = _shNoise(vShrapLocal * 3.5);
+          float isBare = smoothstep(0.85, 1.65, vShrapLocal.x * 0.65 + (edgeN - 0.5) * 0.70);
+          roughnessFactor = mix(0.30, 0.18, isBare);`
       )
       .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
-          float tearLine = smoothstep(1.02, 1.48, vShrapLocal.x * 0.92 + vShrapLocal.y * 0.32 + (_shNoise(vShrapLocal * 6.5) - 0.5) * 0.35);
-          float cool = pow(max(0.0, 1.0 - vDebrisLife * 1.45), 2.8);
-          totalEmissiveRadiance += mix(vec3(0.95, 0.16, 0.01), vec3(1.9, 0.55, 0.08), tearLine) * tearLine * cool * 0.75;`
+          float tearLine = smoothstep(1.30, 1.85, vShrapLocal.x * 0.72 + vShrapLocal.y * 0.26 + (_shNoise(vShrapLocal * 5.0) - 0.5) * 0.42);
+          float cool = pow(max(0.0, 1.0 - vDebrisLife * 1.15), 2.1);
+          float rimSpec = pow(1.0 - max(0.0, dot(normalize(vNormal), normalize(vShrapViewDir))), 2.2);
+          totalEmissiveRadiance += vec3(0.24, 0.30, 0.40) * rimSpec * (1.0 - vDebrisLife * 0.5);
+          totalEmissiveRadiance += mix(vec3(1.1, 0.22, 0.02), vec3(2.2, 0.72, 0.14), tearLine) * tearLine * cool;`
       );
   };
   const debrisInstList = debrisGeos.map((geo) => {
@@ -24497,10 +24506,10 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
     }
 
     const _UNIT_DEBRIS_PALETTES = {
-      vanguard_rx: [0x94a3b8, 0x264b8c, 0x384354, 0x8b2828, 0x242c38],
-      enemy_zaku:  [0x3c5e34, 0x2d4429, 0x3b4758, 0x242c38],
-      enemy_gouf:  [0x1d428a, 0x26549c, 0x334155, 0x1e293b],
-      enemy_sazabi:[0x8c1c1c, 0x6e1818, 0x384354, 0x997018]
+      vanguard_rx: [0xcbd5e1, 0x3b82f6, 0x94a3b8, 0xb91c1c, 0x64748b],
+      enemy_zaku:  [0x4f7844, 0x3d5c35, 0x64748b, 0x475569],
+      enemy_gouf:  [0x2563eb, 0x3b82f6, 0x64748b, 0x334155],
+      enemy_sazabi:[0xb91c1c, 0x991b1b, 0x64748b, 0xc28e1e]
     };
     const _debrisColorTmp = new THREE.Color();
 
@@ -24508,7 +24517,7 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       const vfx = battleEngine.vfx;
       const list = vfx?.debrisInstList || (vfx?.debrisInst ? [vfx.debrisInst] : null);
       if (!vfx?.debris || !list) return;
-      let palette = [0x475569, 0x334155, 0x64748b];
+      let palette = [0x94a3b8, 0x64748b, 0x475569];
       if (Array.isArray(victimOrColors) && victimOrColors.length > 0) {
         palette = victimOrColors;
       } else if (victimOrColors && victimOrColors.id && _UNIT_DEBRIS_PALETTES[victimOrColors.id]) {
@@ -24538,8 +24547,8 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         db.angVel.set((Math.random() - 0.5) * 24, (Math.random() - 0.5) * 24, (Math.random() - 0.5) * 24);
         const inst = list[archIdx] || list[0];
         const slot = db.archSlot ?? 0;
-        // Blend metallic structural darks into 40% of shards so explosion mixes outer plating & internal skeleton
-        const hex = (spawned % 5 >= 3) ? (spawned % 2 === 0 ? 0x334155 : 0x475569) : palette[spawned % palette.length];
+        // Blend machined titanium steel into 25% of shards while keeping unit plates crisply visible
+        const hex = (spawned % 4 === 3) ? 0x64748b : palette[spawned % palette.length];
         _debrisColorTmp.setHex(hex);
         inst.setColorAt(slot, _debrisColorTmp);
         dirtyInst.add(inst);
