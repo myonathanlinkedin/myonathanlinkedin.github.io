@@ -8239,8 +8239,7 @@ const cinemaRecorder = (function createOfficeCinemaRecorder() {
         return v;
       };
 
-      const fetchOpts = { cache: 'no-store', headers: { 'Pragma': 'no-cache', 'Cache-Control': 'no-cache' } };
-      const resp = await fetch('data/office.json?t=' + Date.now(), fetchOpts);
+      const resp = await fetch('data/office.json', { cache: 'no-cache' });
       const payload = _sanitizeBrandValue(await resp.json());
 
       const summary = payload.summary || {};
@@ -8674,7 +8673,7 @@ const cinemaRecorder = (function createOfficeCinemaRecorder() {
         }
       };
       document.getElementById('btn-refresh-gods-eye')?.addEventListener('click', fetchLiveTechDiscussions);
-      setTimeout(fetchLiveTechDiscussions, 200);
+      setTimeout(fetchLiveTechDiscussions, 1500);
 
       // Real-time GitHub Public Repo Sync (Client-Side Fetch from Public GitHub Pages Repo)
       let latestGithubCommit = payload.latest_commit || (summary && summary.latest_commit) || null;

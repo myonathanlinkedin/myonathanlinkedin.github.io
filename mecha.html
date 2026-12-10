@@ -2814,6 +2814,12 @@ max-width: none;
 
 .mecha-toast {
 bottom: 132px;
+white-space: normal;
+text-align: center;
+border-radius: 14px;
+line-height: 1.38;
+max-width: min(92vw, 440px);
+width: max-content;
 }
 
 .guide-grid {
@@ -7127,12 +7133,9 @@ grid-template-columns: 1fr;
       envScene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
       return tex;
     }
-    let _studioEnvTex = createCinemaSoftboxEnvMap(renderer);
-    scene.environment = _studioEnvTex;
-    scene.environmentIntensity = 0.86;
-
-    // Async load RTX-Forged Float32 Studio Softbox HDRI (zero frame-0 stall; instant upgrade once ready)
-    (function loadForgedStudioHDRI() {
+    let _studioEnvTex = null;
+    let _hdriFetchStarted = false;
+    function loadForgedStudioHDRI() {
       const rgbeLoader = new RGBELoader();
       const applyHdr = (hdrTex) => {
         try {
@@ -7157,7 +7160,21 @@ grid-template-columns: 1fr;
           rgbeLoader.load('assets/mecha/textures/studio_mecha_softbox_1k.hdr', applyHdr, undefined, () => { });
         }
       );
-    })();
+    }
+    function ensureStudioEnvTex() {
+      if (!_studioEnvTex) {
+        _studioEnvTex = createCinemaSoftboxEnvMap(renderer);
+      }
+      if (!_hdriFetchStarted) {
+        _hdriFetchStarted = true;
+        if (isCoarseMobile && !state.gpuManualOverride) {
+          setTimeout(() => { if (!state.gpuFlatMode) loadForgedStudioHDRI(); }, 2200);
+        } else {
+          loadForgedStudioHDRI();
+        }
+      }
+      return _studioEnvTex;
+    }
 
     const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 1.0, 2200.0);
     camera.position.set(115, 110, 240);
@@ -7343,7 +7360,7 @@ grid-template-columns: 1fr;
         if (scene.fog) scene.fog.density = 0.0;
         hemiLight.intensity = 1.24;
       } else {
-        scene.environment = _studioEnvTex;
+        scene.environment = ensureStudioEnvTex();
         scene.environmentIntensity = 0.86;
         if (scene.fog) scene.fog.density = 0.00062;
         hemiLight.intensity = isCoarseMobile ? 0.82 : 0.68;
@@ -7378,13 +7395,14 @@ grid-template-columns: 1fr;
       });
     }
 
-    function showAutoGfxNotice(tierKey, reasonText) {
+    function showAutoGfxNotice(tierKey, reasonText, delayMs = 0) {
       const label = GPU_TIERS[tierKey]?.label || tierKey;
       const msg = `⚡ Smooth Experience Mode: Visual settings automatically adjusted to ${label}${reasonText ? ' (' + reasonText + ')' : ''} to maintain responsive performance on this hardware. Adjustable anytime in GFX.`;
-      if (typeof showToast === 'function') {
-        showToast(msg, true);
+      const emit = () => { if (typeof showToast === 'function') showToast(msg, true); };
+      if (delayMs > 0 || typeof showToast !== 'function') {
+        setTimeout(emit, Math.max(delayMs, 650));
       } else {
-        setTimeout(() => { if (typeof showToast === 'function') showToast(msg, true); }, 650);
+        emit();
       }
     }
     window.__mechaApplyGpuTier = applyGpuQualityTier;
@@ -7408,7 +7426,7 @@ grid-template-columns: 1fr;
     applyGpuQualityTier(state.gpuTier, false);
     if (state.gpuTier === 'ECO' && !state.gpuManualOverride) {
       state.gpuAutoNoticeShown = true;
-      showAutoGfxNotice('ECO', 'lightweight hardware profile');
+      showAutoGfxNotice('ECO', 'lightweight hardware profile', 1200);
     }
 
     function syncPostPassForMode() {
@@ -7651,7 +7669,8 @@ grid-template-columns: 1fr;
     }
 
     // Async upgrade turntable with RTX-forged radial spun-steel albedo & roughness maps
-    (function loadForgedTurntableMaps() {
+    // Deferred on coarse mobile / ECO so the hero chassis GLB never competes for mobile bandwidth.
+    function loadForgedTurntableMaps() {
       const tl = new THREE.TextureLoader();
       const loadWithFallback = (fileName, isSRGB, onDone) => {
         const cfg = (t) => {
@@ -7680,7 +7699,12 @@ grid-template-columns: 1fr;
           turntableGlossVeil.material.needsUpdate = true;
         }
       });
-    })();
+    }
+    if (isCoarseMobile || state.gpuFlatMode) {
+      setTimeout(loadForgedTurntableMaps, 1800);
+    } else {
+      loadForgedTurntableMaps();
+    }
 
     const padTrim = new THREE.Mesh(
       new THREE.TorusGeometry(85.2, 1.35, 10, 56),
@@ -10885,7 +10909,7 @@ function setIsolatedZone(zoneKey) {
       return new Promise((resolve, reject) => {
         const vTag = _isLocalMechaHost
           ? String(Date.now())
-          : encodeURIComponent((state.catalog?.last_synthesized_utc || Date.now()) + '_v20261201_r99');
+          : encodeURIComponent((state.catalog?.last_synthesized_utc || '20261210_stable') + '_v20261201_r99');
         const bustUrl = spec.glbUrl.includes('?')
           ? (_isLocalMechaHost ? `${spec.glbUrl}&t=${vTag}` : spec.glbUrl)
           : `${spec.glbUrl}?v=${vTag}`;
@@ -15910,16 +15934,15 @@ function applyExplodedDisplacement(factor) {
     // 14. INFO GUIDE MODAL + Tactical Mecha BATTLE BGM + TACTILE Modular Frame "CLICK!" SFX
     // =========================================================================
     const guideBackdrop = document.getElementById('guide-backdrop');
-    const toastEl = document.getElementById('mecha-toast');
-    let toastTimer = null;
 
     function showToast(msg, isClick = false) {
-      if (!toastEl) return;
-      toastEl.textContent = msg;
-      toastEl.classList.toggle('click', !!isClick);
-      toastEl.classList.add('visible');
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.remove('visible'), String(msg || '').length > 75 ? 4400 : 2800);
+      const el = document.getElementById('mecha-toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.toggle('click', !!isClick);
+      el.classList.add('visible');
+      if (window.__mechaToastTimer) clearTimeout(window.__mechaToastTimer);
+      window.__mechaToastTimer = setTimeout(() => el.classList.remove('visible'), String(msg || '').length > 75 ? 4400 : 2800);
     }
 
     function syncGuideDynamicStats() {
@@ -39032,13 +39055,17 @@ function findDeepLinkedCatalogPart(params) {
   }) || null;
 }
 
-async function applyDeepLinkFromUrl() {
+async function applyDeepLinkFromUrl(opts = {}) {
   const rawSearch = window.location.search || (window.location.hash.includes('?') ? window.location.hash.slice(window.location.hash.indexOf('?')) : window.location.hash.replace(/^#/, ''));
   const params = new URLSearchParams(rawSearch);
   const hasParams = Array.from(params.keys()).length > 0;
   const targetUnitId = resolveDeepLinkUnitId(params.get('unit') || params.get('chassis'));
 
-  await loadUnit(targetUnitId);
+  if (opts.preloadedUnitPromise) {
+    await opts.preloadedUnitPromise;
+  } else {
+    await loadUnit(targetUnitId);
+  }
 
   if (!hasParams) return;
 
@@ -39131,14 +39158,14 @@ async function loadLocalExperimentUnits() {
           `./assets/mecha/data/local_experiment_units.json?t=${Date.now()}`,
         ]
       : [
-          `${MECHA_ASSETS_CDN}/data/procedural_units.json?t=${Date.now()}`,
+          `${MECHA_ASSETS_CDN}/data/procedural_units.json`,
           `https://cdn.jsdelivr.net/gh/myonathanlinkedin/mecha-assets@main/data/procedural_units.json`,
           `./assets/mecha/data/procedural_units.json`,
         ];
     let payload = null;
     for (const url of candidates) {
       try {
-        const res = await fetch(url, { cache: 'no-store' });
+        const res = await fetch(url, { cache: _isLocalMechaHost ? 'no-store' : 'no-cache' });
         if (res.ok) {
           payload = await res.json();
           break;
@@ -39206,18 +39233,25 @@ window.ensureProceduralUnitsLoaded = loadLocalExperimentUnits;
 
 async function bootstrap() {
   const unitsPromise = loadLocalExperimentUnits();
+  const rawSearch = window.location.search || (window.location.hash.includes('?') ? window.location.hash.slice(window.location.hash.indexOf('?')) : window.location.hash.replace(/^#/, ''));
+  const params = new URLSearchParams(rawSearch);
+  const reqRaw = String(params.get('unit') || params.get('chassis') || '').trim().toLowerCase();
+  const canPreloadHero = !reqRaw || Boolean(UNIT_REGISTRY[reqRaw]);
+  const earlyUnitPromise = canPreloadHero ? loadUnit(resolveDeepLinkUnitId(reqRaw)) : null;
+
   try {
-    const res = await fetch(`data/mecha_catalog.json?t=${Date.now()}`, { cache: 'no-store' });
+    const catUrl = _isLocalMechaHost ? `data/mecha_catalog.json?t=${Date.now()}` : 'data/mecha_catalog.json';
+    const res = await fetch(catUrl, { cache: _isLocalMechaHost ? 'no-store' : 'no-cache' });
     if (!res.ok) throw new Error('Local mecha catalog not reachable');
     state.catalog = await res.json();
   } catch {
-    const res = await fetch(`${MECHA_ASSETS_CDN}/data/mecha_catalog.json?t=${Date.now()}`, { cache: 'no-store' });
+    const res = await fetch(`${MECHA_ASSETS_CDN}/data/mecha_catalog.json`, { cache: 'no-cache' });
     state.catalog = await res.json();
   }
   await unitsPromise;
   if (typeof initUnitRosterControls === 'function') initUnitRosterControls();
   renderInventory();
-  await applyDeepLinkFromUrl();
+  await applyDeepLinkFromUrl(earlyUnitPromise ? { preloadedUnitPromise: earlyUnitPromise } : {});
   if (typeof renderer.compileAsync === 'function') {
     renderer.compileAsync(scene, camera).catch(() => { });
   } else {
