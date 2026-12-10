@@ -8315,9 +8315,19 @@ function getSharedMechaMaterial(cfg) {
   return mat;
 }
 
+function _blendHexColors(hexA, hexB, t = 0.58) {
+  const a = Number.isFinite(hexA) ? hexA : 0xd6dce2;
+  const b = Number.isFinite(hexB) ? hexB : 0x1d3c78;
+  const r = Math.round(((a >> 16) & 255) * (1 - t) + ((b >> 16) & 255) * t);
+  const g = Math.round(((a >> 8) & 255) * (1 - t) + ((b >> 8) & 255) * t);
+  const bl = Math.round((a & 255) * (1 - t) + (b & 255) * t);
+  return (r << 16) | (g << 8) | bl;
+}
+
 function buildProceduralUnitPBRMaterial(node, spec) {
   const n = (node.name || '').toLowerCase();
   const pc = spec?.packColors || {};
+  const isDerivedVanguard = spec?.baseFamily === 'vanguard_rx' && spec?.id !== 'vanguard_rx';
   if (n.includes('core_laser')) return beamSaberCoreMat;
   if (n.includes('mid_laser')) return beamSaberMidMat;
   if (n.includes('halo_laser')) return beamSaberHaloMat;
@@ -8376,10 +8386,18 @@ function buildProceduralUnitPBRMaterial(node, spec) {
     return getSharedMechaMaterial({ color: pc.secondary || 0x19243a, roughness: 0.26, metalness: 0.30, envMapIntensity: 1.28, useDetail: true, materialClass: 'armor_gloss' });
   }
   if (
+    isDerivedVanguard &&
+    (n.includes('forearm_gauntlet') || n.includes('shin_flared_calf') || n.includes('foot_instep_armor'))
+  ) {
+    // Non-baseline Vanguard two-tone harmony: lower limbs wear a theme-matched mid-tone blended strictly from primary + secondary!
+    const limbHex = _blendHexColors(pc.primary || 0xd6dce2, pc.secondary || 0x1d3c78, 0.58);
+    return getSharedMechaMaterial({ color: limbHex, roughness: 0.30, metalness: 0.22, envMapIntensity: 1.28, useDetail: true, materialClass: 'armor_gloss' });
+  }
+  if (
     n.includes('_primary') || n.includes('_olive') || n.includes('_blue') || n.includes('_maroon') ||
     n.includes('thigh_armor') || n.includes('shin_flared_calf') ||
     n.includes('upper_arm_armor') || n.includes('head_cranium') ||
-    n.includes('head_faceplate') || n.includes('foot_instep_armor') ||
+    n.includes('head_faceplate') || n.includes('foot_instep_armor') || n.includes('ankle_guard_cuff') ||
     ((n.startsWith('skirt_front_') || n.startsWith('skirt_side_') || n.startsWith('skirt_rear_')) && !n.includes('panel') && !n.includes('vent') && !n.includes('hinge') && !n.includes('frame'))
   ) {
     const colHex = pc.primary || 0xd6dce2;
@@ -8898,18 +8916,58 @@ function attachWeaponMuzzlePlasmaGlow(barrelMesh, partMeta = null) {
   if (!isModularWeaponBarrelName(barrelMesh.name)) return;
   const posAttr = barrelMesh.geometry.attributes?.position;
   if (!posAttr || posAttr.count < 12) return;
+  const idxAttr = barrelMesh.geometry.index;
 
-  const seen = new Set();
+  const seen = new Map();
   const uPts = [];
+  const rawToUnique = new Int32Array(posAttr.count);
   for (let i = 0; i < posAttr.count; i++) {
     const vx = posAttr.getX(i), vy = posAttr.getY(i), vz = posAttr.getZ(i);
-    const key = `${Math.round(vx * 100)},${Math.round(vy * 100)},${Math.round(vz * 100)}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    uPts.push(vx, vy, vz);
+    // Weld coincident seam vertices (0.001mm precision) without ever bridging separate parallel barrels!
+    const key = `${Math.round(vx * 1000)},${Math.round(vy * 1000)},${Math.round(vz * 1000)}`;
+    let uid = seen.get(key);
+    if (uid === undefined) {
+      uid = uPts.length / 3;
+      seen.set(key, uid);
+      uPts.push(vx, vy, vz);
+    }
+    rawToUnique[i] = uid;
   }
   const nPts = uPts.length / 3;
   if (nPts < 12) return;
+
+  // Build topological connected components so twin/cluster merged barrels get separate muzzle centers!
+  const parent = new Int32Array(nPts);
+  for (let i = 0; i < nPts; i++) parent[i] = i;
+  const findRoot = (x) => {
+    while (parent[x] !== x) {
+      parent[x] = parent[parent[x]];
+      x = parent[x];
+    }
+    return x;
+  };
+  const unionVerts = (a, b) => {
+    const ra = findRoot(a), rb = findRoot(b);
+    if (ra !== rb) parent[rb] = ra;
+  };
+  const nTri = idxAttr ? Math.floor(idxAttr.count / 3) : Math.floor(posAttr.count / 3);
+  for (let t = 0; t < nTri; t++) {
+    const i0 = idxAttr ? idxAttr.getX(t * 3) : t * 3;
+    const i1 = idxAttr ? idxAttr.getX(t * 3 + 1) : t * 3 + 1;
+    const i2 = idxAttr ? idxAttr.getX(t * 3 + 2) : t * 3 + 2;
+    const u0 = rawToUnique[i0], u1 = rawToUnique[i1], u2 = rawToUnique[i2];
+    unionVerts(u0, u1);
+    unionVerts(u0, u2);
+  }
+  const compBuckets = new Map();
+  for (let i = 0; i < nPts; i++) {
+    const r = findRoot(i);
+    let arr = compBuckets.get(r);
+    if (!arr) { arr = []; compBuckets.set(r, arr); }
+    arr.push(i);
+  }
+  const components = [...compBuckets.values()].filter(arr => arr.length >= 12);
+  if (components.length === 0) return;
 
   const runPCA = (ptsFlat) => {
     const cnt = ptsFlat.length / 3;
@@ -8941,26 +8999,29 @@ function attachWeaponMuzzlePlasmaGlow(barrelMesh, partMeta = null) {
     ? (coarseAxis.y <= 0 ? coarseAxis : coarseAxis.clone().negate())
     : (coarseAxis.z >= 0 ? coarseAxis : coarseAxis.clone().negate());
 
-  const projs = new Float64Array(nPts);
-  const projectAll = (origin, dir) => {
+  const projectIdxList = (idxList, origin, dir) => {
     let lo = Infinity, hi = -Infinity;
-    for (let k = 0; k < nPts; k++) {
-      const p = (uPts[k * 3] - origin.x) * dir.x + (uPts[k * 3 + 1] - origin.y) * dir.y + (uPts[k * 3 + 2] - origin.z) * dir.z;
-      projs[k] = p;
+    const pArr = new Float64Array(idxList.length);
+    for (let k = 0; k < idxList.length; k++) {
+      const ui = idxList[k];
+      const p = (uPts[ui * 3] - origin.x) * dir.x + (uPts[ui * 3 + 1] - origin.y) * dir.y + (uPts[ui * 3 + 2] - origin.z) * dir.z;
+      pArr[k] = p;
       if (p < lo) lo = p;
       if (p > hi) hi = p;
     }
-    return { minP: lo, maxP: hi, span: hi - lo };
+    return { minP: lo, maxP: hi, span: hi - lo, pArr };
   };
 
-  let { minP, maxP, span } = projectAll(mean, muzzleDir);
+  const allIdx = [];
+  for (let i = 0; i < nPts; i++) allIdx.push(i);
+  let { maxP, span, pArr: allProjs } = projectIdxList(allIdx, mean, muzzleDir);
   if (span < 3.5) return;
 
   // Front-40% PCA refinement for merged stock rifles (e.g. `sazabi_rifle_obsidian`) so boxy receivers never skew bore axis!
   const frontCut = maxP - span * 0.40;
   const frontPts = [];
   for (let k = 0; k < nPts; k++) {
-    if (projs[k] >= frontCut) {
+    if (allProjs[k] >= frontCut) {
       frontPts.push(uPts[k * 3], uPts[k * 3 + 1], uPts[k * 3 + 2]);
     }
   }
@@ -8971,49 +9032,9 @@ function attachWeaponMuzzlePlasmaGlow(barrelMesh, partMeta = null) {
       if (fAxis.dot(muzzleDir) < 0) fAxis.negate();
       muzzleDir = fAxis;
       mean = refined.mean;
-      ({ minP, maxP, span } = projectAll(mean, muzzleDir));
+      ({ maxP, span, pArr: allProjs } = projectIdxList(allIdx, mean, muzzleDir));
     }
   }
-
-  const tipCut = maxP - Math.max(0.35, Math.min(1.5, span * 0.04));
-  let rcx = 0, rcy = 0, rcz = 0, rcCnt = 0;
-  const tipIdx = [];
-  for (let k = 0; k < nPts; k++) {
-    if (projs[k] >= tipCut) {
-      rcx += uPts[k * 3]; rcy += uPts[k * 3 + 1]; rcz += uPts[k * 3 + 2];
-      rcCnt++;
-      tipIdx.push(k);
-    }
-  }
-  if (rcCnt < 3) return;
-  rcx /= rcCnt; rcy /= rcCnt; rcz /= rcCnt;
-  // Snap muzzleCenter onto the exact maxP front lip plane!
-  const tcProj = (rcx - mean.x) * muzzleDir.x + (rcy - mean.y) * muzzleDir.y + (rcz - mean.z) * muzzleDir.z;
-  const dMax = maxP - tcProj;
-  const muzzleCenter = new THREE.Vector3(
-    rcx + muzzleDir.x * dMax,
-    rcy + muzzleDir.y * dMax,
-    rcz + muzzleDir.z * dMax
-  );
-
-  // Measure tip radial distances from exact muzzleCenter (NOT whole-mesh centroid!) to extract true outerR & hollow boreR!
-  const tipRads = [];
-  for (let j = 0; j < tipIdx.length; j++) {
-    const k = tipIdx[j];
-    const dx = uPts[k * 3] - muzzleCenter.x;
-    const dy = uPts[k * 3 + 1] - muzzleCenter.y;
-    const dz = uPts[k * 3 + 2] - muzzleCenter.z;
-    const dp = dx * muzzleDir.x + dy * muzzleDir.y + dz * muzzleDir.z;
-    tipRads.push(Math.hypot(dx - dp * muzzleDir.x, dy - dp * muzzleDir.y, dz - dp * muzzleDir.z));
-  }
-  tipRads.sort((a, b) => a - b);
-  const outerR = tipRads[tipRads.length - 1] || 0;
-  if (outerR < 0.55) return;
-  const innerRing = tipRads.filter(r => r >= outerR * 0.25 && r <= outerR * 0.85);
-  const rawBoreR = innerRing.length >= 4
-    ? innerRing[Math.floor(innerRing.length * 0.5)]
-    : outerR * 0.62;
-  const boreR = Math.max(0.32, Math.min(3.6, rawBoreR));
 
   const pn = ((partMeta?.name || '') + ' ' + (partMeta?.part_id || '')).toLowerCase();
   const isThermalBallistic = (
@@ -9036,43 +9057,88 @@ function attachWeaponMuzzlePlasmaGlow(barrelMesh, partMeta = null) {
 
   const isModPack = partMeta?.isModularPack !== false;
   const qAlign = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), muzzleDir);
-  const addRecessedLayer = (suffix, geo, mat, distBackFromLip) => {
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.name = `${barrelMesh.name}_${suffix}`;
-    mesh.quaternion.copy(qAlign);
-    // Strictly NEGATIVE offset along muzzleDir -> 100% INSIDE the hollow barrel bore (0.0mm protrusion!)
-    mesh.position.copy(muzzleCenter).addScaledVector(muzzleDir, -distBackFromLip);
-    mesh.castShadow = false;
-    mesh.receiveShadow = false;
-    mesh.userData.origMaterial = mat;
-    mesh.userData.initialPosition = mesh.position.clone();
-    mesh.userData.isModularPack = isModPack;
-    mesh.userData.isBellGlowChild = true;
-    mesh.userData.isMuzzleGlowChild = true;
-    barrelMesh.add(mesh);
-  };
+  let attachedCount = 0;
 
-  const glowH = Math.max(1.2, Math.min(3.8, boreR * 1.35));
-  const recess = Math.max(0.22, Math.min(0.65, boreR * 0.22));
+  for (let ci = 0; ci < components.length; ci++) {
+    const compIdx = components[ci];
+    const { minP: cMinP, maxP: cMaxP, span: cSpan, pArr: cProjs } = projectIdxList(compIdx, mean, muzzleDir);
+    if (cSpan < 3.5 || cMaxP < maxP - Math.max(4.5, span * 0.25)) continue;
 
-  // Layer 1: Deep recessed tapered inner-bore glow cone (front lip sits at -recess behind 0.0mm muzzle rim!)
-  const outerGeo = new THREE.CylinderGeometry(boreR * 0.86, boreR * 0.34, glowH, 18);
-  const outerMat = getSharedMechaMaterial({
-    color: palette.outerColor, emissive: palette.outerEmissive, emissiveIntensity: 4.8,
-    roughness: 0.12, metalness: 0.08, useDetail: false, isEmissive: true, materialClass: 'emissive'
-  });
-  addRecessedLayer('muzzle_inner_glow', outerGeo, outerMat, recess + glowH * 0.5);
+    const tipCut = cMaxP - Math.max(0.35, Math.min(1.5, cSpan * 0.04));
+    let rcx = 0, rcy = 0, rcz = 0, rcCnt = 0;
+    const tipIdx = [];
+    for (let k = 0; k < compIdx.length; k++) {
+      if (cProjs[k] >= tipCut) {
+        const ui = compIdx[k];
+        rcx += uPts[ui * 3]; rcy += uPts[ui * 3 + 1]; rcz += uPts[ui * 3 + 2];
+        rcCnt++;
+        tipIdx.push(ui);
+      }
+    }
+    if (rcCnt < 6) continue;
+    rcx /= rcCnt; rcy /= rcCnt; rcz /= rcCnt;
+    const tcProj = (rcx - mean.x) * muzzleDir.x + (rcy - mean.y) * muzzleDir.y + (rcz - mean.z) * muzzleDir.z;
+    const dMax = cMaxP - tcProj;
+    const muzzleCenter = new THREE.Vector3(
+      rcx + muzzleDir.x * dMax,
+      rcy + muzzleDir.y * dMax,
+      rcz + muzzleDir.z * dMax
+    );
 
-  // Layer 2: Bright recessed incandescent bore core centered strictly inside Layer 1
-  const coreH = glowH * 0.72;
-  const coreGeo = new THREE.CylinderGeometry(boreR * 0.48, boreR * 0.16, coreH, 14);
-  const coreMat = getSharedMechaMaterial({
-    color: palette.coreColor, emissive: palette.coreEmissive, emissiveIntensity: 5.8,
-    roughness: 0.08, metalness: 0.04, useDetail: false, isEmissive: true, materialClass: 'emissive'
-  });
-  addRecessedLayer('muzzle_inner_core_glow', coreGeo, coreMat, recess + glowH * 0.38);
+    const tipRads = [];
+    for (let j = 0; j < tipIdx.length; j++) {
+      const ui = tipIdx[j];
+      const dx = uPts[ui * 3] - muzzleCenter.x;
+      const dy = uPts[ui * 3 + 1] - muzzleCenter.y;
+      const dz = uPts[ui * 3 + 2] - muzzleCenter.z;
+      const dp = dx * muzzleDir.x + dy * muzzleDir.y + dz * muzzleDir.z;
+      tipRads.push(Math.hypot(dx - dp * muzzleDir.x, dy - dp * muzzleDir.y, dz - dp * muzzleDir.z));
+    }
+    tipRads.sort((a, b) => a - b);
+    const outerR = tipRads[tipRads.length - 1] || 0;
+    if (outerR < 0.55) continue;
+    const innerRing = tipRads.filter(r => r >= outerR * 0.25 && r <= outerR * 0.85);
+    if (innerRing.length < 4 && tipRads[0] < outerR * 0.12) continue;
+    const rawBoreR = innerRing.length >= 4
+      ? innerRing[Math.floor(innerRing.length * 0.5)]
+      : outerR * 0.62;
+    const boreR = Math.max(0.32, Math.min(3.6, rawBoreR));
 
-  barrelMesh.userData.hasMuzzleGlow = true;
+    const addRecessedLayer = (suffix, geo, mat, distBackFromLip) => {
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.name = `${barrelMesh.name}_${suffix}_${ci}`;
+      mesh.quaternion.copy(qAlign);
+      mesh.position.copy(muzzleCenter).addScaledVector(muzzleDir, -distBackFromLip);
+      mesh.castShadow = false;
+      mesh.receiveShadow = false;
+      mesh.userData.origMaterial = mat;
+      mesh.userData.initialPosition = mesh.position.clone();
+      mesh.userData.isModularPack = isModPack;
+      mesh.userData.isBellGlowChild = true;
+      mesh.userData.isMuzzleGlowChild = true;
+      barrelMesh.add(mesh);
+    };
+
+    const glowH = Math.max(1.2, Math.min(3.8, boreR * 1.35));
+    const recess = Math.max(0.22, Math.min(0.65, boreR * 0.22));
+    const outerGeo = new THREE.CylinderGeometry(boreR * 0.86, boreR * 0.34, glowH, 18);
+    const outerMat = getSharedMechaMaterial({
+      color: palette.outerColor, emissive: palette.outerEmissive, emissiveIntensity: 4.8,
+      roughness: 0.12, metalness: 0.08, useDetail: false, isEmissive: true, materialClass: 'emissive'
+    });
+    addRecessedLayer('muzzle_inner_glow', outerGeo, outerMat, recess + glowH * 0.5);
+
+    const coreH = glowH * 0.72;
+    const coreGeo = new THREE.CylinderGeometry(boreR * 0.48, boreR * 0.16, coreH, 14);
+    const coreMat = getSharedMechaMaterial({
+      color: palette.coreColor, emissive: palette.coreEmissive, emissiveIntensity: 5.8,
+      roughness: 0.08, metalness: 0.04, useDetail: false, isEmissive: true, materialClass: 'emissive'
+    });
+    addRecessedLayer('muzzle_inner_core_glow', coreGeo, coreMat, recess + glowH * 0.38);
+    attachedCount++;
+  }
+
+  if (attachedCount > 0) barrelMesh.userData.hasMuzzleGlow = true;
 }
 
 function buildPackPBRMaterial(node, unitId = state.activeUnitId) {
@@ -10404,15 +10470,55 @@ function setIsolatedZone(zoneKey) {
     // =========================================================================
     // 8. AUTO-FIT CAMERA & PRESETS
     // =========================================================================
+    function _explodeCameraMetrics(f) {
+      const e = Math.max(0, Math.min(1, Number(f) || 0));
+      return {
+        // Scale camera distance & target elevation smoothly as unit/lineup expands radially and vertically
+        scale: 1.0 + e * 0.34,
+        liftY: e * 28.0,
+      };
+    }
+
+    function adjustCameraForExplodedFactor(prevFactor, nextFactor) {
+      if (typeof state !== 'undefined' && state.battleMode) return;
+      const pM = _explodeCameraMetrics(prevFactor);
+      const nM = _explodeCameraMetrics(nextFactor);
+      const dLift = nM.liftY - pM.liftY;
+      const ratio = nM.scale / Math.max(0.01, pM.scale);
+      const delta = camera.position.clone().sub(controls.target).multiplyScalar(ratio);
+      controls.target.y += dLift;
+      camera.position.copy(controls.target).add(delta);
+      // Guarantee full viewport fit on narrow mobile portrait or extreme zoom-in when Exploded > 0
+      if (nextFactor > 0.05) {
+        const vFov = THREE.MathUtils.degToRad(camera.fov);
+        const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);
+        const halfH = (state.lineupMode && state.lineupBounds ? state.lineupBounds.maxH * 0.5 : 102) + nextFactor * 36;
+        const halfW = (state.lineupMode && state.lineupBounds ? state.lineupBounds.totalW * 0.5 + 48 : 82) + nextFactor * 44;
+        const minFitDist = Math.max(halfH / Math.tan(vFov / 2), halfW / Math.tan(hFov / 2));
+        if (delta.length() < minFitDist) {
+          delta.setLength(minFitDist);
+          controls.maxDistance = Math.max(controls.maxDistance || 960, minFitDist * 1.8);
+          camera.position.copy(controls.target).add(delta);
+        }
+      }
+      controls.update();
+    }
+
     function setCameraPreset(preset) {
       window.__tamaniHangarCtrl?.resetToOrigin?.();
+      const exp = _explodeCameraMetrics(state.explodedFactor);
+      state._lastExplodedCameraFactor = Number(state.explodedFactor) || 0;
       if (state.lineupMode && typeof frameLineupCamera === 'function' && state.lineupBounds) {
         frameLineupCamera(state.lineupBounds.totalW, state.lineupBounds.maxH, preset, state.lineupBounds.totalD || 0);
         document.querySelectorAll('[data-cam]').forEach(b => b.classList.toggle('active', b.dataset.cam === preset));
         return;
       }
-      const center = new THREE.Vector3(0, 92, 0);
-      const maxDim = 185;
+      const center = new THREE.Vector3(0, 92 + exp.liftY, 0);
+      const vFov = THREE.MathUtils.degToRad(camera.fov);
+      const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);
+      const halfW = 72 + (Number(state.explodedFactor) || 0) * 44;
+      const minWDist = halfW / Math.tan(hFov / 2);
+      const maxDim = Math.max(185 * exp.scale, minWDist / 1.76);
 
       if (preset === 'heroic') {
         camera.position.set(maxDim * 0.68, center.y + maxDim * 0.09, maxDim * 1.76);
@@ -10421,10 +10527,10 @@ function setIsolatedZone(zoneKey) {
         camera.position.set(0, center.y + 6, maxDim * 1.82);
         controls.target.set(0, center.y + 6, 0);
       } else if (preset === 'head') {
-        camera.position.set(28, 168, 74);
-        controls.target.set(0, 163, 0);
+        camera.position.set(28, 168 + exp.liftY * 1.2, 74 * exp.scale);
+        controls.target.set(0, 163 + exp.liftY * 1.2, 0);
       } else if (preset === 'dorsal') {
-        camera.position.set(-72, center.y + 34, -152);
+        camera.position.set(-72 * exp.scale, center.y + 34, -152 * exp.scale);
         controls.target.set(0, center.y + 26, -24);
       }
       controls.update();
@@ -11463,28 +11569,33 @@ function setIsolatedZone(zoneKey) {
     }
 
     function frameLineupCamera(totalW, maxH, preset = 'front', totalD = 0) {
+      const expFactor = Number(state.explodedFactor) || 0;
+      const expLift = expFactor * 28.0;
+      const effW = totalW + expFactor * 72;
+      const effH = maxH + expFactor * 64;
       const vFov = THREE.MathUtils.degToRad(camera.fov);
       const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);
       const hasBackRow = totalD > 20;
-      const distW = (totalW * 0.5 + 52) / Math.tan(hFov / 2);
-      const distH = (maxH * 0.5 + (hasBackRow ? 74 : 54)) / Math.tan(vFov / 2);
+      const distW = (effW * 0.5 + 52) / Math.tan(hFov / 2);
+      const distH = (effH * 0.5 + (hasBackRow ? 74 : 54)) / Math.tan(vFov / 2);
       const dist = Math.max(distW, distH) + (hasBackRow ? totalD * 0.56 : 0);
       controls.maxDistance = Math.max(960, dist * 2.0);
       camera.far = Math.max(camera.far, dist * 4.5);
       camera.updateProjectionMatrix();
       if (preset === 'dorsal') {
-        camera.position.set(-dist * 0.22, maxH * (hasBackRow ? 0.78 : 0.62), -dist * 1.04);
-        controls.target.set(0, maxH * 0.46, 0);
+        camera.position.set(-dist * 0.22, effH * (hasBackRow ? 0.78 : 0.62) + expLift * 0.5, -dist * 1.04);
+        controls.target.set(0, maxH * 0.46 + expLift, 0);
       } else if (preset === 'head') {
-        camera.position.set(0, maxH * 0.88, dist * 0.74);
-        controls.target.set(0, maxH * 0.74, 0);
+        camera.position.set(0, maxH * 0.88 + expLift, dist * 0.74);
+        controls.target.set(0, maxH * 0.74 + expLift, 0);
       } else if (preset === 'heroic') {
-        camera.position.set(dist * 0.34, maxH * (hasBackRow ? 0.78 : 0.56), dist * 0.96);
-        controls.target.set(0, maxH * 0.48, 0);
+        camera.position.set(dist * 0.34, effH * (hasBackRow ? 0.78 : 0.56) + expLift * 0.5, dist * 0.96);
+        controls.target.set(0, maxH * 0.48 + expLift, 0);
       } else {
-        camera.position.set(0, maxH * (hasBackRow ? 0.74 : 0.52), dist * 1.02);
-        controls.target.set(0, maxH * 0.48, 0);
+        camera.position.set(0, effH * (hasBackRow ? 0.74 : 0.52) + expLift * 0.5, dist * 1.02);
+        controls.target.set(0, maxH * 0.48 + expLift, 0);
       }
+      state._lastExplodedCameraFactor = expFactor;
       controls.update();
     }
 
@@ -14072,270 +14183,6 @@ function updateTelemetry() {
 }
 
 // =========================================================================
-// 12. SOLIDWORKS / BANDAI PG UNLEASHED ORTHOGONAL HIERARCHICAL EXPLODED VIEW
-//     + DYNAMIC DASHED CAD ASSEMBLY TRAIL GUIDE LINES (`THREE.LineSegments`)
-//     - Layer 0 (Core): Inner Movable Frame skeleton & gold/dark snap-fit adapters stay 100% intact.
-//     - Layer 1 (Shells): Outer armor plates slide strictly along principal orthogonal axes (+X/-X/+Y/-Y/+Z/-Z).
-//     - Layer 2 (Sub-assemblies): Saber hilts & backpack bells separate coaxially from their sockets.
-//     - Layer 3 (8-Zone Packs): Equipped modular packs slide cleanly straight off their zone hardpoint socket.
-// =========================================================================
-const teardownSmoother = (t) => {
-  const c = Math.max(0.0, Math.min(1.0, t));
-  return c * c * c * (c * (c * 6.0 - 15.0) + 10.0);
-};
-
-function ensureExplodedTrailLines() {
-  if (state.explodedTrailLines && state.explodedTrailLines.parent) return state.explodedTrailLines;
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute([], 3));
-  const mat = new THREE.LineDashedMaterial({
-    color: 0x38bdf8,
-    dashSize: 2.2,
-    gapSize: 1.5,
-    transparent: true,
-    opacity: 0.72,
-    depthTest: true
-  });
-  const lines = new THREE.LineSegments(geo, mat);
-  lines.name = 'CAD_Exploded_Assembly_Trails';
-  lines.visible = false;
-  lines.renderOrder = 4;
-  scene.add(lines);
-  state.explodedTrailLines = lines;
-  return lines;
-}
-
-function _applyExplodedToTarget(factor, fTier0, fTier1, fTier2, socketRig, kinematicRig, chassisParts, snapAnimations, rootObj, trailPositions, _tmpRestWorld, _tmpCurWorld, _tmpCenter) {
-  // 1. Equipped 8-Zone Modular Packs slide strictly orthogonally off their physical zone hardpoint socket!
-  if (socketRig && (!snapAnimations || snapAnimations.length === 0)) {
-    Object.entries(socketRig).forEach(([sg, sock]) => {
-      const slideDist = fTier0 * 26.0;
-      if (sg === 'head_sensor') {
-        sock.payloadContainer.position.set(0, slideDist, 0);
-      } else if (sg === 'shoulder_pods' || sg === 'leg_thrusters') {
-        sock.payloadContainer.position.set(0, 0, sock.dockedZ);
-        const rSign = kinematicRig?.rSign || 1.0;
-        const lSign = kinematicRig?.lSign || -1.0;
-        if (sock.bilateralRightContainer) {
-          if (!sock.bilateralRightContainer.userData.basePos) {
-            sock.bilateralRightContainer.userData.basePos = sock.bilateralRightContainer.position.clone();
-          }
-          sock.bilateralRightContainer.position.copy(sock.bilateralRightContainer.userData.basePos);
-          sock.bilateralRightContainer.position.x += rSign * slideDist;
-        }
-        if (sock.bilateralLeftContainer) {
-          if (!sock.bilateralLeftContainer.userData.basePos) {
-            sock.bilateralLeftContainer.userData.basePos = sock.bilateralLeftContainer.position.clone();
-          }
-          sock.bilateralLeftContainer.position.copy(sock.bilateralLeftContainer.userData.basePos);
-          sock.bilateralLeftContainer.position.x += lSign * slideDist;
-        }
-      } else if (sg === 'aux_shield') {
-        const lSign = kinematicRig?.lSign || -1.0;
-        sock.payloadContainer.position.set(lSign * slideDist, 0, sock.dockedZ);
-      } else {
-        const sign = sock.slideSign || -1.0;
-        sock.payloadContainer.position.set(0, 0, sock.dockedZ + sign * slideDist);
-      }
-    });
-  }
-
-  if (rootObj) rootObj.updateMatrixWorld(true);
-
-  (chassisParts || []).forEach(node => {
-    if (!node.userData.initialPosition) return;
-    const init = node.userData.initialPosition;
-    const gc = node.userData.geomCenter || new THREE.Vector3();
-
-    // Keep equipped modular pack sub-meshes rigid inside their parent socket container (SolidWorks Subassembly Rule!)
-    if (node.userData.isModularPack) {
-      node.position.copy(init);
-      return;
-    }
-
-    const meta = node.userData.explodeMeta || classifyExplodeRole(
-      node.name,
-      (node.userData.rootGeomCenter || gc).x
-    );
-    const sideSign = meta.side || 0;
-
-    // Layer 0: Keep Bandai PG Unleashed Inner Movable Frame Skeleton & Inner Snap-Fit Adapters 100% INTACT!
-    if (meta.group === 'inner') {
-      node.position.copy(init);
-      return;
-    }
-
-    // Layer 1 & 2: STRICT ORTHOGONAL & COAXIAL SEPARATION across ALL 4 Mobile Suits (VX-01, Ironclad, Stormblade, Sovereign)!
-    const offset = new THREE.Vector3(0, 0, 0);
-    const trailOriginOffset = new THREE.Vector3(0, 0, 0);
-    const drawTrail = !!meta.drawTrail;
-
-    switch (meta.group) {
-      case 'head_up':
-        offset.set(0, fTier1 * 24.0, 0);
-        break;
-      case 'collar_up':
-        offset.set(0, fTier1 * 12.0, 0);
-        break;
-      case 'chest_fwd':
-        offset.set(0, 0, fTier1 * 24.0);
-        break;
-      case 'skirt_rear':
-        offset.set(0, 0, -fTier1 * 22.0);
-        break;
-      case 'skirt_front':
-        offset.set(0, 0, fTier1 * 22.0);
-        break;
-      case 'skirt_side':
-        offset.set((sideSign || 1) * fTier1 * 22.0, 0, 0);
-        break;
-      case 'bp_saber_s2': {
-        const bpZ = -fTier0 * 28.0;
-        trailOriginOffset.set(0, 0, bpZ);
-        offset.set(0, fTier2 * 12.0, bpZ);
-        break;
-      }
-      case 'bp_rx_bell_s2': {
-        const bpZ = -fTier0 * 28.0;
-        const axDist = fTier2 * 11.0;
-        trailOriginOffset.set(0, 0, bpZ);
-        offset.set(0, -axDist * 0.927, bpZ - axDist * 0.375);
-        break;
-      }
-      case 'bp_zg_bell_s2': {
-        const bpZ = -fTier0 * 28.0;
-        const axDist = fTier2 * 11.0;
-        trailOriginOffset.set(0, 0, bpZ);
-        offset.set(0, -axDist * 0.914, bpZ - axDist * 0.407);
-        break;
-      }
-      case 'bp_sz_bell_s2': {
-        const bpZ = -fTier0 * 28.0;
-        const axDist = fTier2 * 11.5;
-        trailOriginOffset.set(0, 0, bpZ);
-        offset.set(sideSign * axDist * 0.259, -axDist * 0.819, bpZ - axDist * 0.512);
-        break;
-      }
-      case 'backpack_back':
-        offset.set(0, 0, -fTier0 * 28.0);
-        break;
-      case 'shoulder_shield_out': {
-        const shX = (sideSign || 1) * fTier1 * 24.0;
-        trailOriginOffset.set(shX, 0, 0);
-        offset.set(shX + (sideSign || 1) * fTier2 * 14.0, 0, 0);
-        break;
-      }
-      case 'sz_sh_bell_s2': {
-        const shX = (sideSign || 1) * fTier1 * 24.0;
-        const axDist = fTier2 * 8.5;
-        trailOriginOffset.set(shX, 0, 0);
-        offset.set(shX - (sideSign || 1) * axDist * 0.616, -axDist * 0.788, 0);
-        break;
-      }
-      case 'shoulder_out':
-        offset.set((sideSign || 1) * fTier1 * 24.0, 0, 0);
-        break;
-      case 'fist_down':
-        offset.set(0, -fTier1 * 12.0, 0);
-        break;
-      case 'weapon_fwd':
-        offset.set(0, 0, fTier1 * 24.0);
-        break;
-      case 'forearm_shield_out': {
-        const faX = (sideSign || 1) * fTier1 * 20.0;
-        trailOriginOffset.set(faX, 0, 0);
-        offset.set(faX + (sideSign || 1) * fTier2 * 14.0, 0, 0);
-        break;
-      }
-      case 'arm_out':
-        offset.set((sideSign || 1) * fTier1 * 20.0, 0, 0);
-        break;
-      case 'knee_disc':
-        offset.set((sideSign || 1) * fTier1 * 14.0, 0, 0);
-        break;
-      case 'knee_fwd':
-        offset.set(0, 0, fTier1 * 18.0);
-        break;
-      case 'thigh_out':
-        offset.set((sideSign || 1) * fTier1 * 18.0, 0, 0);
-        break;
-      case 'sz_calf_jet_s2': {
-        const cfX = (sideSign || 1) * fTier1 * 18.0;
-        const axDist = fTier2 * 9.5;
-        trailOriginOffset.set(cfX, 0, 0);
-        offset.set(cfX, -axDist * 0.899, -axDist * 0.438);
-        break;
-      }
-      case 'calf_out':
-        offset.set((sideSign || 1) * fTier1 * 18.0, 0, 0);
-        break;
-      case 'ankle_fwd':
-        offset.set(0, 0, fTier1 * 16.0);
-        break;
-      case 'boot_down':
-        offset.set(0, -fTier1 * 16.0, 0);
-        break;
-      default:
-        offset.set((sideSign || 0) * fTier2 * 14.0, 0, 0);
-        break;
-    }
-
-    node.position.copy(init).add(offset);
-
-    // Emit crisp SolidWorks dashed CAD assembly trail line connecting exploded shell back to its parent socket/adapter!
-    if (trailPositions && factor > 0.02 && drawTrail && node.visible && node.parent && offset.distanceToSquared(trailOriginOffset) > 1.0) {
-      _tmpCenter.copy(gc).add(init).add(trailOriginOffset);
-      _tmpRestWorld.copy(_tmpCenter).applyMatrix4(node.parent.matrixWorld);
-      _tmpCurWorld.copy(gc).add(node.position).applyMatrix4(node.parent.matrixWorld);
-      trailPositions.push(
-        _tmpRestWorld.x, _tmpRestWorld.y, _tmpRestWorld.z,
-        _tmpCurWorld.x, _tmpCurWorld.y, _tmpCurWorld.z
-      );
-    }
-  });
-}
-
-function applyExplodedDisplacement(factor) {
-  const fTier0 = teardownSmoother(factor / 0.45);
-  const fTier1 = teardownSmoother((factor - 0.10) / 0.55);
-  const fTier2 = teardownSmoother((factor - 0.25) / 0.65);
-
-  const trailPositions = [];
-  const _tmpRestWorld = new THREE.Vector3();
-  const _tmpCurWorld = new THREE.Vector3();
-  const _tmpCenter = new THREE.Vector3();
-
-  // Always keep active single-unit synced; emit trails for whichever stage is visible
-  _applyExplodedToTarget(
-    factor, fTier0, fTier1, fTier2,
-    state.socketRig, state.kinematicRig, state.chassisParts, state.snapAnimations,
-    mechaRoot, state.lineupMode ? null : trailPositions, _tmpRestWorld, _tmpCurWorld, _tmpCenter
-  );
-
-  // Apply orthogonal exploded view across ALL 4 lineup units simultaneously!
-  if (state.lineupMode && Array.isArray(state.lineupUnits) && state.lineupUnits.length > 0) {
-    state.lineupUnits.forEach(u => {
-      _applyExplodedToTarget(
-        factor, fTier0, fTier1, fTier2,
-        u.socketRig, u.kinematicRig, u.chassisParts, u.snapAnimations,
-        u.holder, trailPositions, _tmpRestWorld, _tmpCurWorld, _tmpCenter
-      );
-    });
-  }
-
-  // Update pooled CAD Exploded Assembly Trail Lines (1 single draw call!)
-  const trailLines = ensureExplodedTrailLines();
-  if (factor > 0.02 && trailPositions.length >= 6) {
-    trailLines.geometry.setAttribute('position', new THREE.Float32BufferAttribute(trailPositions, 3));
-    trailLines.geometry.computeBoundingSphere();
-    trailLines.computeLineDistances();
-    trailLines.visible = true;
-  } else {
-    trailLines.visible = false;
-  }
-}
-
-// =========================================================================
 // 11B. UNIVERSAL OBB + SURFACE COLLISION SOLVER & STRUT AUTO-ROUTER
 // =========================================================================
 const _SOLVER_CONTACT_SKIP_RE = {
@@ -14908,6 +14755,352 @@ function _runUniversalCollisionSolver(slotGroup, mountedModels, part) {
   return report;
 }
 
+
+// =========================================================================
+// 12. SOLIDWORKS / BANDAI PG UNLEASHED ORTHOGONAL HIERARCHICAL EXPLODED VIEW
+//     + DYNAMIC DASHED CAD ASSEMBLY TRAIL GUIDE LINES (`THREE.LineSegments`)
+//     - Layer 0 (Core): Inner Movable Frame skeleton & gold/dark snap-fit adapters stay 100% intact.
+//     - Layer 1 (Shells): Outer armor plates slide strictly along principal orthogonal axes (+X/-X/+Y/-Y/+Z/-Z).
+//     - Layer 2 (Sub-assemblies): Saber hilts & backpack bells separate coaxially from their sockets.
+//     - Layer 3 (8-Zone Packs): Equipped modular packs slide cleanly straight off their zone hardpoint socket.
+// =========================================================================
+const teardownSmoother = (t) => {
+  const c = Math.max(0.0, Math.min(1.0, t));
+  return c * c * c * (c * (c * 6.0 - 15.0) + 10.0);
+};
+
+function ensureExplodedTrailLines() {
+  if (state.explodedTrailLines && state.explodedTrailLines.parent) return state.explodedTrailLines;
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute([], 3));
+  const mat = new THREE.LineDashedMaterial({
+    color: 0x38bdf8,
+    dashSize: 2.2,
+    gapSize: 1.5,
+    transparent: true,
+    opacity: 0.72,
+    depthTest: true
+  });
+  const lines = new THREE.LineSegments(geo, mat);
+  lines.name = 'CAD_Exploded_Assembly_Trails';
+  lines.visible = false;
+  lines.renderOrder = 4;
+  scene.add(lines);
+  state.explodedTrailLines = lines;
+  return lines;
+}
+
+function _collectMinWorldY(rootObj) {
+  if (!rootObj) return 0;
+  let minY = Infinity;
+  const c = new THREE.Vector3();
+  rootObj.traverse(obj => {
+    if (!obj.isMesh || !obj.visible || !obj.geometry) return;
+    if (obj.userData?.isDecal) return;
+    if (!obj.geometry.boundingBox) obj.geometry.computeBoundingBox();
+    const gb = obj.geometry.boundingBox;
+    if (!gb || gb.isEmpty()) return;
+    // Transform the 8 local AABB corners using current matrixWorld (O(1) per mesh, zero per-vertex loop!)
+    const mw = obj.matrixWorld;
+    for (let xi = 0; xi < 2; xi++) {
+      const px = xi ? gb.max.x : gb.min.x;
+      for (let yi = 0; yi < 2; yi++) {
+        const py = yi ? gb.max.y : gb.min.y;
+        for (let zi = 0; zi < 2; zi++) {
+          c.set(px, py, zi ? gb.max.z : gb.min.z).applyMatrix4(mw);
+          if (c.y < minY) minY = c.y;
+        }
+      }
+    }
+  });
+  return Number.isFinite(minY) ? minY : 0;
+}
+
+function _applyExplodedToTarget(factor, fTier0, fTier1, fTier2, socketRig, kinematicRig, chassisParts, snapAnimations, rootObj, trailPositions, _tmpRestWorld, _tmpCurWorld, _tmpCenter) {
+  if (rootObj && rootObj.userData._restPosY === undefined) {
+    rootObj.userData._restPosY = rootObj.position.y;
+  }
+  const restPosY = rootObj ? (rootObj.userData._restPosY ?? 0) : 0;
+  if (rootObj) rootObj.position.y = restPosY;
+  // 1. Equipped 8-Zone Modular Packs slide strictly orthogonally off their physical zone hardpoint socket!
+  if (socketRig && (!snapAnimations || snapAnimations.length === 0)) {
+    Object.entries(socketRig).forEach(([sg, sock]) => {
+      const slideDist = fTier0 * 26.0;
+      if (sg === 'head_sensor') {
+        sock.payloadContainer.position.set(0, slideDist, 0);
+      } else if (sg === 'shoulder_pods' || sg === 'leg_thrusters') {
+        sock.payloadContainer.position.set(0, 0, sock.dockedZ);
+        const rSign = kinematicRig?.rSign || 1.0;
+        const lSign = kinematicRig?.lSign || -1.0;
+        if (sock.bilateralRightContainer) {
+          if (!sock.bilateralRightContainer.userData.basePos) {
+            sock.bilateralRightContainer.userData.basePos = sock.bilateralRightContainer.position.clone();
+          }
+          sock.bilateralRightContainer.position.copy(sock.bilateralRightContainer.userData.basePos);
+          sock.bilateralRightContainer.position.x += rSign * slideDist;
+        }
+        if (sock.bilateralLeftContainer) {
+          if (!sock.bilateralLeftContainer.userData.basePos) {
+            sock.bilateralLeftContainer.userData.basePos = sock.bilateralLeftContainer.position.clone();
+          }
+          sock.bilateralLeftContainer.position.copy(sock.bilateralLeftContainer.userData.basePos);
+          sock.bilateralLeftContainer.position.x += lSign * slideDist;
+        }
+      } else if (sg === 'aux_shield') {
+        const lSign = kinematicRig?.lSign || -1.0;
+        sock.payloadContainer.position.set(lSign * slideDist, 0, sock.dockedZ);
+      } else {
+        const sign = sock.slideSign || -1.0;
+        sock.payloadContainer.position.set(0, 0, sock.dockedZ + sign * slideDist);
+      }
+    });
+  }
+
+  if (rootObj) rootObj.updateMatrixWorld(true);
+
+  (chassisParts || []).forEach(node => {
+    if (!node.userData.initialPosition) return;
+    const init = node.userData.initialPosition;
+    const gc = node.userData.geomCenter || new THREE.Vector3();
+
+    // Keep equipped modular pack sub-meshes rigid inside their parent socket container (SolidWorks Subassembly Rule!)
+    if (node.userData.isModularPack) {
+      node.position.copy(init);
+      return;
+    }
+
+    const meta = node.userData.explodeMeta || classifyExplodeRole(
+      node.name,
+      (node.userData.rootGeomCenter || gc).x
+    );
+    const sideSign = meta.side || 0;
+
+    // Layer 0: Keep Bandai PG Unleashed Inner Movable Frame Skeleton & Inner Snap-Fit Adapters 100% INTACT!
+    if (meta.group === 'inner') {
+      node.position.copy(init);
+      return;
+    }
+
+    // Layer 1 & 2: STRICT ORTHOGONAL & COAXIAL SEPARATION across ALL 4 Mobile Suits (VX-01, Ironclad, Stormblade, Sovereign)!
+    const offset = new THREE.Vector3(0, 0, 0);
+    const trailOriginOffset = new THREE.Vector3(0, 0, 0);
+    const drawTrail = !!meta.drawTrail;
+
+    switch (meta.group) {
+      case 'head_up':
+        offset.set(0, fTier1 * 24.0, 0);
+        break;
+      case 'collar_up':
+        offset.set(0, fTier1 * 12.0, 0);
+        break;
+      case 'chest_fwd':
+        offset.set(0, 0, fTier1 * 24.0);
+        break;
+      case 'skirt_rear':
+        offset.set(0, 0, -fTier1 * 22.0);
+        break;
+      case 'skirt_front':
+        offset.set(0, 0, fTier1 * 22.0);
+        break;
+      case 'skirt_side':
+        offset.set((sideSign || 1) * fTier1 * 22.0, 0, 0);
+        break;
+      case 'bp_saber_s2': {
+        const bpZ = -fTier0 * 28.0;
+        trailOriginOffset.set(0, 0, bpZ);
+        offset.set(0, fTier2 * 12.0, bpZ);
+        break;
+      }
+      case 'bp_rx_bell_s2': {
+        const bpZ = -fTier0 * 28.0;
+        const axDist = fTier2 * 11.0;
+        trailOriginOffset.set(0, 0, bpZ);
+        offset.set(0, -axDist * 0.927, bpZ - axDist * 0.375);
+        break;
+      }
+      case 'bp_zg_bell_s2': {
+        const bpZ = -fTier0 * 28.0;
+        const axDist = fTier2 * 11.0;
+        trailOriginOffset.set(0, 0, bpZ);
+        offset.set(0, -axDist * 0.914, bpZ - axDist * 0.407);
+        break;
+      }
+      case 'bp_sz_bell_s2': {
+        const bpZ = -fTier0 * 28.0;
+        const axDist = fTier2 * 11.5;
+        trailOriginOffset.set(0, 0, bpZ);
+        offset.set(sideSign * axDist * 0.259, -axDist * 0.819, bpZ - axDist * 0.512);
+        break;
+      }
+      case 'backpack_back':
+        offset.set(0, 0, -fTier0 * 28.0);
+        break;
+      case 'shoulder_shield_out': {
+        const shX = (sideSign || 1) * fTier1 * 24.0;
+        trailOriginOffset.set(shX, 0, 0);
+        offset.set(shX + (sideSign || 1) * fTier2 * 14.0, 0, 0);
+        break;
+      }
+      case 'sz_sh_bell_s2': {
+        const shX = (sideSign || 1) * fTier1 * 24.0;
+        const axDist = fTier2 * 8.5;
+        trailOriginOffset.set(shX, 0, 0);
+        offset.set(shX - (sideSign || 1) * axDist * 0.616, -axDist * 0.788, 0);
+        break;
+      }
+      case 'shoulder_out':
+        offset.set((sideSign || 1) * fTier1 * 24.0, 0, 0);
+        break;
+      case 'fist_down':
+        offset.set(0, -fTier1 * 12.0, 0);
+        break;
+      case 'weapon_fwd':
+        offset.set(0, 0, fTier1 * 24.0);
+        break;
+      case 'forearm_shield_out': {
+        const faX = (sideSign || 1) * fTier1 * 20.0;
+        trailOriginOffset.set(faX, 0, 0);
+        offset.set(faX + (sideSign || 1) * fTier2 * 14.0, 0, 0);
+        break;
+      }
+      case 'arm_out':
+        offset.set((sideSign || 1) * fTier1 * 20.0, 0, 0);
+        break;
+      case 'knee_disc':
+        offset.set((sideSign || 1) * fTier1 * 14.0, 0, 0);
+        break;
+      case 'knee_fwd':
+        offset.set(0, 0, fTier1 * 18.0);
+        break;
+      case 'thigh_out':
+        offset.set((sideSign || 1) * fTier1 * 18.0, 0, 0);
+        break;
+      case 'sz_calf_jet_s2': {
+        const cfX = (sideSign || 1) * fTier1 * 18.0;
+        const axDist = fTier2 * 9.5;
+        trailOriginOffset.set(cfX, 0, 0);
+        offset.set(cfX, -axDist * 0.899, -axDist * 0.438);
+        break;
+      }
+      case 'calf_out':
+        offset.set((sideSign || 1) * fTier1 * 18.0, 0, 0);
+        break;
+      case 'ankle_fwd':
+        offset.set(0, 0, fTier1 * 16.0);
+        break;
+      case 'boot_down':
+        offset.set(0, -fTier1 * 16.0, 0);
+        break;
+      default:
+        offset.set((sideSign || 0) * fTier2 * 14.0, 0, 0);
+        break;
+    }
+
+    node.position.copy(init).add(offset);
+  });
+
+  // Ground-clearance pass BEFORE trail emission: lift whole unit root cleanly above hangar floor (Y >= 1.5 when exploded!)
+  if (rootObj) {
+    rootObj.updateMatrixWorld(true);
+    if (factor > 0.01) {
+      const minY = _collectMinWorldY(rootObj);
+      const liftY = Math.max(0, 1.5 - minY);
+      if (liftY > 0.01) {
+        rootObj.position.y = restPosY + liftY;
+        rootObj.updateMatrixWorld(true);
+      }
+      rootObj.userData._explodeLiftY = liftY;
+    } else {
+      rootObj.userData._explodeLiftY = 0;
+    }
+  }
+
+  // Emit crisp SolidWorks dashed CAD assembly trail lines in final floor-cleared world coordinates!
+  if (trailPositions && factor > 0.02) {
+    (chassisParts || []).forEach(node => {
+      if (!node.userData.initialPosition || !node.visible || !node.parent) return;
+      if (node.userData.isModularPack) return;
+      const init = node.userData.initialPosition;
+      const gc = node.userData.geomCenter || new THREE.Vector3();
+      const meta = node.userData.explodeMeta || classifyExplodeRole(
+        node.name,
+        (node.userData.rootGeomCenter || gc).x
+      );
+      if (!meta.drawTrail || meta.group === 'inner') return;
+      const sideSign = meta.side || 0;
+      let trailOriginX = 0, trailOriginY = 0, trailOriginZ = 0;
+      if (meta.group === 'bp_saber_s2' || meta.group === 'bp_rx_bell_s2' || meta.group === 'bp_zg_bell_s2' || meta.group === 'bp_sz_bell_s2') {
+        trailOriginZ = -fTier0 * 28.0;
+      } else if (meta.group === 'shoulder_shield_out' || meta.group === 'sz_sh_bell_s2') {
+        trailOriginX = (sideSign || 1) * fTier1 * 24.0;
+      } else if (meta.group === 'forearm_shield_out') {
+        trailOriginX = (sideSign || 1) * fTier1 * 20.0;
+      } else if (meta.group === 'sz_calf_jet_s2') {
+        trailOriginX = (sideSign || 1) * fTier1 * 18.0;
+      }
+      _tmpCenter.copy(gc).add(init);
+      _tmpCenter.x += trailOriginX;
+      _tmpCenter.y += trailOriginY;
+      _tmpCenter.z += trailOriginZ;
+      _tmpRestWorld.copy(_tmpCenter).applyMatrix4(node.parent.matrixWorld);
+      _tmpCurWorld.copy(gc).add(node.position).applyMatrix4(node.parent.matrixWorld);
+      if (_tmpRestWorld.distanceToSquared(_tmpCurWorld) > 1.0) {
+        trailPositions.push(
+          _tmpRestWorld.x, _tmpRestWorld.y, _tmpRestWorld.z,
+          _tmpCurWorld.x, _tmpCurWorld.y, _tmpCurWorld.z
+        );
+      }
+    });
+  }
+}
+
+function applyExplodedDisplacement(factor) {
+  const prevFactor = state._lastExplodedCameraFactor ?? 0;
+  const fTier0 = teardownSmoother(factor / 0.45);
+  const fTier1 = teardownSmoother((factor - 0.10) / 0.55);
+  const fTier2 = teardownSmoother((factor - 0.25) / 0.65);
+
+  const trailPositions = [];
+  const _tmpRestWorld = new THREE.Vector3();
+  const _tmpCurWorld = new THREE.Vector3();
+  const _tmpCenter = new THREE.Vector3();
+
+  // Always keep active single-unit synced; emit trails for whichever stage is visible
+  _applyExplodedToTarget(
+    factor, fTier0, fTier1, fTier2,
+    state.socketRig, state.kinematicRig, state.chassisParts, state.snapAnimations,
+    mechaRoot, state.lineupMode ? null : trailPositions, _tmpRestWorld, _tmpCurWorld, _tmpCenter
+  );
+
+  // Apply orthogonal exploded view across ALL lineup units simultaneously!
+  if (state.lineupMode && Array.isArray(state.lineupUnits) && state.lineupUnits.length > 0) {
+    state.lineupUnits.forEach(u => {
+      _applyExplodedToTarget(
+        factor, fTier0, fTier1, fTier2,
+        u.socketRig, u.kinematicRig, u.chassisParts, u.snapAnimations,
+        u.holder, trailPositions, _tmpRestWorld, _tmpCurWorld, _tmpCenter
+      );
+    });
+    if (typeof updateLineupLabelPositions === 'function') updateLineupLabelPositions();
+  }
+
+  // Smoothly keep entire exploded assembly (single or multi-unit lineup) framed in viewport!
+  if (typeof adjustCameraForExplodedFactor === 'function' && Math.abs(factor - prevFactor) > 1e-4) {
+    adjustCameraForExplodedFactor(prevFactor, factor);
+  }
+  state._lastExplodedCameraFactor = factor;
+
+  // Update pooled CAD Exploded Assembly Trail Lines (1 single draw call!)
+  const trailLines = ensureExplodedTrailLines();
+  if (factor > 0.02 && trailPositions.length >= 6) {
+    trailLines.geometry.setAttribute('position', new THREE.Float32BufferAttribute(trailPositions, 3));
+    trailLines.geometry.computeBoundingSphere();
+    trailLines.computeLineDistances();
+    trailLines.visible = true;
+  } else {
+    trailLines.visible = false;
+  }
+}
 
     // =========================================================================
     // 13. EVENT LISTENERS
