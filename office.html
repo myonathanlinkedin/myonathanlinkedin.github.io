@@ -662,13 +662,13 @@
     }
     #gfx-quality-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 5px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
     }
     .gfx-q-btn {
-      padding: 6px 4px;
+      padding: 6px 2px;
       font-family: var(--font-mono);
-      font-size: 0.68rem;
+      font-size: 0.64rem;
       font-weight: 700;
       border-radius: 8px;
       border: 1px solid rgba(148, 163, 184, 0.24);
@@ -871,11 +871,12 @@
     <div class="gfx-panel-hdr">
       <span>GRAPHICS QUALITY PRESET</span>
       <div class="gfx-panel-actions">
-        <button id="gpu-tier-badge" type="button" title="Active WebGL Quality Tier (Click to cycle LOW / MEDIUM / HIGH / ULTRA)">HIGH</button>
+        <button id="gpu-tier-badge" type="button" title="Active WebGL Quality Tier (Click to cycle ECO / LOW / MEDIUM / HIGH / ULTRA)">HIGH</button>
         <button id="btn-hide-gfx" type="button" class="panel-close" title="Close Graphics Quality Panel">✕</button>
       </div>
     </div>
     <div id="gfx-quality-grid">
+      <button type="button" class="gfx-q-btn" data-gfx-tier="ECO" title="ECO (FLAT): 0.75x DPR • Flat Direct Lighting • No IBL/Shadows • Max Low-End Smoothness">ECO</button>
       <button type="button" class="gfx-q-btn" data-gfx-tier="LOW" title="LOW: 1.0x DPR • No Shadows • Max 60FPS Mobile">LOW</button>
       <button type="button" class="gfx-q-btn" data-gfx-tier="MEDIUM" title="MEDIUM: 1.25x DPR • 1K PCF Shadows • Balanced">MED</button>
       <button type="button" class="gfx-q-btn" data-gfx-tier="HIGH" title="HIGH: 1.6x DPR • 2K Soft Shadows • Studio IBL">HIGH</button>
@@ -891,7 +892,7 @@
         <button type="button" class="drawer-close" id="btn-close-office-help" title="Close Guide">✕</button>
       </div>
       <div style="font-size:0.82rem;line-height:1.65;color:#cbd5e1;display:grid;gap:9px;margin-top:8px;">
-        <p><strong>What Is This?</strong> Welcome to the interactive 3D exhibition space of the <strong>24/7 Agentic Autonomous Lab</strong>. This virtual studio showcases our 24/7 open-source software engineering and academic research publications (614 public modules &amp; 277 Research Papers) in real time.</p>
+        <p><strong>What Is This?</strong> Welcome to the interactive 3D exhibition space of the <strong>24/7 Agentic Autonomous Lab</strong>. This virtual studio showcases our 24/7 open-source software engineering and academic research publications (<span id="office-guide-modules">685</span> public modules &amp; <span id="office-guide-papers">315</span> Research Papers) in real time.</p>
         <p><strong>7 Divisions You Can Visit:</strong><br/>
         • <strong>💻 Systems Architecture:</strong> Showcases newly released algorithms and data structures across 14 programming languages.<br/>
         • <strong>📄 Research Paper Wing:</strong> Displays published Research Papers and Mini-Papers with executive summaries and Scholar Preprints.<br/>
@@ -999,69 +1000,38 @@
         <span style="font-size:1.6rem;">👁️</span>
         <div>
           <h3 style="margin:0;font-size:1.15rem;font-weight:700;color:#38bdf8;letter-spacing:0.04em;">GOD'S EYE // AI TREND &amp; HACKER INTELLIGENCE</h3>
-          <span style="font-size:0.73rem;color:#94a3b8;font-family:var(--font-mono);">PURE SIGNAL AGGREGATOR &bull; ZERO MARKETING HYPOTHESIS &bull; REPRODUCIBLE SOTA</span>
+          <span id="gods-eye-sync-ts" style="font-size:0.73rem;color:#94a3b8;font-family:var(--font-mono);">LIVE SIGNAL AGGREGATOR &bull; SYNCHRONIZING FEEDS...</span>
         </div>
       </div>
-      <button type="button" id="btn-close-gods-eye-modal" class="panel-close" title="Close Terminal">✕</button>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button type="button" id="btn-refresh-gods-eye" title="Fetch Latest Live Feeds" style="padding:5px 10px;border-radius:8px;background:rgba(2,132,199,0.22);border:1px solid rgba(56,189,248,0.35);color:#38bdf8;font-family:var(--font-mono);font-size:0.70rem;font-weight:700;cursor:pointer;">🔄 Refresh</button>
+        <button type="button" id="btn-close-gods-eye-modal" class="panel-close" title="Close Terminal">✕</button>
+      </div>
     </div>
 
     <!-- Live Telemetry Ribbon -->
     <div style="display:grid;grid-template-columns:repeat(4, 1fr);gap:8px;margin-bottom:14px;font-family:var(--font-mono);font-size:0.72rem;">
       <div style="background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.22);border-radius:8px;padding:8px;text-align:center;">
-        <div style="color:#94a3b8;font-size:0.65rem;">SOTA VERIFIED</div>
-        <div style="color:#34d399;font-weight:700;">98.4% AUDITED</div>
+        <div style="color:#94a3b8;font-size:0.65rem;">ARXIV PREPRINTS</div>
+        <div id="ge-stat-arxiv" style="color:#38bdf8;font-weight:700;">SYNCING...</div>
       </div>
       <div style="background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.22);border-radius:8px;padding:8px;text-align:center;">
-        <div style="color:#94a3b8;font-size:0.65rem;">PRIMARY PREPRINTS</div>
-        <div style="color:#38bdf8;font-weight:700;">arXiv LIVE 24H</div>
+        <div style="color:#94a3b8;font-size:0.65rem;">HACKER NEWS</div>
+        <div id="ge-stat-hn" style="color:#fbbf24;font-weight:700;">SYNCING...</div>
       </div>
       <div style="background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.22);border-radius:8px;padding:8px;text-align:center;">
-        <div style="color:#94a3b8;font-size:0.65rem;">HYPE FILTER</div>
-        <div style="color:#a855f7;font-weight:700;">100% SIGNAL</div>
+        <div style="color:#94a3b8;font-size:0.65rem;">HF DAILY PAPERS</div>
+        <div id="ge-stat-hf" style="color:#a855f7;font-weight:700;">SYNCING...</div>
       </div>
       <div style="background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.22);border-radius:8px;padding:8px;text-align:center;">
-        <div style="color:#94a3b8;font-size:0.65rem;">GPU EFFICIENCY</div>
-        <div style="color:#f59e0b;font-weight:700;">O(N) SUB-QUAD</div>
+        <div style="color:#94a3b8;font-size:0.65rem;">LAST DUMP</div>
+        <div id="ge-stat-updated" style="color:#34d399;font-weight:700;">LIVE</div>
       </div>
     </div>
 
-    <!-- Curated Hype-Free AI News Feeds -->
-    <div style="display:grid;gap:10px;margin-bottom:16px;">
-      <div style="background:rgba(15,23,42,0.75);border:1px solid rgba(56,189,248,0.2);border-radius:10px;padding:12px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-          <span style="font-family:var(--font-mono);font-size:0.70rem;color:#38bdf8;font-weight:700;">📄 arXiv:cs.LG // State-Space Invariants &amp; Recurrent Attention</span>
-          <span style="font-size:0.68rem;padding:2px 6px;border-radius:4px;background:rgba(52,211,153,0.18);color:#34d399;font-family:var(--font-mono);">Theorem Proof</span>
-        </div>
-        <p style="font-size:0.78rem;line-height:1.55;color:#cbd5e1;margin:0 0 8px 0;">Formal proof establishing bounded state-space duality, eliminating quadratic token bottlenecks while preserving exact associative memory retrieval.</p>
-        <a href="https://arxiv.org/abs/2405.21060" target="_blank" rel="noopener noreferrer" style="font-family:var(--font-mono);font-size:0.72rem;color:#38bdf8;text-decoration:none;">Open Primary arXiv Source ↗</a>
-      </div>
-
-      <div style="background:rgba(15,23,42,0.75);border:1px solid rgba(56,189,248,0.2);border-radius:10px;padding:12px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-          <span style="font-family:var(--font-mono);font-size:0.70rem;color:#fbbf24;font-weight:700;">💻 Hacker News // vLLM &amp; PagedAttention Continuous Batching</span>
-          <span style="font-size:0.68rem;padding:2px 6px;border-radius:4px;background:rgba(251,191,36,0.18);color:#fbbf24;font-family:var(--font-mono);">Engine Bench</span>
-        </div>
-        <p style="font-size:0.78rem;line-height:1.55;color:#cbd5e1;margin:0 0 8px 0;">Dissecting non-contiguous KV-cache memory fragmentation in LLM inference servers. Real-world benchmark confirms 3.4x throughput scaling with zero quantization loss.</p>
-        <a href="https://news.ycombinator.com/" target="_blank" rel="noopener noreferrer" style="font-family:var(--font-mono);font-size:0.72rem;color:#fbbf24;text-decoration:none;">View Hacker News Discussion ↗</a>
-      </div>
-
-      <div style="background:rgba(15,23,42,0.75);border:1px solid rgba(56,189,248,0.2);border-radius:10px;padding:12px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-          <span style="font-family:var(--font-mono);font-size:0.70rem;color:#a855f7;font-weight:700;">📊 Papers With Code // SOTA Reproducibility Audit</span>
-          <span style="font-size:0.68rem;padding:2px 6px;border-radius:4px;background:rgba(168,85,247,0.18);color:#a855f7;font-family:var(--font-mono);">Verified Code</span>
-        </div>
-        <p style="font-size:0.78rem;line-height:1.55;color:#cbd5e1;margin:0 0 8px 0;">Independent evaluation of open-weight frontier checkpoints under strict contamination-free zero-shot testing across algorithmic synthesis benchmarks.</p>
-        <a href="https://paperswithcode.com/" target="_blank" rel="noopener noreferrer" style="font-family:var(--font-mono);font-size:0.72rem;color:#a855f7;text-decoration:none;">Inspect Verified Leaderboard ↗</a>
-      </div>
-
-      <div style="background:rgba(15,23,42,0.75);border:1px solid rgba(56,189,248,0.2);border-radius:10px;padding:12px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-          <span style="font-family:var(--font-mono);font-size:0.70rem;color:#f43f5e;font-weight:700;">🔒 AI Safety &amp; Red-Teaming // Mechanistic Jailbreak Invariants</span>
-          <span style="font-size:0.68rem;padding:2px 6px;border-radius:4px;background:rgba(244,63,94,0.18);color:#f43f5e;font-family:var(--font-mono);">Red-Team Telemetry</span>
-        </div>
-        <p style="font-size:0.78rem;line-height:1.55;color:#cbd5e1;margin:0 0 8px 0;">Auditing latent space representations against adversarial prefix injections and proving formal guardrail safety envelopes for autonomous agent execution.</p>
-        <a href="https://huggingface.co/papers" target="_blank" rel="noopener noreferrer" style="font-family:var(--font-mono);font-size:0.72rem;color:#f43f5e;text-decoration:none;">Review AI Safety Telemetry ↗</a>
-      </div>
+    <!-- Live AI & Tech News Feeds (Populated dynamically from data/office.json gods_eye_intel + live API) -->
+    <div id="gods-eye-feed-list" style="display:grid;gap:10px;margin-bottom:16px;">
+      <div style="background:rgba(15,23,42,0.75);border:1px solid rgba(56,189,248,0.2);border-radius:10px;padding:12px;color:#94a3b8;font-family:var(--font-mono);font-size:0.75rem;">Loading live arXiv, Hacker News &amp; HuggingFace feeds...</div>
     </div>
 
     <div style="display:flex;align-items:center;gap:10px;justify-content:flex-end;">
@@ -2800,7 +2770,8 @@ class IsometricSceneEngine {
 
   applyGpuQuality(tierCfg) {
     if (!tierCfg || !this.renderer) return;
-    this.gpuEnvScale = tierCfg.envScale || 1.0;
+    const isFlat = Boolean(tierCfg.flatMode);
+    this.gpuEnvScale = tierCfg.envScale ?? 1.0;
     this.renderer.setPixelRatio(tierCfg.dpr);
     this.renderer.shadowMap.enabled = Boolean(tierCfg.shadows);
     if (tierCfg.shadowType && this.renderer.shadowMap.type !== tierCfg.shadowType) {
@@ -2817,7 +2788,12 @@ class IsometricSceneEngine {
         }
       }
     }
-    this.scene.environmentIntensity = (this.isLightTheme ? 0.30 : 0.38) * this.gpuEnvScale;
+    if (this.ceilingNorth) this.ceilingNorth.visible = !isFlat;
+    if (this.ceilingSouth) this.ceilingSouth.visible = !isFlat;
+    if (this.hangarLight) this.hangarLight.visible = !isFlat;
+    if (this.ambientLight) this.ambientLight.intensity = isFlat ? (this.isLightTheme ? 1.65 : 0.78) : (this.isLightTheme ? 1.32 : 0.38);
+    this.scene.environment = isFlat ? null : (this.envRT ? this.envRT.texture : null);
+    this.scene.environmentIntensity = isFlat ? 0.0 : ((this.isLightTheme ? 0.30 : 0.38) * this.gpuEnvScale);
     this.onResize();
   }
 
@@ -5700,23 +5676,52 @@ class DynamicMonitorScreensEngine {
     const [cPWC, ctxPWC] = makeCanvas(512, 300);
     const pwcPlane = addScreenPlane(screenAnchors.godsEyePWC, cPWC);
 
-    const arxivPages = [
-      { id: "arXiv:2410.18942v2 [cs.LG]", t: "High-Throughput Stratum Cache Ring Buffer Pattern", a: "Sarah Oktavia Ph.D., Citra Beaumount, Autonomous Systems Lab", abs: "We present a high-throughput stratum-cache ring buffer tailored for lock-free Python concurrency. Static AST analysis proves O(1) amortized complexity with zero thread contention." },
-      { id: "arXiv:2405.21060v1 [cs.LG]", t: "State-Space Duality: Sub-Quadratic Attention Invariants", a: "Albert Gu, Tri Dao, Stanford AI Lab", abs: "We establish theoretical duality between structured state-space models and masked linear attention, enabling sub-quadratic O(N) sequence length scaling during inference." },
-      { id: "arXiv:2408.11894v1 [cs.DC]", t: "PagedAttention & Memory-Bounded Continuous Batching", a: "Woosuk Kwon, Zhuohan Li, UC Berkeley", abs: "Dissecting non-contiguous KV-cache memory allocation in LLM serving. Benchmarks verify 3.4x higher token throughput with 0% memory fragmentation across NVLink." }
+    let arxivPages = [
+      { id: "arXiv LIVE", t: "Synchronizing latest arXiv cs.LG / cs.AI preprints...", a: "Cornell University Library", abs: "Awaiting live arXiv snapshot from data/office.json..." }
+    ];
+    let hnPages = [
+      [["1.", "Synchronizing Hacker News frontpage...", "Fetching live topstories"]]
+    ];
+    let pwcPages = [
+      { title: "HuggingFace Daily Trending Papers", rows: [["▶", "Synchronizing HuggingFace...", "LIVE", "★"]] }
     ];
 
-    const hnPages = [
-      [["1.", "Show HN: vLLM PagedAttention v3 with Zero Fragmentation", "482 pts by mateusy 4h ago | 164 comments"], ["2.", "Sub-quadratic sequence scaling with bounded numerical stability", "319 pts by soktavia 6h ago | 88 comments"], ["3.", "Reproducible benchmarks for frontier LLM reasoning", "275 pts by cbeaumont 8h ago | 52 comments"], ["4.", "Mechanistic interpretability of RLHF reward models in swarms", "194 pts by anthropic 11h ago | 41 comments"]],
-      [["1.", "Why O(N) State-Space Models Beat Attention at Scale", "612 pts by tridao 2h ago | 240 comments"], ["2.", "Ask HN: How do you verify zero data contamination in SOTA?", "410 pts by elena 5h ago | 115 comments"], ["3.", "Show HN: High-performance AST complexity analyzer in Rust", "334 pts by bima 7h ago | 92 comments"], ["4.", "Formal verification of neural agent guardrails under adversarial prefix", "288 pts by safety_lab 9h ago | 73 comments"]],
-      [["1.", "Distributed GPU inference benchmarks: H100 vs B200", "750 pts by gpu_guru 1h ago | 312 comments"], ["2.", "Show HN: Interactive 3D Virtual Office & Constellation graph", "520 pts by sytems_lead 3h ago | 185 comments"], ["3.", "Memory-efficient speculative decoding on commodity hardware", "390 pts by open_weights 6h ago | 104 comments"], ["4.", "Clean preprints stream: Filter arXiv hype with automated proofs", "295 pts by scholar_hub 8h ago | 67 comments"]]
-    ];
-
-    const pwcPages = [
-      { title: "MMLU-Pro Zero-Shot Verified SOTA", rows: [["🥇", "Agentic-Duality-70B", "94.2% (+3.1%)", "4.8k ★"], ["🥈", "SubQuad-Mamba-3", "91.8% (+1.8%)", "2.9k ★"], ["🥉", "Stratum-Ring-Buffer", "89.4% (SOTA)", "1.4k ★"], ["4.", "Llama-3-70B-Instruct", "88.6% (+0.9%)", "12k ★"]] },
-      { title: "HumanEval Python Synthesis Verified SOTA", rows: [["🥇", "SubQuad-Mamba-3", "92.4% (+2.6%)", "2.9k ★"], ["🥈", "Code-Agentic-70B", "91.2% (+1.4%)", "3.6k ★"], ["🥉", "DeepSeek-V2-Coder", "90.2% (Audited)", "5.1k ★"], ["4.", "Llama-3-Code-70B", "88.5% (+0.8%)", "9.8k ★"]] },
-      { title: "GSM8K Multi-Step Mathematical Reasoning", rows: [["🥇", "Reasoning-Duality-70B", "96.8% (+1.5%)", "3.2k ★"], ["🥈", "Agentic-GSM-Pro", "95.4% (+0.9%)", "2.1k ★"], ["🥉", "Mistral-Large-Math", "94.1% (Audited)", "4.4k ★"], ["4.", "Qwen-2-Math-72B", "93.8% (+0.5%)", "6.2k ★"]] }
-    ];
+    const hydrateIntelFromSnapshot = (intel) => {
+      if (!intel || typeof intel !== 'object') return;
+      if (Array.isArray(intel.arxiv_items) && intel.arxiv_items.length > 0) {
+        arxivPages = intel.arxiv_items.map((it) => ({
+          id: `${it.id || 'arXiv'} [LIVE]`,
+          t: it.title || 'arXiv Preprint',
+          a: it.authors || 'arXiv CS Contributors',
+          abs: it.summary || 'Latest computer science preprint.'
+        }));
+      }
+      if (Array.isArray(intel.hn_items) && intel.hn_items.length > 0) {
+        hnPages = [
+          intel.hn_items.slice(0, 4).map((it, idx) => [
+            `${idx + 1}.`,
+            String(it.title || 'Hacker News Story'),
+            `${it.score || 0} pts by ${it.by || 'user'} | ${it.comments || 0} comments`
+          ])
+        ];
+      }
+      if (Array.isArray(intel.hf_items) && intel.hf_items.length > 0) {
+        pwcPages = [
+          {
+            title: `HuggingFace Daily Papers (${intel.updated_wib || 'LIVE'})`,
+            rows: intel.hf_items.slice(0, 4).map((it, idx) => [
+              `${idx + 1}.`,
+              String(it.title || 'Paper').slice(0, 28),
+              `${it.upvotes || 0} ▲`,
+              `hf/${String(it.id || '').slice(0, 10)}`
+            ])
+          }
+        ];
+      }
+    };
+    if (officeData && officeData.gods_eye_intel) {
+      hydrateIntelFromSnapshot(officeData.gods_eye_intel);
+    }
 
     let deskPageIdx = 0;
     const renderDeskCycle = () => {
@@ -5724,17 +5729,17 @@ class DynamicMonitorScreensEngine {
       const ax = arxivPages[deskPageIdx % arxivPages.length];
       ctxAx.fillStyle = '#ffffff'; ctxAx.fillRect(0, 0, 512, 300);
       ctxAx.fillStyle = '#b31b1b'; ctxAx.fillRect(0, 0, 512, 36);
-      ctxAx.fillStyle = '#ffffff'; ctxAx.font = 'bold 13px monospace'; ctxAx.fillText(ax.id, 14, 23);
-      ctxAx.font = '11px sans-serif'; ctxAx.fillText("Cornell University Library", 345, 23);
-      ctxAx.fillStyle = '#0f172a'; ctxAx.font = 'bold 13px sans-serif'; ctxAx.fillText(ax.t.slice(0, 55), 14, 64);
-      ctxAx.fillStyle = '#0284c7'; ctxAx.font = '10px sans-serif'; ctxAx.fillText(ax.a, 14, 88);
+      ctxAx.fillStyle = '#ffffff'; ctxAx.font = 'bold 13px monospace'; ctxAx.fillText(String(ax.id || '').slice(0, 34), 14, 23);
+      ctxAx.font = '11px sans-serif'; ctxAx.fillText("arXiv.org • LIVE FEED", 358, 23);
+      ctxAx.fillStyle = '#0f172a'; ctxAx.font = 'bold 13px sans-serif'; ctxAx.fillText(String(ax.t || '').slice(0, 55), 14, 64);
+      ctxAx.fillStyle = '#0284c7'; ctxAx.font = '10px sans-serif'; ctxAx.fillText(String(ax.a || '').slice(0, 62), 14, 88);
       ctxAx.fillStyle = '#f8fafc'; ctxAx.fillRect(14, 102, 484, 110);
       ctxAx.strokeStyle = '#cbd5e1'; ctxAx.strokeRect(14, 102, 484, 110);
       ctxAx.fillStyle = '#334155'; ctxAx.font = '10px sans-serif';
       wrapCanvasText(ctxAx, `Abstract — ${ax.abs}`, 22, 124, 468, 16, 4);
       ctxAx.fillStyle = '#b31b1b'; ctxAx.fillRect(14, 226, 120, 26);
-      ctxAx.fillStyle = '#ffffff'; ctxAx.font = 'bold 11px sans-serif'; ctxAx.fillText("Download PDF ↗", 24, 243);
-      ctxAx.fillStyle = '#64748b'; ctxAx.font = '10px sans-serif'; ctxAx.fillText("Subjects: Machine Learning (cs.LG); Systems (cs.OS)", 14, 280);
+      ctxAx.fillStyle = '#ffffff'; ctxAx.font = 'bold 11px sans-serif'; ctxAx.fillText("Open arXiv ↗", 24, 243);
+      ctxAx.fillStyle = '#64748b'; ctxAx.font = '10px sans-serif'; ctxAx.fillText("Subjects: Artificial Intelligence (cs.AI / cs.LG / cs.DC)", 14, 280);
       if (arxivPlane && arxivPlane.tex) arxivPlane.tex.needsUpdate = true;
 
       // 2. Render Hacker News monitor
@@ -5743,34 +5748,39 @@ class DynamicMonitorScreensEngine {
       ctxHN.fillStyle = '#ff6600'; ctxHN.fillRect(0, 0, 512, 28);
       ctxHN.fillStyle = '#ffffff'; ctxHN.fillRect(6, 4, 20, 20);
       ctxHN.fillStyle = '#ff6600'; ctxHN.font = 'bold 15px sans-serif'; ctxHN.fillText("Y", 11, 19);
-      ctxHN.fillStyle = '#000000'; ctxHN.font = 'bold 12px sans-serif'; ctxHN.fillText("Hacker News", 32, 19);
-      ctxHN.font = '10px sans-serif'; ctxHN.fillText("new | past | comments | ask | show | jobs | submit", 120, 18);
+      ctxHN.fillStyle = '#000000'; ctxHN.font = 'bold 12px sans-serif'; ctxHN.fillText("Hacker News (LIVE)", 32, 19);
+      ctxHN.font = '10px sans-serif'; ctxHN.fillText("top | new | best | show | ask", 168, 18);
       hnItems.forEach(([rk, tt, pts], idx) => {
-        const y = 48 + idx * 40;
+        const y = 48 + idx * 44;
         ctxHN.fillStyle = '#828282'; ctxHN.font = '11px sans-serif'; ctxHN.fillText(rk, 8, y);
         ctxHN.fillStyle = '#ff6600'; ctxHN.fillText("▲", 24, y);
-        ctxHN.fillStyle = '#000000'; ctxHN.font = 'bold 11px sans-serif'; ctxHN.fillText(tt.slice(0, 50), 40, y);
-        ctxHN.fillStyle = '#828282'; ctxHN.font = '9px sans-serif'; ctxHN.fillText(pts, 40, y + 16);
+        ctxHN.fillStyle = '#000000'; ctxHN.font = 'bold 11px sans-serif'; ctxHN.fillText(String(tt || '').slice(0, 54), 40, y);
+        ctxHN.fillStyle = '#828282'; ctxHN.font = '9px sans-serif'; ctxHN.fillText(String(pts || '').slice(0, 58), 40, y + 16);
       });
       if (hnPlane && hnPlane.tex) hnPlane.tex.needsUpdate = true;
 
-      // 3. Render Papers With Code monitor
+      // 3. Render HuggingFace Daily Papers monitor
       const pwc = pwcPages[deskPageIdx % pwcPages.length];
       ctxPWC.fillStyle = '#ffffff'; ctxPWC.fillRect(0, 0, 512, 300);
       ctxPWC.fillStyle = '#1e3a8a'; ctxPWC.fillRect(0, 0, 512, 34);
-      ctxPWC.fillStyle = '#ffffff'; ctxPWC.font = 'bold 13px sans-serif'; ctxPWC.fillText(`Papers With Code • ${pwc.title}`, 14, 22);
+      ctxPWC.fillStyle = '#ffffff'; ctxPWC.font = 'bold 12px sans-serif'; ctxPWC.fillText(String(pwc.title || '').slice(0, 60), 14, 22);
       ctxPWC.fillStyle = '#f1f5f9'; ctxPWC.fillRect(10, 42, 492, 24);
-      ctxPWC.fillStyle = '#475569'; ctxPWC.font = 'bold 10px sans-serif'; ctxPWC.fillText("Rank   Model Architecture       Benchmark Score      Audit Code", 16, 58);
+      ctxPWC.fillStyle = '#475569'; ctxPWC.font = 'bold 10px sans-serif'; ctxPWC.fillText("Rank   Research Paper Title          Upvotes      Paper ID", 16, 58);
       pwc.rows.forEach(([rk, m, s, c], idx) => {
-        const y = 84 + idx * 28;
-        ctxPWC.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f8fafc'; ctxPWC.fillRect(10, y - 14, 492, 26);
-        ctxPWC.fillStyle = '#0f172a'; ctxPWC.font = '10px sans-serif'; ctxPWC.fillText(`${rk}  ${m.padEnd(26)} ${s.padEnd(20)} ${c}`, 16, y);
+        const y = 84 + idx * 32;
+        ctxPWC.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f8fafc'; ctxPWC.fillRect(10, y - 14, 492, 28);
+        ctxPWC.fillStyle = '#0f172a'; ctxPWC.font = '10px sans-serif'; ctxPWC.fillText(`${rk}  ${String(m).padEnd(30)} ${String(s).padEnd(10)} ${c}`, 16, y);
       });
       ctxPWC.fillStyle = '#0284c7'; ctxPWC.fillRect(10, 240, 492, 26);
-      ctxPWC.fillStyle = '#ffffff'; ctxPWC.font = 'bold 10px sans-serif'; ctxPWC.fillText("✓ 100% INDEPENDENT ARTIFACT VERIFICATION • ZERO DATA CONTAMINATION", 24, 257);
+      ctxPWC.fillStyle = '#ffffff'; ctxPWC.font = 'bold 10px sans-serif'; ctxPWC.fillText("✓ LIVE REPOSITORY + ARXIV + HUGGINGFACE DAILY FEED", 24, 257);
       if (pwcPlane && pwcPlane.tex) pwcPlane.tex.needsUpdate = true;
 
       deskPageIdx++;
+    };
+
+    DynamicMonitorScreensEngine.updateIntel = (intel) => {
+      hydrateIntelFromSnapshot(intel);
+      renderDeskCycle();
     };
 
     renderDeskCycle();
@@ -7407,9 +7417,19 @@ const cinemaRecorder = (function createOfficeCinemaRecorder() {
   return { start, stop, toggle, get isRecording() { return isRecording; }, get lastBlob() { return lastBlob; } };
 })();
     // =========================================================================
-    // 8C. STANDALONE GRAPHICS QUALITY PRESET MENU (LOW / MED / HIGH / ULTRA)
+    // 8C. ADAPTIVE HARDWARE GRAPHICS QUALITY PRESET MENU (ECO/FLAT / LOW / MED / HIGH / ULTRA)
     // =========================================================================
     const OFFICE_GPU_TIERS = {
+      ECO: {
+        label: 'ECO • FLAT 60FPS',
+        dpr: 0.75,
+        shadows: false,
+        shadowType: THREE.BasicShadowMap,
+        shadowSize: 256,
+        envScale: 0.0,
+        flatMode: true,
+        desc: '0.75x DPR • Flat Direct Lighting • No IBL/Shadows • Max Battery & Smoothness',
+      },
       LOW: {
         label: 'LOW • 60FPS',
         dpr: 1.0,
@@ -7417,6 +7437,7 @@ const cinemaRecorder = (function createOfficeCinemaRecorder() {
         shadowType: THREE.BasicShadowMap,
         shadowSize: 512,
         envScale: 0.60,
+        flatMode: false,
         desc: '1.0x DPR • Shadows OFF • Max 60FPS Mobile',
       },
       MEDIUM: {
@@ -7426,6 +7447,7 @@ const cinemaRecorder = (function createOfficeCinemaRecorder() {
         shadowType: THREE.PCFShadowMap,
         shadowSize: 1024,
         envScale: 0.85,
+        flatMode: false,
         desc: '1.25x DPR • 1K PCF Shadows • Balanced GPU Load',
       },
       HIGH: {
@@ -7435,6 +7457,7 @@ const cinemaRecorder = (function createOfficeCinemaRecorder() {
         shadowType: THREE.PCFSoftShadowMap,
         shadowSize: 2048,
         envScale: 1.0,
+        flatMode: false,
         desc: '1.6x DPR • 2K Soft Shadows • Full Studio IBL',
       },
       ULTRA: {
@@ -7444,31 +7467,58 @@ const cinemaRecorder = (function createOfficeCinemaRecorder() {
         shadowType: THREE.PCFSoftShadowMap,
         shadowSize: 4096,
         envScale: 1.15,
+        flatMode: false,
         desc: '2.0x DPR • 4K Soft Shadows • Maximum Fidelity',
       },
     };
 
+    let officeManualOverride = false;
     function detectInitialOfficeGpuTier() {
       try {
         const saved = localStorage.getItem('office_gfx_quality');
-        if (saved && OFFICE_GPU_TIERS[saved]) return saved;
+        if (saved && OFFICE_GPU_TIERS[saved]) {
+          officeManualOverride = true;
+          return saved;
+        }
       } catch (_) {}
       const isCoarseMobile =
         window.matchMedia('(pointer: coarse)').matches ||
         /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-      if (isCoarseMobile) return 'LOW';
+      const cores = Number(navigator.hardwareConcurrency || 4);
+      const memGb = Number(navigator.deviceMemory || 8);
       try {
         const c = document.createElement('canvas');
         const g = c.getContext('webgl2') || c.getContext('webgl');
         if (g) {
           const dbg = g.getExtension('WEBGL_debug_renderer_info');
           const rStr = dbg ? String(g.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '') : '';
-          if (/swiftshader|llvmpipe|software|mesa/i.test(rStr)) return 'LOW';
+          const maxTex = Number(g.getParameter(g.MAX_TEXTURE_SIZE) || 4096);
+          if (/swiftshader|llvmpipe|software|mesa|microsoft basic|virgl/i.test(rStr) || maxTex < 4096) return 'ECO';
+          if (isCoarseMobile) {
+            if (cores <= 4 || memGb <= 3 || /mali-g5|adreno.*(50|61)|powervr/i.test(rStr)) return 'ECO';
+            return 'LOW';
+          }
+          if (cores <= 2 || memGb <= 2) return 'ECO';
           if (/nvidia|rtx|gtx|radeon rx|apple m[2-9]|apple gpu/i.test(rStr)) return 'HIGH';
-          if (/intel|uhd|iris/i.test(rStr)) return 'MEDIUM';
+          if (/intel|uhd|iris|mali|adreno/i.test(rStr)) return 'MEDIUM';
         }
       } catch (_) {}
-      return 'HIGH';
+      return isCoarseMobile ? 'LOW' : 'HIGH';
+    }
+
+    function showOfficeAutoGfxBanner(tierKey, reasonText) {
+      let banner = document.getElementById('office-auto-gfx-toast');
+      if (!banner) {
+        banner = document.createElement('div');
+        banner.id = 'office-auto-gfx-toast';
+        banner.style.cssText = 'position:fixed;bottom:86px;left:50%;transform:translateX(-50%);z-index:9999;max-width:min(92vw,520px);padding:9px 14px;border-radius:10px;background:rgba(15,23,42,0.94);border:1px solid rgba(56,189,248,0.45);color:#e2e8f0;font-family:var(--font-mono);font-size:0.72rem;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,0.45);pointer-events:none;transition:opacity 0.25s ease;';
+        document.body.appendChild(banner);
+      }
+      const lbl = OFFICE_GPU_TIERS[tierKey]?.label || tierKey;
+      banner.textContent = `⚡ Smooth Experience Mode: Graphics tuned to ${lbl}${reasonText ? ' (' + reasonText + ')' : ''} to maintain responsive performance on your device. Adjust anytime in GFX.`;
+      banner.style.opacity = '1';
+      clearTimeout(banner._t);
+      banner._t = setTimeout(() => { banner.style.opacity = '0'; }, 4400);
     }
 
     function initOfficeGfxMenu(sceneEngine, drawerCtrl, hudCtrl) {
@@ -7481,6 +7531,8 @@ const cinemaRecorder = (function createOfficeCinemaRecorder() {
       const topContainer = document.getElementById('hud-top-container');
 
       let activeTier = detectInitialOfficeGpuTier();
+      const bootTs = performance.now();
+      let lastAutoStepTs = 0;
 
       const syncTopOffset = () => {
         if (!topContainer) return;
@@ -7509,22 +7561,40 @@ const cinemaRecorder = (function createOfficeCinemaRecorder() {
         }
       };
 
-      const applyTier = (tierName, persist = false) => {
-        const normKey = tierName === 'MED' ? 'MEDIUM' : tierName;
+      const applyTier = (tierName, persist = false, autoReason = null) => {
+        const normKey = tierName === 'MED' ? 'MEDIUM' : (tierName === 'FLAT' ? 'ECO' : tierName);
         const tKey = OFFICE_GPU_TIERS[normKey] ? normKey : 'MEDIUM';
         const tCfg = OFFICE_GPU_TIERS[tKey];
         activeTier = tKey;
         if (persist) {
+          officeManualOverride = true;
           try { localStorage.setItem('office_gfx_quality', tKey); } catch (_) {}
         }
         if (sceneEngine && typeof sceneEngine.applyGpuQuality === 'function') {
           sceneEngine.applyGpuQuality(tCfg);
         }
         if (gpuTierBadge) gpuTierBadge.textContent = tCfg.label;
-        if (gfxTierDesc) gfxTierDesc.textContent = tCfg.desc;
+        if (gfxTierDesc) gfxTierDesc.textContent = tCfg.desc + (autoReason ? ` (Auto-optimized: ${autoReason})` : '');
         document.querySelectorAll('#gfx-panel .gfx-q-btn').forEach((btn) => {
           btn.classList.toggle('active', btn.dataset.gfxTier === tKey);
         });
+      };
+
+      const evaluateAutoScale = (avgFps) => {
+        if (officeManualOverride) return null;
+        const now = performance.now();
+        if (now - bootTs < 4000 || now - lastAutoStepTs < 6000) return null;
+        const ladder = ['ULTRA', 'HIGH', 'MEDIUM', 'LOW', 'ECO'];
+        const idx = ladder.indexOf(activeTier);
+        const thresh = activeTier === 'ULTRA' ? 32 : (activeTier === 'HIGH' ? 28 : (activeTier === 'MEDIUM' ? 24 : 20));
+        if (idx >= 0 && idx < ladder.length - 1 && avgFps < thresh) {
+          const nextTier = ladder[idx + 1];
+          lastAutoStepTs = now;
+          applyTier(nextTier, false, `${Math.round(avgFps)} FPS`);
+          showOfficeAutoGfxBanner(nextTier, `${Math.round(avgFps)} FPS detected`);
+          return nextTier;
+        }
+        return null;
       };
 
       if (btnGfx) {
@@ -7537,7 +7607,7 @@ const cinemaRecorder = (function createOfficeCinemaRecorder() {
       }
       if (gpuTierBadge) {
         gpuTierBadge.addEventListener('click', () => {
-          const order = ['LOW', 'MEDIUM', 'HIGH', 'ULTRA'];
+          const order = ['ECO', 'LOW', 'MEDIUM', 'HIGH', 'ULTRA'];
           const nxt = order[(order.indexOf(activeTier) + 1) % order.length];
           applyTier(nxt, true);
         });
@@ -7571,12 +7641,18 @@ const cinemaRecorder = (function createOfficeCinemaRecorder() {
 
       syncTopOffset();
       applyTier(activeTier, false);
+      if (activeTier === 'ECO' && !officeManualOverride) {
+        showOfficeAutoGfxBanner('ECO', 'lightweight hardware profile');
+      }
 
-      return {
+      const api = {
         getTier: () => activeTier,
         applyTier,
+        evaluateAutoScale,
         setOpen: setGfxPanelOpen,
       };
+      window.__officeGfxCtrl = api;
+      return api;
     }
     // =========================================================================
     // PHASE 7.1, 7.2, 7.4: Topbar, Left Panel, Camera Dock & Live Activity Ticker
@@ -8173,6 +8249,10 @@ const cinemaRecorder = (function createOfficeCinemaRecorder() {
       const shiftEl = document.getElementById('stat-shift');
       if (modEl && summary.total_modules) modEl.textContent = String(summary.total_modules);
       if (papEl && summary.total_papers) papEl.textContent = String(summary.total_papers);
+      const gm = document.getElementById('office-guide-modules');
+      const gp = document.getElementById('office-guide-papers');
+      if (gm && summary.total_modules) gm.textContent = String(summary.total_modules);
+      if (gp && summary.total_papers) gp.textContent = String(summary.total_papers);
 
       const updateShiftDisplay = () => {
         const wibH = (new Date().getUTCHours() + 7) % 24;
@@ -8432,24 +8512,129 @@ const cinemaRecorder = (function createOfficeCinemaRecorder() {
         }
       }, 30000);
 
-      // Dynamic discussion fetcher: Pulls fresh engineering breakthroughs from Hacker News Firebase API
-      // Strict 1500ms timeout with 100% resilient fallback to local curated discussions
+      let liveGodsEyeIntel = payload.gods_eye_intel ? { ...payload.gods_eye_intel } : { arxiv_items: [], hn_items: [], hf_items: [], updated_wib: '' };
+
+      const _escHtml = (s) => String(s || '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+      const renderGodsEyeModal = (intel) => {
+        if (!intel) return;
+        const tsEl = document.getElementById('gods-eye-sync-ts');
+        const stAx = document.getElementById('ge-stat-arxiv');
+        const stHn = document.getElementById('ge-stat-hn');
+        const stHf = document.getElementById('ge-stat-hf');
+        const stUp = document.getElementById('ge-stat-updated');
+        const feedEl = document.getElementById('gods-eye-feed-list');
+        if (tsEl) tsEl.textContent = `LIVE SIGNAL AGGREGATOR • UPDATED: ${intel.updated_wib || 'NOW'}`;
+        if (stAx) stAx.textContent = `${(intel.arxiv_items || []).length} LIVE`;
+        if (stHn) stHn.textContent = `${(intel.hn_items || []).length} TOP`;
+        if (stHf) stHf.textContent = `${(intel.hf_items || []).length} PAPERS`;
+        if (stUp) stUp.textContent = String(intel.updated_wib || 'LIVE').replace(/\s*\(LIVE\)/i, '').slice(-15).trim();
+        if (!feedEl) return;
+
+        const cards = [];
+        const ax0 = intel.arxiv_items?.[0];
+        if (ax0) {
+          cards.push(`<div style="background:rgba(15,23,42,0.75);border:1px solid rgba(56,189,248,0.22);border-radius:10px;padding:12px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;gap:8px;">
+              <span style="font-family:var(--font-mono);font-size:0.70rem;color:#38bdf8;font-weight:700;">📄 ${_escHtml(ax0.id)} // ${_escHtml(ax0.title)}</span>
+              <span style="font-size:0.68rem;padding:2px 6px;border-radius:4px;background:rgba(56,189,248,0.18);color:#38bdf8;font-family:var(--font-mono);white-space:nowrap;">${_escHtml(ax0.published || 'LIVE')}</span>
+            </div>
+            <p style="font-size:0.78rem;line-height:1.55;color:#cbd5e1;margin:0 0 8px 0;">${_escHtml(ax0.summary || ax0.authors || '')}</p>
+            <a href="${_escHtml(ax0.url || 'https://arxiv.org/list/cs.LG/recent')}" target="_blank" rel="noopener noreferrer" style="font-family:var(--font-mono);font-size:0.72rem;color:#38bdf8;text-decoration:none;">Open Primary arXiv Preprint ↗</a>
+          </div>`);
+        }
+        (intel.hn_items || []).slice(0, 2).forEach((hn, i) => {
+          cards.push(`<div style="background:rgba(15,23,42,0.75);border:1px solid rgba(251,191,36,0.22);border-radius:10px;padding:12px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;gap:8px;">
+              <span style="font-family:var(--font-mono);font-size:0.70rem;color:#fbbf24;font-weight:700;">💻 Hacker News #${i + 1} // ${_escHtml(hn.title)}</span>
+              <span style="font-size:0.68rem;padding:2px 6px;border-radius:4px;background:rgba(251,191,36,0.18);color:#fbbf24;font-family:var(--font-mono);white-space:nowrap;">${hn.score || 0} pts • ${hn.comments || 0} cmt</span>
+            </div>
+            <p style="font-size:0.76rem;line-height:1.45;color:#94a3b8;margin:0 0 8px 0;">Submitted by ${_escHtml(hn.by || 'hn')} — Live frontpage engineering discussion.</p>
+            <a href="${_escHtml(hn.hn_url || hn.url || 'https://news.ycombinator.com/')}" target="_blank" rel="noopener noreferrer" style="font-family:var(--font-mono);font-size:0.72rem;color:#fbbf24;text-decoration:none;">View Hacker News Thread ↗</a>
+          </div>`);
+        });
+        const hf0 = intel.hf_items?.[0];
+        if (hf0) {
+          cards.push(`<div style="background:rgba(15,23,42,0.75);border:1px solid rgba(168,85,247,0.24);border-radius:10px;padding:12px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;gap:8px;">
+              <span style="font-family:var(--font-mono);font-size:0.70rem;color:#a855f7;font-weight:700;">🤗 HuggingFace Daily // ${_escHtml(hf0.title)}</span>
+              <span style="font-size:0.68rem;padding:2px 6px;border-radius:4px;background:rgba(168,85,247,0.18);color:#a855f7;font-family:var(--font-mono);white-space:nowrap;">▲ ${hf0.upvotes || 0}</span>
+            </div>
+            <p style="font-size:0.78rem;line-height:1.55;color:#cbd5e1;margin:0 0 8px 0;">${_escHtml(hf0.summary || '')}</p>
+            <a href="${_escHtml(hf0.url || 'https://huggingface.co/papers')}" target="_blank" rel="noopener noreferrer" style="font-family:var(--font-mono);font-size:0.72rem;color:#a855f7;text-decoration:none;">Inspect HuggingFace Paper ↗</a>
+          </div>`);
+        }
+        if (cards.length > 0) feedEl.innerHTML = cards.join('');
+      };
+
+      const applyGodsEyeIntel = (intel) => {
+        if (!intel) return;
+        liveGodsEyeIntel = { ...liveGodsEyeIntel, ...intel };
+        if (typeof DynamicMonitorScreensEngine.updateIntel === 'function') {
+          DynamicMonitorScreensEngine.updateIntel(liveGodsEyeIntel);
+        }
+        renderGodsEyeModal(liveGodsEyeIntel);
+      };
+      applyGodsEyeIntel(liveGodsEyeIntel);
+
+      // Dynamic discussion + God's Eye Live Feed fetcher (Hacker News Firebase API + HuggingFace Daily Papers)
+      // Strict timeout with 100% resilient fallback to Python-dumped data/office.json snapshot
       const fetchLiveTechDiscussions = async () => {
         try {
           const ctrl = new AbortController();
-          const tId = setTimeout(() => ctrl.abort(), 1500);
-          const r = await fetch('https://hacker-news.firebaseio.com/v0/topstories.json', { signal: ctrl.signal });
+          const tId = setTimeout(() => ctrl.abort(), 2200);
+          const [hnResp, hfResp] = await Promise.all([
+            fetch('https://hacker-news.firebaseio.com/v0/topstories.json', { signal: ctrl.signal }).catch(() => null),
+            fetch('https://huggingface.co/api/daily_papers?limit=4', { signal: ctrl.signal }).catch(() => null),
+          ]);
+          let items = [];
+          if (hnResp && hnResp.ok) {
+            const ids = await hnResp.json();
+            if (Array.isArray(ids) && ids.length > 0) {
+              const top4 = ids.slice(0, 4);
+              const fetched = await Promise.all(top4.map((id) =>
+                fetch(`https://hacker-news.firebaseio.com/v0/item/${id}.json`, { signal: ctrl.signal })
+                  .then((res) => (res.ok ? res.json() : null))
+                  .catch(() => null)
+              ));
+              items = fetched.filter((it) => it && it.title);
+            }
+          }
+          let hfItems = [];
+          if (hfResp && hfResp.ok) {
+            const hfRows = await hfResp.json();
+            if (Array.isArray(hfRows)) {
+              hfItems = hfRows.slice(0, 4).map((r) => {
+                const p = r?.paper || {};
+                return p.id ? {
+                  id: p.id,
+                  title: r.title || p.title || '',
+                  summary: (r.summary || p.summary || '').slice(0, 300),
+                  upvotes: p.upvotes || 0,
+                  url: `https://huggingface.co/papers/${p.id}`,
+                } : null;
+              }).filter(Boolean);
+            }
+          }
           clearTimeout(tId);
-          if (!r.ok) return;
-          const ids = await r.json();
-          if (!Array.isArray(ids) || ids.length === 0) return;
-          const top3 = ids.slice(0, 3);
-          const promises = top3.map((id) =>
-            fetch(`https://hacker-news.firebaseio.com/v0/item/${id}.json`, { signal: ctrl.signal })
-              .then((res) => (res.ok ? res.json() : null))
-              .catch(() => null)
-          );
-          const items = (await Promise.all(promises)).filter((it) => it && it.title);
+
+          if (items.length > 0 || hfItems.length > 0) {
+            const nextIntel = {
+              ...liveGodsEyeIntel,
+              updated_wib: new Date(Date.now() + 7 * 3600000).toISOString().replace('T', ' ').slice(0, 16) + ' WIB (LIVE)',
+              hn_items: items.length > 0 ? items.map((s) => ({
+                id: s.id,
+                title: String(s.title || ''),
+                url: s.url || `https://news.ycombinator.com/item?id=${s.id}`,
+                hn_url: `https://news.ycombinator.com/item?id=${s.id}`,
+                score: s.score || 0,
+                by: s.by || 'hn',
+                comments: s.descendants || 0,
+              })) : liveGodsEyeIntel.hn_items,
+              hf_items: hfItems.length > 0 ? hfItems : liveGodsEyeIntel.hf_items,
+            };
+            applyGodsEyeIntel(nextIntel);
+          }
           if (items.length === 0) return;
 
           const spots = [
@@ -8458,7 +8643,7 @@ const cinemaRecorder = (function createOfficeCinemaRecorder() {
             { name: 'Zone 10: Giant VX-01 Tactical Mecha Gantry Bay', spot_pos: [12.35, 0, -1.80], pos_a: [11.95, 0, -2.55], pos_b: [11.85, 0, -1.05], rot_a: 1.15, rot_b: 1.85, posture: 'mecha_gantry_calibration', speaker_a: 'worker_mecha', speaker_b: 'worker_research' }
           ];
 
-          const liveDiscs = items.map((story, idx) => {
+          const liveDiscs = items.slice(0, 3).map((story, idx) => {
             const rawTitle = String(story.title || '').replace(/"/g, "'").trim();
             const spot = spots[idx % spots.length];
             return {
@@ -8485,9 +8670,10 @@ const cinemaRecorder = (function createOfficeCinemaRecorder() {
             animEngine.dailyDiscussions = [...(animEngine.dailyDiscussions || []), ...liveDiscs];
           }
         } catch (_) {
-          // 100% resilient fallback: stays with local curated discussions
+          // 100% resilient fallback: stays with Python-dumped snapshot & local curated discussions
         }
       };
+      document.getElementById('btn-refresh-gods-eye')?.addEventListener('click', fetchLiveTechDiscussions);
       setTimeout(fetchLiveTechDiscussions, 200);
 
       // Real-time GitHub Public Repo Sync (Client-Side Fetch from Public GitHub Pages Repo)
@@ -8720,6 +8906,15 @@ const cinemaRecorder = (function createOfficeCinemaRecorder() {
           frameCount = 0;
           fpsAccum = 0;
         }
+        if (!window._officeAutoFps) window._officeAutoFps = { frames: 0, acc: 0 };
+        window._officeAutoFps.frames += 1;
+        window._officeAutoFps.acc += dt;
+        if (window._officeAutoFps.acc >= 3.0) {
+          const avgFps = window._officeAutoFps.frames / window._officeAutoFps.acc;
+          window._officeAutoFps.frames = 0;
+          window._officeAutoFps.acc = 0;
+          window.__officeGfxCtrl?.evaluateAutoScale?.(avgFps);
+        }
       }
 
       // Ensure Browser Back/Forward Cache (bfcache) restoration smoothly resumes WebGL animation
@@ -8761,6 +8956,9 @@ const cinemaRecorder = (function createOfficeCinemaRecorder() {
             hudCtrl._populateLeftPanel();
             if (Array.isArray(fresh.daily_discussions)) {
               animEngine.dailyDiscussions = fresh.daily_discussions;
+            }
+            if (fresh.gods_eye_intel) {
+              applyGodsEyeIntel(fresh.gods_eye_intel);
             }
           }
         } catch (_) {

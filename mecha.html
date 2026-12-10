@@ -5725,8 +5725,8 @@ grid-template-columns: 1fr;
       <p style="font-size:11.4px;color:#e2e8f0;line-height:1.6;">
         Explore a <strong>browser-native WebGL 3D customization and real-time combat arena</strong> with
         <strong>zero installation</strong> on Desktop and Mobile. Assemble custom loadouts from an ever-growing
-        roster of <strong>60+ tactical mecha frames</strong> and <strong>1,174+ modular 8-zone snap-fit parts</strong>
-        powered by agentic synthesis, then drop straight into <strong>20-player real-time multiplayer</strong>,
+        roster of <strong><span id="guide-unit-count">60</span> tactical mecha frames</strong> and <strong><span id="guide-part-count">1,264</span> modular <span id="guide-zone-count">8</span>-zone snap-fit parts</strong>
+        powered by agentic synthesis, then drop straight into <strong><span class="guide-max-players">20</span>-player real-time multiplayer</strong>,
         <strong>Solo vs AI</strong>, or <strong>All-AI Spectator Battle Royale</strong> across playable 3rd-Person (TPP)
         and 1st-Person (FPP) cameras.
       </p>
@@ -5735,7 +5735,7 @@ grid-template-columns: 1fr;
         <h4>🚀 KEY CAPABILITIES &amp; MULTIPLAYER FEATURES</h4>
         <ul style="margin:4px 0 0 16px;padding:0;font-size:10.5px;color:#dbe4f0;line-height:1.54;">
           <li style="margin-bottom:4px;">
-            <strong>20-Player Real-Time Multiplayer &amp; Flexible Lobbies:</strong> Launch straight into <strong>20P</strong>
+            <strong><span class="guide-max-players">20</span>-Player Real-Time Multiplayer &amp; Flexible Lobbies:</strong> Launch straight into <strong><span class="guide-max-players">20</span>P</strong>
             matches via 1-click invite links and room codes with optional AI backfill (<strong>Online MP + AI</strong>),
             pure <strong>All-Humans PvP</strong>, <strong>Solo vs AI</strong>, <strong>1v1</strong>, <strong>2v2</strong>,
             or <strong>All-AI Spectator Royale</strong>.
@@ -5747,18 +5747,18 @@ grid-template-columns: 1fr;
               shield bars</strong>.
           </li>
           <li style="margin-bottom:4px;">
-            <strong>Dynamic Combat, 72 Sword Forms &amp; Varied KOs:</strong> Unleash chained 72-style sword combos with
+            <strong>Dynamic Combat, <span class="guide-melee-count">106</span> Melee Forms &amp; Varied KOs:</strong> Unleash chained <span class="guide-melee-count">106</span>-form multi-class melee combos with
             luminous blade trails, reticle-accurate ballistic and rocket weapons, aerial booster flight, active shield guard,
             Overdrive finishers, and multi-angle KO takedown poses.
           </li>
           <li style="margin-bottom:4px;">
-            <strong>Two Playable 3D Arenas:</strong> Battle across the 2.1 km <strong>Neo-Ripton Daylight Metropolis</strong>
+            <strong><span id="guide-arena-count">2</span> Playable 3D Arenas:</strong> Battle across the 2.1 km <strong>Neo-Ripton Daylight Metropolis</strong>
             (multi-level rooftops, expressways, and launch apron) or the classic <strong>Orbital Containment Disc</strong>.
           </li>
           <li>
-            <strong>Cross-Device Parity &amp; Zero-HUD Media Capture:</strong> Full touch cockpit HUD for Mobile and
+            <strong>Cross-Device Adaptive Quality &amp; Zero-HUD Media Capture:</strong> Hardware-aware auto-scaling (including ultra-light <strong>ECO Flat</strong> fallback for constrained devices), full touch cockpit HUD for Mobile and
             keyboard/mouse controls for Desktop, plus 1-click <strong>MP4 + audio video recording</strong> and
-            <strong>Zero-HUD HD Wallpaper capture</strong> directly mid-battle or in the hangar.
+            <strong>Zero-HUD HD Wallpaper capture</strong>.
           </li>
         </ul>
       </div>
@@ -5779,9 +5779,9 @@ grid-template-columns: 1fr;
             <strong>ALL UNIQUE</strong>, and <strong>Loadout Vault</strong> saved presets + JSON backup.</p>
         </div>
         <div class="guide-card">
-          <h4>⚔️ BATTLE ARENA &amp; 20P DROP-IN MULTIPLAYER</h4>
+          <h4>⚔️ BATTLE ARENA &amp; <span class="guide-max-players">20</span>P DROP-IN MULTIPLAYER</h4>
           <p>Choose your location (<strong>Neo-Ripton City</strong> or <strong>Orbital Disc</strong>), unit roster, and
-            total combatants up to <strong>20 players</strong>. Share your room invite link so friends join into
+            total combatants up to <strong><span class="guide-max-players">20</span> players</strong>. Share your room invite link so friends join into
             open human slots alongside protected AI bots on either Desktop or Mobile.</p>
         </div>
         <div class="guide-card">
@@ -5804,7 +5804,7 @@ grid-template-columns: 1fr;
       <div
         style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid rgba(255,255,255,0.08);padding-top:12px;flex-wrap:wrap;">
         <span style="font-family:var(--font-mono);font-size:9.3px;color:var(--accent-green);">● ZERO-INSTALL WEBGL •
-          20P REAL-TIME MULTIPLAYER • DESKTOP &amp; MOBILE</span>
+          <span class="guide-max-players">20</span>P REAL-TIME MULTIPLAYER • DESKTOP &amp; MOBILE</span>
         <button id="btn-dismiss-guide" class="action-btn active" style="padding:7px 16px;font-size:10.5px;">Enter
           Hangar</button>
       </div>
@@ -6306,16 +6306,17 @@ grid-template-columns: 1fr;
       <span>GRAPHICS QUALITY PRESET</span>
       <div class="title-actions">
         <button id="gpu-tier-badge" type="button"
-          title="Active WebGL Quality Tier (Click to cycle LOW / MEDIUM / HIGH / ULTRA)"
+          title="Active WebGL Quality Tier (Click to cycle ECO / LOW / MEDIUM / HIGH / ULTRA)"
           style="background: rgba(0,229,255,0.12); border: 1px solid rgba(0,229,255,0.35); border-radius: 4px; padding: 1px 6px; cursor: pointer; font-family: var(--font-mono); font-size: 8.5px; color: var(--accent-cyan); font-weight: 700;">HIGH</button>
         <button id="btn-hide-gfx" class="panel-close-x" title="Close Graphics Quality Panel">✕</button>
       </div>
     </div>
-    <div id="gfx-quality-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:4px;">
-      <button type="button" class="mode-btn gfx-q-btn" data-gfx-tier="LOW" title="LOW: 1.0x DPR • No Shadows • No Bloom • Max 60FPS Mobile" style="padding:6px 4px;font-size:9px;">LOW</button>
-      <button type="button" class="mode-btn gfx-q-btn" data-gfx-tier="MEDIUM" title="MEDIUM: 1.25x DPR • 1K PCF Shadows • Balanced" style="padding:6px 4px;font-size:9px;">MED</button>
-      <button type="button" class="mode-btn gfx-q-btn" data-gfx-tier="HIGH" title="HIGH: 1.6x DPR • 2K Soft Shadows • Selective HDR Bloom • Reflections" style="padding:6px 4px;font-size:9px;">HIGH</button>
-      <button type="button" class="mode-btn gfx-q-btn" data-gfx-tier="ULTRA" title="ULTRA: 2.0x DPR • 4K Soft Shadows • Real-Time GTAO • HDR Bloom • Reflections" style="padding:6px 4px;font-size:9px;">ULTRA</button>
+    <div id="gfx-quality-grid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:4px;">
+      <button type="button" class="mode-btn gfx-q-btn" data-gfx-tier="ECO" title="ECO (FLAT): 0.72x DPR • Flat Direct Lighting • No IBL/Shadows/Bloom • Max Battery &amp; Low-End Hardware Smoothness" style="padding:6px 2px;font-size:8.5px;">ECO</button>
+      <button type="button" class="mode-btn gfx-q-btn" data-gfx-tier="LOW" title="LOW: 1.0x DPR • No Shadows • No Bloom • Max 60FPS Mobile" style="padding:6px 2px;font-size:8.5px;">LOW</button>
+      <button type="button" class="mode-btn gfx-q-btn" data-gfx-tier="MEDIUM" title="MEDIUM: 1.25x DPR • 1K PCF Shadows • Balanced" style="padding:6px 2px;font-size:8.5px;">MED</button>
+      <button type="button" class="mode-btn gfx-q-btn" data-gfx-tier="HIGH" title="HIGH: 1.6x DPR • 2K Soft Shadows • Selective HDR Bloom • Reflections" style="padding:6px 2px;font-size:8.5px;">HIGH</button>
+      <button type="button" class="mode-btn gfx-q-btn" data-gfx-tier="ULTRA" title="ULTRA: 2.0x DPR • 4K Soft Shadows • Real-Time GTAO • HDR Bloom • Reflections" style="padding:6px 2px;font-size:8.5px;">ULTRA</button>
     </div>
     <div id="gfx-tier-desc" style="font-family:var(--font-mono);font-size:8.3px;color:var(--text-muted);line-height:1.35;"></div>
   </aside>
@@ -7126,7 +7127,8 @@ grid-template-columns: 1fr;
       envScene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
       return tex;
     }
-    scene.environment = createCinemaSoftboxEnvMap(renderer);
+    let _studioEnvTex = createCinemaSoftboxEnvMap(renderer);
+    scene.environment = _studioEnvTex;
     scene.environmentIntensity = 0.86;
 
     // Async load RTX-Forged Float32 Studio Softbox HDRI (zero frame-0 stall; instant upgrade once ready)
@@ -7136,9 +7138,12 @@ grid-template-columns: 1fr;
         try {
           const pmrem = new THREE.PMREMGenerator(renderer);
           pmrem.compileEquirectangularShader();
-          const prevEnv = scene.environment;
+          const prevEnv = _studioEnvTex;
           const envRT = pmrem.fromEquirectangular(hdrTex);
-          scene.environment = envRT.texture;
+          _studioEnvTex = envRT.texture;
+          if (!state.gpuFlatMode) {
+            scene.environment = _studioEnvTex;
+          }
           hdrTex.dispose();
           pmrem.dispose();
           if (prevEnv && prevEnv.dispose) prevEnv.dispose();
@@ -7254,53 +7259,73 @@ grid-template-columns: 1fr;
       }
     }
 
-    // Researched 4-Tier Three.js WebGL Graphics Quality Presets (LOW / MEDIUM / HIGH / ULTRA)
+    // Researched 5-Tier Adaptive Three.js WebGL Graphics Quality Presets (ECO/FLAT / LOW / MEDIUM / HIGH / ULTRA)
     const GPU_TIERS = {
+      ECO: {
+        dpr: 0.72, label: 'ECO • FLAT 60FPS', shadows: false, shadowType: THREE.BasicShadowMap,
+        shadowSize: 256, gtao: false, bloom: false, reflector: false, aniso: 1, vfxScale: 0.25, flatMode: true
+      },
       LOW: {
         dpr: 1.0, label: 'LOW • 60FPS', shadows: false, shadowType: THREE.BasicShadowMap,
-        shadowSize: 512, gtao: false, bloom: false, reflector: false, aniso: 1, vfxScale: 0.55
+        shadowSize: 512, gtao: false, bloom: false, reflector: false, aniso: 1, vfxScale: 0.55, flatMode: false
       },
       MEDIUM: {
         dpr: Math.min(window.devicePixelRatio || 1, 1.25), label: 'MEDIUM • 1K', shadows: true, shadowType: THREE.PCFShadowMap,
-        shadowSize: 1024, gtao: false, bloom: false, reflector: false, aniso: 4, vfxScale: 0.80
+        shadowSize: 1024, gtao: false, bloom: false, reflector: false, aniso: 4, vfxScale: 0.80, flatMode: false
       },
       HIGH: {
         dpr: Math.min(window.devicePixelRatio || 1, 1.6), label: 'HIGH • 2K BLOOM', shadows: true, shadowType: THREE.PCFSoftShadowMap,
-        shadowSize: 2048, gtao: false, bloom: true, reflector: true, aniso: 8, vfxScale: 1.0
+        shadowSize: 2048, gtao: false, bloom: true, reflector: true, aniso: 8, vfxScale: 1.0, flatMode: false
       },
       ULTRA: {
         dpr: Math.min(window.devicePixelRatio || 1, 2.0), label: 'ULTRA • 4K GTAO', shadows: true, shadowType: THREE.PCFSoftShadowMap,
-        shadowSize: 4096, gtao: true, bloom: true, reflector: true, aniso: 16, vfxScale: 1.25
+        shadowSize: 4096, gtao: true, bloom: true, reflector: true, aniso: 16, vfxScale: 1.25, flatMode: false
       }
     };
     const detectInitialGpuTier = () => {
       try {
         const saved = localStorage.getItem('mecha_gfx_quality');
-        if (saved && GPU_TIERS[saved]) return saved;
-        if (isCoarseMobile) return 'LOW';
+        if (saved && GPU_TIERS[saved]) {
+          state.gpuManualOverride = true;
+          return saved;
+        }
         const gl = renderer.getContext();
         const dbg = gl.getExtension('WEBGL_debug_renderer_info');
         const ren = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '') : '';
-        if (/swiftshader|llvmpipe|software|mesa/i.test(ren)) return 'LOW';
+        const cores = Number(navigator.hardwareConcurrency || 4);
+        const memGb = Number(navigator.deviceMemory || 8);
+        const maxTex = Number(renderer.capabilities?.maxTextureSize || 4096);
+        if (/swiftshader|llvmpipe|software|mesa|microsoft basic|virgl/i.test(ren) || maxTex < 4096) return 'ECO';
+        if (isCoarseMobile) {
+          if (cores <= 4 || memGb <= 3 || /mali-g5|adreno.*(50|61)|powervr/i.test(ren)) return 'ECO';
+          return 'LOW';
+        }
+        if (cores <= 2 || memGb <= 2) return 'ECO';
         if (/intel|uhd|iris|mali|adreno/i.test(ren) && !/rtx|gtx|radeon|apple/i.test(ren)) return 'MEDIUM';
-        if (/rtx|4090|4080|4070|3090|3080|apple m[234]/i.test(ren)) return 'ULTRA';
+        if (/rtx|4090|4080|4070|3090|3080|apple m[2345]/i.test(ren)) return 'ULTRA';
       } catch (_) { }
       return 'HIGH';
     };
+    state.gpuAutoNoticeShown = false;
+    state.gpuBootTs = performance.now();
     state.gpuTier = detectInitialGpuTier();
 
     let turntableReflector = null;
     let turntableGlossVeil = null;
 
     const gpuTierBadge = document.getElementById('gpu-tier-badge');
-    function applyGpuQualityTier(tierName, persist = false) {
-      const aliasMap = { MED: 'MEDIUM' };
+    function applyGpuQualityTier(tierName, persist = false, autoReason = null) {
+      const aliasMap = { MED: 'MEDIUM', FLAT: 'ECO' };
       const normKey = aliasMap[tierName] || tierName;
       const tKey = GPU_TIERS[normKey] ? normKey : 'MEDIUM';
       const tCfg = GPU_TIERS[tKey];
       state.gpuTier = tKey;
+      state.gpuFlatMode = Boolean(tCfg.flatMode);
       state.vfxQualityScale = tCfg.vfxScale;
-      if (persist) { try { localStorage.setItem('mecha_gfx_quality', tKey); } catch (_) { } }
+      if (persist) {
+        state.gpuManualOverride = true;
+        try { localStorage.setItem('mecha_gfx_quality', tKey); } catch (_) { }
+      }
       renderer.setPixelRatio(tCfg.dpr);
       renderer.shadowMap.enabled = tCfg.shadows;
       if (renderer.shadowMap.type !== tCfg.shadowType) {
@@ -7311,6 +7336,17 @@ grid-template-columns: 1fr;
       if (tCfg.shadows && keyLight.shadow.mapSize.width !== tCfg.shadowSize) {
         keyLight.shadow.mapSize.set(tCfg.shadowSize, tCfg.shadowSize);
         if (keyLight.shadow.map) { keyLight.shadow.map.dispose(); keyLight.shadow.map = null; }
+      }
+      if (tCfg.flatMode) {
+        scene.environment = null;
+        scene.environmentIntensity = 0.0;
+        if (scene.fog) scene.fog.density = 0.0;
+        hemiLight.intensity = 1.24;
+      } else {
+        scene.environment = _studioEnvTex;
+        scene.environmentIntensity = 0.86;
+        if (scene.fog) scene.fog.density = 0.00062;
+        hemiLight.intensity = isCoarseMobile ? 0.82 : 0.68;
       }
       if (tCfg.gtao || tCfg.bloom) {
         initCinemaPostProcessing();
@@ -7328,21 +7364,34 @@ grid-template-columns: 1fr;
       const gfxTierDesc = document.getElementById('gfx-tier-desc');
       if (gfxTierDesc) {
         const descByTier = {
+          ECO: '0.72x DPR • Flat Direct Lighting • No IBL/Shadows/Bloom • Max Battery & Weak Hardware Smoothness',
           LOW: '1.0x DPR • No Shadows • No Bloom • Max 60FPS Mobile',
           MEDIUM: '1.25x DPR • 1K PCF Shadows • Balanced GPU Load',
           HIGH: '1.6x DPR • 2K Soft Shadows • HDR Bloom • Floor Reflections',
           ULTRA: '2.0x DPR • 4K Soft Shadows • GTAO • HDR Bloom • Reflections'
         };
-        gfxTierDesc.textContent = descByTier[tKey] || '';
+        const autoNote = autoReason ? ` (Auto-optimized: ${autoReason})` : '';
+        gfxTierDesc.textContent = (descByTier[tKey] || '') + autoNote;
       }
       document.querySelectorAll('.gfx-q-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.gfxTier === tKey);
       });
     }
 
+    function showAutoGfxNotice(tierKey, reasonText) {
+      const label = GPU_TIERS[tierKey]?.label || tierKey;
+      const msg = `⚡ Smooth Experience Mode: Visual settings automatically adjusted to ${label}${reasonText ? ' (' + reasonText + ')' : ''} to maintain responsive performance on this hardware. Adjustable anytime in GFX.`;
+      if (typeof showToast === 'function') {
+        showToast(msg, true);
+      } else {
+        setTimeout(() => { if (typeof showToast === 'function') showToast(msg, true); }, 650);
+      }
+    }
+    window.__mechaApplyGpuTier = applyGpuQualityTier;
+
     if (gpuTierBadge) {
       gpuTierBadge.addEventListener('click', () => {
-        const order = ['LOW', 'MEDIUM', 'HIGH', 'ULTRA'];
+        const order = ['ECO', 'LOW', 'MEDIUM', 'HIGH', 'ULTRA'];
         const nxt = order[(order.indexOf(state.gpuTier) + 1) % order.length];
         applyGpuQualityTier(nxt, true);
         showToast(`🖥️ Graphics Quality: ${GPU_TIERS[nxt].label}`, true);
@@ -7357,6 +7406,10 @@ grid-template-columns: 1fr;
       });
     });
     applyGpuQualityTier(state.gpuTier, false);
+    if (state.gpuTier === 'ECO' && !state.gpuManualOverride) {
+      state.gpuAutoNoticeShown = true;
+      showAutoGfxNotice('ECO', 'lightweight hardware profile');
+    }
 
     function syncPostPassForMode() {
       const tCfg = GPU_TIERS[state.gpuTier] || GPU_TIERS.LOW;
@@ -8101,8 +8154,8 @@ function applyEnvironment(envKey) {
   rimLight.color.setHex(cfg.rim); rimLight.intensity = cfg.rimI;
   if (cfg.hemiSky) hemiLight.color.setHex(cfg.hemiSky);
   if (cfg.hemiGnd) hemiLight.groundColor.setHex(cfg.hemiGnd);
-  hemiLight.intensity = isCoarseMobile ? cfg.hemiI * 1.12 : cfg.hemiI;
-  scene.environmentIntensity = cfg.envI * RENDER_ENHANCEMENT_CONFIG.envReflectionIntensity;
+  hemiLight.intensity = state.gpuFlatMode ? Math.max(1.18, cfg.hemiI * 1.45) : (isCoarseMobile ? cfg.hemiI * 1.12 : cfg.hemiI);
+  scene.environmentIntensity = state.gpuFlatMode ? 0.0 : cfg.envI * RENDER_ENHANCEMENT_CONFIG.envReflectionIntensity;
   starField.material.opacity = cfg.stars;
   starField.visible = cfg.stars > 0.01;
   cyberGroup.visible = cfg.cyber;
@@ -15866,10 +15919,30 @@ function applyExplodedDisplacement(factor) {
       toastEl.classList.toggle('click', !!isClick);
       toastEl.classList.add('visible');
       if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.remove('visible'), 2800);
+      toastTimer = setTimeout(() => toastEl.classList.remove('visible'), String(msg || '').length > 75 ? 4400 : 2800);
     }
 
-    function openGuide() { guideBackdrop?.classList.add('open'); }
+    function syncGuideDynamicStats() {
+      const unitCount = Object.keys(typeof UNIT_REGISTRY !== 'undefined' ? UNIT_REGISTRY : {}).length || 0;
+      const partCount = Array.isArray(state.catalog?.modular_parts) ? state.catalog.modular_parts.length : 0;
+      const zoneCount = document.querySelectorAll('#category-chips .cat-chip[data-zone]').length || 8;
+      const maxP = typeof BATTLE_ROYALE_MAX_UNITS === 'number' ? BATTLE_ROYALE_MAX_UNITS : 20;
+      const meleeCount = typeof _PILOT_SWORD_MOVES === 'object' && _PILOT_SWORD_MOVES ? Object.keys(_PILOT_SWORD_MOVES).length : 0;
+      const arenaCount = document.querySelectorAll('#battle-stage-tabs button').length || 2;
+      const setEl = (id, v) => { const el = document.getElementById(id); if (el && v) el.textContent = v; };
+      if (unitCount > 0) setEl('guide-unit-count', unitCount.toLocaleString());
+      if (partCount > 0) setEl('guide-part-count', partCount.toLocaleString());
+      setEl('guide-zone-count', String(zoneCount));
+      setEl('guide-arena-count', String(arenaCount));
+      document.querySelectorAll('.guide-max-players').forEach(el => { el.textContent = String(maxP); });
+      if (meleeCount > 0) document.querySelectorAll('.guide-melee-count').forEach(el => { el.textContent = String(meleeCount); });
+    }
+    window.__mechaSyncGuideStats = syncGuideDynamicStats;
+
+    function openGuide() {
+      syncGuideDynamicStats();
+      guideBackdrop?.classList.add('open');
+    }
     function closeGuide() { guideBackdrop?.classList.remove('open'); }
 
     document.getElementById('btn-open-guide')?.addEventListener('click', openGuide);
@@ -39621,16 +39694,32 @@ function animate() {
     }
   }
 
-  // 6. Auto-Fallback Adaptive DPR Monitor (steps down if FPS < 30 over 3s)
-  if (!window._fpsMon) window._fpsMon = { frames: 0, acc: 0 };
+  // 6. Auto-Fallback Adaptive Hardware Monitor (steps down ULTRA->HIGH->MEDIUM->LOW->ECO/FLAT on low FPS)
+  if (!window._fpsMon) window._fpsMon = { frames: 0, acc: 0, lastStepTs: 0 };
   window._fpsMon.frames += 1;
   window._fpsMon.acc += delta;
+  const _evalFpsAutoScale = (avgFps, bypassCooldown = false) => {
+    if (state.gpuManualOverride) return null;
+    const now = performance.now();
+    if (!bypassCooldown && (now - (state.gpuBootTs || 0) < 4000 || now - (window._fpsMon.lastStepTs || 0) < 6000)) return null;
+    const ladder = ['ULTRA', 'HIGH', 'MEDIUM', 'LOW', 'ECO'];
+    const curIdx = ladder.indexOf(state.gpuTier);
+    const thresh = state.gpuTier === 'ULTRA' ? 32 : (state.gpuTier === 'HIGH' ? 28 : (state.gpuTier === 'MEDIUM' ? 24 : 20));
+    if (curIdx >= 0 && curIdx < ladder.length - 1 && avgFps < thresh) {
+      const nextTier = ladder[curIdx + 1];
+      window._fpsMon.lastStepTs = now;
+      applyGpuQualityTier(nextTier, false, `${avgFps.toFixed(0)} FPS`);
+      showAutoGfxNotice(nextTier, `${avgFps.toFixed(0)} FPS detected`);
+      return nextTier;
+    }
+    return null;
+  };
+  window.__mechaEvaluateFpsAutoScale = _evalFpsAutoScale;
   if (window._fpsMon.acc >= 3.0) {
     const avgFps = window._fpsMon.frames / window._fpsMon.acc;
     window._fpsMon.frames = 0;
     window._fpsMon.acc = 0;
-    if (avgFps < 30.0 && state.gpuTier === 'HIGH') applyGpuQualityTier('MED');
-    else if (avgFps < 24.0 && state.gpuTier === 'MED') applyGpuQualityTier('LOW');
+    _evalFpsAutoScale(avgFps);
   }
 
   if (!state.pilotMode || window.pilotEngine?._spectatingAfterKo) controls.update();
@@ -39642,7 +39731,7 @@ function animate() {
   if (typeof restoreBattleCameraShakeAfterRender === 'function') restoreBattleCameraShakeAfterRender();
 }
 
-  bootstrap();
+  bootstrap().then(() => { if (typeof syncGuideDynamicStats === 'function') syncGuideDynamicStats(); });
   animate();
   </script>
 </body>
