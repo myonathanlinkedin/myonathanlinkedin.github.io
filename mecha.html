@@ -23875,16 +23875,25 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       };
       return goufUniversalWhip;
     }
-    function _triggerElectricWhip(attacker, target) {
+    function _triggerElectricWhip(attacker, target, aimDirOverride = null) {
       const vfx = battleEngine.vfx;
-      if (!vfx || !target || Math.hypot(target.x - attacker.x, target.z - attacker.z) > 540) return;
+      if (!vfx) return;
+      if (target && Math.hypot(target.x - attacker.x, target.z - attacker.z) > 540) return;
       if (attacker.id === 'enemy_gouf' && !_hasGoufCustomAuxWeapon(attacker.unitCtx)) {
         const whip = _ensureGoufUniversalWhip();
-        whip.lashTimer = 0.96; whip.lashDur = 0.96; whip.lashTargetIdx = target.idx;
+        whip.lashTimer = 0.96; whip.lashDur = 0.96; whip.lashTargetIdx = target ? target.idx : -1;
         whip.lashSideSign = Math.random() < 0.5 ? -1 : 1;
+        if (!whip.lashManualDir) whip.lashManualDir = new THREE.Vector3(0, 0, 1);
+        if (aimDirOverride && aimDirOverride.lengthSq?.() > 1e-4) {
+          whip.lashManualDir.copy(aimDirOverride).normalize();
+        } else {
+          const ay = attacker.yaw || 0;
+          whip.lashManualDir.set(Math.sin(ay), 0.04, Math.cos(ay)).normalize();
+        }
         battleAudio?.playElectricWhip();
         return;
       }
+      if (!target) return;
       const w = vfx.whips[attacker.idx];
       if (w) {
         w.active = true;
@@ -23908,7 +23917,9 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       const nativeRight = ctxObj?.kinematicRig?.nativeRightWeaponMeshes || state.kinematicRig?.nativeRightWeaponMeshes;
       if (Array.isArray(nativeRight)) {
         for (let i = 0; i < nativeRight.length; i++) {
-          if (nativeRight[i]?.userData?.hiddenBySwap) return true;
+          const nm = (nativeRight[i]?.name || '').toLowerCase();
+          const isStaticCable = Boolean(nativeRight[i]?.userData?.isStaticHeatRodCable || (nm.includes('heat_rod') && !nm.includes('emitter')));
+          if (!isStaticCable && nativeRight[i]?.userData?.hiddenBySwap) return true;
         }
       }
       return false;
@@ -23937,9 +23948,10 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       }
     }
     function _resolveActiveGoufContext() {
-      // 1. Battle Royale mode
+      // 1. Battle Royale / Pilot Arena mode
       if (state.battleMode && battleEngine.combatants?.length > 0) {
-        const c = battleEngine.combatants.find(x => x.id === 'enemy_gouf');
+        const c = battleEngine.combatants.find(x => x.id === 'enemy_gouf' && x.alive && x.isPlayerControlled)
+          || battleEngine.combatants.find(x => x.id === 'enemy_gouf' && x.alive);
         if (!c || !c.alive || _hasGoufCustomAuxWeapon(c.unitCtx)) return null;
         return {
           mode: 'battle',
@@ -24187,12 +24199,16 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
               const tY = anchor.y + (58 * liftArch + 34 * u + sinW * 16) * scale;
               const tZ = anchor.z + (-rightZ * (78 * u + 28 * liftArch) + perpZ * (38 * liftArch) - fwdZ * 22 * u) * scale;
               ax += (tX - cur.x) * liftK; ay += (tY - cur.y) * liftK; az += (tZ - cur.z) * liftK;
-            } else if (lashProg < 0.72 && hasStrikeTgt) {
+            } else if (lashProg < 0.72) {
+              const md = whip.lashManualDir;
+              const tgtX = hasStrikeTgt ? strikeX : anchor.x + (md ? md.x : fwdX) * (395 * scale);
+              const tgtY = hasStrikeTgt ? strikeY : anchor.y + (md ? md.y * 240 : 12) * scale;
+              const tgtZ = hasStrikeTgt ? strikeZ : anchor.z + (md ? md.z : fwdZ) * (395 * scale);
               const bow = Math.sin(u * Math.PI) * (58.0 * scale) * (1.0 - 0.30 * lashProg);
               const sRip = Math.sin(u * Math.PI * 2.4 - elapsed * 28.0) * (18.0 * scale) * Math.sin(u * Math.PI);
-              const dX = anchor.x + (strikeX - anchor.x) * u + perpX * (bow + sRip);
-              const dY = anchor.y + (strikeY - anchor.y) * u + Math.sin(u * Math.PI) * (52.0 * scale) + Math.cos(u * 6.5 - elapsed * 24.0) * 11.0 * scale;
-              const dZ = anchor.z + (strikeZ - anchor.z) * u + perpZ * (bow + sRip);
+              const dX = anchor.x + (tgtX - anchor.x) * u + perpX * (bow + sRip);
+              const dY = anchor.y + (tgtY - anchor.y) * u + Math.sin(u * Math.PI) * (48.0 * scale) + Math.cos(u * 6.5 - elapsed * 24.0) * 11.0 * scale;
+              const dZ = anchor.z + (tgtZ - anchor.z) * u + perpZ * (bow + sRip);
               const pullK = (u > 0.25 ? 125 : 75);
               ax += (dX - cur.x) * pullK; ay += (dY - cur.y) * pullK; az += (dZ - cur.z) * pullK;
             } else {
@@ -36358,6 +36374,16 @@ function _triggerPilotSwordStrike(c, camDir, hs, opts = {}) {
   if (rb) { rb.histBase.length = 0; rb.histTip.length = 0; }
   const trail = battleEngine.vfx?.swordTrails?.[c.idx];
   if (trail) { trail.count = 0; trail.activeTimer = 0; }
+  // Heat Rod whip syncs wind-up arch [0..0.30] + forward snap [0.30..0.72] immediately with swing start
+  if ((move.whip || cls === 'melee_whip') && typeof _triggerElectricWhip === 'function') {
+    let nearest = null, bestD = Math.max(440, (move.reach || 300) * 1.45) * hs;
+    for (const opp of (battleEngine.combatants || [])) {
+      if (!opp || !opp.alive || opp === c) continue;
+      const d = Math.hypot(opp.x - c.x, opp.z - c.z);
+      if (d < bestD) { bestD = d; nearest = opp; }
+    }
+    _triggerElectricWhip(c, nearest, c._pilotMeleeCamDir);
+  }
 
   // Broadcast to P2P peers with moveKey + weaponClass so remote viewers see the exact same choreography
   const slashOrigin = new THREE.Vector3(c.x + Math.sin(pilotEngine.aimYaw) * 64 * hs, c.y + 112 * hs, c.z + Math.cos(pilotEngine.aimYaw) * 64 * hs);
@@ -36422,26 +36448,17 @@ function _executePilotMeleeActiveFrame(c, move, p) {
       if (typeof _addTrauma === 'function') _addTrauma(move.trauma * 0.45);
     }
     const trail = battleEngine.vfx?.swordTrails?.[c.idx];
-    if (trail) {
+    if (trail && cls !== 'melee_whip' && !move.whip) {
       trail.count = 0;
       trail.activeTimer = Math.max(0.22, (move.activeEnd - move.activeStart + 0.14) * (c.pilotMeleeSwingDur || move.dur));
-    }
-    // Electric Heat Rod whip fires right at wrist-snap active moment!
-    if (move.whip && typeof _triggerElectricWhip === 'function') {
-      let nearest = null, bestD = (move.reach || 295) * hs + 45;
-      for (const opp of (battleEngine.combatants || [])) {
-        if (!opp || !opp.alive || opp === c) continue;
-        const d = Math.hypot(opp.x - c.x, opp.z - c.z);
-        if (d < bestD) { bestD = d; nearest = opp; }
-      }
-      if (nearest) _triggerElectricWhip(c, nearest);
     }
   }
 
   // Swept hitbox evaluation ONLY for the local player during [activeStart .. activeEnd]
   if (c._pilotMeleeIsRemote || c !== battleEngine.combatants?.[0]) return;
   const hitSet = c._pilotMeleeHitSet || (c._pilotMeleeHitSet = new Set());
-  const reach = (move.reach || 215) * hs * (c._pilotMeleeOverdrive ? 1.24 : 1.0);
+  const reachBase = (cls === 'melee_whip') ? Math.max(430, (move.reach || 300) * 1.42) : (move.reach || 215);
+  const reach = reachBase * hs * (c._pilotMeleeOverdrive ? 1.24 : 1.0);
   const dmgMult = (c.mods?.meleeMult || 1.0) * (c.pilotOverdriveTimer > 0 ? 1.38 : 1.0) * (c._pilotMeleeOverdrive ? 1.45 : 1.0);
   const spec = _WEAPON_BLADE_SPECS[cls] || _WEAPON_BLADE_SPECS.saber;
   const camDir = c._pilotMeleeCamDir || new THREE.Vector3(fwdX, 0, fwdZ);
@@ -36515,10 +36532,10 @@ function _updatePilotSwordPose(c, rig, dt) {
   c.pilotMeleeSwingTimer = Math.max(0, c.pilotMeleeSwingTimer - animDt);
   const p = 1.0 - (c.pilotMeleeSwingTimer / dur);
 
-  // Active Window: Audio + Lunge + Swept Hitbox + Blade-Attached Ribbon Trail
+  // Active Window: Audio + Lunge + Swept Hitbox + Blade-Attached Ribbon Trail (whip uses dynamic 80-node arc instead of sword ribbon)
   const inActive = (p >= move.activeStart && p <= move.activeEnd);
   if (inActive) _executePilotMeleeActiveFrame(c, move, p);
-  const ribbonOn = (p >= Math.max(0.08, move.activeStart - 0.04) && p <= Math.min(0.92, move.activeEnd + 0.09));
+  const ribbonOn = (cls !== 'melee_whip' && p >= Math.max(0.08, move.activeStart - 0.04) && p <= Math.min(0.92, move.activeEnd + 0.09));
   _updatePilotBladeRibbon(c, dt, ribbonOn, saberHex, cls, useLeft);
 
   const s = rig.rSign || -1;
@@ -36568,7 +36585,10 @@ function _resolveNativeRightWeaponSlot(c) {
   if (/(rx78_stock_saber|beam_saber|saber_blade|saber_hilt)/.test(joined)) {
     return { kind: 'melee', weaponType: 'melee', zoneTag: 'MELEE', label: 'BEAM SABER', handMeshMode: 'native', fireRateHz: 2.0, recoil: 0.010, reticle: 'melee' };
   }
-  if (/(gouf_saber|gouf_heat_saber)/.test(joined) || bWt === 'melee_whip') {
+  if (bWt === 'melee_whip' || /heat_rod/.test(joined)) {
+    return { kind: 'melee', weaponType: 'melee_whip', zoneTag: 'R-ARM', label: 'HEAT ROD', handMeshMode: 'native', fireRateHz: 2.4, recoil: 0.012, reticle: 'melee' };
+  }
+  if (/(gouf_saber|gouf_heat_saber)/.test(joined)) {
     return { kind: 'melee', weaponType: 'melee', zoneTag: 'MELEE', label: 'HEAT SABER', handMeshMode: 'native', fireRateHz: 2.0, recoil: 0.010, reticle: 'melee' };
   }
   if (/(greatsword|halberd|axe|hawk|lance|mace|hammer|scythe|glaive|naginata)/.test(joined)) {
@@ -36646,7 +36666,7 @@ function _syncPilotHeldWeaponVisual(c, forceRestore = false) {
     const ln = (m?.name || '').toLowerCase();
     return Boolean(m?.userData?.isStaticHeatRodCable || (ln.includes('heat_rod') && !ln.includes('emitter')));
   };
-  const hasNativeMelee = nativeRight.some(m => !isStaticRod(m) && /(saber|sword|halberd|lance)/i.test(m?.name || ''));
+  const hasNativeMelee = nativeRight.some(m => !isStaticRod(m) && /(saber|sword|halberd|lance|heat_rod)/i.test(m?.name || '')) || c?.base?.stockWeaponType === 'melee_whip';
   const dpCont = u.socketRig?.dorsal_pack?.payloadContainer;
   const hasVisibleDorsal = Boolean(dpCont && dpCont.visible && dpCont.children.length > 0);
   const bpR = rig.backpackSaberHilts?.r || null;
@@ -36656,8 +36676,9 @@ function _syncPilotHeldWeaponVisual(c, forceRestore = false) {
     if (auxCont) auxCont.visible = true;
     nativeRight.forEach(m => {
       if (!m) return;
-      m.userData.hiddenBySwap = hasAuxMounted;
-      m.visible = !hasAuxMounted && !isStaticRod(m);
+      const staticRod = isStaticRod(m);
+      m.userData.hiddenBySwap = hasAuxMounted && !staticRod;
+      m.visible = !hasAuxMounted && !staticRod;
     });
     if (bpR) bpR.visible = !hasVisibleDorsal && (hasAuxMounted || !hasNativeMelee);
     c._lastHandMeshMode = null;
@@ -36668,7 +36689,8 @@ function _syncPilotHeldWeaponVisual(c, forceRestore = false) {
   const slot = c.pilotSlots?.[c.pilotSlotIdx || 0] || null;
   let mode = slot?.handMeshMode || null;
   if (!mode) {
-    if (slot?.kind === 'melee') mode = hasNativeMelee ? 'native' : 'dynamic_saber';
+    if (slot?.weaponType === 'melee_whip' || /heat\s*rod/i.test(slot?.label || '')) mode = 'native';
+    else if (slot?.kind === 'melee') mode = hasNativeMelee ? 'native' : 'dynamic_saber';
     else if (slot?.kind === 'primary_ranged') mode = hasAuxMounted ? 'aux' : 'native';
     else mode = c._lastHandMeshMode || (hasAuxMounted ? 'aux' : 'native');
   }
@@ -36683,9 +36705,9 @@ function _syncPilotHeldWeaponVisual(c, forceRestore = false) {
     if (c._pilotDynamicSaber) c._pilotDynamicSaber.visible = false;
     nativeRight.forEach(m => {
       if (!m) return;
-      const show = !isStaticRod(m);
-      m.userData.hiddenBySwap = !show;
-      m.visible = show;
+      const staticRod = isStaticRod(m);
+      m.userData.hiddenBySwap = false;
+      m.visible = !staticRod;
     });
     if (bpR) bpR.visible = !hasVisibleDorsal && !hasNativeMelee;
   } else if (mode === 'dynamic_saber') {
