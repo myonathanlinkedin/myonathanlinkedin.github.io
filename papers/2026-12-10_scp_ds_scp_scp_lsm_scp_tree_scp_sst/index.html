@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SSTable-Decoupled State Transitions and Amortized Search Invariants in a Go LSM-Tree Implementation | Mateus Yonathan</title>
+  <title>SSTable-Decoupled State Transitions and Amortized Search Bounds in a Go LSM-Tree Implementation | Mateus Yonathan</title>
 
   <!-- Google Scholar Highwire Press Meta Tags (Strict Standards) -->
-  <meta name="citation_title" content="SSTable-Decoupled State Transitions and Amortized Search Invariants in a Go LSM-Tree Implementation" />
+  <meta name="citation_title" content="SSTable-Decoupled State Transitions and Amortized Search Bounds in a Go LSM-Tree Implementation" />
   <meta name="citation_author" content="Mateus Yonathan" />
   <meta name="citation_publication_date" content="2026/12/10" />
   <meta name="citation_date" content="2026/12/10" />
@@ -19,7 +19,7 @@
   <meta name="citation_keywords" content="Go, Agentic Systems, Agentic AI, Autonomous Verification, Systems Programming, Algorithms, Data Structures, Research Paper" />
 
   <!-- Dublin Core Metadata Set -->
-  <meta name="DC.title" content="SSTable-Decoupled State Transitions and Amortized Search Invariants in a Go LSM-Tree Implementation" />
+  <meta name="DC.title" content="SSTable-Decoupled State Transitions and Amortized Search Bounds in a Go LSM-Tree Implementation" />
   <meta name="DC.creator" content="Mateus Yonathan" />
   <meta name="DC.issued" content="2026-12-10" />
   <meta name="DC.publisher" content="Polyglot Systems Lab" />
@@ -27,10 +27,10 @@
   <meta name="DC.language" content="en" />
   <meta name="DC.subject" content="Agentic Systems, Go, Algorithms, Autonomous Verification" />
   <meta name="DC.identifier" content="https://myonathanlinkedin.github.io/papers/2026-12-10_scp_ds_scp_scp_lsm_scp_tree_scp_sst/" />
-  <meta name="DC.description" content="Log-Structured Merge-Tree (LSM-Tree) structures decouple write operations from read paths by buffering mutations in a volatile memory table (memtable) before flushing to immutable, sorted string tables (SSTables). This work presents a Go implementation of an SSTable-decoupled LSM-Tree, focusing on the structural invariants governing key ordering and state transitions during flush operations. We formally define the Key-Ordered Invariant and the Tombstone Visibility Invariant, proving their preservation under concurrent-free sequential execution. Using formal structural analysis (AST) inspection and formal complexity analysis, we verify that point lookups exhibit O(log N) asymptotic bounds within SSTables, while memtable operations maintain O(1) average-case complexity. The implementation demonstrates strict adherence to the SSTable-decoupled architecture, ensuring that read operations traverse a bounded hierarchy of immutable structures. This investigation provides a rigorous baseline for evaluating structural consistency in in-memory key-value stores." />
+  <meta name="DC.description" content="Log-Structured Merge-Tree (LSM-Tree) structures decouple write-heavy workloads from read-heavy indexing by separating mutable in-memory state from immutable sorted string tables (SSTables). This work presents a Go implementation of an SSTable-decoupled LSM-Tree, focusing on the structural invariants governing the transition from a mutable hash-map memtable to immutable, sorted SSTable segments. We formally define the key-ordered invariant and the tombstone visibility rule that ensure logical consistency across the hierarchical storage layers. Through formal structural analysis (AST) inspection and formal invariant proofs, we verify the asymptotic complexity of point lookups and the amortized cost of flush operations. The implementation demonstrates that strict adherence to sorted SSTable layouts enables binary search efficiency, while the decoupled architecture isolates write amplification from read latency. We provide a rigorous analysis of the state transitions and structural bounds, confirming that the system maintains logical consistency without external synchronization primitives in a single-threaded context. This investigation contributes a reproducible baseline for evaluating SSTable-decoupled storage engines in managed languages." />
 
   <!-- SEO & Social Rich Cards -->
-  <meta name="description" content="Agentic autonomous systems research preprint: Log-Structured Merge-Tree (LSM-Tree) structures decouple write operations from read paths by buffering mutations in a volatile memory table" />
+  <meta name="description" content="Agentic autonomous systems research preprint: Log-Structured Merge-Tree (LSM-Tree) structures decouple write-heavy workloads from read-heavy indexing by separating mutable in-memory stat" />
   <meta name="keywords" content="Go, Agentic Systems, Agentic AI, Mateus Yonathan, Autonomous Systems Research, Algorithms, Polyglot Systems Lab" />
   <meta name="author" content="Mateus Yonathan" />
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
@@ -38,8 +38,8 @@
   <link rel="sitemap" type="application/xml" title="Sitemap" href="https://myonathanlinkedin.github.io/sitemap.xml" />
 
   <meta property="og:type" content="article" />
-  <meta property="og:title" content="SSTable-Decoupled State Transitions and Amortized Search Invariants in a Go LSM-Tree Implementation" />
-  <meta property="og:description" content="Agentic autonomous systems research preprint: Log-Structured Merge-Tree (LSM-Tree) structures decouple write operations from read paths by buffering mutations in a volatile memory table (memtable) before flushing to immutable," />
+  <meta property="og:title" content="SSTable-Decoupled State Transitions and Amortized Search Bounds in a Go LSM-Tree Implementation" />
+  <meta property="og:description" content="Agentic autonomous systems research preprint: Log-Structured Merge-Tree (LSM-Tree) structures decouple write-heavy workloads from read-heavy indexing by separating mutable in-memory state from immutable sorted string tables (S" />
   <meta property="og:url" content="https://myonathanlinkedin.github.io/papers/2026-12-10_scp_ds_scp_scp_lsm_scp_tree_scp_sst/" />
   <meta property="og:image" content="https://raw.githubusercontent.com/myonathanlinkedin/mini-papers/main/papers/2026-12-10_scp_ds_scp_scp_lsm_scp_tree_scp_sst/preview/page_1.png" />
   <meta property="og:site_name" content="Polyglot Systems Lab" />
@@ -47,8 +47,8 @@
   <meta property="article:author" content="Mateus Yonathan" />
 
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="SSTable-Decoupled State Transitions and Amortized Search Invariants in a Go LSM-Tree Implementation" />
-  <meta name="twitter:description" content="Agentic autonomous systems research preprint: Log-Structured Merge-Tree (LSM-Tree) structures decouple write operations from read paths by buffering mutations in a volatile memory table (memtable) before flushing to immutable," />
+  <meta name="twitter:title" content="SSTable-Decoupled State Transitions and Amortized Search Bounds in a Go LSM-Tree Implementation" />
+  <meta name="twitter:description" content="Agentic autonomous systems research preprint: Log-Structured Merge-Tree (LSM-Tree) structures decouple write-heavy workloads from read-heavy indexing by separating mutable in-memory state from immutable sorted string tables (S" />
   <meta name="twitter:image" content="https://raw.githubusercontent.com/myonathanlinkedin/mini-papers/main/papers/2026-12-10_scp_ds_scp_scp_lsm_scp_tree_scp_sst/preview/page_1.png" />
 
   <!-- Google Favicons -->
@@ -60,8 +60,8 @@
 {
   "@context": "https://schema.org",
   "@type": "ScholarlyArticle",
-  "headline": "SSTable-Decoupled State Transitions and Amortized Search Invariants in a Go LSM-Tree Implementation",
-  "name": "SSTable-Decoupled State Transitions and Amortized Search Invariants in a Go LSM-Tree Implementation",
+  "headline": "SSTable-Decoupled State Transitions and Amortized Search Bounds in a Go LSM-Tree Implementation",
+  "name": "SSTable-Decoupled State Transitions and Amortized Search Bounds in a Go LSM-Tree Implementation",
   "author": {
     "@type": "Person",
     "name": "Mateus Yonathan",
@@ -82,7 +82,7 @@
     "name": "Polyglot Systems Lab",
     "url": "https://myonathanlinkedin.github.io/"
   },
-  "description": "Log-Structured Merge-Tree (LSM-Tree) structures decouple write operations from read paths by buffering mutations in a volatile memory table (memtable) before flushing to immutable, sorted string tables (SSTables). This work presents a Go implementation of an SSTable-decoupled LSM-Tree, focusing on the structural invariants governing key ordering and state transitions during flush operations. We formally define the Key-Ordered Invariant and the Tombstone Visibility Invariant, proving their preservation under concurrent-free sequential execution. Using formal structural analysis (AST) inspection and formal complexity analysis, we verify that point lookups exhibit O(log N) asymptotic bounds within SSTables, while memtable operations maintain O(1) average-case complexity. The implementation demonstrates strict adherence to the SSTable-decoupled architecture, ensuring that read operations traverse a bounded hierarchy of immutable structures. This investigation provides a rigorous baseline for evaluating structural consistency in in-memory key-value stores.",
+  "description": "Log-Structured Merge-Tree (LSM-Tree) structures decouple write-heavy workloads from read-heavy indexing by separating mutable in-memory state from immutable sorted string tables (SSTables). This work presents a Go implementation of an SSTable-decoupled LSM-Tree, focusing on the structural invariants governing the transition from a mutable hash-map memtable to immutable, sorted SSTable segments. We formally define the key-ordered invariant and the tombstone visibility rule that ensure logical consistency across the hierarchical storage layers. Through formal structural analysis (AST) inspection and formal invariant proofs, we verify the asymptotic complexity of point lookups and the amortized cost of flush operations. The implementation demonstrates that strict adherence to sorted SSTable layouts enables binary search efficiency, while the decoupled architecture isolates write amplification from read latency. We provide a rigorous analysis of the state transitions and structural bounds, confirming that the system maintains logical consistency without external synchronization primitives in a single-threaded context. This investigation contributes a reproducible baseline for evaluating SSTable-decoupled storage engines in managed languages.",
   "mainEntityOfPage": "https://myonathanlinkedin.github.io/papers/2026-12-10_scp_ds_scp_scp_lsm_scp_tree_scp_sst/",
   "url": "https://myonathanlinkedin.github.io/papers/2026-12-10_scp_ds_scp_scp_lsm_scp_tree_scp_sst/",
   "encoding": {
@@ -428,7 +428,7 @@
         <span class="badge badge-date">Published: 2026-12-10</span>
       </div>
 
-      <h1>SSTable-Decoupled State Transitions and Amortized Search Invariants in a Go LSM-Tree Implementation</h1>
+      <h1>SSTable-Decoupled State Transitions and Amortized Search Bounds in a Go LSM-Tree Implementation</h1>
 
       <div class="byline">
         Authored by <strong>Mateus Yonathan</strong> &middot; Principal Investigator &amp; Systems Engineer<br />
@@ -461,7 +461,7 @@
           </svg>
           Abstract
         </div>
-        <p class="abstract-text">Log-Structured Merge-Tree (LSM-Tree) structures decouple write operations from read paths by buffering mutations in a volatile memory table (memtable) before flushing to immutable, sorted string tables (SSTables). This work presents a Go implementation of an SSTable-decoupled LSM-Tree, focusing on the structural invariants governing key ordering and state transitions during flush operations. We formally define the Key-Ordered Invariant and the Tombstone Visibility Invariant, proving their preservation under concurrent-free sequential execution. Using formal structural analysis (AST) inspection and formal complexity analysis, we verify that point lookups exhibit O(log N) asymptotic bounds within SSTables, while memtable operations maintain O(1) average-case complexity. The implementation demonstrates strict adherence to the SSTable-decoupled architecture, ensuring that read operations traverse a bounded hierarchy of immutable structures. This investigation provides a rigorous baseline for evaluating structural consistency in in-memory key-value stores.</p>
+        <p class="abstract-text">Log-Structured Merge-Tree (LSM-Tree) structures decouple write-heavy workloads from read-heavy indexing by separating mutable in-memory state from immutable sorted string tables (SSTables). This work presents a Go implementation of an SSTable-decoupled LSM-Tree, focusing on the structural invariants governing the transition from a mutable hash-map memtable to immutable, sorted SSTable segments. We formally define the key-ordered invariant and the tombstone visibility rule that ensure logical consistency across the hierarchical storage layers. Through formal structural analysis (AST) inspection and formal invariant proofs, we verify the asymptotic complexity of point lookups and the amortized cost of flush operations. The implementation demonstrates that strict adherence to sorted SSTable layouts enables binary search efficiency, while the decoupled architecture isolates write amplification from read latency. We provide a rigorous analysis of the state transitions and structural bounds, confirming that the system maintains logical consistency without external synchronization primitives in a single-threaded context. This investigation contributes a reproducible baseline for evaluating SSTable-decoupled storage engines in managed languages.</p>
         
       </section>
       
@@ -474,7 +474,7 @@
           Manuscript Page 1 Preview
         </div>
         <div style="background:#ffffff;border-radius:0.5rem;padding:0.75rem;border:1px solid rgba(56,189,248,0.35);overflow:hidden;">
-          <img src="https://raw.githubusercontent.com/myonathanlinkedin/mini-papers/main/papers/2026-12-10_scp_ds_scp_scp_lsm_scp_tree_scp_sst/preview/page_1.png" alt="SSTable-Decoupled State Transitions and Amortized Search Invariants in a Go LSM-Tree Implementation Preview" style="width:100%;height:auto;display:block;" loading="lazy" />
+          <img src="https://raw.githubusercontent.com/myonathanlinkedin/mini-papers/main/papers/2026-12-10_scp_ds_scp_scp_lsm_scp_tree_scp_sst/preview/page_1.png" alt="SSTable-Decoupled State Transitions and Amortized Search Bounds in a Go LSM-Tree Implementation Preview" style="width:100%;height:auto;display:block;" loading="lazy" />
         </div>
       </section>
 
@@ -502,7 +502,7 @@
           Bibliographic Citation (BibTeX)
         </div>
         <pre class="bibtex" id="bibtex-block">@article{yonathan2026_2026_12_10_scp_ds_scp_scp_lsm_scp_tree_scp_sst,
-  title={SSTable-Decoupled State Transitions and Amortized Search Invariants in a Go LSM-Tree Implementation},
+  title={SSTable-Decoupled State Transitions and Amortized Search Bounds in a Go LSM-Tree Implementation},
   author={Yonathan, Mateus},
   journal={Polyglot Systems Lab Agentic Research Preprints},
   year={2026},
