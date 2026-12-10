@@ -6797,10 +6797,10 @@ grid-template-columns: 1fr;
     const _isLocalMechaHost = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
     const MECHA_ASSETS_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/main';
     // Immutable commit-pinned baseline CDN bypasses Fastly raw.githubusercontent.com 300s /main/ edge cache!
-    const MECHA_BASELINE_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/b29c17ccdfb88d6e7d96370a18c10502eda7327d';
+    const MECHA_BASELINE_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/364683ca914a2fc470087141b8074250e39dc9c2';
 
     // Enemy GLBs pinned to immutable commit (bypasses 300s /main/ edge cache)
-    const MECHA_ENEMY_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/8bd45ed44b1b6575da6d0299e0b944487c40ed7d';
+    const MECHA_ENEMY_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/364683ca914a2fc470087141b8074250e39dc9c2';
 
     const HERO_RX78_SPEC = {
       id: 'vanguard_rx',
@@ -8751,9 +8751,10 @@ function buildZeonEnemyPBRMaterial(node, spec) {
   } else if (n.includes('_amber')) {
     color = 0xf97316; emissive = 0x9a3412; emissiveIntensity = 0.25; roughness = 0.28; metalness = 0.30; useDetail = false; materialClass = 'armor_painted';
   } else if (n.includes('_steel')) {
-    color = n.includes('neck_piston') ? 0xb8c4d4 : (n.includes('heat_rod') ? 0x8b95a5 : 0x4b5563);
-    roughness = n.includes('neck_piston') ? 0.18 : 0.28;
-    metalness = n.includes('neck_piston') ? 0.94 : 0.86;
+    const isMachined = n.includes('hardware_steel') || n.includes('spool_steel') || n.includes('guard_steel') || n.includes('vulcan_steel');
+    color = n.includes('neck_piston') ? 0xb8c4d4 : (isMachined ? 0x94a3b8 : (n.includes('heat_rod') ? 0x8b95a5 : 0x4b5563));
+    roughness = n.includes('neck_piston') ? 0.18 : (isMachined ? 0.24 : 0.28);
+    metalness = n.includes('neck_piston') ? 0.94 : (isMachined ? 0.90 : 0.86);
     useDetail = false; materialClass = 'metal_brushed';
   } else if (n.includes('thruster') || n.includes('jet_')) {
     color = n.includes('gold') ? 0xd9a21b : 0x64748b; roughness = 0.24; metalness = 0.90; useDetail = false; materialClass = 'metal_brushed';
@@ -9134,8 +9135,7 @@ function isModularWeaponBarrelName(rawName) {
   return (
     n.includes('_barrel') || n.startsWith('barrel_') || n === 'barrel' ||
     n.includes('beam_muzzle_tube') || n.includes('vulcan_barrel') ||
-    n.includes('gatling_barrels') || n.includes('addon_shield_barrel') ||
-    n.includes('sazabi_rifle_obsidian') || n.includes('zaku_mg_barrel')
+    n.includes('gatling_barrels') || n.includes('addon_shield_barrel')
   );
 }
 
