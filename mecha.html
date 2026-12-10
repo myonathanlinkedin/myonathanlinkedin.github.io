@@ -6797,10 +6797,10 @@ grid-template-columns: 1fr;
     const _isLocalMechaHost = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
     const MECHA_ASSETS_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/main';
     // Immutable commit-pinned baseline CDN bypasses Fastly raw.githubusercontent.com 300s /main/ edge cache!
-    const MECHA_BASELINE_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/364683ca914a2fc470087141b8074250e39dc9c2';
+    const MECHA_BASELINE_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/9f1450dffae360d487c81d79ecf034d06ae4475d';
 
     // Enemy GLBs pinned to immutable commit (bypasses 300s /main/ edge cache)
-    const MECHA_ENEMY_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/364683ca914a2fc470087141b8074250e39dc9c2';
+    const MECHA_ENEMY_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/9f1450dffae360d487c81d79ecf034d06ae4475d';
 
     const HERO_RX78_SPEC = {
       id: 'vanguard_rx',
@@ -9135,7 +9135,9 @@ function isModularWeaponBarrelName(rawName) {
   return (
     n.includes('_barrel') || n.startsWith('barrel_') || n === 'barrel' ||
     n.includes('beam_muzzle_tube') || n.includes('vulcan_barrel') ||
-    n.includes('gatling_barrels') || n.includes('addon_shield_barrel')
+    n.includes('gatling_barrels') || n.includes('addon_shield_barrel') ||
+    n.includes('sazabi_rifle_obsidian') || n.includes('zaku_mg_complete_dark') ||
+    n.includes('zaku_mg_barrel')
   );
 }
 
@@ -9293,34 +9295,33 @@ function attachWeaponMuzzlePlasmaGlow(barrelMesh, partMeta = null) {
     };
 
   const isModPack = partMeta?.isModularPack !== false;
-  const qAlign = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), muzzleDir);
   let attachedCount = 0;
 
   for (let ci = 0; ci < components.length; ci++) {
     const compIdx = components[ci];
-    const { minP: cMinP, maxP: cMaxP, span: cSpan, pArr: cProjs } = projectIdxList(compIdx, mean, muzzleDir);
-    if (cSpan < 3.5 || cMaxP < maxP - Math.max(4.5, span * 0.25)) continue;
+    const coarseComp = projectIdxList(compIdx, mean, muzzleDir);
+    if (coarseComp.span < 3.5 || coarseComp.maxP < maxP - Math.max(4.0, span * 0.08)) continue;
+
+    // Exact per-barrel PCA on isolated cylindrical barrel component -> 0.000mm dead-center bore axis!
+    const compPts = [];
+    for (let k = 0; k < compIdx.length; k++) {
+      const ui = compIdx[k];
+      compPts.push(uPts[ui * 3], uPts[ui * 3 + 1], uPts[ui * 3 + 2]);
+    }
+    const compPCA = runPCA(compPts);
+    const compAxis = compPCA.eig[2].vec.clone().normalize();
+    if (compAxis.dot(muzzleDir) < 0) compAxis.negate();
+    const { maxP: cMaxP, span: cSpan, pArr: cProjs } = projectIdxList(compIdx, compPCA.mean, compAxis);
+    if (cSpan < 3.5) continue;
 
     const tipCut = cMaxP - Math.max(0.35, Math.min(1.5, cSpan * 0.04));
-    let rcx = 0, rcy = 0, rcz = 0, rcCnt = 0;
     const tipIdx = [];
     for (let k = 0; k < compIdx.length; k++) {
-      if (cProjs[k] >= tipCut) {
-        const ui = compIdx[k];
-        rcx += uPts[ui * 3]; rcy += uPts[ui * 3 + 1]; rcz += uPts[ui * 3 + 2];
-        rcCnt++;
-        tipIdx.push(ui);
-      }
+      if (cProjs[k] >= tipCut) tipIdx.push(compIdx[k]);
     }
-    if (rcCnt < 6) continue;
-    rcx /= rcCnt; rcy /= rcCnt; rcz /= rcCnt;
-    const tcProj = (rcx - mean.x) * muzzleDir.x + (rcy - mean.y) * muzzleDir.y + (rcz - mean.z) * muzzleDir.z;
-    const dMax = cMaxP - tcProj;
-    const muzzleCenter = new THREE.Vector3(
-      rcx + muzzleDir.x * dMax,
-      rcy + muzzleDir.y * dMax,
-      rcz + muzzleDir.z * dMax
-    );
+    if (tipIdx.length < 6) continue;
+    const muzzleCenter = compPCA.mean.clone().addScaledVector(compAxis, cMaxP);
+    const qAlign = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), compAxis);
 
     const tipRads = [];
     for (let j = 0; j < tipIdx.length; j++) {
@@ -9328,8 +9329,8 @@ function attachWeaponMuzzlePlasmaGlow(barrelMesh, partMeta = null) {
       const dx = uPts[ui * 3] - muzzleCenter.x;
       const dy = uPts[ui * 3 + 1] - muzzleCenter.y;
       const dz = uPts[ui * 3 + 2] - muzzleCenter.z;
-      const dp = dx * muzzleDir.x + dy * muzzleDir.y + dz * muzzleDir.z;
-      tipRads.push(Math.hypot(dx - dp * muzzleDir.x, dy - dp * muzzleDir.y, dz - dp * muzzleDir.z));
+      const dp = dx * compAxis.x + dy * compAxis.y + dz * compAxis.z;
+      tipRads.push(Math.hypot(dx - dp * compAxis.x, dy - dp * compAxis.y, dz - dp * compAxis.z));
     }
     tipRads.sort((a, b) => a - b);
     const outerR = tipRads[tipRads.length - 1] || 0;
@@ -9345,7 +9346,7 @@ function attachWeaponMuzzlePlasmaGlow(barrelMesh, partMeta = null) {
       const mesh = new THREE.Mesh(geo, mat);
       mesh.name = `${barrelMesh.name}_${suffix}_${ci}`;
       mesh.quaternion.copy(qAlign);
-      mesh.position.copy(muzzleCenter).addScaledVector(muzzleDir, -distBackFromLip);
+      mesh.position.copy(muzzleCenter).addScaledVector(compAxis, -distBackFromLip);
       mesh.castShadow = false;
       mesh.receiveShadow = false;
       mesh.userData.origMaterial = mat;
@@ -9356,9 +9357,9 @@ function attachWeaponMuzzlePlasmaGlow(barrelMesh, partMeta = null) {
       barrelMesh.add(mesh);
     };
 
-    const glowH = Math.max(1.2, Math.min(3.8, boreR * 1.35));
-    const recess = Math.max(0.22, Math.min(0.65, boreR * 0.22));
-    const outerGeo = new THREE.CylinderGeometry(boreR * 0.86, boreR * 0.34, glowH, 18);
+    const glowH = Math.max(1.4, Math.min(4.2, boreR * 1.45));
+    const recess = Math.max(0.95, Math.min(2.15, boreR * 0.88));
+    const outerGeo = new THREE.CylinderGeometry(boreR * 0.62, boreR * 0.28, glowH, 18);
     const outerMat = getSharedMechaMaterial({
       color: palette.outerColor, emissive: palette.outerEmissive, emissiveIntensity: 4.8,
       roughness: 0.12, metalness: 0.08, useDetail: false, isEmissive: true, materialClass: 'emissive'
@@ -9366,7 +9367,7 @@ function attachWeaponMuzzlePlasmaGlow(barrelMesh, partMeta = null) {
     addRecessedLayer('muzzle_inner_glow', outerGeo, outerMat, recess + glowH * 0.5);
 
     const coreH = glowH * 0.72;
-    const coreGeo = new THREE.CylinderGeometry(boreR * 0.48, boreR * 0.16, coreH, 14);
+    const coreGeo = new THREE.CylinderGeometry(boreR * 0.34, boreR * 0.14, coreH, 14);
     const coreMat = getSharedMechaMaterial({
       color: palette.coreColor, emissive: palette.coreEmissive, emissiveIntensity: 5.8,
       roughness: 0.08, metalness: 0.04, useDetail: false, isEmissive: true, materialClass: 'emissive'
@@ -23803,133 +23804,83 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       if (launched > 0) battleAudio?.playRocketLaunch();
     }
     // =========================================================================
-    // D2. UNIVERSAL 34-NODE VERLET ROPE PHYSICS FOR Stormblade HEAT ROD WHIP
-    //     Active in Single-Unit Hangar, All Mecha Units Lineup, AND Battle Royale!
+    // D2. UNIVERSAL 80-NODE VERLET ROPE PHYSICS (+50% REACH!) FOR GOUF HEAT ROD
+    //     Active in Hangar, All Mecha Units Lineup, & Battle (hides on custom weapon)
     // =========================================================================
     let goufUniversalWhip = null;
     function _ensureGoufUniversalWhip() {
       if (goufUniversalWhip) return goufUniversalWhip;
-      const WHIP_NODES = 54;
+      const WHIP_NODES = 80;
       const whipGroup = new THREE.Group();
       whipGroup.name = 'gouf_universal_verlet_whip_group';
       whipGroup.visible = false;
       scene.add(whipGroup);
-      // Chamfered barrel-bead lathe profile matching Stormblade's iconic segmented metallic Heat Rod!
+      // 1980s MG stepped interlocking cobra-vertebrae armor bell (flared skirt + chamfered front rim)
       const beadPts = [
-        new THREE.Vector2(0.01, -0.44),
-        new THREE.Vector2(0.74, -0.44),
-        new THREE.Vector2(1.00, -0.28),
-        new THREE.Vector2(1.00,  0.28),
-        new THREE.Vector2(0.74,  0.44),
-        new THREE.Vector2(0.01,  0.44)
+        new THREE.Vector2(0.01, -0.46), new THREE.Vector2(0.70, -0.46),
+        new THREE.Vector2(1.08, -0.24), new THREE.Vector2(0.96,  0.14),
+        new THREE.Vector2(0.80,  0.34), new THREE.Vector2(0.86,  0.46), new THREE.Vector2(0.01,  0.46)
       ];
-      const beadGeo = new THREE.LatheGeometry(beadPts, 12);
+      const beadGeo = new THREE.LatheGeometry(beadPts, 14);
       beadGeo.rotateX(Math.PI * 0.5);
-      const beadMat = new THREE.MeshStandardMaterial({
-        color: 0x8b95a5,
-        emissive: 0x0ea5e9,
-        emissiveIntensity: 0.0,
-        metalness: 0.86,
-        roughness: 0.24
-      });
+      const beadMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, emissive: 0x0ea5e9, emissiveIntensity: 0.0, metalness: 0.88, roughness: 0.22 });
       const beadInst = new THREE.InstancedMesh(beadGeo, beadMat, WHIP_NODES - 1);
       beadInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      beadInst.frustumCulled = false;
-      beadInst.castShadow = true;
+      beadInst.frustumCulled = false; beadInst.castShadow = true;
       whipGroup.add(beadInst);
-      // Seamless inner dark flexible cable core bridging between beads (zero gaps during sharp S-curves!)
-      const coreGeo = new THREE.CylinderGeometry(0.62, 0.62, 1.06, 8);
+      // Recessed dark machined ball-socket inner core bridging tightly across segments
+      const coreGeo = new THREE.CylinderGeometry(0.64, 0.64, 1.12, 8);
       coreGeo.rotateX(Math.PI * 0.5);
-      const coreMat = new THREE.MeshStandardMaterial({
-        color: 0x1e293b,
-        emissive: 0x38bdf8,
-        emissiveIntensity: 0.0,
-        metalness: 0.65,
-        roughness: 0.42
-      });
+      const coreMat = new THREE.MeshStandardMaterial({ color: 0x1b2434, emissive: 0x38bdf8, emissiveIntensity: 0.0, metalness: 0.74, roughness: 0.34 });
       const coreInst = new THREE.InstancedMesh(coreGeo, coreMat, WHIP_NODES - 1);
-      coreInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      coreInst.frustumCulled = false;
+      coreInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage); coreInst.frustumCulled = false;
       whipGroup.add(coreInst);
-      // Authentic tapered Stormblade shock-stinger dart tip!
+      // Signature anodized copper-brass thermal voltage collars on key vertebra joints
+      const accentGeo = new THREE.CylinderGeometry(1.13, 1.13, 0.34, 12);
+      accentGeo.rotateX(Math.PI * 0.5);
+      const accentMat = new THREE.MeshStandardMaterial({ color: 0xeab308, emissive: 0xb45309, emissiveIntensity: 0.12, metalness: 0.88, roughness: 0.24 });
+      const accentInst = new THREE.InstancedMesh(accentGeo, accentMat, WHIP_NODES - 1);
+      accentInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage); accentInst.frustumCulled = false;
+      whipGroup.add(accentInst);
+      // Multi-stage stepped piercing shock-stinger spearhead tip
       const tipPts = [
-        new THREE.Vector2(0.01, -1.2),
-        new THREE.Vector2(1.15, -1.2),
-        new THREE.Vector2(1.75,  0.0),
-        new THREE.Vector2(1.82,  2.2),
-        new THREE.Vector2(1.15,  5.2),
-        new THREE.Vector2(0.18,  8.6),
-        new THREE.Vector2(0.01,  8.8)
+        new THREE.Vector2(0.01, -1.4), new THREE.Vector2(1.05, -1.4), new THREE.Vector2(1.62,  0.0),
+        new THREE.Vector2(1.68,  2.8), new THREE.Vector2(1.18,  4.2), new THREE.Vector2(1.36,  5.6),
+        new THREE.Vector2(0.76,  9.2), new THREE.Vector2(0.14, 12.6), new THREE.Vector2(0.01, 12.8)
       ];
-      const tipGeo = new THREE.LatheGeometry(tipPts, 12);
+      const tipGeo = new THREE.LatheGeometry(tipPts, 14);
       tipGeo.rotateX(Math.PI * 0.5);
-      const tipMat = new THREE.MeshStandardMaterial({
-        color: 0xcbd5e1,
-        emissive: 0x38bdf8,
-        emissiveIntensity: 0.15,
-        metalness: 0.82,
-        roughness: 0.20
-      });
+      const tipMat = new THREE.MeshStandardMaterial({ color: 0xdbeafe, emissive: 0x38bdf8, emissiveIntensity: 0.18, metalness: 0.86, roughness: 0.18 });
       const tipMesh = new THREE.Mesh(tipGeo, tipMat);
-      tipMesh.frustumCulled = false;
-      whipGroup.add(tipMesh);
-      // Curved Verlet-spine electric crackle arc (follows the ACTUAL curved rope nodes when energized!)
+      tipMesh.frustumCulled = false; whipGroup.add(tipMesh);
       const arcPosArr = new Float32Array(WHIP_NODES * 3);
       const arcGeo = new THREE.BufferGeometry();
       arcGeo.setAttribute('position', new THREE.BufferAttribute(arcPosArr, 3));
-      const arcMat = new THREE.LineBasicMaterial({
-        color: 0x7dd3fc,
-        transparent: true,
-        opacity: 0.0,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false
-      });
+      const arcMat = new THREE.LineBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false });
       const arcLine = new THREE.Line(arcGeo, arcMat);
-      arcLine.frustumCulled = false;
-      arcLine.visible = false;
+      arcLine.frustumCulled = false; arcLine.visible = false;
       whipGroup.add(arcLine);
       _bMat4.makeScale(0, 0, 0);
       for (let i = 0; i < WHIP_NODES - 1; i++) {
-        beadInst.setMatrixAt(i, _bMat4);
-        coreInst.setMatrixAt(i, _bMat4);
+        beadInst.setMatrixAt(i, _bMat4); coreInst.setMatrixAt(i, _bMat4); accentInst.setMatrixAt(i, _bMat4);
       }
-      beadInst.instanceMatrix.needsUpdate = true;
-      coreInst.instanceMatrix.needsUpdate = true;
+      beadInst.instanceMatrix.needsUpdate = true; coreInst.instanceMatrix.needsUpdate = true; accentInst.instanceMatrix.needsUpdate = true;
       goufUniversalWhip = {
-        active: false,
-        initialized: false,
-        ownerKey: '',
-        restSegLen: 4.65,
-        lashTimer: 0,
-        lashDur: 0.96,
-        lashTargetIdx: -1,
-        lashSideSign: 1,
+        active: false, initialized: false, ownerKey: '', restSegLen: 4.68, lashTimer: 0, lashDur: 0.96,
+        lashTargetIdx: -1, lashSideSign: 1,
         pos: Array.from({ length: WHIP_NODES }, () => new THREE.Vector3()),
         prev: Array.from({ length: WHIP_NODES }, () => new THREE.Vector3()),
-        lastAnchor: new THREE.Vector3(),
-        group: whipGroup,
-        inst: beadInst,
-        coreInst,
-        mat: beadMat,
-        coreMat,
-        tip: tipMesh,
-        tipMat,
-        arcLine,
-        arcPosArr,
-        arcMat,
-        hiddenStaticMeshes: []
+        lastAnchor: new THREE.Vector3(), group: whipGroup, inst: beadInst, coreInst, accentInst,
+        mat: beadMat, coreMat, accentMat, tip: tipMesh, tipMat, arcLine, arcPosArr, arcMat, hiddenStaticMeshes: []
       };
       return goufUniversalWhip;
     }
     function _triggerElectricWhip(attacker, target) {
       const vfx = battleEngine.vfx;
-      if (!vfx || !target || Math.hypot(target.x - attacker.x, target.z - attacker.z) > 385) return;
-      // Crack Stormblade's physical 34-node Verlet rope Heat Rod with curved travelling S-wave + electric surge (NEVER a straight pole!)
-      if (attacker.id === 'enemy_gouf') {
+      if (!vfx || !target || Math.hypot(target.x - attacker.x, target.z - attacker.z) > 540) return;
+      if (attacker.id === 'enemy_gouf' && !_hasGoufCustomAuxWeapon(attacker.unitCtx)) {
         const whip = _ensureGoufUniversalWhip();
-        whip.lashTimer = 0.96;
-        whip.lashDur = 0.96;
-        whip.lashTargetIdx = target.idx;
+        whip.lashTimer = 0.96; whip.lashDur = 0.96; whip.lashTargetIdx = target.idx;
         whip.lashSideSign = Math.random() < 0.5 ? -1 : 1;
         battleAudio?.playElectricWhip();
         return;
@@ -24115,33 +24066,30 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       const exitDir = _bV2;
       if (!_getGoufEmitterAnchorAndDir(ctx, anchor, exitDir)) {
         whip.group.visible = false;
+        whip.arcLine.visible = false;
         return;
       }
 
-      // Initialize naturally draped metallic S-coil from emitter onto the studio floor!
-      if (!whip.initialized || whip.lastAnchor.distanceTo(anchor) > 190 * scale) {
-        const rightX = Math.cos(ctx.yaw);
-        const rightZ = -Math.sin(ctx.yaw);
-        const fwdX = Math.sin(ctx.yaw);
-        const fwdZ = Math.cos(ctx.yaw);
+      // Initialize naturally draped metallic S-coil (+50% longer sweep!) onto studio floor
+      if (!whip.initialized || whip.lastAnchor.distanceTo(anchor) > 220 * scale) {
+        const rightX = Math.cos(ctx.yaw), rightZ = -Math.sin(ctx.yaw);
+        const fwdX = Math.sin(ctx.yaw), fwdZ = Math.cos(ctx.yaw);
         for (let i = 0; i < n; i++) {
           const u = i / (n - 1);
-          const dropY = anchor.y - i * restSegLen * 0.86;
+          const dropY = anchor.y - i * restSegLen * 0.84;
           if (dropY > 2.2) {
-            const sway = Math.sin(u * Math.PI * 1.4) * 9.0 * scale;
+            const sway = Math.sin(u * Math.PI * 1.6) * 12.0 * scale;
             whip.pos[i].set(
-              anchor.x - rightX * (i * 0.42 * scale + sway * 0.4) + fwdX * (i * 0.35 * scale),
+              anchor.x - rightX * (i * 0.44 * scale + sway * 0.42) + fwdX * (i * 0.36 * scale),
               dropY,
-              anchor.z - rightZ * (i * 0.42 * scale + sway * 0.4) + fwdZ * (i * 0.35 * scale)
+              anchor.z - rightZ * (i * 0.44 * scale + sway * 0.42) + fwdZ * (i * 0.36 * scale)
             );
           } else {
-            // Smooth resting floor coil!
-            const excess = (2.2 - dropY);
-            const curl = excess * 0.042;
+            const ex = (2.2 - dropY), curl = ex * 0.052, radF = 24 + Math.min(26, ex * 0.08);
             whip.pos[i].set(
-              anchor.x - rightX * (16 * scale + Math.sin(curl) * 26 * scale + excess * 0.25) + fwdX * (14 * scale + Math.cos(curl) * 20 * scale + excess * 0.45),
+              anchor.x - rightX * (20 * scale + Math.sin(curl) * radF * scale + ex * 0.16) + fwdX * (16 * scale + Math.cos(curl) * radF * 0.88 * scale + ex * 0.28),
               2.1,
-              anchor.z - rightZ * (16 * scale + Math.sin(curl) * 26 * scale + excess * 0.25) + fwdZ * (14 * scale + Math.cos(curl) * 20 * scale + excess * 0.45)
+              anchor.z - rightZ * (20 * scale + Math.sin(curl) * radF * scale + ex * 0.16) + fwdZ * (16 * scale + Math.cos(curl) * radF * 0.88 * scale + ex * 0.28)
             );
           }
           whip.prev[i].copy(whip.pos[i]);
@@ -24331,7 +24279,8 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       whip.mat.emissiveIntensity = energized > 0.01 ? (0.35 + energized * 1.65) : 0.0;
       whip.mat.emissive.setHex(isLashing ? 0x38bdf8 : 0x0ea5e9);
       whip.coreMat.emissiveIntensity = energized * 2.1;
-      whip.tipMat.emissiveIntensity = 0.15 + energized * 3.1;
+      if (whip.accentMat) whip.accentMat.emissiveIntensity = 0.12 + energized * 1.8;
+      whip.tipMat.emissiveIntensity = 0.18 + energized * 3.1;
 
       for (let i = 0; i < n - 1; i++) {
         const a = whip.pos[i];
@@ -24343,16 +24292,20 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
         _bQuat.setFromUnitVectors(_bZAxis, dir);
 
         const frac = i / (n - 2);
-        const rad = (2.28 * (1.0 - frac) + 1.38 * frac) * scale;
-        // Tapered chamfered steel bead
-        _bMat4.compose(mid, _bQuat, _bScale.set(rad, rad, len * 0.86));
+        const rad = (2.02 * (1.0 - frac) + 1.06 * frac) * scale;
+        _bMat4.compose(mid, _bQuat, _bScale.set(rad, rad, len * 0.90));
         whip.inst.setMatrixAt(i, _bMat4);
-        // Inner dark flexible core spanning slightly past link midpoint -> ZERO visual gaps!
-        _bMat4.compose(mid, _bQuat, _bScale.set(rad * 0.92, rad * 0.92, len * 1.05));
+        _bMat4.compose(mid, _bQuat, _bScale.set(rad * 0.86, rad * 0.86, len * 1.08));
         whip.coreInst.setMatrixAt(i, _bMat4);
+        if (whip.accentInst) {
+          const showCollar = (i === 0 || i === n - 2 || i % 5 === 3);
+          _bMat4.compose(mid, _bQuat, showCollar ? _bScale.set(rad * 1.02, rad * 1.02, len * 0.85) : _bScale.set(0, 0, 0));
+          whip.accentInst.setMatrixAt(i, _bMat4);
+        }
       }
       whip.inst.instanceMatrix.needsUpdate = true;
       whip.coreInst.instanceMatrix.needsUpdate = true;
+      if (whip.accentInst) whip.accentInst.instanceMatrix.needsUpdate = true;
 
       // Orient pointed stinger dart at rope tip
       const tipDir = _bV4.subVectors(whip.pos[n - 1], whip.pos[n - 2]);
