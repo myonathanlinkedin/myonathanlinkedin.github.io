@@ -19399,14 +19399,22 @@ function _makeBeamShaderMat(colorRgb) {
     uniforms: {
       uColor: { value: new THREE.Vector3(colorRgb[0], colorRgb[1], colorRgb[2]) },
       uTime: { value: 0 },
-      uIntensity: { value: 2.35 },
+      uIntensity: { value: 1.95 },
       uOpacity: { value: 1.0 }
     },
     vertexShader: `
+          attribute float aBeamTube;
           varying vec2 vUv;
+          varying vec3 vNormalW;
+          varying vec3 vViewPos;
+          varying float vIsTube;
           void main() {
             vUv = uv;
-            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            vIsTube = aBeamTube;
+            vec4 mv = modelViewMatrix * vec4(position, 1.0);
+            vViewPos = -mv.xyz;
+            vNormalW = normalize(normalMatrix * normal);
+            gl_Position = projectionMatrix * mv;
           }
         `,
     fragmentShader: `
@@ -19415,17 +19423,45 @@ function _makeBeamShaderMat(colorRgb) {
           uniform float uIntensity;
           uniform float uOpacity;
           varying vec2 vUv;
+          varying vec3 vNormalW;
+          varying vec3 vViewPos;
+          varying float vIsTube;
+          float _bHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+          float _bNoise(vec2 p) {
+            vec2 i = floor(p), f = fract(p);
+            f = f * f * (3.0 - 2.0 * f);
+            return mix(mix(_bHash(i), _bHash(i + vec2(1.0, 0.0)), f.x), mix(_bHash(i + vec2(0.0, 1.0)), _bHash(i + vec2(1.0, 1.0)), f.x), f.y);
+          }
           void main() {
-            float radial = abs(vUv.x - 0.5) * 2.0;
-            float invR = max(0.0001, 1.0 - radial);
-            float core = pow(invR, 4.0);
-            float halo = pow(invR, 1.6);
-            float wave = 0.78 + 0.22 * sin(vUv.y * 28.0 - uTime * 24.0);
-            float endFade = smoothstep(0.0, 0.08, vUv.y) * smoothstep(1.0, 0.90, vUv.y);
-            vec3 col = mix(uColor, vec3(1.0, 0.98, 0.95), core) * uIntensity * wave;
-            float alpha = clamp((core + halo * 0.68) * endFade * uOpacity, 0.0, 1.0);
-            if (alpha < 0.02) discard;
-            gl_FragColor = vec4(col, alpha);
+            float facing = clamp(abs(dot(normalize(vNormalW), normalize(vViewPos))), 0.0, 1.0);
+            float axial = vUv.y;
+            float endFade = smoothstep(0.0, 0.12, axial) * smoothstep(1.0, 0.80, axial);
+            float streak = _bNoise(vec2(vUv.x * 18.0, axial * 4.5 - uTime * 11.0));
+            float fine = _bNoise(vec2(vUv.x * 42.0 + 3.1, axial * 11.0 - uTime * 22.0));
+            float machNodes = pow(max(0.0, sin(axial * 36.0 - uTime * 40.0 + streak * 1.2)), 5.0);
+            if (vIsTube > 0.5) {
+              float ang = vUv.x * 6.2831853;
+              float helix1 = pow(max(0.0, sin(ang * 3.0 + axial * 28.0 - uTime * 36.0)), 3.6);
+              float helix2 = pow(max(0.0, cos(ang * 2.0 - axial * 20.0 - uTime * 28.0)), 3.2);
+              float filament = clamp(0.18 + helix1 * 0.85 + helix2 * 0.50 + streak * 0.35 + fine * 0.22, 0.0, 1.35);
+              float rimFade = pow(facing, 1.35);
+              vec3 edgeHue = uColor * vec3(0.35, 0.82, 1.25);
+              vec3 coreHue = mix(uColor, vec3(0.94, 0.99, 1.0), 0.55);
+              vec3 col = mix(edgeHue, coreHue, clamp(helix1 * 0.52 + machNodes * 0.48 + facing * 0.25, 0.0, 1.0)) * uIntensity;
+              float a = clamp(rimFade * filament * endFade * uOpacity * 0.88, 0.0, 1.0);
+              if (a < 0.02) discard;
+              gl_FragColor = vec4(col, a);
+            } else {
+              float radial = abs(vUv.x - 0.5) * 2.0;
+              float invR = max(0.0001, 1.0 - radial);
+              float core = pow(invR, 5.4);
+              float halo = pow(invR, 1.85) * (0.34 + 0.66 * streak);
+              float wave = 0.72 + 0.28 * machNodes + 0.16 * fine;
+              vec3 col = mix(uColor * 1.08, vec3(0.98, 0.99, 1.0), clamp(core * 0.95 + machNodes * 0.22, 0.0, 1.0)) * uIntensity * wave;
+              float alpha = clamp((core * 0.95 + halo * 0.36) * pow(facing, 0.55) * endFade * uOpacity, 0.0, 1.0);
+              if (alpha < 0.02) discard;
+              gl_FragColor = vec4(col, alpha);
+            }
           }
         `,
     transparent: true,
@@ -19647,14 +19683,25 @@ function _makeAnimeFireballMat() {
 
 function _createCrossedBeamMesh(mat, length = 34, width = 4.4) {
   const grp = new THREE.Group();
-  const g1 = new THREE.PlaneGeometry(width, length);
+  const tagBeam = (geo, isTube) => {
+    const g = geo.index ? geo.toNonIndexed() : geo;
+    const arr = new Float32Array(g.getAttribute('position').count);
+    if (isTube) arr.fill(1.0);
+    g.setAttribute('aBeamTube', new THREE.BufferAttribute(arr, 1));
+    return g;
+  };
+  const g1 = new THREE.PlaneGeometry(width * 0.62, length);
   g1.rotateX(Math.PI * 0.5);
-  const m1 = new THREE.Mesh(g1, mat);
-  const g2 = new THREE.PlaneGeometry(width, length);
+  const g2 = new THREE.PlaneGeometry(width * 0.62, length);
   g2.rotateX(Math.PI * 0.5);
   g2.rotateZ(Math.PI * 0.5);
-  const m2 = new THREE.Mesh(g2, mat);
-  grp.add(m1, m2);
+  const tube = new THREE.CylinderGeometry(width * 0.16, width * 0.26, length, 14, 1, true);
+  tube.rotateX(Math.PI * 0.5);
+  grp.add(
+    new THREE.Mesh(tagBeam(g1, false), mat),
+    new THREE.Mesh(tagBeam(g2, false), mat),
+    new THREE.Mesh(tagBeam(tube, true), mat)
+  );
   grp.visible = false;
   return grp;
 }
@@ -21972,8 +22019,8 @@ function _initBattleVFXPool() {
   const beamPalettes = ['pink', 'emerald', 'cyan', 'gold', 'amber'];
   for (let i = 0; i < 36; i++) {
     const pal = beamPalettes[i % beamPalettes.length];
-    beamMats[pal].uniforms.uIntensity.value = 3.1;
-    const mesh = _createCrossedBeamMesh(beamMats[pal], 68, 9.2);
+    beamMats[pal].uniforms.uIntensity.value = 2.05;
+    const mesh = _createCrossedBeamMesh(beamMats[pal], 68, 8.2);
     vfxGroup.add(mesh);
     beams.push({
       active: false, mesh, palette: pal,
@@ -22254,28 +22301,145 @@ function _initBattleVFXPool() {
   };
   for (let i = 0; i < 4; i++) _appendWhip(i);
 
-  // 9. Sovereign & Modular Orbital Attack Funnels (24 instances: glowing sculpted Psycommu bit + additive core halo!)
+  // 9. Sovereign & Modular Orbital Attack Funnels (24 instances: Hard-Surface Stealth Titanium Bit + Mach-Ion & Psycho-Frame GLSL)
   const MAX_FUNNELS = 24;
-  const funnelPts = [
-    new THREE.Vector2(0.4, -7.8), new THREE.Vector2(2.6, -6.2), new THREE.Vector2(3.1, -1.5),
-    new THREE.Vector2(2.8, 3.2), new THREE.Vector2(1.9, 7.6), new THREE.Vector2(0.6, 8.2)
-  ];
-  const funnelGeo = new THREE.LatheGeometry(funnelPts, 8);
-  funnelGeo.rotateX(Math.PI * 0.5);
+  const _prepFunnelPart = (geo, hexCol, zoneVal) => {
+    const g = geo.index ? geo.toNonIndexed() : geo.clone();
+    if (!g.getAttribute('uv')) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.getAttribute('position').count * 2), 2));
+    g.computeVertexNormals();
+    const cnt = g.getAttribute('position').count, c = new THREE.Color(hexCol);
+    const cols = new Float32Array(cnt * 3), zones = new Float32Array(cnt);
+    for (let k = 0; k < cnt; k++) { cols[k * 3] = c.r; cols[k * 3 + 1] = c.g; cols[k * 3 + 2] = c.b; zones[k] = zoneVal; }
+    g.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+    g.setAttribute('aFZone', new THREE.BufferAttribute(zones, 1));
+    return g;
+  };
+  const fParts = [];
+  const fHex = new THREE.Shape();
+  fHex.moveTo(-1.85, 0); fHex.lineTo(-1.02, 1.48); fHex.lineTo(1.02, 1.48);
+  fHex.lineTo(1.85, 0); fHex.lineTo(1.02, -1.48); fHex.lineTo(-1.02, -1.48); fHex.closePath();
+  const fSpine = new THREE.ExtrudeGeometry(fHex, { depth: 10.6, bevelEnabled: true, bevelThickness: 0.34, bevelSize: 0.22, bevelSegments: 2 });
+  fSpine.translate(0, 0, -5.8); fParts.push(_prepFunnelPart(fSpine, 0x1b2434, 0.15));
+  const fCowlSh = new THREE.Shape();
+  fCowlSh.moveTo(-2.15, 0.2); fCowlSh.lineTo(-1.35, 1.92); fCowlSh.lineTo(1.35, 1.92); fCowlSh.lineTo(2.15, 0.2);
+  fCowlSh.lineTo(1.65, -0.15); fCowlSh.lineTo(-1.65, -0.15); fCowlSh.closePath();
+  const fTopCowl = new THREE.ExtrudeGeometry(fCowlSh, { depth: 8.6, bevelEnabled: true, bevelThickness: 0.26, bevelSize: 0.18, bevelSegments: 2 });
+  fTopCowl.translate(0, 0.38, -4.6); fParts.push(_prepFunnelPart(fTopCowl, 0xdbe7f5, 0.85));
+  const fBotCowl = fTopCowl.clone(); fBotCowl.rotateZ(Math.PI); fParts.push(_prepFunnelPart(fBotCowl, 0xc3d5ec, 0.80));
+  const fFinSh = new THREE.Shape();
+  fFinSh.moveTo(-5.4, 0); fFinSh.lineTo(-3.4, 3.65); fFinSh.lineTo(2.4, 2.75); fFinSh.lineTo(3.8, 0); fFinSh.closePath();
+  const fFinBase = new THREE.ExtrudeGeometry(fFinSh, { depth: 0.28, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.08, bevelSegments: 1 });
+  fFinBase.translate(0, 1.35, -0.14); fFinBase.rotateY(Math.PI * 1.5);
+  for (let k = 0; k < 3; k++) {
+    const ang = k * ((Math.PI * 2) / 3) + Math.PI / 6;
+    const fin = fFinBase.clone(); fin.rotateZ(ang); fParts.push(_prepFunnelPart(fin, 0xcadbf0, 0.85));
+    const rib = new THREE.BoxGeometry(0.54, 1.55, 4.1); rib.translate(0, 2.15, -0.8); rib.rotateZ(ang); fParts.push(_prepFunnelPart(rib, 0x263246, 0.25));
+    const hng = new THREE.BoxGeometry(0.76, 0.85, 6.2); hng.translate(0, 1.62, -0.4); hng.rotateZ(ang); fParts.push(_prepFunnelPart(hng, 0x334155, 0.30));
+  }
+  const fCollar = new THREE.CylinderGeometry(1.92, 2.15, 1.15, 12); fCollar.rotateX(Math.PI * 0.5); fCollar.translate(0, 0, 5.1);
+  fParts.push(_prepFunnelPart(fCollar, 0xd49b2a, 0.55));
+  const fCrown = new THREE.LatheGeometry([
+    new THREE.Vector2(0.88, 0), new THREE.Vector2(1.75, 0), new THREE.Vector2(1.88, 0.55), new THREE.Vector2(1.62, 2.25),
+    new THREE.Vector2(1.22, 2.55), new THREE.Vector2(0.86, 2.55), new THREE.Vector2(0.82, 0.45), new THREE.Vector2(0.88, 0)
+  ], 12);
+  fCrown.rotateX(Math.PI * 0.5); fCrown.translate(0, 0, 5.55); fParts.push(_prepFunnelPart(fCrown, 0x1e293b, 0.22));
+  for (let k = 0; k < 3; k++) {
+    const prong = new THREE.BoxGeometry(0.36, 0.56, 2.85);
+    prong.translate(0, 1.48, 7.25); prong.rotateZ(k * ((Math.PI * 2) / 3) + Math.PI / 6);
+    fParts.push(_prepFunnelPart(prong, 0xe2e8f0, 0.90));
+  }
+  const fNoz = new THREE.LatheGeometry([
+    new THREE.Vector2(0.72, 0), new THREE.Vector2(1.58, 0), new THREE.Vector2(1.78, -1.65),
+    new THREE.Vector2(1.24, -2.15), new THREE.Vector2(0.88, -1.95), new THREE.Vector2(0.72, -0.35)
+  ], 12);
+  fNoz.rotateX(Math.PI * 0.5); fNoz.translate(0, 0, -5.85); fParts.push(_prepFunnelPart(fNoz, 0x263142, 0.25));
+  const funnelGeo = mergeGeometries(fParts, false);
+  fParts.forEach(p => p.dispose());
   const funnelMat = new THREE.MeshStandardMaterial({
-    color: 0xe2f8ff,
-    emissive: 0x10ffb8,
-    emissiveIntensity: 2.35,
-    metalness: 0.55,
-    roughness: 0.22
+    vertexColors: true, metalness: 0.78, roughness: 0.25, emissive: new THREE.Color(0x05141e), emissiveIntensity: 0.35
   });
+  funnelMat.onBeforeCompile = (sh) => {
+    sh.uniforms.uTime = { value: 0 }; funnelMat.userData._sh = sh;
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float aFZone;\nvarying vec3 vFLocal;\nvarying float vFZone;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFLocal = position;\nvFZone = aFZone;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uTime;\nvarying vec3 vFLocal;\nvarying float vFZone;\nfloat _fHex(vec2 p){p=abs(p);return max(dot(p,normalize(vec2(1.0,1.73205))),p.x);}\nfloat _fHexEdge(vec2 uv){vec2 r=vec2(1.0,1.73205),h=r*0.5,a=mod(uv,r)-h,b=mod(uv-h,r)-h;vec2 g=dot(a,a)<dot(b,b)?a:b;return smoothstep(0.41,0.48,_fHex(g));}')
+      .replace('#include <color_fragment>', '#include <color_fragment>\nfloat sZ=abs(fract(vFLocal.z*0.38)-0.5),sX=abs(fract((vFLocal.x+vFLocal.y)*0.45)-0.5);\nfloat pLine=1.0-smoothstep(0.015,0.055,min(sZ,sX));\nfloat hPat=_fHexEdge(vFLocal.zy*2.4+vec2(vFLocal.x*1.4,0.0));\nif(vFZone<0.45){diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.38,hPat*0.45);}else{diffuseColor.rgb*=(1.0-pLine*0.28);}')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat vSlit=smoothstep(0.42,0.48,fract(vFLocal.z*1.1))*smoothstep(0.8,0.3,abs(vFLocal.x));\nfloat pls=0.68+0.32*sin(uTime*5.0-vFLocal.z*0.8);\nif(vFZone>0.72&&abs(vFLocal.z)<3.6&&abs(vFLocal.y)>1.85){totalEmissiveRadiance+=vec3(0.10,0.88,1.0)*vSlit*pls*0.48;}');
+  };
   const funnelInst = new THREE.InstancedMesh(funnelGeo, funnelMat, MAX_FUNNELS);
   funnelInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   funnelInst.frustumCulled = false;
   vfxGroup.add(funnelInst);
-  const funnelGlowGeo = new THREE.SphereGeometry(3.2, 8, 6);
-  const funnelGlowMat = new THREE.MeshBasicMaterial({
-    color: 0x34ffc6, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false
+
+  const gParts = [];
+  const _tagGlow = (geo, zVal) => {
+    const g = geo.index ? geo.toNonIndexed() : geo.clone();
+    if (!g.getAttribute('uv')) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.getAttribute('position').count * 2), 2));
+    g.computeVertexNormals();
+    const arr = new Float32Array(g.getAttribute('position').count); arr.fill(zVal);
+    g.setAttribute('aGlowZone', new THREE.BufferAttribute(arr, 1));
+    return g;
+  };
+  const gLens = new THREE.CylinderGeometry(0.82, 0.34, 2.4, 12, 1, true); gLens.rotateX(Math.PI * 0.5); gLens.translate(0, 0, 7.1); gParts.push(_tagGlow(gLens, 0.0));
+  const gTip = new THREE.ConeGeometry(0.45, 2.8, 8); gTip.rotateX(Math.PI * 0.5); gTip.translate(0, 0, 8.9); gParts.push(_tagGlow(gTip, 0.0));
+  for (let k = 0; k < 3; k++) {
+    const rail = new THREE.BoxGeometry(0.28, 0.24, 5.4);
+    rail.translate(0, 2.16, -0.4); rail.rotateZ(k * ((Math.PI * 2) / 3) + Math.PI / 6);
+    gParts.push(_tagGlow(rail, 1.0));
+  }
+  const gJet = new THREE.ConeGeometry(1.32, 11.2, 12, 8, true); gJet.rotateX(-Math.PI * 0.5); gJet.translate(0, 0, -12.6); gParts.push(_tagGlow(gJet, 2.0));
+  const funnelGlowGeo = mergeGeometries(gParts, false);
+  gParts.forEach(p => p.dispose());
+  const funnelGlowTintArr = new Float32Array(MAX_FUNNELS * 3);
+  for (let k = 0; k < MAX_FUNNELS; k++) { funnelGlowTintArr[k * 3] = 0.16; funnelGlowTintArr[k * 3 + 1] = 0.96; funnelGlowTintArr[k * 3 + 2] = 0.72; }
+  const funnelGlowTintAttr = new THREE.InstancedBufferAttribute(funnelGlowTintArr, 3);
+  funnelGlowTintAttr.setUsage(THREE.DynamicDrawUsage);
+  funnelGlowGeo.setAttribute('aGlowTint', funnelGlowTintAttr);
+  const funnelGlowMat = new THREE.ShaderMaterial({
+    uniforms: { uTime: { value: 0 } },
+    vertexShader: `
+      attribute float aGlowZone;
+      attribute vec3 aGlowTint;
+      varying vec3 vLocal;
+      varying vec3 vNormalW;
+      varying vec3 vViewPos;
+      varying vec3 vTint;
+      varying float vZone;
+      void main() {
+        vLocal = position; vZone = aGlowZone; vTint = aGlowTint;
+        vec4 mv = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+        vViewPos = -mv.xyz;
+        vNormalW = normalize(normalMatrix * mat3(instanceMatrix) * normal);
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `
+      uniform float uTime;
+      varying vec3 vLocal;
+      varying vec3 vNormalW;
+      varying vec3 vViewPos;
+      varying vec3 vTint;
+      varying float vZone;
+      void main() {
+        float facing = clamp(abs(dot(normalize(vNormalW), normalize(vViewPos))), 0.0, 1.0);
+        vec3 hot = mix(vTint, vec3(0.95, 1.0, 1.0), 0.72);
+        if (vZone < 0.5) {
+          float ring = 0.62 + 0.38 * sin(vLocal.z * 5.5 - uTime * 22.0);
+          float core = pow(facing, 1.3) * ring;
+          gl_FragColor = vec4(mix(vTint, hot, core) * 2.4, clamp(core * 0.95, 0.0, 1.0));
+        } else if (vZone < 1.5) {
+          float travel = pow(0.5 + 0.5 * sin(vLocal.z * 2.4 - uTime * 18.0), 2.5);
+          gl_FragColor = vec4(mix(vTint * 0.85, hot, travel) * (1.25 + travel * 1.35), 0.68 + 0.30 * travel);
+        } else {
+          float d = clamp((-7.0 - vLocal.z) / 11.2, 0.0, 1.0);
+          float mach = pow(max(0.0, sin(d * 24.0 - uTime * 34.0)), 4.0) * (1.0 - d);
+          float a = pow(facing, 1.2) * pow(1.0 - d, 1.1) * (0.48 + 0.78 * mach);
+          if (a < 0.02) discard;
+          gl_FragColor = vec4(mix(vTint, hot, 0.45 + mach * 0.55) * 2.35, clamp(a, 0.0, 0.95));
+        }
+      }`,
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
   });
   const funnelGlowInst = new THREE.InstancedMesh(funnelGlowGeo, funnelGlowMat, MAX_FUNNELS);
   funnelGlowInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -22929,7 +23093,7 @@ function _initBattleVFXPool() {
     group: vfxGroup, beamMats, beams, muzzleFlashes,
     tracerInst, tracers, missileInst, missileFlameInst, missileGlowInst, missileLights, missiles,
     swordTrails, shieldDomes, megaBeam, megaBeams, whips,
-    funnelInst, funnelGlowInst, funnels, fireballs, shockRings,
+    funnelInst, funnelGlowInst, funnelMat, funnelGlowMat, funnelGlowTintAttr, funnels, fireballs, shockRings,
     sparkInst, sparks, smokeInst, smokes,
     debrisInst, debrisInstList, debris, stepDebris, resetDebris,
     coreFlash, jetPlumes, lockLines, groundAnchors, lockReticle, goufDynamicRod,
@@ -23654,9 +23818,10 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
       slot.mesh.quaternion.setFromUnitVectors(_bZAxis, slot.dir);
       slot.mesh.scale.set(widthScale, widthScale, lenScale);
       slot.mesh.visible = true;
-      _spawnMuzzleFlash(startPos, slot.isRail ? 1.55 : 1.05, slot.dir, slot.isRail ? 0x38bdf8 : 0xffd166);
-      if (slot.isRail) {
-        // Mach cone shockwave ring along launch point
+      const flashPos = opts.isFunnelShot ? _spV1.copy(startPos).addScaledVector(slot.dir, 2.2) : startPos;
+      _spawnMuzzleFlash(flashPos, opts.isFunnelShot ? 0.92 : (slot.isRail ? 1.55 : 1.05), slot.dir, opts.isFunnelShot ? 0x22d3ee : (slot.isRail ? 0x38bdf8 : 0xffd166));
+      if (slot.isRail && !opts.isFunnelShot) {
+        // Mach cone shockwave ring along heavy rail launch point (never big donuts around funnels!)
         _spawnShockRing(startPos, 24, 0x38bdf8, slot.dir);
       }
       battleAudio?.playBeamFire(opts.pitch || (slot.isRail ? 1.25 : 1.0));
@@ -30522,6 +30687,8 @@ function _buildISBSwordClip(clipName, style, dur, s, restY, leftHanded = false) 
       if (!vfx) return;
       // Update shared beam shader time uniforms
       Object.values(vfx.beamMats).forEach(m => { m.uniforms.uTime.value = elapsed; });
+      if (vfx.funnelGlowMat?.uniforms?.uTime) vfx.funnelGlowMat.uniforms.uTime.value = elapsed;
+      if (vfx.funnelMat?.userData?._sh?.uniforms?.uTime) vfx.funnelMat.userData._sh.uniforms.uTime.value = elapsed;
       (vfx.megaBeams || [vfx.megaBeam]).forEach(mb => {
         if (mb?.mat?.uniforms?.uTime) mb.mat.uniforms.uTime.value = elapsed;
       });
@@ -31016,10 +31183,13 @@ function _buildISBSwordClip(clipName, style, dur, s, restY, leftHanded = false) 
           if (f.fireCooldown <= 0 && (f.stage1Fired || 0) < 3) {
             f.stage1Fired = (f.stage1Fired || 0) + 1; f.fireCooldown = 0.28;
             const fireTo = (isPl && f.manualAimPos) ? f.manualAimPos.clone() : aimPt.clone();
-            _spawnBeamBolt(att.idx, tgt ? tgt.idx : -1, f.pos.clone(), fireTo, {
-              palette: f.palette, dmg: 28, impact: 4.0, widthScale: isFpp ? 1.05 : 1.38, lenScale: 2.15, speed: 820, pitch: 1.22, isRail: true
+            const mDir = _bV3.copy(fireTo).sub(f.pos);
+            if (mDir.lengthSq() > 1e-4) mDir.normalize(); else mDir.set(0, 0, 1);
+            const muzzlePt = f.pos.clone().addScaledVector(mDir, 13.5);
+            _spawnBeamBolt(att.idx, tgt ? tgt.idx : -1, muzzlePt, fireTo, {
+              palette: f.palette, dmg: 28, impact: 4.0, widthScale: isFpp ? 1.02 : 1.32, lenScale: 2.1, speed: 840, pitch: 1.22, isFunnelShot: true, isRail: false
             });
-            _spawnSparks?.(f.pos, 4, _bV3.copy(fireTo).sub(f.pos).normalize(), 0.55);
+            _spawnSparks?.(muzzlePt, 4, mDir, 0.55);
           }
         } else {
           // Stage 2: High-Arc Over-Rooftop Strike Orbit raining thick down-strike beams visible from ground!
@@ -31028,10 +31198,13 @@ function _buildISBSwordClip(clipName, style, dur, s, restY, leftHanded = false) 
           f.fireCooldown -= dt;
           if (f.fireCooldown <= 0) {
             f.fireCooldown = 0.82 + Math.random() * 0.25;
-            _spawnBeamBolt(att.idx, tgt ? tgt.idx : -1, f.pos.clone(), aimPt.clone(), {
-              palette: f.palette, dmg: 28, impact: 4.0, widthScale: 1.4, lenScale: 2.2, speed: 860, pitch: 1.32, isRail: true
+            const mDir = _bV3.copy(aimPt).sub(f.pos);
+            if (mDir.lengthSq() > 1e-4) mDir.normalize(); else mDir.set(0, -1, 0);
+            const muzzlePt = f.pos.clone().addScaledVector(mDir, 13.5);
+            _spawnBeamBolt(att.idx, tgt ? tgt.idx : -1, muzzlePt, aimPt.clone(), {
+              palette: f.palette, dmg: 28, impact: 4.0, widthScale: 1.34, lenScale: 2.15, speed: 880, pitch: 1.32, isFunnelShot: true, isRail: false
             });
-            _spawnSparks?.(f.pos, 5, _bV3.copy(aimPt).sub(f.pos).normalize(), 0.7);
+            _spawnSparks?.(muzzlePt, 5, mDir, 0.7);
           }
         }
         f.pos.lerp(desired, Math.min(1.0, dt * lerpRate));
@@ -31045,14 +31218,20 @@ function _buildISBSwordClip(clipName, style, dur, s, restY, leftHanded = false) 
         _bMat4.compose(f.pos, _bQuat, _bScale.set(1.55, 1.55, 1.55));
         vfx.funnelInst.setMatrixAt(i, _bMat4);
         if (vfx.funnelGlowInst) {
-          const gSc = 1.15 + 0.35 * Math.sin(elapsed * 15 + i * 1.3);
-          _bMat4.compose(f.pos, _bQuat, _bScale.set(gSc, gSc, gSc * 1.45));
           vfx.funnelGlowInst.setMatrixAt(i, _bMat4);
+          if (vfx.funnelGlowTintAttr) {
+            const p = f.palette || 'emerald';
+            const r = p === 'gold' ? 1.0 : (p === 'cyan' ? 0.12 : 0.14);
+            const g = p === 'gold' ? 0.82 : (p === 'cyan' ? 0.88 : 0.98);
+            const b = p === 'gold' ? 0.22 : (p === 'cyan' ? 1.0 : 0.66);
+            vfx.funnelGlowTintAttr.setXYZ(i, r, g, b);
+          }
         }
       }
       if (funnelDirty) {
         vfx.funnelInst.instanceMatrix.needsUpdate = true;
         if (vfx.funnelGlowInst) vfx.funnelGlowInst.instanceMatrix.needsUpdate = true;
+        if (vfx.funnelGlowTintAttr) vfx.funnelGlowTintAttr.needsUpdate = true;
       }
       // 10. Multi-Layer Explosions (Core Flash, Fireballs, Shock Rings, Floor-Bouncing Sparks, Smoke)
       if (vfx.coreFlash.active) {
