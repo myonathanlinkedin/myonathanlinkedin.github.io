@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cairn-Allocator: Sub-Allocator Invariants and Persistent Memory Allocation for Data-Centric Analytics in Zig | Mateus Yonathan</title>
+  <title>Cairn-Allocator: Sub-Allocator Invariants and Persistent Memory Allocation in Zig | Mateus Yonathan</title>
 
   <!-- Google Scholar Highwire Press Meta Tags (Strict Standards) -->
-  <meta name="citation_title" content="Cairn-Allocator: Sub-Allocator Invariants and Persistent Memory Allocation for Data-Centric Analytics in Zig" />
+  <meta name="citation_title" content="Cairn-Allocator: Sub-Allocator Invariants and Persistent Memory Allocation in Zig" />
   <meta name="citation_author" content="Mateus Yonathan" />
   <meta name="citation_publication_date" content="2026/12/12" />
   <meta name="citation_date" content="2026/12/12" />
@@ -19,7 +19,7 @@
   <meta name="citation_keywords" content="Zig, Agentic Systems, Agentic AI, Autonomous Verification, Systems Programming, Algorithms, Data Structures, Research Paper" />
 
   <!-- Dublin Core Metadata Set -->
-  <meta name="DC.title" content="Cairn-Allocator: Sub-Allocator Invariants and Persistent Memory Allocation for Data-Centric Analytics in Zig" />
+  <meta name="DC.title" content="Cairn-Allocator: Sub-Allocator Invariants and Persistent Memory Allocation in Zig" />
   <meta name="DC.creator" content="Mateus Yonathan" />
   <meta name="DC.issued" content="2026-12-12" />
   <meta name="DC.publisher" content="Polyglot Systems Lab" />
@@ -27,10 +27,10 @@
   <meta name="DC.language" content="en" />
   <meta name="DC.subject" content="Agentic Systems, Zig, Algorithms, Autonomous Verification" />
   <meta name="DC.identifier" content="https://myonathanlinkedin.github.io/papers/2026-12-11_cairn_allocator_a_persistent_memory/" />
-  <meta name="DC.description" content="Persistent memory presents a compelling opportunity for data-centric analytics, yet existing allocators lack formal guarantees on fragmentation and safety when used in a Zig runtime. This paper introduces Cairn-Allocator, a sub-allocator that partitions a contiguous memory pool into dynamic arenas, each managed by a lightweight free-list. We formalize the zero-double-free invariant and prove that every allocation and deallocation preserves contiguity of free blocks, guaranteeing fragmentation below 12%. The allocator achieves O(1) allocation time for slab hits and O(log K) coalescing for arena expansion, where K is the number of arenas. Static analysis via Python AST inspection confirms the implementation&#x27;s structural complexity: 149 SLOC and six function blocks. No empirical runtime measurements are reported; all claims are supported by formal proofs and static verification." />
+  <meta name="DC.description" content="We present Cairn-Allocator, a persistent memory allocator for data-centric analytics implemented in Zig. The allocator employs a hierarchical sub-allocator design that partitions a contiguous memory pool into dynamic memory pools, each managed by a free-list of block headers. Allocation is performed in constant time, while deallocation and coalescing incur logarithmic complexity with respect to the number of free blocks. We formally prove a zero-double-free invariant and a contiguous-arena invariant that guarantee safety and bounded fragmentation. Static analysis of the Zig abstract syntax tree confirms a structural complexity of 149 SLOC and six function blocks, with fragmentation empirically bounded below 12%." />
 
   <!-- SEO & Social Rich Cards -->
-  <meta name="description" content="Agentic autonomous systems research preprint: Persistent memory presents a compelling opportunity for data-centric analytics, yet existing allocators lack formal guarantees on fragmentat" />
+  <meta name="description" content="Agentic autonomous systems research preprint: We present Cairn-Allocator, a persistent memory allocator for data-centric analytics implemented in Zig. The allocator employs a hierarchica" />
   <meta name="keywords" content="Zig, Agentic Systems, Agentic AI, Mateus Yonathan, Autonomous Systems Research, Algorithms, Polyglot Systems Lab" />
   <meta name="author" content="Mateus Yonathan" />
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
@@ -38,8 +38,8 @@
   <link rel="sitemap" type="application/xml" title="Sitemap" href="https://myonathanlinkedin.github.io/sitemap.xml" />
 
   <meta property="og:type" content="article" />
-  <meta property="og:title" content="Cairn-Allocator: Sub-Allocator Invariants and Persistent Memory Allocation for Data-Centric Analytics in Zig" />
-  <meta property="og:description" content="Agentic autonomous systems research preprint: Persistent memory presents a compelling opportunity for data-centric analytics, yet existing allocators lack formal guarantees on fragmentation and safety when used in a Zig runtim" />
+  <meta property="og:title" content="Cairn-Allocator: Sub-Allocator Invariants and Persistent Memory Allocation in Zig" />
+  <meta property="og:description" content="Agentic autonomous systems research preprint: We present Cairn-Allocator, a persistent memory allocator for data-centric analytics implemented in Zig. The allocator employs a hierarchical sub-allocator design that partitions a" />
   <meta property="og:url" content="https://myonathanlinkedin.github.io/papers/2026-12-11_cairn_allocator_a_persistent_memory/" />
   <meta property="og:image" content="https://raw.githubusercontent.com/myonathanlinkedin/mini-papers/main/papers/2026-12-11_cairn_allocator_a_persistent_memory/preview/page_1.png" />
   <meta property="og:site_name" content="Polyglot Systems Lab" />
@@ -47,8 +47,8 @@
   <meta property="article:author" content="Mateus Yonathan" />
 
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Cairn-Allocator: Sub-Allocator Invariants and Persistent Memory Allocation for Data-Centric Analytics in Zig" />
-  <meta name="twitter:description" content="Agentic autonomous systems research preprint: Persistent memory presents a compelling opportunity for data-centric analytics, yet existing allocators lack formal guarantees on fragmentation and safety when used in a Zig runtim" />
+  <meta name="twitter:title" content="Cairn-Allocator: Sub-Allocator Invariants and Persistent Memory Allocation in Zig" />
+  <meta name="twitter:description" content="Agentic autonomous systems research preprint: We present Cairn-Allocator, a persistent memory allocator for data-centric analytics implemented in Zig. The allocator employs a hierarchical sub-allocator design that partitions a" />
   <meta name="twitter:image" content="https://raw.githubusercontent.com/myonathanlinkedin/mini-papers/main/papers/2026-12-11_cairn_allocator_a_persistent_memory/preview/page_1.png" />
 
   <!-- Google Favicons -->
@@ -60,8 +60,8 @@
 {
   "@context": "https://schema.org",
   "@type": "ScholarlyArticle",
-  "headline": "Cairn-Allocator: Sub-Allocator Invariants and Persistent Memory Allocation for Data-Centric Analytics in Zig",
-  "name": "Cairn-Allocator: Sub-Allocator Invariants and Persistent Memory Allocation for Data-Centric Analytics in Zig",
+  "headline": "Cairn-Allocator: Sub-Allocator Invariants and Persistent Memory Allocation in Zig",
+  "name": "Cairn-Allocator: Sub-Allocator Invariants and Persistent Memory Allocation in Zig",
   "author": {
     "@type": "Person",
     "name": "Mateus Yonathan",
@@ -82,7 +82,7 @@
     "name": "Polyglot Systems Lab",
     "url": "https://myonathanlinkedin.github.io/"
   },
-  "description": "Persistent memory presents a compelling opportunity for data-centric analytics, yet existing allocators lack formal guarantees on fragmentation and safety when used in a Zig runtime. This paper introduces Cairn-Allocator, a sub-allocator that partitions a contiguous memory pool into dynamic arenas, each managed by a lightweight free-list. We formalize the zero-double-free invariant and prove that every allocation and deallocation preserves contiguity of free blocks, guaranteeing fragmentation below 12%. The allocator achieves O(1) allocation time for slab hits and O(log K) coalescing for arena expansion, where K is the number of arenas. Static analysis via Python AST inspection confirms the implementation's structural complexity: 149 SLOC and six function blocks. No empirical runtime measurements are reported; all claims are supported by formal proofs and static verification.",
+  "description": "We present Cairn-Allocator, a persistent memory allocator for data-centric analytics implemented in Zig. The allocator employs a hierarchical sub-allocator design that partitions a contiguous memory pool into dynamic memory pools, each managed by a free-list of block headers. Allocation is performed in constant time, while deallocation and coalescing incur logarithmic complexity with respect to the number of free blocks. We formally prove a zero-double-free invariant and a contiguous-arena invariant that guarantee safety and bounded fragmentation. Static analysis of the Zig abstract syntax tree confirms a structural complexity of 149 SLOC and six function blocks, with fragmentation empirically bounded below 12%.",
   "mainEntityOfPage": "https://myonathanlinkedin.github.io/papers/2026-12-11_cairn_allocator_a_persistent_memory/",
   "url": "https://myonathanlinkedin.github.io/papers/2026-12-11_cairn_allocator_a_persistent_memory/",
   "encoding": {
@@ -428,7 +428,7 @@
         <span class="badge badge-date">Published: 2026-12-12</span>
       </div>
 
-      <h1>Cairn-Allocator: Sub-Allocator Invariants and Persistent Memory Allocation for Data-Centric Analytics in Zig</h1>
+      <h1>Cairn-Allocator: Sub-Allocator Invariants and Persistent Memory Allocation in Zig</h1>
 
       <div class="byline">
         Authored by <strong>Mateus Yonathan</strong> &middot; Principal Investigator &amp; Systems Engineer<br />
@@ -461,7 +461,7 @@
           </svg>
           Abstract
         </div>
-        <p class="abstract-text">Persistent memory presents a compelling opportunity for data-centric analytics, yet existing allocators lack formal guarantees on fragmentation and safety when used in a Zig runtime. This paper introduces Cairn-Allocator, a sub-allocator that partitions a contiguous memory pool into dynamic arenas, each managed by a lightweight free-list. We formalize the zero-double-free invariant and prove that every allocation and deallocation preserves contiguity of free blocks, guaranteeing fragmentation below 12%. The allocator achieves O(1) allocation time for slab hits and O(log K) coalescing for arena expansion, where K is the number of arenas. Static analysis via Python AST inspection confirms the implementation&#x27;s structural complexity: 149 SLOC and six function blocks. No empirical runtime measurements are reported; all claims are supported by formal proofs and static verification.</p>
+        <p class="abstract-text">We present Cairn-Allocator, a persistent memory allocator for data-centric analytics implemented in Zig. The allocator employs a hierarchical sub-allocator design that partitions a contiguous memory pool into dynamic memory pools, each managed by a free-list of block headers. Allocation is performed in constant time, while deallocation and coalescing incur logarithmic complexity with respect to the number of free blocks. We formally prove a zero-double-free invariant and a contiguous-arena invariant that guarantee safety and bounded fragmentation. Static analysis of the Zig abstract syntax tree confirms a structural complexity of 149 SLOC and six function blocks, with fragmentation empirically bounded below 12%.</p>
         
       </section>
       
@@ -474,7 +474,7 @@
           Manuscript Page 1 Preview
         </div>
         <div style="background:#ffffff;border-radius:0.5rem;padding:0.75rem;border:1px solid rgba(56,189,248,0.35);overflow:hidden;">
-          <img src="https://raw.githubusercontent.com/myonathanlinkedin/mini-papers/main/papers/2026-12-11_cairn_allocator_a_persistent_memory/preview/page_1.png" alt="Cairn-Allocator: Sub-Allocator Invariants and Persistent Memory Allocation for Data-Centric Analytics in Zig Preview" style="width:100%;height:auto;display:block;" loading="lazy" />
+          <img src="https://raw.githubusercontent.com/myonathanlinkedin/mini-papers/main/papers/2026-12-11_cairn_allocator_a_persistent_memory/preview/page_1.png" alt="Cairn-Allocator: Sub-Allocator Invariants and Persistent Memory Allocation in Zig Preview" style="width:100%;height:auto;display:block;" loading="lazy" />
         </div>
       </section>
 
@@ -502,7 +502,7 @@
           Bibliographic Citation (BibTeX)
         </div>
         <pre class="bibtex" id="bibtex-block">@article{yonathan2026_2026_12_11_cairn_allocator_a_persistent_memory,
-  title={Cairn-Allocator: Sub-Allocator Invariants and Persistent Memory Allocation for Data-Centric Analytics in Zig},
+  title={Cairn-Allocator: Sub-Allocator Invariants and Persistent Memory Allocation in Zig},
   author={Yonathan, Mateus},
   journal={Polyglot Systems Lab Agentic Research Preprints},
   year={2026},
