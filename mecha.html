@@ -19066,60 +19066,48 @@ function applyExplodedDisplacement(factor) {
       }
 
       if (sg === 'dorsal_pack') {
-        if (/(salvo_cell|salvo_center|salvo_face)/.test(ns)) {
-          mods.hasDorsalMissiles = true;
-          mods.hasDorsalArtillery = false;
-          mods.hasDorsalFunnels = false;
-        } else if (/(artillery_barrel|artillery_breech|artillery_cassette|mega_cannon_barrel)/.test(ns)) {
-          mods.hasDorsalArtillery = true;
-          mods.hasDorsalMissiles = false;
-          mods.hasDorsalFunnels = false;
-        } else if (/(halo_funnel|halo_core|funnel_rack|funnel_container|fin_psycho)/.test(ns)) {
-          mods.hasDorsalFunnels = true;
-          mods.hasDorsalArtillery = false;
-          mods.hasDorsalMissiles = false;
-        } else if (/(awacs_dish|awacs_center|rotodome_array)/.test(ns)) {
-          mods.hasDorsalAero = true;
-          mods.hasHeadRecon = true;
-          mods.hasDorsalArtillery = false;
-          mods.hasDorsalMissiles = false;
-          mods.hasDorsalFunnels = false;
-        } else if (/(center_aero|seraph_wing|seraph_center|propellant_tank|main_booster|scramjet_cowl|booster_binder|wing_blade|destiny_wing|wings_of_light)/.test(ns)) {
-          mods.hasDorsalAero = true;
-          mods.hasDorsalArtillery = false;
-          mods.hasDorsalMissiles = false;
-          mods.hasDorsalFunnels = false;
+        const hasWarhead = /(salvo_cell|salvo_center|salvo_face|warhead|missile_cell|rocket_pod|psycommu_funnels_gold)/.test(ns);
+        const hasArt = /(artillery_barrel|artillery_breech|artillery_cassette|mega_cannon_barrel)/.test(ns);
+        const hasFun = /(halo_funnel|halo_core|funnel_rack|funnel_container|fin_psycho)/.test(ns);
+        if (hasWarhead) mods.hasDorsalMissiles = true;
+        if (hasArt) mods.hasDorsalArtillery = true;
+        if (hasFun) mods.hasDorsalFunnels = true;
+        if (!hasWarhead && !hasArt && !hasFun) {
+          if (/(awacs_dish|awacs_center|rotodome_array)/.test(ns)) {
+            mods.hasDorsalAero = true; mods.hasHeadRecon = true;
+          } else if (/(center_aero|seraph_wing|seraph_center|propellant_tank|main_booster|scramjet_cowl|booster_binder|wing_blade|destiny_wing|wings_of_light)/.test(ns)) {
+            mods.hasDorsalAero = true;
+          }
+        } else {
+          if (!hasArt) mods.hasDorsalArtillery = false;
+          if (!hasFun) mods.hasDorsalFunnels = false;
+          if (!hasWarhead && mods.hasDorsalMissiles && /(artillery|cannon|beam)/.test(ns) && !/(missile|rocket|salvo)/.test(ns)) mods.hasDorsalMissiles = false;
         }
         return;
       }
 
       if (sg === 'shoulder_pods') {
-        if (/(missile_box|missile_cell|warhead_cluster|shoulder_missile)/.test(ns)) {
-          mods.hasShoulderMissiles = true; mods.hasShoulderBeams = false; mods.hasShoulderBazooka = false; mods.hasShoulderAutocannon = false;
-        } else if (/(beam_barrel|beam_muzzle|rail_cannon)/.test(ns)) {
-          mods.hasShoulderBeams = true; mods.hasShoulderBazooka = true; mods.hasShoulderMissiles = false;
+        const hasWarhead = /(missile_box|missile_cell|warhead_cluster|shoulder_missile|salvo_cell|warhead|rocket_pod)/.test(ns);
+        if (hasWarhead) mods.hasShoulderMissiles = true;
+        if (/(beam_barrel|beam_muzzle|rail_cannon)/.test(ns)) {
+          mods.hasShoulderBeams = true; mods.hasShoulderBazooka = true;
         } else if (/(ciws_barrel|ciws_drum|turret_breech)/.test(ns)) {
-          mods.hasShoulderAutocannon = true; mods.hasShoulderBeams = false; mods.hasShoulderBazooka = false; mods.hasShoulderMissiles = false;
+          mods.hasShoulderAutocannon = true;
         } else if (/(binder_psycho)/.test(ns)) {
-          mods.hasDorsalFunnels = true; mods.hasShoulderBeams = false; mods.hasShoulderBazooka = false;
+          mods.hasDorsalFunnels = true;
         } else if (/(outer_ram|ram_shell|samurai_armor|samurai_crest)/.test(ns)) {
-          mods.hasShoulderShield = true; mods.hasShield = true; mods.hasShoulderBeams = false; mods.hasShoulderBazooka = false; mods.hasShoulderMissiles = false;
+          mods.hasShoulderShield = true; mods.hasShield = true;
         } else if (/(parabolic_dish|radar_housing|recon_optic)/.test(ns)) {
-          mods.hasHeadRecon = true; mods.hasHeadSensor = true; mods.hasShoulderBeams = false; mods.hasShoulderBazooka = false;
+          mods.hasHeadRecon = true; mods.hasHeadSensor = true;
         }
         return;
       }
 
       if (sg === 'waist_ordnance') {
-        if (/(beam_muzzle|waist_rail|waist_plasma|cannon_casing)/.test(ns)) {
-          mods.hasWaistRail = true; mods.hasWaistMissiles = false;
-        } else if (/(hip_launch|hip_cell|grenade_can|grenade_hood)/.test(ns)) {
-          mods.hasWaistMissiles = true; mods.hasWaistRail = false;
-        } else if (/(holster_adapter|holster_guard)/.test(ns)) {
-          mods.hasWaistMelee = true; mods.hasWaistRail = false; mods.hasWaistMissiles = false;
-        } else if (/(hip_subtank|skirt_binder|waist_binder)/.test(ns)) {
-          mods.hasLegThrusters = true; mods.hasWaistRail = false; mods.hasWaistMissiles = false;
-        }
+        if (/(hip_launch|hip_cell|grenade_can|grenade_hood|warhead|missile|rocket)/.test(ns)) mods.hasWaistMissiles = true;
+        if (/(beam_muzzle|waist_rail|waist_plasma|cannon_casing)/.test(ns)) mods.hasWaistRail = true;
+        else if (/(holster_adapter|holster_guard)/.test(ns)) mods.hasWaistMelee = true;
+        else if (/(hip_subtank|skirt_binder|waist_binder)/.test(ns) && !mods.hasWaistMissiles) mods.hasLegThrusters = true;
         return;
       }
 
@@ -23980,7 +23968,10 @@ function _getRocketCaliberScale(c, zoneKey, isBazooka) {
           const fwdX = Math.sin(attacker.yaw), fwdZ = Math.cos(attacker.yaw), rightX = Math.cos(attacker.yaw), rightZ = -Math.sin(attacker.yaw), hs = attacker.unitCtx.heightScale || 1.28;
           startPos.set(attacker.x - fwdX * (28 * hs) + rightX * (item.sideSign * (16 + (item.idxInSalvo % 3) * 7) * hs), attacker.y + (116 - (item.idxInSalvo % 2) * 14) * hs, attacker.z - fwdZ * (28 * hs) + rightZ * (item.sideSign * (16 + (item.idxInSalvo % 3) * 7) * hs));
         }
-      } else { const tip = (item.zoneKey === 'dorsal_pack' && attacker.mods?.hasDorsalArtillery) || (item.zoneKey === 'shoulder_pods' && attacker.mods?.hasShoulderBazooka); _getZoneMountPos(attacker, item.zoneKey, item.sideSign, startPos, tip ? 0 : (item.idxInSalvo || 0), tip ? 1 : (item.totalInSalvo || 6)); }
+      } else if (!(window._resolveZoneWarheadTipPos && window._resolveZoneWarheadTipPos(attacker, item.zoneKey, item.sideSign, item.idxInSalvo || 0, startPos))) {
+        const tip = (item.zoneKey === 'dorsal_pack' && attacker.mods?.hasDorsalArtillery) || (item.zoneKey === 'shoulder_pods' && attacker.mods?.hasShoulderBazooka);
+        _getZoneMountPos(attacker, item.zoneKey, item.sideSign, startPos, tip ? 0 : (item.idxInSalvo || 0), tip ? 1 : (item.totalInSalvo || 6));
+      }
       slot.active = true;
       slot.age = 0;
       slot.caliberScale = typeof _getRocketCaliberScale === 'function' ? _getRocketCaliberScale(attacker, item.zoneKey, item.isBazooka) : (item.isBazooka ? 1.55 : 1.0);
@@ -35595,14 +35586,20 @@ function _buildDynamic8ZonePilotSlots(c) {
     });
   }
 
-  // 2. THROWABLE HAND ROCKET (ONLY if equipped AND not yet expended!)
+  // 2. THROWABLE HAND ROCKET + R-ARM WARHEAD / UBGL ROCKET SALVO
   if (mods.hasThrowableHandRocket && !c.handRocketThrown) {
     addSlot({ kind: 'zone_weapon', zoneId: 'hand_rocket_throw', zoneTag: 'R-ARM', label: 'HAND ROCKET', fireRateHz: 0.75, recoil: 0.032, reticle: 'heavy' });
+  } else if (hasMountedAuxWep) {
+    const auxNm = _getPilotEquippedPartName(c, 'aux_weapon');
+    if (window._hasZoneWarheadHardware?.(c, 'aux_weapon') || wt === 'bazooka' || /\b(bazooka|rockets?|missiles?|grenades?|launcher|mortar|ubgl)\b/i.test(auxNm)) {
+      addSlot({ kind: 'zone_weapon', zoneId: 'aux_weapon_rockets', zoneTag: 'R-ARM', label: 'ROCKET SALVO', fireRateHz: 0.78, recoil: 0.034, reticle: 'heavy' });
+    }
   }
 
   // 3. LEFT-ARM SHIELD WEAPONS (aux_shield) — STRICT 1:1 Hardware Fidelity:
   //    - Barrel shields ("selongsong") fire from real muzzles!
   //    - Laser/Blade shields ("pedang laser / scissor-beam") slash like Beam Sabers!
+  //    - Warhead / micro-missile shields ("pentil") fire shield rockets!
   if (c.hasShield) {
     const shNm = _getPilotEquippedPartName(c, 'aux_shield');
     const shMeshGun = _pilotZoneMeshMatches(c, 'aux_shield', /(railbarrel|gatling|rotary|_barrel|barrel_|muzzle|gun_barrel|cannon_barrel|vulcan|autocannon|turret_barrel|blaster)/i);
@@ -35616,10 +35613,9 @@ function _buildDynamic8ZonePilotSlots(c) {
     );
     const shHasRealBlade = Boolean(mods.hasShieldMelee || mods.hasRamShield || mods.hasShieldEnergyBlade || shMeshBlade || shNameBlade);
     const shHasRealMissile = Boolean(
-      mods.hasShieldMissiles && (
-        /(missile|rocket|launcher|microbay|barrage)/i.test(shNm) ||
-        _pilotZoneMeshMatches(c, 'aux_shield', /(missile|rocket|microbay|launcher)/i)
-      )
+      mods.hasShieldMissiles ||
+      window._hasZoneWarheadHardware?.(c, 'aux_shield') ||
+      /\b(missiles?|rockets?|launchers?|microbay|barrage|grenades?)\b/i.test(shNm)
     );
     if (shHasRealBlade) {
       const isEnergyShieldBlade = Boolean(mods.hasShieldEnergyBlade || /(scissor|beam|laser|saber|plasma)/i.test(shNm));
@@ -35641,99 +35637,124 @@ function _buildDynamic8ZonePilotSlots(c) {
     }
   }
 
-  // 4. SHOULDER PODS (shoulder_pods) — STRICT: ONLY mounted pods with physical weapon meshes (ZERO passive armor/verniers/radar!)
+  // 4. SHOULDER PODS (shoulder_pods) — Hybrid cannons, autocannons, & ANY warhead pods ("pentil") are ALL selectable!
   if (_pilotZoneHasMountedPart(c, 'shoulder_pods')) {
+    const shdrNm = _getPilotEquippedPartName(c, 'shoulder_pods');
     const shdrPhysBeam = _pilotZoneMeshMatches(c, 'shoulder_pods', /(beam_barrel|beam_muzzle|rail_cannon|cannon_barrel|bazooka)/i);
-    const shdrPhysMissile = _pilotZoneMeshMatches(c, 'shoulder_pods', /(missile_box|missile_cell|warhead_cluster|shoulder_missile|rocket_pod|launcher)/i);
+    const shdrPhysMissile = Boolean(
+      mods.hasShoulderMissiles ||
+      window._hasZoneWarheadHardware?.(c, 'shoulder_pods') ||
+      window._WARHEAD_NAME_RX?.test(shdrNm)
+    );
     const shdrPhysAA = _pilotZoneMeshMatches(c, 'shoulder_pods', /(ciws_barrel|ciws_drum|turret_breech|gatling|rotary|vulcan)/i);
     if ((mods.hasShoulderBeams || mods.hasShoulderBazooka) && (shdrPhysBeam || !shdrPhysMissile)) {
       addSlot({ kind: 'zone_weapon', zoneId: 'shoulder_heavy', zoneTag: 'SHDR', label: mods.hasShoulderBazooka ? 'SHDR BAZOOKA' : 'SHDR CANNON', fireRateHz: 0.65, recoil: 0.038, reticle: 'heavy' });
     } else if (mods.hasShoulderAutocannon && shdrPhysAA) {
       addSlot({ kind: 'zone_weapon', zoneId: 'shoulder_aa', zoneTag: 'SHDR', label: 'SHDR AUTOCANNON', fireRateHz: 3.8, recoil: 0.015, reticle: 'ranged' });
-    } else if (mods.hasShoulderMissiles && shdrPhysMissile) {
-      addSlot({ kind: 'zone_weapon', zoneId: 'shoulder_missile', zoneTag: 'SHDR', label: 'SHDR MISSILES', fireRateHz: 0.8, recoil: 0.026, reticle: 'heavy' });
+    }
+    if (shdrPhysMissile) {
+      addSlot({ kind: 'zone_weapon', zoneId: 'shoulder_missile', zoneTag: 'SHDR', label: 'SHDR ROCKETS', fireRateHz: 0.8, recoil: 0.026, reticle: 'heavy' });
     }
   }
 
-  // 5. DORSAL BACKPACK — STRICT 3D PHYSICAL WEAPON AUDIT (ZERO passive wings/Destiny aero packs & ZERO duplicate slots!)
+  // 5. DORSAL BACKPACK — Hybrid Artillery, Funnels, & ANY Dorsal Warhead Pods ("pentil") are ALL selectable!
   const hasMountedDorsal = _pilotZoneHasMountedPart(c, 'dorsal_pack');
   const dorsalNm = _getPilotEquippedPartName(c, 'dorsal_pack');
   if (hasMountedDorsal) {
     const physArtillery = _pilotZoneMeshMatches(c, 'dorsal_pack', /(artillery_barrel|artillery_breech|artillery_cassette|mega_cannon|beam_cannon|railgun|cannon_barrel)/i);
-    const physMissiles = _pilotZoneMeshMatches(c, 'dorsal_pack', /(salvo_cell|salvo_center|salvo_face|missile_bay|missile_cell|rocket_pod|warhead)/i);
-    const physFunnels = _pilotZoneMeshMatches(c, 'dorsal_pack', /(halo_funnel|halo_core|funnel_rack|funnel_container|fin_psycho|dragoon|bit_pod)/i);
+    const physFunnels = _pilotZoneMeshMatches(c, 'dorsal_pack', /(halo_funnel|halo_core|funnel_rack|funnel_container|fin_psycho)/i);
+    const physMissiles = Boolean(
+      mods.hasDorsalMissiles ||
+      window._hasZoneWarheadHardware?.(c, 'dorsal_pack') ||
+      /\b(missiles?|rockets?|salvo|grenades?|bombard|microbay|barrage)\b/i.test(dorsalNm)
+    );
     const physAeroOnly = _pilotZoneMeshMatches(c, 'dorsal_pack', /(center_aero|seraph_wing|seraph_center|propellant_tank|main_booster|scramjet_cowl|booster_binder|awacs_dish|rotodome_array)/i)
       || /(wing|binder|aero|flight|thruster|booster|vernier|propellant|feather|zero|destiny|awacs|radome|ewac|stabilizer)/i.test(dorsalNm);
-    // Pure aero/wing packs (Wing Zero, Destiny Wings, Boosters, AWACS) are passive flight enhancers -> NEVER clutter weapon rack!
     if (physArtillery) {
       addSlot({ kind: 'zone_weapon', zoneId: 'dorsal_artillery', zoneTag: 'BACK', label: 'DORSAL CANNON', fireRateHz: 0.6, recoil: 0.042, reticle: 'heavy' });
-    } else if (physFunnels) {
+    }
+    if (physFunnels) {
       addSlot({ kind: 'zone_weapon', zoneId: 'dorsal_funnels', zoneTag: 'BACK', label: 'ORBIT FUNNELS', fireRateHz: 0.55, recoil: 0.014, reticle: 'heavy' });
-    } else if (physMissiles) {
-      addSlot({ kind: 'zone_weapon', zoneId: 'dorsal_missile', zoneTag: 'BACK', label: 'DORSAL MISSILES', fireRateHz: 0.8, recoil: 0.026, reticle: 'heavy' });
-    } else if (!physAeroOnly) {
-      // Non-aero dorsal weapon pack whose meshes didn't match standard tags: pick ONLY ONE primary weapon mode (never duplicates!)
+    }
+    if (physMissiles) {
+      addSlot({ kind: 'zone_weapon', zoneId: 'dorsal_missile', zoneTag: 'BACK', label: 'DORSAL ROCKETS', fireRateHz: 0.8, recoil: 0.026, reticle: 'heavy' });
+    } else if (!physArtillery && !physFunnels && !physAeroOnly) {
       if (mods.hasDorsalArtillery) addSlot({ kind: 'zone_weapon', zoneId: 'dorsal_artillery', zoneTag: 'BACK', label: 'DORSAL CANNON', fireRateHz: 0.6, recoil: 0.042, reticle: 'heavy' });
       else if (mods.hasDorsalFunnels) addSlot({ kind: 'zone_weapon', zoneId: 'dorsal_funnels', zoneTag: 'BACK', label: 'ORBIT FUNNELS', fireRateHz: 0.55, recoil: 0.014, reticle: 'heavy' });
-      else if (mods.hasDorsalMissiles) addSlot({ kind: 'zone_weapon', zoneId: 'dorsal_missile', zoneTag: 'BACK', label: 'DORSAL MISSILES', fireRateHz: 0.8, recoil: 0.026, reticle: 'heavy' });
     }
   } else {
-    // Stock built-in dorsal weapons (ONLY when unreplaced by a modular dorsal pack!)
+    // Stock built-in dorsal weapons (Cannons, Funnels, & ANY visible Hump/Warhead pods!)
     const hasNativeCannons = Boolean(mods.hasNativeDorsalCannons && typeof _getNativeDorsalCannonMuzzles === 'function' && _getNativeDorsalCannonMuzzles(c).length > 0);
     if (hasNativeCannons) {
       addSlot({ kind: 'zone_weapon', zoneId: 'dorsal_native_rail', zoneTag: 'BACK', label: 'DORSAL RAILGUN', fireRateHz: 1.35, recoil: 0.028, reticle: 'heavy' });
     }
     const isStockSazabi = (c.id === 'enemy_sazabi' || c.unitCtx?.spec?.baseFamily === 'enemy_sazabi');
+    const hasHumpNozzles = (c.unitCtx?.chassisParts || []).some(m => /(sazabi_funnel_gold_|backpack_funnel_battery_gold_|warhead|salvo_cell|missile_cell)/i.test(m.name || '') && m.visible);
+    if (hasHumpNozzles) {
+      addSlot({ kind: 'zone_weapon', zoneId: 'sazabi_punuk', zoneTag: 'BACK', label: 'HUMP ROCKETS', fireRateHz: 0.8, recoil: 0.026, reticle: 'heavy' });
+    }
     if (isStockSazabi) {
-      const hasHumpNozzles = (c.unitCtx?.chassisParts || []).some(m => /(sazabi_funnel_gold_|backpack_funnel_battery_gold_)/i.test(m.name || '') && m.visible);
-      if (hasHumpNozzles) {
-        addSlot({ kind: 'zone_weapon', zoneId: 'sazabi_punuk', zoneTag: 'BACK', label: 'HUMP ROCKETS', fireRateHz: 0.8, recoil: 0.026, reticle: 'heavy' });
-      }
       addSlot({ kind: 'zone_weapon', zoneId: 'dorsal_funnels', zoneTag: 'BACK', label: 'ORBIT FUNNELS', fireRateHz: 0.55, recoil: 0.014, reticle: 'heavy' });
     }
   }
 
-  // 6. CHEST WEAPON (chest_armor) — STRICT: ONLY mounted chest packs with REAL beam emitter or vulcan barrels!
+  // 6. CHEST WEAPON (chest_armor) — Beams, Vulcans, & Warhead Micro-Missiles!
   if (_pilotZoneHasMountedPart(c, 'chest_armor')) {
     const chestNm = _getPilotEquippedPartName(c, 'chest_armor');
     const hasPhysChestBeam = _pilotZoneMeshMatches(c, 'chest_armor', /(mega_emitter|callidus_plasma|beam_bore|mega_cannon|particle_emitter)/i);
     const hasPhysChestGun = _pilotZoneMeshMatches(c, 'chest_armor', /(chest_barrel|gun_bay|vulcan_barrel|gatling|ciws)/i);
+    const hasPhysChestMissile = Boolean(window._hasZoneWarheadHardware?.(c, 'chest_armor') || /\b(missiles?|rockets?|salvo|grenades?|microbay)\b/i.test(chestNm));
     if (hasPhysChestBeam || (mods.hasChestBeam && /(callidus|mega|beam|particle|cannon|emitter|plasma)/i.test(chestNm))) {
       addSlot({ kind: 'zone_weapon', zoneId: 'chest_beam', zoneTag: 'CHST', label: 'CHEST MEGA BEAM', fireRateHz: 0.55, recoil: 0.036, reticle: 'heavy' });
     } else if (hasPhysChestGun || (mods.hasChestVulcan && /(vulcan|ciws|gatling|rotary|autocannon)/i.test(chestNm))) {
       addSlot({ kind: 'zone_weapon', zoneId: 'chest_vulcan', zoneTag: 'CHST', label: 'CHEST VULCAN', fireRateHz: 5.5, recoil: 0.010, reticle: 'ranged' });
     }
+    if (hasPhysChestMissile) {
+      addSlot({ kind: 'zone_weapon', zoneId: 'chest_missile', zoneTag: 'CHST', label: 'CHEST ROCKETS', fireRateHz: 0.85, recoil: 0.022, reticle: 'heavy' });
+    }
   }
 
-  // 7. HEAD WEAPON (head_sensor) — STRICT: ONLY mounted head packs with REAL head beam or vulcan barrels!
+  // 7. HEAD WEAPON (head_sensor) — Head Beam, Vulcan, & Warhead/Micro-Missiles!
   if (_pilotZoneHasMountedPart(c, 'head_sensor')) {
     const headNm = _getPilotEquippedPartName(c, 'head_sensor');
     const hasPhysHeadBeam = _pilotZoneMeshMatches(c, 'head_sensor', /(forehead_gem|unicorn_crest|psycho_sensor|high_mega|beam_emitter)/i);
     const hasPhysHeadGun = _pilotZoneMeshMatches(c, 'head_sensor', /(cheek_vulcan|vulcan_barrel|ciws)/i);
+    const hasPhysHeadMissile = Boolean(window._hasZoneWarheadHardware?.(c, 'head_sensor') || /\b(missiles?|rockets?|salvo|grenades?|microbay)\b/i.test(headNm));
     if (hasPhysHeadBeam || (mods.hasHeadBeam && /(high_mega|hyper_mega|beam|cannon|laser|particle)/i.test(headNm))) {
       addSlot({ kind: 'zone_weapon', zoneId: 'head_beam', zoneTag: 'HEAD', label: 'HEAD BEAM', fireRateHz: 1.5, recoil: 0.018, reticle: 'ranged' });
     } else if (hasPhysHeadGun || (mods.hasHeadVulcan && /(vulcan|ciws|60mm|gatling)/i.test(headNm))) {
       addSlot({ kind: 'zone_weapon', zoneId: 'head_vulcan', zoneTag: 'HEAD', label: 'HEAD VULCAN', fireRateHz: 6.5, recoil: 0.008, reticle: 'ranged' });
     }
+    if (hasPhysHeadMissile) {
+      addSlot({ kind: 'zone_weapon', zoneId: 'head_missile', zoneTag: 'HEAD', label: 'HEAD ROCKETS', fireRateHz: 0.9, recoil: 0.016, reticle: 'heavy' });
+    }
   }
 
-  // 8. WAIST ORDNANCE (waist_ordnance) — STRICT: ONLY mounted hip weapons with REAL railguns or missile launchers (ZERO passive thruster/E-Pac skirts!)
+  // 8. WAIST ORDNANCE (waist_ordnance) — Railguns AND ANY Hip Grenades / Missile Pods ("pentil")!
   if (_pilotZoneHasMountedPart(c, 'waist_ordnance')) {
     const waistNm = _getPilotEquippedPartName(c, 'waist_ordnance');
     const isPassiveWaistSkirt = /(thruster|binder|propellant|subtank|e-pac|epac|armor|stabilizer)/i.test(waistNm)
       && !/(rail|beam|cannon|plasma|gun|missile|rocket|grenade|mortar)/i.test(waistNm);
     const hasPhysHipRail = _pilotZoneMeshMatches(c, 'waist_ordnance', /(beam_muzzle|waist_rail|waist_plasma|cannon_casing|railgun)/i);
-    const hasPhysHipMissile = _pilotZoneMeshMatches(c, 'waist_ordnance', /(hip_launch|hip_cell|grenade_can|grenade_hood|missile|rocket)/i);
+    const hasPhysHipMissile = Boolean(
+      mods.hasWaistMissiles ||
+      window._hasZoneWarheadHardware?.(c, 'waist_ordnance') ||
+      /\b(missiles?|rockets?|grenades?|salvo|mortar)\b/i.test(waistNm)
+    );
     if (!isPassiveWaistSkirt && mods.hasWaistRail && hasPhysHipRail) {
       addSlot({ kind: 'zone_weapon', zoneId: 'waist_rail', zoneTag: 'HIP', label: 'HIP RAILGUN', fireRateHz: 1.4, recoil: 0.024, reticle: 'ranged' });
-    } else if (!isPassiveWaistSkirt && mods.hasWaistMissiles && hasPhysHipMissile) {
-      addSlot({ kind: 'zone_weapon', zoneId: 'waist_missile', zoneTag: 'HIP', label: 'HIP MISSILES', fireRateHz: 0.85, recoil: 0.022, reticle: 'heavy' });
+    }
+    if (hasPhysHipMissile) {
+      addSlot({ kind: 'zone_weapon', zoneId: 'waist_missile', zoneTag: 'HIP', label: 'HIP ROCKETS', fireRateHz: 0.85, recoil: 0.022, reticle: 'heavy' });
     }
   }
 
-  // 9. LEG ORDNANCE (leg_thrusters) — STRICT: ONLY mounted leg pods with REAL calf missile cells!
-  if (_pilotZoneHasMountedPart(c, 'leg_thrusters') && mods.hasLegMissiles && _pilotZoneMeshMatches(c, 'leg_thrusters', /(leg_missile|leg_cell|calf_missile|missile|rocket)/i)) {
-    addSlot({ kind: 'zone_weapon', zoneId: 'leg_missile', zoneTag: 'LEG', label: 'LEG MISSILES', fireRateHz: 0.85, recoil: 0.022, reticle: 'heavy' });
+  // 9. LEG ORDNANCE (leg_thrusters) — ANY Leg Calf Missile / Warhead Pods ("pentil")!
+  if (_pilotZoneHasMountedPart(c, 'leg_thrusters')) {
+    const legNm = _getPilotEquippedPartName(c, 'leg_thrusters');
+    if (mods.hasLegMissiles || window._hasZoneWarheadHardware?.(c, 'leg_thrusters') || /\b(missiles?|rockets?|grenades?|salvo)\b/i.test(legNm)) {
+      addSlot({ kind: 'zone_weapon', zoneId: 'leg_missile', zoneTag: 'LEG', label: 'LEG ROCKETS', fireRateHz: 0.85, recoil: 0.022, reticle: 'heavy' });
+    }
   }
 
   // 10. FINAL SLOT — OVERDRIVE SURGE (Always functional once charged to 100%!)
@@ -37107,6 +37128,25 @@ function _firePilotZoneWeapon(c, slot, aimTarget, fallbackTarget, tgtIdx) {
   const pal = (c.id === 'enemy_sazabi' || c.unitCtx?.spec?.baseFamily === 'enemy_sazabi') ? 'emerald' : 'cyan';
   const z = slot.zoneId;
   const pA = new THREE.Vector3(), pB = new THREE.Vector3();
+  const rocketSpec = {
+    aux_weapon_rockets: ['aux_weapon', 4, true],
+    aux_shield_missile: ['aux_shield', 4, false],
+    shoulder_missile: ['shoulder_pods', 6, false],
+    dorsal_missile: ['dorsal_pack', 6, false],
+    sazabi_punuk: ['sazabi_punuk_rockets', 8, false],
+    chest_missile: ['chest_armor', 4, false],
+    head_missile: ['head_sensor', 4, false],
+    waist_missile: ['waist_ordnance', 4, false],
+    leg_missile: ['leg_thrusters', 4, false],
+  }[z];
+  if (rocketSpec) {
+    const [zKey, cnt, isBaz] = rocketSpec;
+    if (c.zoneAnim && c.zoneAnim[zKey] !== undefined) c.zoneAnim[zKey] = 1.0;
+    else if (c.zoneAnim && z === 'sazabi_punuk') c.zoneAnim.dorsal_pack = 1.0;
+    if (zKey === 'aux_shield') c.pilotShieldFireTimer = 0.45;
+    _queueItanoSalvo?.(c.idx, tgtIdx, zKey, cnt, isBaz, aimTarget);
+    return;
+  }
   if (z === 'hand_rocket_throw') {
     if (typeof _throwHandheldRocket === 'function' && _throwHandheldRocket(c, fallbackTarget, aimTarget)) return;
     if (typeof _queueItanoSalvo === 'function') _queueItanoSalvo(c.idx, tgtIdx, 'aux_weapon', 3, true, aimTarget);
@@ -37127,10 +37167,6 @@ function _firePilotZoneWeapon(c, slot, aimTarget, fallbackTarget, tgtIdx) {
         for (let i = 0; i < (c.mods?.hasRotaryShield ? 3 : 2); i++) _spawnBallisticTracer?.(c.idx, tgtIdx, mp, aimTarget, 56);
       }
     });
-  } else if (z === 'aux_shield_missile') {
-    if (c.zoneAnim) c.zoneAnim.aux_shield = 1.0;
-    c.pilotShieldFireTimer = 0.45;
-    _queueItanoSalvo?.(c.idx, tgtIdx, 'aux_shield', 4, false, aimTarget);
   } else if (z === 'shoulder_heavy') {
     if (c.zoneAnim) c.zoneAnim.shoulder_pods = 1.0;
     if (!_firePilotManualMegaBeam(c, 'shoulder_pods', 0, aimTarget, tgtIdx, [1.0, 0.74, 0.22], 2.25)) {
@@ -37138,9 +37174,6 @@ function _firePilotZoneWeapon(c, slot, aimTarget, fallbackTarget, tgtIdx) {
       _spawnBeamBolt?.(c.idx, tgtIdx, pA, aimTarget, { palette: 'gold', dmg: 165, impact: 18, isRail: true, widthScale: 1.6, lenScale: 1.65 });
       _spawnBeamBolt?.(c.idx, tgtIdx, pB, aimTarget, { palette: 'gold', dmg: 165, impact: 18, isRail: true, widthScale: 1.6, lenScale: 1.65 });
     }
-  } else if (z === 'shoulder_missile') {
-    if (c.zoneAnim) c.zoneAnim.shoulder_pods = 1.0;
-    _queueItanoSalvo?.(c.idx, tgtIdx, 'shoulder_pods', 6, false, aimTarget);
   } else if (z === 'shoulder_aa') {
     if (c.zoneAnim) c.zoneAnim.shoulder_pods = 1.0;
     _getZoneMountPos?.(c, 'shoulder_pods', 1, pA); _getZoneMountPos?.(c, 'shoulder_pods', -1, pB);
@@ -37156,17 +37189,11 @@ function _firePilotZoneWeapon(c, slot, aimTarget, fallbackTarget, tgtIdx) {
     if (c.zoneAnim) c.zoneAnim.dorsal_pack = 1.0;
     const muzzles = (typeof _getNativeDorsalCannonMuzzles === 'function') ? _getNativeDorsalCannonMuzzles(c) : [];
     muzzles.forEach(mp => _spawnBeamBolt?.(c.idx, tgtIdx, mp, aimTarget, { palette: 'gold', dmg: 132, impact: 14, isRail: true, widthScale: 1.05, lenScale: 1.5, speed: 1350 }));
-  } else if (z === 'sazabi_punuk') {
-    if (c.zoneAnim) c.zoneAnim.dorsal_pack = 1.0;
-    _queueItanoSalvo?.(c.idx, tgtIdx, 'sazabi_punuk_rockets', 8, false, aimTarget);
   } else if (z === 'dorsal_funnels') {
     if (c.zoneAnim) c.zoneAnim.dorsal_pack = 1.0;
     if (typeof _launchOrbitFunnels === 'function') {
       _launchOrbitFunnels(c, tgtIdx, 6, pal === 'emerald' ? 'emerald' : 'cyan', aimTarget);
     }
-  } else if (z === 'dorsal_missile') {
-    if (c.zoneAnim) c.zoneAnim.dorsal_pack = 1.0;
-    _queueItanoSalvo?.(c.idx, tgtIdx, 'dorsal_pack', 6, false, aimTarget);
   } else if (z === 'chest_beam') {
     if (c.zoneAnim) c.zoneAnim.chest_armor = 1.0;
     if (!_firePilotManualMegaBeam(c, 'chest_armor', 0, aimTarget, tgtIdx, [1.0, 0.82, 0.25], 2.55)) {
@@ -37190,12 +37217,6 @@ function _firePilotZoneWeapon(c, slot, aimTarget, fallbackTarget, tgtIdx) {
     _getZoneMountPos?.(c, 'waist_ordnance', 1, pA); _getZoneMountPos?.(c, 'waist_ordnance', -1, pB);
     _spawnBeamBolt?.(c.idx, tgtIdx, pA, aimTarget, { palette: 'cyan', dmg: 112, impact: 12, isRail: true, widthScale: 1.05, lenScale: 1.4 });
     _spawnBeamBolt?.(c.idx, tgtIdx, pB, aimTarget, { palette: 'cyan', dmg: 112, impact: 12, isRail: true, widthScale: 1.05, lenScale: 1.4 });
-  } else if (z === 'waist_missile') {
-    if (c.zoneAnim) c.zoneAnim.waist_ordnance = 1.0;
-    _queueItanoSalvo?.(c.idx, tgtIdx, 'waist_ordnance', 4, false, aimTarget);
-  } else if (z === 'leg_missile') {
-    if (c.zoneAnim) c.zoneAnim.leg_thrusters = 1.0;
-    _queueItanoSalvo?.(c.idx, tgtIdx, 'leg_thrusters', 4, false, aimTarget);
   }
 }
 // =========================================================================
@@ -37475,6 +37496,74 @@ window._syncPilotShieldLaserBlade = function (c, slot, forceHide = false) {
     c._pilotShieldBlade = grp;
   }
   c._pilotShieldBlade.visible = true;
+};
+
+// =========================================================================
+// UNIVERSAL WARHEAD / ROCKET-POD ("PENTIL") HARDWARE DETECTOR & TIP RESOLVER
+// =========================================================================
+window._WARHEAD_MESH_RX = /(warhead|missile|rocket|salvo_cell|salvo_face|salvo_bay|grenade_can|grenade_hood|hip_cell|leg_cell|calf_missile|microbay|sazabi_funnel_gold|backpack_funnel_battery_gold|psycommu_funnels_gold|adapter_ubgl|ammo_drum)/i;
+window._WARHEAD_NAME_RX = /\b(missiles?|rockets?|salvo|grenades?|microbay|barrage|launchers?|punuk|warheads?|bazooka|mortar)\b/i;
+
+window._hasZoneWarheadHardware = function (c, zoneKey) {
+  const sr = c?.unitCtx?.socketRig?.[zoneKey];
+  if (!sr) return false;
+  const conts = [sr.payloadContainer, sr.bilateralLeftContainer, sr.bilateralRightContainer].filter(Boolean);
+  let found = false;
+  for (const ct of conts) {
+    if (!ct.visible || !ct.children?.length) continue;
+    ct.traverse(m => {
+      if (!found && m?.isMesh && m.visible && window._WARHEAD_MESH_RX.test(m.name || '')) found = true;
+    });
+  }
+  return found;
+};
+
+window._resolveZoneWarheadTipPos = function (attacker, zoneKey, sideSign, idxInSalvo, outVec) {
+  const u = attacker?.unitCtx;
+  if (!u || !outVec) return false;
+  if (u.holder) u.holder.updateMatrixWorld(true);
+  const pools = [];
+  if (zoneKey === 'sazabi_punuk_rockets') {
+    (u.chassisParts || []).forEach(m => {
+      if (m?.isMesh && m.visible && /(sazabi_funnel_gold_|backpack_funnel_battery_gold_|warhead|salvo_cell|missile_cell)/i.test(m.name || '')) pools.push(m);
+    });
+  } else {
+    const sr = u.socketRig?.[zoneKey];
+    const conts = sr ? [sr.payloadContainer, sr.bilateralLeftContainer, sr.bilateralRightContainer].filter(Boolean) : [];
+    const strictHits = [], hullHits = [];
+    for (const ct of conts) {
+      if (!ct.visible || !ct.children?.length) continue;
+      ct.traverse(m => {
+        if (!m?.isMesh || !m.visible) return;
+        const nm = m.name || '';
+        if (/(warhead|salvo_cell|missile_cell|grenade_can|hip_cell|leg_cell|calf_missile|psycommu_funnels_gold|sazabi_funnel_gold|backpack_funnel_battery_gold|ammo_drum)/i.test(nm)) strictHits.push(m);
+        else if (window._WARHEAD_MESH_RX.test(nm)) hullHits.push(m);
+      });
+    }
+    const base = strictHits.length > 0 ? strictHits : hullHits;
+    const isBi = Boolean(sr?.bilateralLeftContainer && sr?.bilateralRightContainer);
+    if (isBi && sideSign) {
+      const wantL = sideSign > 0;
+      const sideFiltered = base.filter(m => {
+        let cur = m;
+        while (cur && cur !== sr.bilateralLeftContainer && cur !== sr.bilateralRightContainer) cur = cur.parent;
+        if (cur === sr.bilateralLeftContainer) return wantL;
+        if (cur === sr.bilateralRightContainer) return !wantL;
+        return wantL ? /_l($|_)/i.test(m.name || '') : /_r($|_)/i.test(m.name || '');
+      });
+      pools.push(...(sideFiltered.length > 0 ? sideFiltered : base));
+    } else {
+      pools.push(...base);
+    }
+  }
+  if (pools.length === 0) return false;
+  const pick = pools[Math.abs(idxInSalvo | 0) % pools.length];
+  if (typeof _getFastWorldCenter === 'function' && _getFastWorldCenter(pick, outVec) && _isAnchorNearCombatant?.(attacker, outVec)) {
+    const fwdX = Math.sin(attacker.yaw || 0), fwdZ = Math.cos(attacker.yaw || 0);
+    outVec.x += fwdX * 3.0; outVec.z += fwdZ * 3.0;
+    return true;
+  }
+  return false;
 };
 
 // =========================================================================
