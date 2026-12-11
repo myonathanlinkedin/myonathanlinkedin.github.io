@@ -4900,9 +4900,11 @@ will-change: transform, opacity;
         max-height: calc(100dvh - 245px); z-index: 465;
       }
       .pr-meta-hint { display: none; }
-      .ph-actions-row { gap: 2.5px; flex: 0 0 auto; }
-      .ph-btn { padding: 3px 4.5px; font-size: 7.4px; letter-spacing: 0.25px; }
+      .ph-actions-row { gap: 2px; flex: 0 0 auto; }
+      .ph-btn { padding: 3px 3.5px; font-size: 6.8px; letter-spacing: 0.1px; }
       .ph-wp-lbl { display: none; }
+      .ph-btn.ph-btn-chat { padding: 3px 4.5px; font-size: 6.7px; }
+      .ph-chat-lbl { display: inline !important; }
       /* Band 2 (Top 40px): Left = Compact Circular Radar + Vitals Card, Right = Compact Heading Pill (ZERO overlap!) */
       .pv-radar-wrap {
         width: 70px; height: 70px; flex: 0 0 70px;
@@ -4983,11 +4985,17 @@ will-change: transform, opacity;
       55%, 100% { left: 135%; }
     }
 
-    /* Prominent Multiplayer Broadcast Comms Chat Panel (Expand / Collapse AAA Tactical HUD) */
+    /* Prominent Multiplayer Broadcast Comms Chat Panel (Hide/Show + Expand/Collapse AAA Tactical HUD) */
     .ph-btn.ph-btn-chat {
       position: relative;
-      border-color: rgba(56, 189, 248, 0.58);
-      background: linear-gradient(180deg, rgba(14, 165, 233, 0.24), rgba(8, 47, 73, 0.52));
+      border-color: rgba(148, 163, 184, 0.45);
+      background: rgba(15, 23, 42, 0.72);
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+    .ph-btn.ph-btn-chat.chat-visible {
+      border-color: rgba(56, 189, 248, 0.65);
+      background: linear-gradient(180deg, rgba(14, 165, 233, 0.26), rgba(8, 47, 73, 0.56));
       color: #e0f2fe;
     }
     .ph-btn.ph-btn-chat[aria-expanded="true"] {
@@ -4995,6 +5003,7 @@ will-change: transform, opacity;
       background: linear-gradient(180deg, rgba(217, 119, 6, 0.34), rgba(14, 116, 144, 0.62));
       color: #ffffff;
     }
+    #pilot-chat-panel.chat-hidden { display: none !important; }
     .pchat-top-dot {
       display: none; align-items: center; justify-content: center;
       min-width: 14px; height: 14px; padding: 0 3px; border-radius: 99px;
@@ -6822,7 +6831,7 @@ grid-template-columns: 1fr;
         <button id="btn-pilot-lock" class="ph-btn" title="Mouse Follow / Lock Pointer (Press L)">🖱️ [L] LOCK</button>
         <button id="btn-pilot-shoulder" class="ph-btn" title="Swap Left/Right Shoulder Camera (Press X)">[X] ⇄ R</button>
         <button id="btn-pilot-audio" class="ph-btn ph-btn-vol" title="BGM &amp; SFX Volume Mixer" aria-label="BGM and SFX Volume Mixer">🎚️ <span class="ph-wp-lbl">VOL</span></button>
-        <button type="button" id="btn-pilot-chat" class="ph-btn ph-btn-chat" title="Broadcast Comms Chat (Press Enter or T)" aria-expanded="false" aria-controls="pilot-chat-panel">💬 <span class="ph-wp-lbl">COMMS</span><span id="btn-pchat-dot" class="pchat-top-dot" aria-hidden="true"></span></button>
+        <button type="button" id="btn-pilot-chat" class="ph-btn ph-btn-chat chat-visible" title="Hide Comms Chat (Press Enter or T to Open)" aria-pressed="true" aria-expanded="false" aria-controls="pilot-chat-panel">💬 <span id="btn-pchat-lbl" class="ph-chat-lbl">HIDE CHAT</span><span id="btn-pchat-dot" class="pchat-top-dot" aria-hidden="true"></span></button>
         <button id="btn-pilot-pause" class="ph-btn" title="Pause / Controls &amp; Settings (Press P)">⏸ PAUSE</button>
       </div>
     </div>
@@ -36001,14 +36010,14 @@ const _PILOT_RIBBON_FRAG = `
 `;
 
 const _WEAPON_BLADE_SPECS = {
-  saber:       { baseOff: 10, tipLen: 88,  hitstop: 0.048, cancelAt: 0.68, comboWindowMs: 1180 },
-  greatsword:  { baseOff: 12, tipLen: 122, hitstop: 0.064, cancelAt: 0.72, comboWindowMs: 1320 },
-  mace_hammer: { baseOff: 14, tipLen: 96,  hitstop: 0.066, cancelAt: 0.72, comboWindowMs: 1320 },
-  axe_heavy:   { baseOff: 16, tipLen: 78,  hitstop: 0.058, cancelAt: 0.70, comboWindowMs: 1250 },
-  polearm:     { baseOff: 22, tipLen: 132, hitstop: 0.054, cancelAt: 0.70, comboWindowMs: 1280 },
-  lance:       { baseOff: 16, tipLen: 118, hitstop: 0.056, cancelAt: 0.70, comboWindowMs: 1220 },
-  pile_bunker: { baseOff: 12, tipLen: 74,  hitstop: 0.068, cancelAt: 0.72, comboWindowMs: 1240 },
-  melee_whip:  { baseOff: 10, tipLen: 94,  hitstop: 0.044, cancelAt: 0.68, comboWindowMs: 1180 }
+  saber: { baseOff: 10, tipLen: 88, hitstop: 0.048, cancelAt: 0.68, comboWindowMs: 1180 },
+  greatsword: { baseOff: 12, tipLen: 122, hitstop: 0.064, cancelAt: 0.72, comboWindowMs: 1320 },
+  mace_hammer: { baseOff: 14, tipLen: 96, hitstop: 0.066, cancelAt: 0.72, comboWindowMs: 1320 },
+  axe_heavy: { baseOff: 16, tipLen: 78, hitstop: 0.058, cancelAt: 0.70, comboWindowMs: 1250 },
+  polearm: { baseOff: 22, tipLen: 132, hitstop: 0.054, cancelAt: 0.70, comboWindowMs: 1280 },
+  lance: { baseOff: 16, tipLen: 118, hitstop: 0.056, cancelAt: 0.70, comboWindowMs: 1220 },
+  pile_bunker: { baseOff: 12, tipLen: 74, hitstop: 0.068, cancelAt: 0.72, comboWindowMs: 1240 },
+  melee_whip: { baseOff: 10, tipLen: 94, hitstop: 0.044, cancelAt: 0.68, comboWindowMs: 1180 }
 };
 
 function _resolvePilotMeleeClass(c) {
@@ -38541,6 +38550,7 @@ window.pilotP2P = pilotP2P;
   const RATE_MAX_MSGS = 5;
 
   const chatState = {
+    visible: true,
     expanded: false,
     unread: 0,
     messages: [],
@@ -38671,6 +38681,7 @@ window.pilotP2P = pilotP2P;
     const tagEl = document.getElementById('pchat-room-tag');
     const unreadEl = document.getElementById('pchat-unread');
     const topBtn = document.getElementById('btn-pilot-chat');
+    const topLbl = document.getElementById('btn-pchat-lbl');
     const topDot = document.getElementById('btn-pchat-dot');
     const togBtn = document.getElementById('btn-pchat-toggle');
 
@@ -38684,22 +38695,32 @@ window.pilotP2P = pilotP2P;
       tagEl.classList.toggle('live', peerCnt > 0);
     }
 
+    const showUnread = (!chatState.visible || !chatState.expanded) && chatState.unread > 0;
     if (panel) {
-      panel.classList.toggle('expanded', chatState.expanded);
-      panel.classList.toggle('has-unread', !chatState.expanded && chatState.unread > 0);
+      panel.classList.toggle('chat-hidden', !chatState.visible);
+      panel.classList.toggle('expanded', chatState.visible && chatState.expanded);
+      panel.classList.toggle('has-unread', chatState.visible && !chatState.expanded && chatState.unread > 0);
     }
     if (unreadEl) {
       unreadEl.textContent = chatState.unread > 99 ? '99+' : String(chatState.unread);
-      unreadEl.style.display = (!chatState.expanded && chatState.unread > 0) ? 'inline-flex' : 'none';
+      unreadEl.style.display = (chatState.visible && !chatState.expanded && chatState.unread > 0) ? 'inline-flex' : 'none';
     }
     if (topDot) {
       topDot.textContent = chatState.unread > 9 ? '9+' : (chatState.unread > 0 ? String(chatState.unread) : '');
-      topDot.style.display = (!chatState.expanded && chatState.unread > 0) ? 'inline-flex' : 'none';
+      topDot.style.display = showUnread ? 'inline-flex' : 'none';
     }
-    if (topBtn) topBtn.setAttribute('aria-expanded', chatState.expanded ? 'true' : 'false');
+    if (topBtn) {
+      topBtn.classList.toggle('chat-visible', chatState.visible);
+      topBtn.setAttribute('aria-pressed', chatState.visible ? 'true' : 'false');
+      topBtn.setAttribute('aria-expanded', (chatState.visible && chatState.expanded) ? 'true' : 'false');
+      topBtn.title = chatState.visible
+        ? 'Hide Comms Chat (Press Enter or T to Focus)'
+        : 'Show Comms Chat (Press Enter or T)';
+    }
+    if (topLbl) topLbl.textContent = chatState.visible ? 'HIDE CHAT' : 'SHOW CHAT';
     if (togBtn) {
       togBtn.textContent = chatState.expanded ? '▾' : '▴';
-      togBtn.setAttribute('aria-expanded', chatState.expanded ? 'true' : 'false');
+      togBtn.setAttribute('aria-expanded', (chatState.visible && chatState.expanded) ? 'true' : 'false');
     }
   }
 
@@ -38758,7 +38779,7 @@ window.pilotP2P = pilotP2P;
     };
     chatState.messages.push(pkt);
     if (chatState.messages.length > MAX_HISTORY) chatState.messages.shift();
-    if (!isSelf && pkt.role !== 'sys' && !chatState.expanded) {
+    if (!isSelf && pkt.role !== 'sys' && (!chatState.visible || !chatState.expanded)) {
       chatState.unread = Math.min(99, chatState.unread + 1);
       if (typeof battleAudio !== 'undefined') battleAudio?.playGunplaSnapClick?.();
     }
@@ -38766,9 +38787,24 @@ window.pilotP2P = pilotP2P;
     return true;
   }
 
+  function setPilotChatVisible(nextVisible, expandOnShow = false, focusInput = false) {
+    chatState.visible = Boolean(nextVisible);
+    if (!chatState.visible) {
+      chatState.expanded = false;
+      document.getElementById('pilot-chat-input')?.blur?.();
+    } else {
+      document.getElementById('pchat-ticker')?.classList.remove('faded');
+      if (expandOnShow) return setPilotChatExpanded(true, focusInput);
+      if (!chatState.expanded) chatState.unread = 0;
+    }
+    _syncCommsMetaUi();
+    return chatState.visible;
+  }
+
   function setPilotChatExpanded(nextExpanded, focusInput = false) {
     chatState.expanded = Boolean(nextExpanded);
     if (chatState.expanded) {
+      chatState.visible = true;
       chatState.unread = 0;
       document.getElementById('pchat-ticker')?.classList.remove('faded');
       if (document.pointerLockElement === canvas) {
@@ -38875,6 +38911,7 @@ window.pilotP2P = pilotP2P;
   };
 
   window._resetPilotChatSession = () => {
+    chatState.visible = true;
     chatState.expanded = false;
     chatState.unread = 0;
     chatState.messages = [];
@@ -38889,9 +38926,12 @@ window.pilotP2P = pilotP2P;
 
   window._isPilotChatFocused = () => document.activeElement?.id === 'pilot-chat-input';
   window.openPilotChat = (focusInput = true) => setPilotChatExpanded(true, focusInput);
+  window.setPilotChatVisible = setPilotChatVisible;
+  window.togglePilotChatVisible = (force) => setPilotChatVisible(typeof force === 'boolean' ? force : !chatState.visible, false, false);
   window.togglePilotChat = (force, focusInput = false) => setPilotChatExpanded(typeof force === 'boolean' ? force : !chatState.expanded, focusInput);
   window.sendPilotChat = broadcastPilotChatMessage;
   window.getPilotChatState = () => ({
+    visible: chatState.visible,
     expanded: chatState.expanded,
     unread: chatState.unread,
     count: chatState.messages.length,
@@ -38909,8 +38949,7 @@ window.pilotP2P = pilotP2P;
 
   document.getElementById('btn-pilot-chat')?.addEventListener('click', (e) => {
     e.currentTarget?.blur?.();
-    const next = !chatState.expanded;
-    setPilotChatExpanded(next, next && window.innerWidth > 960);
+    setPilotChatVisible(!chatState.visible, false, false);
   });
   document.getElementById('btn-pchat-toggle')?.addEventListener('click', (e) => {
     e.stopPropagation();
