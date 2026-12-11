@@ -6986,6 +6986,39 @@ grid-template-columns: 1fr;
     // Enemy GLBs pinned to immutable commit (bypasses 300s /main/ edge cache)
     const MECHA_ENEMY_CDN = _isLocalMechaHost ? './assets/mecha' : 'https://raw.githubusercontent.com/myonathanlinkedin/mecha-assets/9f1450dffae360d487c81d79ecf034d06ae4475d';
 
+    function _buildMechaAssetFallbackUrls(primaryUrl) {
+      const src = String(primaryUrl || '');
+      const list = [src];
+      const rawMatch = src.match(/^https:\/\/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\/([^/?#]+)\/(.+)$/);
+      if (rawMatch) {
+        list.push(`https://cdn.jsdelivr.net/gh/${rawMatch[1]}/${rawMatch[2]}@${rawMatch[3]}/${rawMatch[4]}`);
+      } else {
+        const jsdMatch = src.match(/^https:\/\/cdn\.jsdelivr\.net\/gh\/([^/]+)\/([^/@]+)@([^/]+)\/(.+)$/);
+        if (jsdMatch) {
+          list.push(`https://raw.githubusercontent.com/${jsdMatch[1]}/${jsdMatch[2]}/${jsdMatch[3]}/${jsdMatch[4]}`);
+        }
+      }
+      return Array.from(new Set(list.filter(Boolean)));
+    }
+
+    async function _fetchMechaBinary(primaryUrl, opts = {}) {
+      const cacheMode = opts.cache || (_isLocalMechaHost ? 'no-store' : 'default');
+      const candidates = _buildMechaAssetFallbackUrls(primaryUrl);
+      let lastErr = null;
+      for (const url of candidates) {
+        try {
+          const res = await fetch(url, { cache: cacheMode });
+          if (res.ok) return await res.arrayBuffer();
+          lastErr = new Error(`HTTP ${res.status}: ${url}`);
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error(`Failed to fetch ${primaryUrl}`);
+    }
+    window._buildMechaAssetFallbackUrls = _buildMechaAssetFallbackUrls;
+    window._fetchMechaBinary = _fetchMechaBinary;
+
     const HERO_RX78_SPEC = {
       id: 'vanguard_rx',
       name: 'VX-01 VANGUARD',
@@ -9691,10 +9724,10 @@ const gltfLoader = new GLTFLoader();
 async function loadAdapterTemplate() {
   if (state.adapterTemplate) return state.adapterTemplate;
   try {
-    const vTag = encodeURIComponent(state.catalog?.last_synthesized_utc || Date.now());
-    const gltf = await new Promise((res, rej) =>
-      gltfLoader.load(`${MECHA_ASSETS_CDN}/models/parts/adapter_hp00_dorsal.glb?v=${vTag}`, res, undefined, rej)
-    );
+    const vTag = encodeURIComponent(state.catalog?.last_synthesized_utc || (_isLocalMechaHost ? Date.now() : '20261210_stable'));
+    const adapterUrl = `${MECHA_ASSETS_CDN}/models/parts/adapter_hp00_dorsal.glb?v=${vTag}`;
+    const buf = await _fetchMechaBinary(adapterUrl);
+    const gltf = await new Promise((res, rej) => gltfLoader.parse(buf, '', res, rej));
     state.adapterTemplate = gltf.scene;
   } catch (e) {
     const grp = new THREE.Group();
@@ -11515,8 +11548,7 @@ function setIsolatedZone(zoneKey) {
           loadingLabel.innerText = 'ERROR LOADING MODEL ASSET';
           reject(err);
         };
-        fetch(bustUrl, { cache: 'no-store' })
-          .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.arrayBuffer(); })
+        _fetchMechaBinary(bustUrl)
           .then(buf => gltfLoader.parse(buf, '', onGltfReady, onGltfError))
           .catch(() => gltfLoader.load(bustUrl, onGltfReady, undefined, onGltfError));
       });
@@ -11795,8 +11827,7 @@ function setIsolatedZone(zoneKey) {
         });
       }
       if (!state.glbInFlight[spec.id]) {
-        state.glbInFlight[spec.id] = fetch(url, { cache: _isLocalMechaHost ? 'no-store' : 'default' })
-          .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.arrayBuffer(); })
+        state.glbInFlight[spec.id] = _fetchMechaBinary(url)
           .then(buf => {
             state.glbBufferCache[spec.id] = buf;
             return buf;
@@ -12468,8 +12499,7 @@ state.partGlbCache = new Map();
 
 async function fetchPartGlbArrayBuffer(modelUrl) {
   if (!state.partGlbCache.has(modelUrl)) {
-    const p = fetch(modelUrl, { cache: 'no-store' })
-      .then(r => { if (!r.ok) throw new Error(`GLB HTTP ${r.status}: ${modelUrl}`); return r.arrayBuffer(); })
+    const p = _fetchMechaBinary(modelUrl)
       .catch(err => { state.partGlbCache.delete(modelUrl); throw err; });
     state.partGlbCache.set(modelUrl, p);
   }
@@ -40494,8 +40524,15 @@ async function bootstrap() {
     if (!res.ok) throw new Error('Local mecha catalog not reachable');
     state.catalog = await res.json();
   } catch {
-    const res = await fetch(`${MECHA_ASSETS_CDN}/data/mecha_catalog.json`, { cache: 'no-cache' });
-    state.catalog = await res.json();
+    const catFallbacks = _buildMechaAssetFallbackUrls(`${MECHA_ASSETS_CDN}/data/mecha_catalog.json`);
+    let loadedCat = null;
+    for (const cUrl of catFallbacks) {
+      try {
+        const res = await fetch(cUrl, { cache: 'no-cache' });
+        if (res.ok) { loadedCat = await res.json(); break; }
+      } catch (_) { }
+    }
+    if (loadedCat) state.catalog = loadedCat;
   }
   await unitsPromise;
   if (typeof initUnitRosterControls === 'function') initUnitRosterControls();
