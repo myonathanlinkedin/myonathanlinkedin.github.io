@@ -4889,19 +4889,19 @@ will-change: transform, opacity;
         top: 6px; left: 8px; right: 8px;
         flex-direction: row; align-items: center; justify-content: space-between; gap: 6px;
       }
-      .ph-stats-row { gap: 5px; padding: 4px 7px; flex: 0 1 auto; overflow: hidden; }
-      .ph-stat { font-size: 7.2px; gap: 3px; letter-spacing: 0.35px; }
-      .ph-stat strong { font-size: 10px; }
-      .ph-stat.zone strong { font-size: 9.5px; }
-      .ph-stat-btn { margin: -2px 0 -2px -3px; padding: 2px 5px; }
-      .ph-roster-caret { font-size: 7.5px; }
+      .ph-stats-row { gap: 4px; padding: 3px 5px; flex: 0 1 auto; overflow: hidden; }
+      .ph-stat { font-size: 6.8px; gap: 2px; letter-spacing: 0.2px; }
+      .ph-stat strong { font-size: 9.2px; }
+      .ph-stat.zone { display: none; }
+      .ph-stat-btn { margin: -2px 0 -2px -2px; padding: 2px 4px; }
+      .ph-roster-caret { font-size: 7px; }
       #pilot-roster-panel {
         top: 40px; left: 8px; right: 8px; width: auto;
         max-height: calc(100dvh - 245px); z-index: 465;
       }
       .pr-meta-hint { display: none; }
-      .ph-actions-row { gap: 3px; flex: 0 0 auto; }
-      .ph-btn { padding: 4px 6px; font-size: 7.8px; letter-spacing: 0.35px; }
+      .ph-actions-row { gap: 2.5px; flex: 0 0 auto; }
+      .ph-btn { padding: 3px 4.5px; font-size: 7.4px; letter-spacing: 0.25px; }
       .ph-wp-lbl { display: none; }
       /* Band 2 (Top 40px): Left = Compact Circular Radar + Vitals Card, Right = Compact Heading Pill (ZERO overlap!) */
       .pv-radar-wrap {
@@ -4981,6 +4981,148 @@ will-change: transform, opacity;
     @keyframes bplayMpShimmer {
       0% { left: -75%; }
       55%, 100% { left: 135%; }
+    }
+
+    /* Prominent Multiplayer Broadcast Comms Chat Panel (Expand / Collapse AAA Tactical HUD) */
+    .ph-btn.ph-btn-chat {
+      position: relative;
+      border-color: rgba(56, 189, 248, 0.58);
+      background: linear-gradient(180deg, rgba(14, 165, 233, 0.24), rgba(8, 47, 73, 0.52));
+      color: #e0f2fe;
+    }
+    .ph-btn.ph-btn-chat[aria-expanded="true"] {
+      border-color: #fbbf24;
+      background: linear-gradient(180deg, rgba(217, 119, 6, 0.34), rgba(14, 116, 144, 0.62));
+      color: #ffffff;
+    }
+    .pchat-top-dot {
+      display: none; align-items: center; justify-content: center;
+      min-width: 14px; height: 14px; padding: 0 3px; border-radius: 99px;
+      background: #f59e0b; color: #020617; font-size: 8px; font-weight: 900;
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.9);
+    }
+
+    #pilot-chat-panel {
+      position: fixed; left: 18px; bottom: 162px; width: min(352px, 34vw);
+      z-index: 448; pointer-events: auto;
+      display: flex; flex-direction: column;
+      background: linear-gradient(168deg, rgba(7, 14, 29, 0.90), rgba(4, 9, 20, 0.94));
+      backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-top: 2px solid #38bdf8;
+      border-left: 3px solid #38bdf8;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+      box-shadow: 0 10px 30px rgba(2, 6, 23, 0.68), 0 0 18px rgba(14, 165, 233, 0.24), inset 0 1px 0 rgba(186, 230, 253, 0.16);
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    #pilot-chat-panel.has-unread {
+      border-color: rgba(251, 191, 36, 0.85);
+      border-top-color: #fbbf24; border-left-color: #fbbf24;
+      box-shadow: 0 10px 32px rgba(2, 6, 23, 0.72), 0 0 22px rgba(245, 158, 11, 0.48), inset 0 0 12px rgba(251, 191, 36, 0.16);
+    }
+    .pchat-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 6px 8px; cursor: pointer;
+      background: linear-gradient(90deg, rgba(14, 165, 233, 0.26), rgba(15, 23, 42, 0.55));
+      border-bottom: 1px solid rgba(56, 189, 248, 0.24);
+    }
+    .pchat-title-wrap { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .pchat-beacon {
+      width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto;
+      background: #38bdf8; box-shadow: 0 0 8px #38bdf8;
+      animation: pchatPulse 1.6s ease-in-out infinite;
+    }
+    @keyframes pchatPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.82); } }
+    .pchat-title {
+      font-family: var(--font-display); font-size: 9.6px; font-weight: 900; letter-spacing: 1px; color: #f8fafc;
+    }
+    .pchat-room-tag {
+      font-size: 8.2px; font-weight: 800; letter-spacing: 0.5px; color: #7dd3fc;
+      padding: 1px 5px; border-radius: 3px;
+      background: rgba(14, 165, 233, 0.18); border: 1px solid rgba(56, 189, 248, 0.35);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 175px;
+    }
+    .pchat-room-tag.live {
+      color: #6ee7b7; background: rgba(16, 185, 129, 0.22); border-color: rgba(52, 211, 153, 0.65);
+    }
+    .pchat-hdr-right { display: flex; align-items: center; gap: 5px; flex: 0 0 auto; }
+    .pchat-unread {
+      display: none; align-items: center; justify-content: center;
+      min-width: 18px; height: 16px; padding: 0 5px; border-radius: 99px;
+      background: #f59e0b; color: #020617; font-size: 8.8px; font-weight: 900;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.72);
+    }
+    .pchat-toggle-btn {
+      width: 22px; height: 20px; border: 1px solid rgba(148, 163, 184, 0.45);
+      background: rgba(15, 23, 42, 0.78); color: #e2e8f0; border-radius: 3px;
+      font-size: 10px; font-weight: 900; line-height: 1; cursor: pointer;
+    }
+    .pchat-toggle-btn:hover { border-color: #38bdf8; color: #ffffff; }
+    .pchat-ticker {
+      display: flex; flex-direction: column; gap: 2px;
+      padding: 5px 8px; cursor: pointer;
+      max-height: 54px; overflow: hidden;
+      transition: opacity 0.35s ease;
+    }
+    .pchat-ticker.faded { opacity: 0.56; }
+    #pilot-chat-panel.expanded .pchat-ticker { display: none; }
+    .pchat-body { display: none; flex-direction: column; gap: 6px; padding: 7px 8px 8px; }
+    #pilot-chat-panel.expanded .pchat-body { display: flex; }
+    .pchat-history {
+      height: 148px; max-height: 26dvh; overflow-y: auto; scrollbar-width: thin;
+      display: flex; flex-direction: column; gap: 4px;
+      padding: 4px 5px; border-radius: 3px;
+      background: rgba(3, 7, 17, 0.68); border: 1px solid rgba(56, 189, 248, 0.16);
+    }
+    .pchat-empty { font-size: 9.2px; color: #94a3b8; line-height: 1.4; padding: 4px; }
+    .pchat-msg, .pchat-tick-row {
+      display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px;
+      font-size: 9.8px; line-height: 1.32; word-break: break-word;
+    }
+    .pchat-tick-row { font-size: 9.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-wrap: nowrap; }
+    .pchat-ts { font-size: 8px; color: #64748b; flex: 0 0 auto; }
+    .pchat-sender { font-weight: 900; letter-spacing: 0.3px; flex: 0 0 auto; }
+    .pchat-sender.self { color: #38bdf8; }
+    .pchat-sender.host { color: #fbbf24; }
+    .pchat-sender.peer { color: #34d399; }
+    .pchat-sender.sys { color: #c084fc; }
+    .pchat-unit {
+      font-size: 7.5px; font-weight: 800; padding: 0 4px; border-radius: 2px;
+      background: rgba(148, 163, 184, 0.16); color: #cbd5e1;
+    }
+    .pchat-text { color: #f1f5f9; }
+    .pchat-quick { display: flex; gap: 4px; flex-wrap: wrap; }
+    .pchat-qbtn {
+      padding: 3px 6px; font-size: 8.4px; font-weight: 800; cursor: pointer;
+      border: 1px solid rgba(56, 189, 248, 0.32); border-radius: 3px;
+      background: rgba(14, 165, 233, 0.14); color: #bae6fd;
+      touch-action: manipulation;
+    }
+    .pchat-qbtn:hover { border-color: #fbbf24; color: #fef3c7; background: rgba(245, 158, 11, 0.22); }
+    .pchat-form { display: flex; gap: 5px; align-items: center; }
+    #pilot-chat-input {
+      flex: 1 1 auto; min-width: 0; padding: 6px 8px;
+      border: 1px solid rgba(56, 189, 248, 0.42); border-radius: 3px;
+      background: rgba(2, 6, 23, 0.90); color: #f8fafc;
+      font-family: var(--font-mono); font-size: 10.2px;
+    }
+    #pilot-chat-input:focus { outline: none; border-color: #fbbf24; box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.22); }
+    .pchat-send-btn {
+      flex: 0 0 auto; padding: 6px 10px; cursor: pointer;
+      border: 1px solid #38bdf8; border-radius: 3px;
+      background: linear-gradient(135deg, #0284c7, #0ea5e9); color: #ffffff;
+      font-family: var(--font-display); font-size: 9px; font-weight: 900; letter-spacing: 0.7px;
+      touch-action: manipulation;
+    }
+    @media (max-width: 960px), (pointer: coarse) {
+      #pilot-chat-panel {
+        top: 118px; bottom: auto; left: 8px; right: 8px; width: auto; z-index: 455;
+      }
+      .pchat-header { padding: 4px 7px; }
+      .pchat-ticker { padding: 4px 7px; max-height: 38px; }
+      .pchat-history { height: 112px; max-height: 22dvh; }
+      .pchat-qbtn { padding: 3px 5px; font-size: 8px; }
     }
 /* Overhead mini HP bar injected into lineup unit badges during Battle Mode */
 .lineup-unit-badge .lb-battle-bars {
@@ -6680,6 +6822,7 @@ grid-template-columns: 1fr;
         <button id="btn-pilot-lock" class="ph-btn" title="Mouse Follow / Lock Pointer (Press L)">🖱️ [L] LOCK</button>
         <button id="btn-pilot-shoulder" class="ph-btn" title="Swap Left/Right Shoulder Camera (Press X)">[X] ⇄ R</button>
         <button id="btn-pilot-audio" class="ph-btn ph-btn-vol" title="BGM &amp; SFX Volume Mixer" aria-label="BGM and SFX Volume Mixer">🎚️ <span class="ph-wp-lbl">VOL</span></button>
+        <button type="button" id="btn-pilot-chat" class="ph-btn ph-btn-chat" title="Broadcast Comms Chat (Press Enter or T)" aria-expanded="false" aria-controls="pilot-chat-panel">💬 <span class="ph-wp-lbl">COMMS</span><span id="btn-pchat-dot" class="pchat-top-dot" aria-hidden="true"></span></button>
         <button id="btn-pilot-pause" class="ph-btn" title="Pause / Controls &amp; Settings (Press P)">⏸ PAUSE</button>
       </div>
     </div>
@@ -6748,8 +6891,40 @@ grid-template-columns: 1fr;
       <span class="pkh-cam"><kbd>V</kbd> 1st / 3rd Cam</span>
       <span><kbd>1-9</kbd> / <kbd>SCROLL</kbd> Weapons</span>
       <span><kbd>R</kbd> Record MP4</span>
+      <span><kbd>ENTER</kbd>/<kbd>T</kbd> Broadcast Chat</span>
       <span><kbd>P</kbd> Pause</span>
     </div>
+
+    <!-- Prominent Multiplayer Broadcast Tactical Comms Chat Panel (Expandable / Collapsible) -->
+    <aside id="pilot-chat-panel" class="pilot-chat-panel" aria-label="Multiplayer Broadcast Comms Chat">
+      <div id="pchat-header" class="pchat-header">
+        <div class="pchat-title-wrap">
+          <span class="pchat-beacon" aria-hidden="true"></span>
+          <span class="pchat-title">COMMS</span>
+          <span id="pchat-room-tag" class="pchat-room-tag">ALL · ARENA COMMS</span>
+        </div>
+        <div class="pchat-hdr-right">
+          <span id="pchat-unread" class="pchat-unread" style="display:none;">0</span>
+          <button type="button" id="btn-pchat-toggle" class="pchat-toggle-btn" title="Expand / Collapse Broadcast Chat" aria-expanded="false" aria-controls="pchat-body">▴</button>
+        </div>
+      </div>
+      <div id="pchat-ticker" class="pchat-ticker" title="Click to expand Broadcast Chat"></div>
+      <div id="pchat-body" class="pchat-body">
+        <div id="pchat-history" class="pchat-history" role="log" aria-live="polite"></div>
+        <div id="pchat-quick" class="pchat-quick" aria-label="Quick Broadcast Callouts">
+          <button type="button" class="pchat-qbtn" data-qchat="⚔ Attack now!">⚔ Attack</button>
+          <button type="button" class="pchat-qbtn" data-qchat="🛡 Cover me!">🛡 Cover</button>
+          <button type="button" class="pchat-qbtn" data-qchat="⚡ Overdrive ready!">⚡ Overdrive</button>
+          <button type="button" class="pchat-qbtn" data-qchat="🎯 Focus target!">🎯 Focus</button>
+          <button type="button" class="pchat-qbtn" data-qchat="👍 Copy that!">👍 Roger</button>
+        </div>
+        <form id="pilot-chat-form" class="pchat-form" autocomplete="off">
+          <input id="pilot-chat-input" type="text" maxlength="200" placeholder="Broadcast to ALL pilots… [Enter]" aria-label="Broadcast chat message to all players" />
+          <button type="submit" id="btn-pilot-chat-send" class="pchat-send-btn" title="Send Broadcast Message to All Pilots">📡 ALL</button>
+        </form>
+      </div>
+    </aside>
+
     <div id="pilot-touch-controls">
       <div id="pilot-look-zone"></div>
       <div id="pilot-stick-left"><div id="pilot-stick-knob"></div></div>
@@ -33805,15 +33980,16 @@ function updatePilotCombatant(c, dt, elapsed) {
   pilotEngine.lastHp = c.hp;
 
   // Read WASD (via e.code + e.key so CapsLock/Shift never drops input!) + Mobile Analog Stick
+  const chatTyping = Boolean(window._isPilotChatFocused?.());
   const k = pilotEngine.keys, cd = pilotEngine.codes;
-  let inFwd = ((cd.KeyW || k.w || k.arrowup) ? 1 : 0) - ((cd.KeyS || k.s || k.arrowdown) ? 1 : 0) - pilotEngine.stickY;
-  let inRight = ((cd.KeyD || k.d || k.arrowright) ? 1 : 0) - ((cd.KeyA || k.a || k.arrowleft) ? 1 : 0) + pilotEngine.stickX;
+  let inFwd = chatTyping ? 0 : (((cd.KeyW || k.w || k.arrowup) ? 1 : 0) - ((cd.KeyS || k.s || k.arrowdown) ? 1 : 0) - pilotEngine.stickY);
+  let inRight = chatTyping ? 0 : (((cd.KeyD || k.d || k.arrowright) ? 1 : 0) - ((cd.KeyA || k.a || k.arrowleft) ? 1 : 0) + pilotEngine.stickX);
   const mag = Math.hypot(inFwd, inRight);
   if (mag > 1) { inFwd /= mag; inRight /= mag; }
 
-  const wantSprint = Boolean(cd.ShiftLeft || cd.ShiftRight || k.shift || pilotEngine.stickSprint || pilotEngine.touchSprint) && c.boostEnergy > 6;
-  const wantFly = Boolean(cd.Space || k[' '] || pilotEngine.touchFly || pilotEngine.touchBoost) && c.boostEnergy > 8 && !battleEngine.noFlyMode;
-  const wantGuard = Boolean(pilotEngine.mouseDownR || pilotEngine.touchAds) && c.pilotSlots?.[c.pilotSlotIdx]?.kind === 'melee' && c.hasShield;
+  const wantSprint = !chatTyping && Boolean(cd.ShiftLeft || cd.ShiftRight || k.shift || pilotEngine.stickSprint || pilotEngine.touchSprint) && c.boostEnergy > 6;
+  const wantFly = !chatTyping && Boolean(cd.Space || k[' '] || pilotEngine.touchFly || pilotEngine.touchBoost) && c.boostEnergy > 8 && !battleEngine.noFlyMode;
+  const wantGuard = !chatTyping && Boolean(pilotEngine.mouseDownR || pilotEngine.touchAds) && c.pilotSlots?.[c.pilotSlotIdx]?.kind === 'melee' && c.hasShield;
 
   // Camera-aligned flat horizontal basis (Three.js +Y up: fwd = [sin(yaw), cos(yaw)], right = [-cos(yaw), sin(yaw)])
   const fwdX = Math.sin(pilotEngine.aimYaw), fwdZ = Math.cos(pilotEngine.aimYaw);
@@ -34301,6 +34477,7 @@ async function enterPilotMode(unitId, opts = {}) {
     battleEngine.roundOver = false;
   }
   _syncPilotViewUi();
+  window._resetPilotChatSession?.();
   pilotEngine.hasLockedOnce = false;
   window._syncPilotLockPrompt?.();
   const invBtn = document.getElementById('btn-pilot-hud-invite');
@@ -34334,6 +34511,7 @@ function exitPilotMode(restoreCamera = true) {
   if (!state.pilotMode && !pilotEngine.active) return;
   try { if (document.pointerLockElement) document.exitPointerLock?.(); } catch (_) { }
   _pilotClearInputs();
+  window.togglePilotChat?.(false, false);
   if (pilotEngine.headHiddenFor) setPilotSelfHeadVisible(pilotEngine.headHiddenFor, true);
   if (typeof _syncPilotHeldWeaponVisual === 'function' && Array.isArray(battleEngine.combatants)) {
     battleEngine.combatants.forEach(c => { if (c) _syncPilotHeldWeaponVisual(c, true); });
@@ -34854,7 +35032,14 @@ window.switchPilotWeaponSlot = switchPilotWeaponSlot;
 
   window.addEventListener('keydown', (e) => {
     if (!state.pilotMode) return;
+    if (window._isPilotChatFocused?.()) return;
     const k = (e.key || '').toLowerCase();
+    // [Enter] or [T] opens Prominent Broadcast Comms Chat cleanly and drops pointer lock!
+    if ((e.code === 'Enter' || e.code === 'KeyT') && !e.repeat && !pilotEngine.paused) {
+      e.preventDefault();
+      window.openPilotChat?.(true);
+      return;
+    }
     // [P] toggles Pause; [Tab] toggles Live Combatants Roster; [ESC] natively exits PointerLock so cursor reappears cleanly!
     if (e.code === 'KeyP' && !e.repeat) {
       togglePilotPause();
@@ -34891,6 +35076,7 @@ window.switchPilotWeaponSlot = switchPilotWeaponSlot;
   });
   window.addEventListener('keyup', (e) => {
     if (!state.pilotMode) return;
+    if (window._isPilotChatFocused?.()) return;
     pilotEngine.keys[(e.key || '').toLowerCase()] = false;
     if (e.code) pilotEngine.codes[e.code] = false;
   });
@@ -34938,6 +35124,11 @@ window.switchPilotWeaponSlot = switchPilotWeaponSlot;
   window.addEventListener('mousedown', (e) => {
     if (!state.pilotMode || pilotEngine.paused) return;
     if (e.target !== canvas) return;
+    if (window._isPilotChatFocused?.()) {
+      document.getElementById('pilot-chat-input')?.blur?.();
+      if (window.innerWidth > 960 && document.pointerLockElement !== canvas) lockPointerNow();
+      return;
+    }
     // Clicking arena automatically locks & hides pointer inside game (press [ESC] anytime to show cursor again!)
     if (window.innerWidth > 960 && document.pointerLockElement !== canvas) {
       lockPointerNow();
@@ -34956,6 +35147,7 @@ window.switchPilotWeaponSlot = switchPilotWeaponSlot;
   });
   window.addEventListener('wheel', (e) => {
     if (!state.pilotMode || pilotEngine.paused) return;
+    if (e.target?.closest?.('#pilot-chat-panel, #pilot-roster-panel')) return;
     e.preventDefault();
     if (Math.abs(e.deltaY) < 8) return;
     const now = performance.now();
@@ -35283,123 +35475,6 @@ function _buildDynamic8ZonePilotSlots(c) {
   return slots;
 }
 
-function _firePilotManualMegaBeam(c, originZone, sideSign, aimTarget, tgtIdx, colorRgb, widthScale = 2.2) {
-  const megaPool = battleEngine.vfx?.megaBeams || (battleEngine.vfx?.megaBeam ? [battleEngine.vfx.megaBeam] : []);
-  const sides = (sideSign === 0) ? [1, -1] : [sideSign || 1];
-  let any = false;
-  sides.forEach((sSign, kIdx) => {
-    const mb = megaPool[c.idx * 2 + kIdx] || megaPool.find(m => !m.active);
-    if (!mb || mb.active) return;
-    const orig = new THREE.Vector3();
-    if (originZone === 'aux_weapon') {
-      if (typeof _getMuzzleWorldPos === 'function') _getMuzzleWorldPos(c, orig);
-    } else if (typeof _getZoneMountPos === 'function') {
-      _getZoneMountPos(c, originZone, sSign, orig);
-    }
-    const dir = aimTarget.clone().sub(orig).normalize();
-    mb.active = true; mb.phase = 'charge'; mb.timer = 0; mb.tickAcc = 0;
-    mb.chargeDur = 0.16; mb.attackerIdx = c.idx; mb.targetIdx = tgtIdx;
-    mb.originZone = originZone; mb.sideSign = sSign; mb.isTwinBeam = (sideSign === 0);
-    mb.manualDir = dir; mb.widthScale = widthScale; mb.powerScale = 1.25;
-    mb.mat.uniforms.uColor.value.set(colorRgb[0], colorRgb[1], colorRgb[2]);
-    mb.orb.material.color.setRGB(colorRgb[0], colorRgb[1], colorRgb[2]);
-    any = true;
-  });
-  if (any) battleAudio?.playMegaBeamCharge?.();
-  return any;
-}
-
-function _firePilotZoneWeapon(c, slot, aimTarget, fallbackTarget, tgtIdx) {
-  const pal = (c.id === 'enemy_sazabi' || c.unitCtx?.spec?.baseFamily === 'enemy_sazabi') ? 'emerald' : 'cyan';
-  const z = slot.zoneId;
-  const pA = new THREE.Vector3(), pB = new THREE.Vector3();
-  if (z === 'hand_rocket_throw') {
-    if (typeof _throwHandheldRocket === 'function' && _throwHandheldRocket(c, fallbackTarget, aimTarget)) return;
-    if (typeof _queueItanoSalvo === 'function') _queueItanoSalvo(c.idx, tgtIdx, 'aux_weapon', 3, true, aimTarget);
-  } else if (z === 'aux_shield_rail') {
-    if (c.zoneAnim) c.zoneAnim.aux_shield = 1.0;
-    c.pilotShieldFireTimer = 0.35;
-    const muzzles = (typeof _getForearmRailgunMuzzles === 'function') ? _getForearmRailgunMuzzles(c) : [];
-    muzzles.forEach(mp => _spawnBeamBolt?.(c.idx, tgtIdx, mp, aimTarget, { palette: pal, dmg: 92, impact: 10, isRail: true, widthScale: 0.95, lenScale: 1.45, speed: 1320 }));
-  } else if (z === 'aux_shield_gun') {
-    if (c.zoneAnim) c.zoneAnim.aux_shield = 1.0;
-    c.pilotShieldFireTimer = 0.35;
-    if (typeof _getShieldAnchor === 'function') _getShieldAnchor(c, pA, pB);
-    const fwd = aimTarget.clone().sub(pA).normalize();
-    pA.addScaledVector(fwd, 12);
-    _spawnBeamBolt?.(c.idx, tgtIdx, pA, aimTarget, { palette: pal, dmg: 112, impact: 11, isRail: true, widthScale: 0.95, lenScale: 1.45, speed: 1280 });
-    for (let i = 0; i < (c.mods?.hasRotaryShield ? 5 : 3); i++) _spawnBallisticTracer?.(c.idx, tgtIdx, pA, aimTarget, 48);
-  } else if (z === 'aux_shield_missile') {
-    if (c.zoneAnim) c.zoneAnim.aux_shield = 1.0;
-    c.pilotShieldFireTimer = 0.45;
-    _queueItanoSalvo?.(c.idx, tgtIdx, 'aux_shield', 4, false, aimTarget);
-  } else if (z === 'shoulder_heavy') {
-    if (c.zoneAnim) c.zoneAnim.shoulder_pods = 1.0;
-    if (!_firePilotManualMegaBeam(c, 'shoulder_pods', 0, aimTarget, tgtIdx, [1.0, 0.72, 0.22], 1.85)) {
-      _getZoneMountPos?.(c, 'shoulder_pods', 1, pA); _getZoneMountPos?.(c, 'shoulder_pods', -1, pB);
-      _spawnBeamBolt?.(c.idx, tgtIdx, pA, aimTarget, { palette: 'gold', dmg: 165, impact: 18, isRail: true, widthScale: 1.6, lenScale: 1.65 });
-      _spawnBeamBolt?.(c.idx, tgtIdx, pB, aimTarget, { palette: 'gold', dmg: 165, impact: 18, isRail: true, widthScale: 1.6, lenScale: 1.65 });
-    }
-  } else if (z === 'shoulder_missile') {
-    if (c.zoneAnim) c.zoneAnim.shoulder_pods = 1.0;
-    _queueItanoSalvo?.(c.idx, tgtIdx, 'shoulder_pods', 6, false, aimTarget);
-  } else if (z === 'shoulder_aa') {
-    if (c.zoneAnim) c.zoneAnim.shoulder_pods = 1.0;
-    _getZoneMountPos?.(c, 'shoulder_pods', 1, pA); _getZoneMountPos?.(c, 'shoulder_pods', -1, pB);
-    for (let i = 0; i < 3; i++) { _spawnBallisticTracer?.(c.idx, tgtIdx, pA, aimTarget, 46); _spawnBallisticTracer?.(c.idx, tgtIdx, pB, aimTarget, 46); }
-  } else if (z === 'dorsal_artillery') {
-    if (c.zoneAnim) c.zoneAnim.dorsal_pack = 1.0;
-    if (!_firePilotManualMegaBeam(c, 'dorsal_pack', 0, aimTarget, tgtIdx, [1.0, 0.65, 0.18], 2.05)) {
-      _getZoneMountPos?.(c, 'dorsal_pack', 1, pA); _getZoneMountPos?.(c, 'dorsal_pack', -1, pB);
-      _spawnBeamBolt?.(c.idx, tgtIdx, pA, aimTarget, { palette: 'gold', dmg: 185, impact: 20, isRail: true, widthScale: 1.75, lenScale: 1.75 });
-      _spawnBeamBolt?.(c.idx, tgtIdx, pB, aimTarget, { palette: 'gold', dmg: 185, impact: 20, isRail: true, widthScale: 1.75, lenScale: 1.75 });
-    }
-  } else if (z === 'dorsal_native_rail') {
-    if (c.zoneAnim) c.zoneAnim.dorsal_pack = 1.0;
-    const muzzles = (typeof _getNativeDorsalCannonMuzzles === 'function') ? _getNativeDorsalCannonMuzzles(c) : [];
-    muzzles.forEach(mp => _spawnBeamBolt?.(c.idx, tgtIdx, mp, aimTarget, { palette: 'gold', dmg: 132, impact: 14, isRail: true, widthScale: 1.05, lenScale: 1.5, speed: 1350 }));
-  } else if (z === 'sazabi_punuk') {
-    if (c.zoneAnim) c.zoneAnim.dorsal_pack = 1.0;
-    _queueItanoSalvo?.(c.idx, tgtIdx, 'sazabi_punuk_rockets', 8, false, aimTarget);
-  } else if (z === 'dorsal_funnels') {
-    if (c.zoneAnim) c.zoneAnim.dorsal_pack = 1.0;
-    if (typeof _launchOrbitFunnels === 'function') {
-      _launchOrbitFunnels(c, tgtIdx, 6, pal === 'emerald' ? 'emerald' : 'cyan', aimTarget);
-    }
-  } else if (z === 'dorsal_missile') {
-    if (c.zoneAnim) c.zoneAnim.dorsal_pack = 1.0;
-    _queueItanoSalvo?.(c.idx, tgtIdx, 'dorsal_pack', 6, false, aimTarget);
-  } else if (z === 'chest_beam') {
-    if (c.zoneAnim) c.zoneAnim.chest_armor = 1.0;
-    if (!_firePilotManualMegaBeam(c, 'chest_armor', 0, aimTarget, tgtIdx, [1.0, 0.82, 0.25], 2.15)) {
-      _getZoneMountPos?.(c, 'chest_armor', 0, pA);
-      _spawnBeamBolt?.(c.idx, tgtIdx, pA, aimTarget, { palette: 'gold', dmg: 210, impact: 22, isRail: true, widthScale: 1.8, lenScale: 1.8 });
-    }
-  } else if (z === 'chest_vulcan') {
-    if (c.zoneAnim) c.zoneAnim.chest_armor = 1.0;
-    _getZoneMountPos?.(c, 'chest_armor', 0, pA);
-    for (let i = 0; i < 5; i++) _spawnBallisticTracer?.(c.idx, tgtIdx, pA, aimTarget, 48);
-  } else if (z === 'head_beam') {
-    if (c.zoneAnim) c.zoneAnim.head_sensor = 1.0;
-    _getZoneMountPos?.(c, 'head_sensor', 0, pA);
-    _spawnBeamBolt?.(c.idx, tgtIdx, pA, aimTarget, { palette: 'cyan', dmg: 128, impact: 14, isRail: true, widthScale: 1.05, lenScale: 1.45 });
-  } else if (z === 'head_vulcan') {
-    if (c.zoneAnim) c.zoneAnim.head_sensor = 1.0;
-    _getZoneMountPos?.(c, 'head_sensor', 0, pA);
-    for (let i = 0; i < 6; i++) _spawnBallisticTracer?.(c.idx, tgtIdx, pA, aimTarget, 42);
-  } else if (z === 'waist_rail') {
-    if (c.zoneAnim) c.zoneAnim.waist_ordnance = 1.0;
-    _getZoneMountPos?.(c, 'waist_ordnance', 1, pA); _getZoneMountPos?.(c, 'waist_ordnance', -1, pB);
-    _spawnBeamBolt?.(c.idx, tgtIdx, pA, aimTarget, { palette: 'cyan', dmg: 112, impact: 12, isRail: true, widthScale: 1.05, lenScale: 1.4 });
-    _spawnBeamBolt?.(c.idx, tgtIdx, pB, aimTarget, { palette: 'cyan', dmg: 112, impact: 12, isRail: true, widthScale: 1.05, lenScale: 1.4 });
-  } else if (z === 'waist_missile') {
-    if (c.zoneAnim) c.zoneAnim.waist_ordnance = 1.0;
-    _queueItanoSalvo?.(c.idx, tgtIdx, 'waist_ordnance', 4, false, aimTarget);
-  } else if (z === 'leg_missile') {
-    if (c.zoneAnim) c.zoneAnim.leg_thrusters = 1.0;
-    _queueItanoSalvo?.(c.idx, tgtIdx, 'leg_thrusters', 4, false, aimTarget);
-  }
-}
 // =========================================================================
 // 09L1E. AAA WEAPON-CLASS MELEE KATA LIBRARY (100+ WEIGHTED, HAND-CONTINUOUS MOVES)
 // Architecture:
@@ -36729,6 +36804,124 @@ function _syncPilotHeldWeaponVisual(c, forceRestore = false) {
     if (bpR) bpR.visible = !hasVisibleDorsal && !isAuxMelee;
   }
 }
+
+function _firePilotManualMegaBeam(c, originZone, sideSign, aimTarget, tgtIdx, colorRgb, widthScale = 2.2) {
+  const megaPool = battleEngine.vfx?.megaBeams || (battleEngine.vfx?.megaBeam ? [battleEngine.vfx.megaBeam] : []);
+  const sides = (sideSign === 0) ? [1, -1] : [sideSign || 1];
+  let any = false;
+  sides.forEach((sSign, kIdx) => {
+    const mb = megaPool[c.idx * 2 + kIdx] || megaPool.find(m => !m.active);
+    if (!mb || mb.active) return;
+    const orig = new THREE.Vector3();
+    if (originZone === 'aux_weapon') {
+      if (typeof _getMuzzleWorldPos === 'function') _getMuzzleWorldPos(c, orig);
+    } else if (typeof _getZoneMountPos === 'function') {
+      _getZoneMountPos(c, originZone, sSign, orig);
+    }
+    const dir = aimTarget.clone().sub(orig).normalize();
+    mb.active = true; mb.phase = 'charge'; mb.timer = 0; mb.tickAcc = 0;
+    mb.chargeDur = 0.16; mb.attackerIdx = c.idx; mb.targetIdx = tgtIdx;
+    mb.originZone = originZone; mb.sideSign = sSign; mb.isTwinBeam = (sideSign === 0);
+    mb.manualDir = dir; mb.widthScale = widthScale; mb.powerScale = 1.25;
+    mb.mat.uniforms.uColor.value.set(colorRgb[0], colorRgb[1], colorRgb[2]);
+    mb.orb.material.color.setRGB(colorRgb[0], colorRgb[1], colorRgb[2]);
+    any = true;
+  });
+  if (any) battleAudio?.playMegaBeamCharge?.();
+  return any;
+}
+
+function _firePilotZoneWeapon(c, slot, aimTarget, fallbackTarget, tgtIdx) {
+  const pal = (c.id === 'enemy_sazabi' || c.unitCtx?.spec?.baseFamily === 'enemy_sazabi') ? 'emerald' : 'cyan';
+  const z = slot.zoneId;
+  const pA = new THREE.Vector3(), pB = new THREE.Vector3();
+  if (z === 'hand_rocket_throw') {
+    if (typeof _throwHandheldRocket === 'function' && _throwHandheldRocket(c, fallbackTarget, aimTarget)) return;
+    if (typeof _queueItanoSalvo === 'function') _queueItanoSalvo(c.idx, tgtIdx, 'aux_weapon', 3, true, aimTarget);
+  } else if (z === 'aux_shield_rail') {
+    if (c.zoneAnim) c.zoneAnim.aux_shield = 1.0;
+    c.pilotShieldFireTimer = 0.35;
+    const muzzles = (typeof _getForearmRailgunMuzzles === 'function') ? _getForearmRailgunMuzzles(c) : [];
+    muzzles.forEach(mp => _spawnBeamBolt?.(c.idx, tgtIdx, mp, aimTarget, { palette: pal, dmg: 92, impact: 10, isRail: true, widthScale: 0.95, lenScale: 1.45, speed: 1320 }));
+  } else if (z === 'aux_shield_gun') {
+    if (c.zoneAnim) c.zoneAnim.aux_shield = 1.0;
+    c.pilotShieldFireTimer = 0.35;
+    if (typeof _getShieldAnchor === 'function') _getShieldAnchor(c, pA, pB);
+    const fwd = aimTarget.clone().sub(pA).normalize();
+    pA.addScaledVector(fwd, 12);
+    _spawnBeamBolt?.(c.idx, tgtIdx, pA, aimTarget, { palette: pal, dmg: 112, impact: 11, isRail: true, widthScale: 0.95, lenScale: 1.45, speed: 1280 });
+    for (let i = 0; i < (c.mods?.hasRotaryShield ? 5 : 3); i++) _spawnBallisticTracer?.(c.idx, tgtIdx, pA, aimTarget, 48);
+  } else if (z === 'aux_shield_missile') {
+    if (c.zoneAnim) c.zoneAnim.aux_shield = 1.0;
+    c.pilotShieldFireTimer = 0.45;
+    _queueItanoSalvo?.(c.idx, tgtIdx, 'aux_shield', 4, false, aimTarget);
+  } else if (z === 'shoulder_heavy') {
+    if (c.zoneAnim) c.zoneAnim.shoulder_pods = 1.0;
+    if (!_firePilotManualMegaBeam(c, 'shoulder_pods', 0, aimTarget, tgtIdx, [1.0, 0.72, 0.22], 1.85)) {
+      _getZoneMountPos?.(c, 'shoulder_pods', 1, pA); _getZoneMountPos?.(c, 'shoulder_pods', -1, pB);
+      _spawnBeamBolt?.(c.idx, tgtIdx, pA, aimTarget, { palette: 'gold', dmg: 165, impact: 18, isRail: true, widthScale: 1.6, lenScale: 1.65 });
+      _spawnBeamBolt?.(c.idx, tgtIdx, pB, aimTarget, { palette: 'gold', dmg: 165, impact: 18, isRail: true, widthScale: 1.6, lenScale: 1.65 });
+    }
+  } else if (z === 'shoulder_missile') {
+    if (c.zoneAnim) c.zoneAnim.shoulder_pods = 1.0;
+    _queueItanoSalvo?.(c.idx, tgtIdx, 'shoulder_pods', 6, false, aimTarget);
+  } else if (z === 'shoulder_aa') {
+    if (c.zoneAnim) c.zoneAnim.shoulder_pods = 1.0;
+    _getZoneMountPos?.(c, 'shoulder_pods', 1, pA); _getZoneMountPos?.(c, 'shoulder_pods', -1, pB);
+    for (let i = 0; i < 3; i++) { _spawnBallisticTracer?.(c.idx, tgtIdx, pA, aimTarget, 46); _spawnBallisticTracer?.(c.idx, tgtIdx, pB, aimTarget, 46); }
+  } else if (z === 'dorsal_artillery') {
+    if (c.zoneAnim) c.zoneAnim.dorsal_pack = 1.0;
+    if (!_firePilotManualMegaBeam(c, 'dorsal_pack', 0, aimTarget, tgtIdx, [1.0, 0.65, 0.18], 2.05)) {
+      _getZoneMountPos?.(c, 'dorsal_pack', 1, pA); _getZoneMountPos?.(c, 'dorsal_pack', -1, pB);
+      _spawnBeamBolt?.(c.idx, tgtIdx, pA, aimTarget, { palette: 'gold', dmg: 185, impact: 20, isRail: true, widthScale: 1.75, lenScale: 1.75 });
+      _spawnBeamBolt?.(c.idx, tgtIdx, pB, aimTarget, { palette: 'gold', dmg: 185, impact: 20, isRail: true, widthScale: 1.75, lenScale: 1.75 });
+    }
+  } else if (z === 'dorsal_native_rail') {
+    if (c.zoneAnim) c.zoneAnim.dorsal_pack = 1.0;
+    const muzzles = (typeof _getNativeDorsalCannonMuzzles === 'function') ? _getNativeDorsalCannonMuzzles(c) : [];
+    muzzles.forEach(mp => _spawnBeamBolt?.(c.idx, tgtIdx, mp, aimTarget, { palette: 'gold', dmg: 132, impact: 14, isRail: true, widthScale: 1.05, lenScale: 1.5, speed: 1350 }));
+  } else if (z === 'sazabi_punuk') {
+    if (c.zoneAnim) c.zoneAnim.dorsal_pack = 1.0;
+    _queueItanoSalvo?.(c.idx, tgtIdx, 'sazabi_punuk_rockets', 8, false, aimTarget);
+  } else if (z === 'dorsal_funnels') {
+    if (c.zoneAnim) c.zoneAnim.dorsal_pack = 1.0;
+    if (typeof _launchOrbitFunnels === 'function') {
+      _launchOrbitFunnels(c, tgtIdx, 6, pal === 'emerald' ? 'emerald' : 'cyan', aimTarget);
+    }
+  } else if (z === 'dorsal_missile') {
+    if (c.zoneAnim) c.zoneAnim.dorsal_pack = 1.0;
+    _queueItanoSalvo?.(c.idx, tgtIdx, 'dorsal_pack', 6, false, aimTarget);
+  } else if (z === 'chest_beam') {
+    if (c.zoneAnim) c.zoneAnim.chest_armor = 1.0;
+    if (!_firePilotManualMegaBeam(c, 'chest_armor', 0, aimTarget, tgtIdx, [1.0, 0.82, 0.25], 2.15)) {
+      _getZoneMountPos?.(c, 'chest_armor', 0, pA);
+      _spawnBeamBolt?.(c.idx, tgtIdx, pA, aimTarget, { palette: 'gold', dmg: 210, impact: 22, isRail: true, widthScale: 1.8, lenScale: 1.8 });
+    }
+  } else if (z === 'chest_vulcan') {
+    if (c.zoneAnim) c.zoneAnim.chest_armor = 1.0;
+    _getZoneMountPos?.(c, 'chest_armor', 0, pA);
+    for (let i = 0; i < 5; i++) _spawnBallisticTracer?.(c.idx, tgtIdx, pA, aimTarget, 48);
+  } else if (z === 'head_beam') {
+    if (c.zoneAnim) c.zoneAnim.head_sensor = 1.0;
+    _getZoneMountPos?.(c, 'head_sensor', 0, pA);
+    _spawnBeamBolt?.(c.idx, tgtIdx, pA, aimTarget, { palette: 'cyan', dmg: 128, impact: 14, isRail: true, widthScale: 1.05, lenScale: 1.45 });
+  } else if (z === 'head_vulcan') {
+    if (c.zoneAnim) c.zoneAnim.head_sensor = 1.0;
+    _getZoneMountPos?.(c, 'head_sensor', 0, pA);
+    for (let i = 0; i < 6; i++) _spawnBallisticTracer?.(c.idx, tgtIdx, pA, aimTarget, 42);
+  } else if (z === 'waist_rail') {
+    if (c.zoneAnim) c.zoneAnim.waist_ordnance = 1.0;
+    _getZoneMountPos?.(c, 'waist_ordnance', 1, pA); _getZoneMountPos?.(c, 'waist_ordnance', -1, pB);
+    _spawnBeamBolt?.(c.idx, tgtIdx, pA, aimTarget, { palette: 'cyan', dmg: 112, impact: 12, isRail: true, widthScale: 1.05, lenScale: 1.4 });
+    _spawnBeamBolt?.(c.idx, tgtIdx, pB, aimTarget, { palette: 'cyan', dmg: 112, impact: 12, isRail: true, widthScale: 1.05, lenScale: 1.4 });
+  } else if (z === 'waist_missile') {
+    if (c.zoneAnim) c.zoneAnim.waist_ordnance = 1.0;
+    _queueItanoSalvo?.(c.idx, tgtIdx, 'waist_ordnance', 4, false, aimTarget);
+  } else if (z === 'leg_missile') {
+    if (c.zoneAnim) c.zoneAnim.leg_thrusters = 1.0;
+    _queueItanoSalvo?.(c.idx, tgtIdx, 'leg_thrusters', 4, false, aimTarget);
+  }
+}
 // =========================================================================
 // 09L1D. PILOT HUD VISOR, COMPASS TAPE, MINIMAP RADAR & 3D UNIT HP BARS
 // =========================================================================
@@ -37308,7 +37501,12 @@ async function _pilotP2PCreateManualSdpOffer(p2p, iceServers) {
   p2p.manualDc.onopen = () => {
     if (!p2p.peers.has('manual')) p2p.peers.set('manual', { peerId: 'manual', callsign: 'SDP-PEER', unitId: 'vanguard_rx', partIds: [], slotIdx: null, inArena: true, rejectedFull: false, ring: [], lastSeen: performance.now(), rttMs: 0 });
   };
-  p2p.manualDc.onmessage = (e) => { if (e.data instanceof ArrayBuffer) p2p._onRemoteSnapshot('manual', e.data); };
+  p2p.manualDc.onmessage = (e) => {
+    if (e.data instanceof ArrayBuffer) p2p._onRemoteSnapshot('manual', e.data);
+    else if (typeof e.data === 'string' && e.data.startsWith('{')) {
+      try { p2p._onRemoteEvent('manual', JSON.parse(e.data)); } catch (_) { }
+    }
+  };
   const offer = await pc.createOffer();
   await pc.setLocalDescription(offer);
   await new Promise(r => setTimeout(r, 900));
@@ -37331,7 +37529,12 @@ async function _pilotP2PAcceptManualSdp(p2p, iceServers) {
         p2p.manualDc.onopen = () => {
           if (!p2p.peers.has('manual')) p2p.peers.set('manual', { peerId: 'manual', callsign: 'SDP-HOST', unitId: 'vanguard_rx', partIds: [], slotIdx: null, inArena: true, rejectedFull: false, ring: [], lastSeen: performance.now(), rttMs: 0 });
         };
-        p2p.manualDc.onmessage = (e) => { if (e.data instanceof ArrayBuffer) p2p._onRemoteSnapshot('manual', e.data); };
+        p2p.manualDc.onmessage = (e) => {
+    if (e.data instanceof ArrayBuffer) p2p._onRemoteSnapshot('manual', e.data);
+    else if (typeof e.data === 'string' && e.data.startsWith('{')) {
+      try { p2p._onRemoteEvent('manual', JSON.parse(e.data)); } catch (_) { }
+    }
+  };
       };
       await pc.setRemoteDescription(desc);
       const ans = await pc.createAnswer();
@@ -37965,7 +38168,10 @@ const pilotP2P = {
           if (!this.peers.size) { this.remoteRoomFull = false; this.remoteRoomMeta = null; }
           this._recomputeHostAuthority();
           window._syncPilotCapacityUi?.();
-          if (left && left.inArena && state.battleMode) showToast(`🔌 ${left.callsign} left the arena`, false);
+          if (left && left.inArena && state.battleMode) {
+            showToast(`🔌 ${left.callsign} left the arena`, false);
+            window._pilotChatSys?.(`${left.callsign} left the arena`);
+          }
         });
         getState((data, pid) => this._onRemoteSnapshot(pid, data));
         getEvt((evt, pid) => this._onRemoteEvent(pid, evt));
@@ -38061,6 +38267,7 @@ const pilotP2P = {
       if (state.battleMode && p.inArena && !Number.isInteger(p.slotIdx) && !p.rejectedFull) {
         if (this._bindPeerToSlot(pid, p) && !wasInArena) {
           showToast(`🌐 Pilot ${p.callsign} dropped into arena!`, true);
+          window._pilotChatSys?.(`${p.callsign} joined the arena`);
         }
       }
       const c = Number.isInteger(p.slotIdx) ? battleEngine.combatants?.[p.slotIdx] : null;
@@ -38143,6 +38350,8 @@ const pilotP2P = {
         const hpVec = Array.isArray(evt.hitPos) ? new THREE.Vector3(evt.hitPos[0], evt.hitPos[1], evt.hitPos[2]) : new THREE.Vector3(me.x, me.y + 96, me.z);
         _applyCombatHit(att, me, evt.dmg || 80, evt.impact || 12, hpVec, { isMelee: Boolean(evt.isMelee), _fromRemoteAuth: true });
       }
+    } else if (evt.type === 'CHAT_BROADCAST') {
+      window._pilotOnRemoteChatEvent?.(this, pid, p, evt);
     }
   },
 
@@ -38225,6 +38434,10 @@ const pilotP2P = {
         hitPos: hitPos ? [Math.round(hitPos.x), Math.round(hitPos.y), Math.round(hitPos.z)] : null
       }, targetPeerId);
     } catch (_) { }
+  },
+
+  broadcastChat(text, opts = {}) {
+    return typeof window._pilotBroadcastChat === 'function' ? window._pilotBroadcastChat(this, text, opts) : false;
   },
 
   createManualSdpOffer() {
@@ -38312,6 +38525,437 @@ window.pilotP2P = pilotP2P;
       }, 900);
     }
   } catch (_) { }
+})();
+// =========================================================================
+// 09L3. PROMINENT MULTIPLAYER BROADCAST COMMS & EXPANDABLE TACTICAL CHAT
+//       - Existing P2P Network Transport: Trystero DataChannel + Manual SDP + BroadcastChannel
+//       - Host Relay Fanout, Bounded Dedup Ring, Sliding-Window Rate Limit
+//       - Strict XSS-Safe TextNode Rendering + Pointer-Lock / Typing Isolation
+// =========================================================================
+
+(function initPilotCommsChat() {
+  const MAX_HISTORY = 60;
+  const MAX_LEN = 200;
+  const MAX_SEEN = 160;
+  const RATE_WINDOW_MS = 4000;
+  const RATE_MAX_MSGS = 5;
+
+  const chatState = {
+    expanded: false,
+    unread: 0,
+    messages: [],
+    seenOrder: [],
+    seenSet: new Set(),
+    peerBuckets: new Map(),
+    lastSelfSendAt: 0,
+    fadeTimer: null,
+    bc: null,
+    bcRoom: '',
+  };
+
+  function _cleanText(raw) {
+    return String(raw ?? '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, MAX_LEN);
+  }
+
+  function _getSelfMeta() {
+    const p2p = window.pilotP2P;
+    const p0 = typeof battleEngine !== 'undefined' ? battleEngine.combatants?.[0] : null;
+    const callsign = (
+      p2p?.getRawCallsignInput?.() ||
+      p0?.displayName ||
+      state.pilotConfig?.callsign ||
+      `PILOT-${(p2p?.selfId || '01').slice(-4)}`
+    ).slice(0, 14);
+    const uid = p0?.unitCtx?.spec?.shortName || p0?.base?.shortName || p0?.id || 'MECHA';
+    const role = p2p?.roomHandle || p2p?.manualDc ? (p2p.isHost ? 'host' : 'peer') : 'self';
+    return {
+      senderId: p2p?.trysteroSelfId || p2p?.selfId || 'LOCAL-SELF',
+      senderName: callsign,
+      unitTag: String(uid).toUpperCase().slice(0, 12),
+      role,
+    };
+  }
+
+  function _rememberMsgId(id) {
+    if (!id) return true;
+    if (chatState.seenSet.has(id)) return false;
+    chatState.seenSet.add(id);
+    chatState.seenOrder.push(id);
+    if (chatState.seenOrder.length > MAX_SEEN) {
+      const old = chatState.seenOrder.shift();
+      if (old) chatState.seenSet.delete(old);
+    }
+    return true;
+  }
+
+  function _allowPeerRate(pid) {
+    const key = String(pid || 'anon');
+    const now = Date.now();
+    const q = (chatState.peerBuckets.get(key) || []).filter(ts => now - ts < RATE_WINDOW_MS);
+    if (q.length >= RATE_MAX_MSGS) {
+      chatState.peerBuckets.set(key, q);
+      return false;
+    }
+    q.push(now);
+    chatState.peerBuckets.set(key, q);
+    return true;
+  }
+
+  function _ensureBroadcastChannel(roomCode) {
+    const rc = String(roomCode || 'SOLO').toUpperCase();
+    const chName = `mecha_pilot_chat_${rc}`;
+    if (typeof BroadcastChannel === 'undefined') return null;
+    if (chatState.bc && chatState.bcRoom === chName) return chatState.bc;
+    try { chatState.bc?.close?.(); } catch (_) { }
+    try {
+      const bc = new BroadcastChannel(chName);
+      bc.onmessage = (ev) => {
+        const evt = ev?.data;
+        if (!evt || evt.type !== 'CHAT_BROADCAST') return;
+        const selfId = window.pilotP2P?.trysteroSelfId || window.pilotP2P?.selfId || 'LOCAL-SELF';
+        if (evt.senderId === selfId) return;
+        _ingestChatPacket(evt, false);
+      };
+      chatState.bc = bc;
+      chatState.bcRoom = chName;
+      return bc;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function _formatClock(ts) {
+    const d = new Date(Number(ts) || Date.now());
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    return `${hh}:${mm}`;
+  }
+
+  // Strictly builds DOM via createTextNode/textContent — ZERO innerHTML interpolation!
+  function _buildSafeRow(pkt, compact = false) {
+    const row = document.createElement('div');
+    const clsRole = pkt.isSelf ? 'self' : (pkt.role === 'sys' ? 'sys' : (pkt.role === 'host' ? 'host' : 'peer'));
+    row.className = compact ? `pchat-tick-row ${clsRole}` : `pchat-msg ${clsRole}`;
+
+    if (!compact) {
+      const tsEl = document.createElement('span');
+      tsEl.className = 'pchat-ts';
+      tsEl.textContent = _formatClock(pkt.ts);
+      row.appendChild(tsEl);
+    }
+
+    const badge = document.createElement('span');
+    badge.className = `pchat-sender ${clsRole}`;
+    const roleTag = pkt.role === 'sys'
+      ? 'SYS'
+      : (pkt.isSelf ? `YOU · ${pkt.senderName}` : (pkt.role === 'host' ? `HOST · ${pkt.senderName}` : pkt.senderName));
+    badge.textContent = `[${roleTag}]`;
+    row.appendChild(badge);
+
+    if (!compact && pkt.unitTag && pkt.role !== 'sys') {
+      const unitEl = document.createElement('span');
+      unitEl.className = 'pchat-unit';
+      unitEl.textContent = pkt.unitTag;
+      row.appendChild(unitEl);
+    }
+
+    const msgEl = document.createElement('span');
+    msgEl.className = 'pchat-text';
+    msgEl.textContent = pkt.text;
+    row.appendChild(msgEl);
+    return row;
+  }
+
+  function _syncCommsMetaUi() {
+    const panel = document.getElementById('pilot-chat-panel');
+    const tagEl = document.getElementById('pchat-room-tag');
+    const unreadEl = document.getElementById('pchat-unread');
+    const topBtn = document.getElementById('btn-pilot-chat');
+    const topDot = document.getElementById('btn-pchat-dot');
+    const togBtn = document.getElementById('btn-pchat-toggle');
+
+    const p2p = window.pilotP2P;
+    const peerCnt = p2p?.peers?.size || 0;
+    const hasNet = Boolean(p2p?.roomCode && (p2p?.roomHandle || p2p?.manualDc || peerCnt > 0));
+    if (tagEl) {
+      tagEl.textContent = hasNet
+        ? `ALL · RM ${p2p.roomCode} · ${1 + peerCnt}P`
+        : 'ALL · ARENA COMMS';
+      tagEl.classList.toggle('live', peerCnt > 0);
+    }
+
+    if (panel) {
+      panel.classList.toggle('expanded', chatState.expanded);
+      panel.classList.toggle('has-unread', !chatState.expanded && chatState.unread > 0);
+    }
+    if (unreadEl) {
+      unreadEl.textContent = chatState.unread > 99 ? '99+' : String(chatState.unread);
+      unreadEl.style.display = (!chatState.expanded && chatState.unread > 0) ? 'inline-flex' : 'none';
+    }
+    if (topDot) {
+      topDot.textContent = chatState.unread > 9 ? '9+' : (chatState.unread > 0 ? String(chatState.unread) : '');
+      topDot.style.display = (!chatState.expanded && chatState.unread > 0) ? 'inline-flex' : 'none';
+    }
+    if (topBtn) topBtn.setAttribute('aria-expanded', chatState.expanded ? 'true' : 'false');
+    if (togBtn) {
+      togBtn.textContent = chatState.expanded ? '▾' : '▴';
+      togBtn.setAttribute('aria-expanded', chatState.expanded ? 'true' : 'false');
+    }
+  }
+
+  function _renderChatLists() {
+    const histEl = document.getElementById('pchat-history');
+    const tickEl = document.getElementById('pchat-ticker');
+    if (histEl) {
+      histEl.textContent = '';
+      if (chatState.messages.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'pchat-empty';
+        empty.textContent = 'Press [Enter] or type below to broadcast to all pilots in the arena.';
+        histEl.appendChild(empty);
+      } else {
+        for (const m of chatState.messages) histEl.appendChild(_buildSafeRow(m, false));
+        histEl.scrollTop = histEl.scrollHeight;
+      }
+    }
+    if (tickEl) {
+      tickEl.textContent = '';
+      const latest = chatState.messages.slice(-2);
+      if (latest.length === 0) {
+        const hint = document.createElement('div');
+        hint.className = 'pchat-tick-row sys';
+        hint.textContent = '📡 Press [Enter] or Tap to Broadcast to ALL Pilots';
+        tickEl.appendChild(hint);
+      } else {
+        for (const m of latest) tickEl.appendChild(_buildSafeRow(m, true));
+      }
+      tickEl.classList.remove('faded');
+      clearTimeout(chatState.fadeTimer);
+      if (!chatState.expanded && latest.length > 0) {
+        chatState.fadeTimer = setTimeout(() => {
+          tickEl.classList.add('faded');
+        }, 7500);
+      }
+    }
+    _syncCommsMetaUi();
+  }
+
+  function _ingestChatPacket(rawPkt, isSelf = false) {
+    const text = _cleanText(rawPkt?.text);
+    if (!text) return false;
+    const msgId = String(rawPkt?.msgId || `${rawPkt?.senderId || 'loc'}-${rawPkt?.ts || Date.now()}`);
+    if (!_rememberMsgId(msgId)) return false;
+
+    const pkt = {
+      msgId,
+      senderId: String(rawPkt?.senderId || 'PEER').slice(0, 32),
+      senderName: String(rawPkt?.senderName || 'PILOT').slice(0, 14),
+      unitTag: String(rawPkt?.unitTag || '').slice(0, 12),
+      role: rawPkt?.role === 'sys' ? 'sys' : (rawPkt?.role === 'host' ? 'host' : (isSelf ? 'self' : 'peer')),
+      isSelf: Boolean(isSelf),
+      text,
+      ts: Number(rawPkt?.ts) || Date.now(),
+    };
+    chatState.messages.push(pkt);
+    if (chatState.messages.length > MAX_HISTORY) chatState.messages.shift();
+    if (!isSelf && pkt.role !== 'sys' && !chatState.expanded) {
+      chatState.unread = Math.min(99, chatState.unread + 1);
+      if (typeof battleAudio !== 'undefined') battleAudio?.playGunplaSnapClick?.();
+    }
+    _renderChatLists();
+    return true;
+  }
+
+  function setPilotChatExpanded(nextExpanded, focusInput = false) {
+    chatState.expanded = Boolean(nextExpanded);
+    if (chatState.expanded) {
+      chatState.unread = 0;
+      document.getElementById('pchat-ticker')?.classList.remove('faded');
+      if (document.pointerLockElement === canvas) {
+        try { document.exitPointerLock?.(); } catch (_) { }
+      }
+      if (typeof pilotEngine !== 'undefined') {
+        pilotEngine.keys = {};
+        pilotEngine.codes = {};
+        pilotEngine.mouseDownL = false;
+        pilotEngine.mouseDownR = false;
+      }
+    }
+    _syncCommsMetaUi();
+    if (chatState.expanded) {
+      const histEl = document.getElementById('pchat-history');
+      if (histEl) histEl.scrollTop = histEl.scrollHeight;
+      if (focusInput) {
+        setTimeout(() => document.getElementById('pilot-chat-input')?.focus?.(), 20);
+      }
+    } else {
+      document.getElementById('pilot-chat-input')?.blur?.();
+    }
+    return chatState.expanded;
+  }
+
+  function broadcastPilotChatMessage(rawText, opts = {}) {
+    const text = _cleanText(rawText);
+    if (!text) return false;
+    const now = Date.now();
+    if (!opts.skipCooldown && now - chatState.lastSelfSendAt < 350) return false;
+    chatState.lastSelfSendAt = now;
+
+    const p2p = window.pilotP2P;
+    const meta = _getSelfMeta();
+    const pkt = {
+      type: 'CHAT_BROADCAST',
+      msgId: `${meta.senderId}-${now}-${Math.random().toString(36).slice(2, 6)}`,
+      senderId: meta.senderId,
+      senderName: meta.senderName,
+      role: meta.role,
+      unitTag: meta.unitTag,
+      text,
+      ts: now,
+    };
+
+    _ingestChatPacket(pkt, true);
+
+    // 1. Primary WebRTC Trystero room-wide DataChannel broadcast to all peers
+    if (p2p?.sendEventFn) {
+      try { p2p.sendEventFn(pkt); } catch (_) { }
+    }
+    // 2. Manual SDP WebRTC DataChannel string fallback
+    if (p2p?.manualDc?.readyState === 'open') {
+      try { p2p.manualDc.send(JSON.stringify(pkt)); } catch (_) { }
+    }
+    // 3. Same-origin BroadcastChannel fanout (multi-tab browser play/QA)
+    try {
+      const bc = _ensureBroadcastChannel(p2p?.roomCode || 'SOLO');
+      bc?.postMessage?.(pkt);
+    } catch (_) { }
+    return true;
+  }
+
+  window._pilotBroadcastChat = (_p2p, text, opts) => broadcastPilotChatMessage(text, opts);
+
+  window._pilotOnRemoteChatEvent = (p2p, pid, peer, evt) => {
+    if (!evt || evt.type !== 'CHAT_BROADCAST') return;
+    if (!_allowPeerRate(pid)) return;
+    const clean = _cleanText(evt.text);
+    if (!clean) return;
+    const safePkt = {
+      type: 'CHAT_BROADCAST',
+      msgId: String(evt.msgId || `${pid}-${evt.ts || Date.now()}`),
+      senderId: String(evt.senderId || pid).slice(0, 32),
+      senderName: String(peer?.callsign || evt.senderName || pid.slice(0, 8)).slice(0, 14),
+      unitTag: String(evt.unitTag || peer?.unitId || '').slice(0, 12),
+      role: evt.role === 'host' ? 'host' : 'peer',
+      text: clean,
+      ts: Number(evt.ts) || Date.now(),
+    };
+    const isFresh = _ingestChatPacket(safePkt, false);
+    // Host Relay pattern: forward verified messages to any non-sender peers
+    if (isFresh && p2p?.isHost && p2p?.sendEventFn && p2p?.peers?.size > 1) {
+      for (const otherPid of p2p.peers.keys()) {
+        if (otherPid !== pid) {
+          try { p2p.sendEventFn(safePkt, otherPid); } catch (_) { }
+        }
+      }
+    }
+  };
+
+  window._pilotChatSys = (msg) => {
+    const clean = _cleanText(msg);
+    if (!clean) return;
+    _ingestChatPacket({
+      msgId: `sys-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      senderId: 'SYS',
+      senderName: 'COMMS',
+      role: 'sys',
+      unitTag: '',
+      text: clean,
+      ts: Date.now(),
+    }, false);
+  };
+
+  window._resetPilotChatSession = () => {
+    chatState.expanded = false;
+    chatState.unread = 0;
+    chatState.messages = [];
+    chatState.seenOrder = [];
+    chatState.seenSet.clear();
+    chatState.peerBuckets.clear();
+    const p2p = window.pilotP2P;
+    _ensureBroadcastChannel(p2p?.roomCode || 'SOLO');
+    window._pilotChatSys?.(p2p?.roomCode ? `Broadcast channel synced · Room ${p2p.roomCode}` : 'Broadcast channel online · Press [Enter] to send to all pilots');
+    _renderChatLists();
+  };
+
+  window._isPilotChatFocused = () => document.activeElement?.id === 'pilot-chat-input';
+  window.openPilotChat = (focusInput = true) => setPilotChatExpanded(true, focusInput);
+  window.togglePilotChat = (force, focusInput = false) => setPilotChatExpanded(typeof force === 'boolean' ? force : !chatState.expanded, focusInput);
+  window.sendPilotChat = broadcastPilotChatMessage;
+  window.getPilotChatState = () => ({
+    expanded: chatState.expanded,
+    unread: chatState.unread,
+    count: chatState.messages.length,
+    messages: chatState.messages.slice(-15),
+  });
+
+  // Bind DOM Controls cleanly with touch/pointer propagation guard so #pilot-look-zone stays isolated
+  const panel = document.getElementById('pilot-chat-panel');
+  const form = document.getElementById('pilot-chat-form');
+  const inp = document.getElementById('pilot-chat-input');
+
+  panel?.addEventListener('pointerdown', (e) => e.stopPropagation());
+  panel?.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
+  panel?.addEventListener('mousedown', (e) => e.stopPropagation());
+
+  document.getElementById('btn-pilot-chat')?.addEventListener('click', (e) => {
+    e.currentTarget?.blur?.();
+    const next = !chatState.expanded;
+    setPilotChatExpanded(next, next && window.innerWidth > 960);
+  });
+  document.getElementById('btn-pchat-toggle')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const next = !chatState.expanded;
+    setPilotChatExpanded(next, next && window.innerWidth > 960);
+  });
+  document.getElementById('pchat-header')?.addEventListener('click', (e) => {
+    if (e.target?.closest?.('button')) return;
+    const next = !chatState.expanded;
+    setPilotChatExpanded(next, next && window.innerWidth > 960);
+  });
+  document.getElementById('pchat-ticker')?.addEventListener('click', () => {
+    setPilotChatExpanded(true, window.innerWidth > 960);
+  });
+
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!inp) return;
+    const val = inp.value;
+    if (val.trim()) {
+      broadcastPilotChatMessage(val);
+      inp.value = '';
+    }
+    // Keep drawer open for reading replies or press Esc to collapse cleanly; blur restores combat keys!
+    inp.blur();
+  });
+
+  inp?.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      inp.value = '';
+      setPilotChatExpanded(false, false);
+    }
+  });
+  inp?.addEventListener('keyup', (e) => e.stopPropagation());
+
+  document.querySelectorAll('.pchat-qbtn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const txt = btn.getAttribute('data-qchat') || btn.textContent || '';
+      if (txt.trim()) broadcastPilotChatMessage(txt.trim(), { skipCooldown: false });
+    });
+  });
+
+  _renderChatLists();
 })();
     // =========================================================================
     // 14J. UNIVERSAL COMPRESSED MPEG-4 (H.264 AVC + AAC) CINEMA RECORDER
