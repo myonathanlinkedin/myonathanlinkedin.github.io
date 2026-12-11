@@ -8550,17 +8550,18 @@ const MECHA_MAT_CACHE = new Map();
 
 function injectGunplaStudioShader(mat, materialClass = 'armor_painted') {
   if (materialClass === 'emissive' || materialClass === 'glass_optic') return mat;
-  const isMetal = materialClass === 'metal_brushed' || materialClass === 'metal_gold' || materialClass === 'metal_gunmetal';
+  const isCannon = materialClass === 'weapon_cannon';
+  const isMetal = isCannon || materialClass === 'metal_brushed' || materialClass === 'metal_gold' || materialClass === 'metal_gunmetal';
   const isPolymer = materialClass === 'polymer_matte';
   const isWhite = materialClass === 'armor_white';
   const isGloss = materialClass === 'armor_gloss';
-  // Balanced Bandai PG Unleashed Studio v7: preserves Vanguard's bright crisp studio luster while adding
-  // subtle triplanar micro-grain & screen-space bevel catchlights across ALL modular pack colors!
-  const edgeChipStrength = isPolymer ? 0.01 : (isMetal ? 0.10 : (isWhite ? 0.09 : (isGloss ? 0.08 : 0.10)));
-  const cavityWashStrength = isPolymer ? 0.18 : (isMetal ? 0.28 : (isWhite ? 0.24 : 0.28));
-  const grainStrength = isPolymer ? 0.05 : (isMetal ? 0.06 : 0.03);
-  const rimGain = isPolymer ? 0.04 : (isMetal ? 0.13 : (isGloss ? 0.10 : 0.08));
-  const cacheTag = `gunpla_pbr_studio_v8_clean_${materialClass}`;
+  // Balanced Bandai PG Unleashed Studio v9: preserves Vanguard's bright crisp studio luster while adding
+  // micro-hex aerospace weave, machined panel seams, & bevel catchlights across modular weapons/cannons!
+  const edgeChipStrength = isPolymer ? 0.01 : (isCannon ? 0.16 : (isMetal ? 0.11 : (isWhite ? 0.09 : (isGloss ? 0.08 : 0.10))));
+  const cavityWashStrength = isPolymer ? 0.18 : (isCannon ? 0.34 : (isMetal ? 0.28 : (isWhite ? 0.24 : 0.28)));
+  const grainStrength = isPolymer ? 0.05 : (isCannon ? 0.09 : (isMetal ? 0.06 : 0.03));
+  const rimGain = isPolymer ? 0.04 : (isCannon ? 0.19 : (isMetal ? 0.14 : (isGloss ? 0.10 : 0.08)));
+  const cacheTag = `gunpla_pbr_studio_v9_cannon_${materialClass}`;
   mat.customProgramCacheKey = () => cacheTag;
   mat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
@@ -8579,6 +8580,21 @@ function injectGunplaStudioShader(mat, materialClass = 'armor_painted') {
             vMechaWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
             vMechaWorldNormal = normalize(normalMatrix * objectNormal);`
       );
+
+    const cannonShaderExtra = isCannon ? `
+            vec3 cLP = vMechaWorldPos * 0.28;
+            float wP1 = abs(fract(cLP.z * 0.85) - 0.5);
+            float wP2 = abs(fract((cLP.x + cLP.y) * 0.72) - 0.5);
+            float wSeam = 1.0 - smoothstep(0.012, 0.048, min(wP1, wP2));
+            vec2 hexUv = cLP.zy * 4.2 + vec2(cLP.x * 2.1, 0.0);
+            vec2 hexR = vec2(1.0, 1.73205);
+            vec2 hexA = mod(hexUv, hexR) - hexR * 0.5;
+            vec2 hexB = mod(hexUv - hexR * 0.5, hexR) - hexR * 0.5;
+            vec2 hexG = dot(hexA, hexA) < dot(hexB, hexB) ? hexA : hexB;
+            float hexDist = max(abs(hexG.x), dot(abs(hexG), normalize(vec2(1.0, 1.73205))));
+            float wHex = smoothstep(0.39, 0.48, hexDist);
+            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.24 + vec3(0.04, 0.06, 0.09), wHex * 0.42);
+            diffuseColor.rgb *= (1.0 - wSeam * 0.26);` : '';
 
     shader.fragmentShader = shader.fragmentShader
       .replace(
@@ -8632,7 +8648,8 @@ function injectGunplaStudioShader(mat, materialClass = 'armor_painted') {
             float mCreviceGrime = clamp(mCavity * 0.82 + pow(1.0 - mAO, 1.6) * 0.72, 0.0, 1.0) * (0.78 + 0.28 * wearN1) * ${cavityWashStrength.toFixed(3)};
             diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.34, mCreviceGrime);
             vec3 chipTint = ${isWhite ? 'vec3(0.32, 0.36, 0.42)' : 'min(diffuseColor.rgb * 1.45 + vec3(0.24), vec3(0.92))'};
-            diffuseColor.rgb = mix(diffuseColor.rgb, chipTint, mEdgeChip);`
+            diffuseColor.rgb = mix(diffuseColor.rgb, chipTint, mEdgeChip);
+            ${cannonShaderExtra}`
       )
       .replace(
         '#include <roughnessmap_fragment>',
@@ -8679,9 +8696,9 @@ function getSharedMechaMaterial(cfg) {
   const baseMetal = Math.min(0.98, Math.max(0.0, (cfg.metalness ?? 0.10) * RENDER_ENHANCEMENT_CONFIG.metallicIntensity));
   const baseEmissiveI = (cfg.emissiveIntensity ?? 0.0) * RENDER_ENHANCEMENT_CONFIG.emissiveIntensity;
   const isArmor = mClass === 'armor_white' || mClass === 'armor_painted' || mClass === 'armor_gloss';
-  const isMetal = mClass === 'metal_brushed' || mClass === 'metal_gold' || mClass === 'metal_gunmetal';
+  const isMetal = mClass === 'weapon_cannon' || mClass === 'metal_brushed' || mClass === 'metal_gold' || mClass === 'metal_gunmetal';
   const isPolymer = mClass === 'polymer_matte';
-  const envI = (cfg.envMapIntensity ?? (isMetal ? 1.38 : (mClass === 'armor_gloss' ? 1.24 : (isPolymer ? 0.58 : (cfg.transparent ? 1.40 : 1.14))))) * RENDER_ENHANCEMENT_CONFIG.envReflectionIntensity;
+  const envI = (cfg.envMapIntensity ?? (mClass === 'weapon_cannon' ? 1.54 : (isMetal ? 1.40 : (mClass === 'armor_gloss' ? 1.24 : (isPolymer ? 0.58 : (cfg.transparent ? 1.40 : 1.14)))))) * RENDER_ENHANCEMENT_CONFIG.envReflectionIntensity;
 
   const key = `${mClass}_${cfg.color.toString(16)}_${Math.round(baseRough * 100)}_${Math.round(baseMetal * 100)}_${(cfg.emissive ?? 0).toString(16)}_${Math.round(baseEmissiveI * 10)}_${cfg.useDetail ? 1 : 0}_${cfg.isEmissive ? 1 : 0}_${cfg.transparent ? 1 : 0}`;
   if (MECHA_MAT_CACHE.has(key)) return MECHA_MAT_CACHE.get(key);
@@ -8717,6 +8734,7 @@ function getSharedMechaMaterial(cfg) {
     else if (mClass === 'armor_painted') { clearcoat = 0.46 * ccScale; clearcoatRoughness = 0.22; reflectivity = 0.66; }
     else if (mClass === 'armor_white') { clearcoat = 0.36 * ccScale; clearcoatRoughness = 0.26; reflectivity = 0.58; }
     else if (mClass === 'glass_optic') { clearcoat = 1.0 * ccScale; clearcoatRoughness = 0.06; reflectivity = 0.94; }
+    else if (mClass === 'weapon_cannon') { clearcoat = 0.34 * ccScale; clearcoatRoughness = 0.22; reflectivity = 0.92; }
     else if (isMetal) { clearcoat = 0.18 * ccScale; clearcoatRoughness = 0.30; reflectivity = 0.88; }
     mat = new THREE.MeshPhysicalMaterial({
       ...commonOpts,
@@ -9640,11 +9658,13 @@ function buildPackPBRMaterial(node, unitId = state.activeUnitId) {
   } else if (n.includes('grip') || n.includes('epac')) {
     color = 0x1c232e; roughness = 0.62; metalness = 0.20; useDetail = false; materialClass = 'polymer_matte';
   } else if (n.includes('adapter_') || n.includes('dovetail') || n.includes('bracket') || n.includes('clamp') || n.includes('rack_arm') || n.includes('yoke') || n.includes('gimbal') || n.includes('collar')) {
-    color = 0x222b38; roughness = 0.34; metalness = 0.82; useDetail = false; materialClass = 'metal_gunmetal';
+    const isCannonMount = n.includes('rail') || n.includes('shoulder') || n.includes('artillery') || n.includes('trunnion') || n.includes('cannon');
+    color = isCannonMount ? 0x243041 : 0x222b38; roughness = isCannonMount ? 0.25 : 0.34; metalness = 0.85; useDetail = isCannonMount; materialClass = isCannonMount ? 'weapon_cannon' : 'metal_gunmetal';
   } else if (n.includes('shield_core_red') || n.includes('tank') || n.includes('booster') || n.includes('hatch_red') || n.includes('era_block')) {
     color = pc.accent; roughness = 0.34; metalness = 0.22; useDetail = true; materialClass = 'armor_painted';
-  } else if (n.includes('fuselage') || n.includes('rack') || n.includes('core_chassis') || n.includes('hub_core') || n.includes('pylon') || n.includes('breach') || n.includes('missile_bay')) {
-    color = pc.secondary; roughness = 0.34; metalness = 0.24; useDetail = true; materialClass = 'armor_painted';
+  } else if (n.includes('fuselage') || n.includes('rack') || n.includes('core_chassis') || n.includes('hub_core') || n.includes('pylon') || n.includes('breech') || n.includes('breach') || n.includes('missile_bay')) {
+    const isCannonBreech = n.includes('cannon') || n.includes('rail') || n.includes('artillery');
+    color = isCannonBreech ? 0x2a3648 : pc.secondary; roughness = isCannonBreech ? 0.24 : 0.34; metalness = isCannonBreech ? 0.86 : 0.24; useDetail = true; materialClass = isCannonBreech ? 'weapon_cannon' : 'armor_painted';
   } else if (n.includes('wing') || n.includes('disc') || n.includes('shield_frame') || n.includes('fin_binder') || n.includes('tower_shield') || n.includes('rudder') || n.includes('pectoral_armor') || n.includes('pod')) {
     color = pc.primary; roughness = 0.38; metalness = 0.12; useDetail = true; materialClass = (pc.primary === 0xf0f2ec || pc.primary === 0xeef2f6 || pc.primary === 0xc4cedb) ? 'armor_white' : 'armor_painted';
   } else if (n.includes('bell') || n.includes('thruster') || n.includes('vernier') || n.includes('nozzle')) {
@@ -9654,8 +9674,8 @@ function buildPackPBRMaterial(node, unitId = state.activeUnitId) {
     } else {
       color = 0x11161e; roughness = 0.20; metalness = 0.90; useDetail = false; materialClass = 'metal_gunmetal';
     }
-  } else if (n.includes('barrel') || n.includes('receiver') || n.includes('sleeve') || n.includes('cylinder') || n.includes('stake') || n.includes('rail')) {
-    color = 0x334155; roughness = 0.30; metalness = 0.84; useDetail = false; materialClass = 'metal_gunmetal';
+  } else if (n.includes('rail_cannon') || n.includes('mega_cannon') || n.includes('artillery') || n.includes('barrel') || n.includes('receiver') || n.includes('sleeve') || n.includes('cylinder') || n.includes('stake') || n.includes('rail') || n.includes('cannon') || n.includes('turret') || n.includes('bazooka')) {
+    color = 0x2b384a; roughness = 0.24; metalness = 0.86; useDetail = true; materialClass = 'weapon_cannon';
   }
   const isEmissive = materialClass === 'emissive';
   return getSharedMechaMaterial({ color, roughness, metalness, emissive, emissiveIntensity, useDetail, isEmissive, materialClass });
@@ -18765,8 +18785,31 @@ function applyExplodedDisplacement(factor) {
             stats
           };
         }
-        if (/(gatling|rotary|cannon|vulcan|gun|beam|rail|laser|plasma|blaster|turret|barrel|rifle|mg|autocannon|pulse|flak|repeater|sniper|emitter|bolter|shotgun)/.test(nmTxt)) {
-          const isRot = /(rotary|disc|saw|spin|gatling)/.test(nmTxt);
+        const isBladeShieldTxt = /(scissor|beam[-_\s]?blade|laser[-_\s]?blade|saber|\bblade\b|\bram\b|pincer|grapple|bunker|spike|claw|scythe|knuckle|shears?)/.test(nmTxt);
+        const isBarrelGunTxt = /\b(gatling|rotary|cannon|vulcan|guns?|railguns?|beam[-_\s]?gun|beam[-_\s]?cannon|blaster|turret|barrels?|rifle|mg|autocannon|flak|repeater|shotgun)\b/.test(nmTxt);
+        if (isBladeShieldTxt && !isBarrelGunTxt) {
+          const isEnergyBl = /(scissor|beam|laser|saber|plasma)/.test(nmTxt);
+          stats.hpDelta = 3100;
+          stats.blockDelta = 0.13;
+          stats.meleeMult = 1.26;
+          stats.staggerDealMult = 1.25;
+          stats.shieldPierce = 0.30;
+          stats.speedDelta = -0.05;
+          return {
+            slotGroup: sg,
+            roleBadge: isEnergyBl ? 'LASER BLADE / SCISSOR SHIELD' : 'RAM & PINCER CLAW SHIELD',
+            hudTag: isEnergyBl ? 'SHLD BLADE' : 'BASH SHIELD',
+            pros: [isEnergyBl ? 'Shield Beam-Blade Slash + I-Field' : '+26% Melee & Shield-Bash Counter', '+25% Stagger', '+3,100 HP'],
+            cons: ['-5% Speed'],
+            effect: isEnergyBl
+              ? 'Deploys integrated beam/scissor laser blades for left-arm saber-grade slashes while projecting Hex I-Field defense.'
+              : 'Hydraulic ram/pincer claws amplify melee strikes & trigger kinetic shockwave counters on block!',
+            flags: { hasShield: true, hasForearmShield: true, hasRamShield: true, hasShieldMelee: true, hasShieldEnergyBlade: isEnergyBl },
+            stats
+          };
+        }
+        if (isBarrelGunTxt) {
+          const isRot = /\b(rotary|saw|spin|gatling)\b/.test(nmTxt);
           const isBeamShld = /(beam|rail|laser|plasma|emitter|pulse|blaster)/.test(nmTxt);
           stats.hpDelta = 2700;
           stats.blockDelta = 0.11;
@@ -18779,25 +18822,7 @@ function applyExplodedDisplacement(factor) {
             pros: [isRot ? '6-Rd Rotary Shred + I-Field' : (isBeamShld ? 'Shield Beam/Rail + I-Field' : '4-Rd Shield Gun + I-Field'), '+2,700 HP'],
             cons: ['-7% Speed'],
             effect: 'Projects Hex I-Field deflection dome & fires live projectiles/beams directly from integrated shield gun barrels.',
-            flags: { hasShield: true, hasForearmShield: true, hasGatlingShield: true, hasRotaryShield: isRot, hasShieldBeam: isBeamShld },
-            stats
-          };
-        }
-        if (/(ram|pincer|grapple|bunker|spike|claw|scythe|rod)/.test(nmTxt)) {
-          stats.hpDelta = 3100;
-          stats.blockDelta = 0.13;
-          stats.meleeMult = 1.26;
-          stats.staggerDealMult = 1.25;
-          stats.shieldPierce = 0.30;
-          stats.speedDelta = -0.05;
-          return {
-            slotGroup: sg,
-            roleBadge: 'RAM & PINCER CLAW SHIELD',
-            hudTag: 'BASH SHIELD',
-            pros: ['+26% Melee & Shield-Bash Counter', '+25% Stagger', '+3,100 HP'],
-            cons: ['-5% Speed'],
-            effect: 'Hydraulic ram/pincer claws amplify melee strikes & trigger kinetic shockwave counters on block!',
-            flags: { hasShield: true, hasForearmShield: true, hasRamShield: true },
+            flags: { hasShield: true, hasForearmShield: true, hasGatlingShield: true, hasRotaryShield: isRot, hasShieldBeam: isBeamShld, hasShieldMelee: isBladeShieldTxt, hasRamShield: isBladeShieldTxt },
             stats
           };
         }
@@ -19099,11 +19124,15 @@ function applyExplodedDisplacement(factor) {
       }
 
       if (sg === 'aux_shield') {
+        const isBladeSh = /(bunker_ram|claw_actuator|scissor_blade|scissor_emitter|beam_blade|saber_blade|ram_knuckle|cqc_ram|pile_bunker|pile_bunker_hardened_stake)/.test(ns);
         if (/(addon_shield|missile|rocket|microbay|launcher)/.test(ns)) mods.hasShieldMissiles = true;
         if (/(gatling_barrels|gatling_shield|rotary)/.test(ns)) { mods.hasGatlingShield = true; mods.hasRotaryShield = true; }
         if (/(barrel|gun|cannon|vulcan|muzzle|turret|rifle|blaster|autocannon)/.test(ns)) { mods.hasGatlingShield = true; }
-        if (/(railbarrel|rail_optic|emitter|beam|laser|plasma|railgun)/.test(ns)) { mods.hasShieldBeam = true; mods.hasGatlingShield = true; }
-        if (/(bunker_ram|claw_actuator|scissor_blade|ram_knuckle|cqc_ram|pile_bunker)/.test(ns)) mods.hasRamShield = true;
+        if (!isBladeSh && /(railbarrel|rail_optic|railgun|beam_barrel|beam_cannon|plasma_cannon)/.test(ns)) { mods.hasShieldBeam = true; mods.hasGatlingShield = true; }
+        if (isBladeSh) {
+          mods.hasRamShield = true; mods.hasShieldMelee = true;
+          if (/(scissor|beam|saber|laser|plasma)/.test(ns)) mods.hasShieldEnergyBlade = true;
+        }
         return;
       }
 
@@ -19399,8 +19428,9 @@ function _makeBeamShaderMat(colorRgb) {
     uniforms: {
       uColor: { value: new THREE.Vector3(colorRgb[0], colorRgb[1], colorRgb[2]) },
       uTime: { value: 0 },
-      uIntensity: { value: 1.95 },
-      uOpacity: { value: 1.0 }
+      uIntensity: { value: 2.05 },
+      uOpacity: { value: 1.0 },
+      uIsMega: { value: 0.0 }
     },
     vertexShader: `
           attribute float aBeamTube;
@@ -19422,6 +19452,7 @@ function _makeBeamShaderMat(colorRgb) {
           uniform float uTime;
           uniform float uIntensity;
           uniform float uOpacity;
+          uniform float uIsMega;
           varying vec2 vUv;
           varying vec3 vNormalW;
           varying vec3 vViewPos;
@@ -19435,30 +19466,37 @@ function _makeBeamShaderMat(colorRgb) {
           void main() {
             float facing = clamp(abs(dot(normalize(vNormalW), normalize(vViewPos))), 0.0, 1.0);
             float axial = vUv.y;
-            float endFade = smoothstep(0.0, 0.12, axial) * smoothstep(1.0, 0.80, axial);
-            float streak = _bNoise(vec2(vUv.x * 18.0, axial * 4.5 - uTime * 11.0));
-            float fine = _bNoise(vec2(vUv.x * 42.0 + 3.1, axial * 11.0 - uTime * 22.0));
-            float machNodes = pow(max(0.0, sin(axial * 36.0 - uTime * 40.0 + streak * 1.2)), 5.0);
+            float isMega = step(0.5, uIsMega);
+            float axScale = mix(1.0, 42.0, isMega);
+            float endFade = mix(
+              smoothstep(0.0, 0.10, axial) * smoothstep(1.0, 0.80, axial),
+              smoothstep(0.0, 0.004, axial) * smoothstep(1.0, 0.94, axial),
+              isMega
+            );
+            float streak = _bNoise(vec2(vUv.x * 18.0, axial * 4.5 * axScale - uTime * 11.0));
+            float fine = _bNoise(vec2(vUv.x * 42.0 + 3.1, axial * 11.0 * axScale - uTime * 22.0));
+            float machNodes = pow(max(0.0, sin(axial * 36.0 * axScale - uTime * 40.0 + streak * 1.2)), mix(5.0, 3.2, isMega));
             if (vIsTube > 0.5) {
               float ang = vUv.x * 6.2831853;
-              float helix1 = pow(max(0.0, sin(ang * 3.0 + axial * 28.0 - uTime * 36.0)), 3.6);
-              float helix2 = pow(max(0.0, cos(ang * 2.0 - axial * 20.0 - uTime * 28.0)), 3.2);
-              float filament = clamp(0.18 + helix1 * 0.85 + helix2 * 0.50 + streak * 0.35 + fine * 0.22, 0.0, 1.35);
-              float rimFade = pow(facing, 1.35);
-              vec3 edgeHue = uColor * vec3(0.35, 0.82, 1.25);
-              vec3 coreHue = mix(uColor, vec3(0.94, 0.99, 1.0), 0.55);
-              vec3 col = mix(edgeHue, coreHue, clamp(helix1 * 0.52 + machNodes * 0.48 + facing * 0.25, 0.0, 1.0)) * uIntensity;
-              float a = clamp(rimFade * filament * endFade * uOpacity * 0.88, 0.0, 1.0);
+              float helix1 = pow(max(0.0, sin(ang * 3.0 + axial * 28.0 * axScale - uTime * 36.0)), mix(3.6, 2.2, isMega));
+              float helix2 = pow(max(0.0, cos(ang * 2.0 - axial * 20.0 * axScale - uTime * 28.0)), mix(3.2, 2.2, isMega));
+              float baseShell = mix(0.18, 0.46, isMega);
+              float filament = clamp(baseShell + helix1 * 0.92 + helix2 * 0.55 + streak * 0.36 + fine * 0.22, 0.0, 1.5);
+              float rimFade = pow(facing, mix(1.35, 0.72, isMega));
+              vec3 edgeHue = mix(uColor * vec3(1.18, 0.56, 0.25), uColor * vec3(0.45, 0.88, 1.25), step(0.55, uColor.b));
+              vec3 coreHue = mix(uColor, vec3(1.0, 1.0, 1.0), mix(0.55, 0.82, isMega));
+              vec3 col = mix(edgeHue, coreHue, clamp(helix1 * 0.52 + machNodes * 0.48 + facing * 0.28, 0.0, 1.0)) * uIntensity;
+              float a = clamp(rimFade * filament * endFade * uOpacity * mix(0.88, 1.0, isMega), 0.0, 1.0);
               if (a < 0.02) discard;
               gl_FragColor = vec4(col, a);
             } else {
               float radial = abs(vUv.x - 0.5) * 2.0;
               float invR = max(0.0001, 1.0 - radial);
-              float core = pow(invR, 5.4);
-              float halo = pow(invR, 1.85) * (0.34 + 0.66 * streak);
-              float wave = 0.72 + 0.28 * machNodes + 0.16 * fine;
-              vec3 col = mix(uColor * 1.08, vec3(0.98, 0.99, 1.0), clamp(core * 0.95 + machNodes * 0.22, 0.0, 1.0)) * uIntensity * wave;
-              float alpha = clamp((core * 0.95 + halo * 0.36) * pow(facing, 0.55) * endFade * uOpacity, 0.0, 1.0);
+              float core = pow(invR, mix(5.4, 2.35, isMega));
+              float halo = pow(invR, mix(1.85, 1.22, isMega)) * (mix(0.34, 0.68, isMega) + (1.0 - mix(0.34, 0.68, isMega)) * streak);
+              float wave = mix(0.72, 0.84, isMega) + 0.28 * machNodes + 0.16 * fine;
+              vec3 col = mix(uColor * 1.12, vec3(1.0, 0.99, 0.96), clamp(core * 0.95 + machNodes * 0.24, 0.0, 1.0)) * uIntensity * wave;
+              float alpha = clamp((core + halo * mix(0.38, 0.75, isMega)) * pow(facing, mix(0.55, 0.28, isMega)) * endFade * uOpacity, 0.0, 1.0);
               if (alpha < 0.02) discard;
               gl_FragColor = vec4(col, alpha);
             }
@@ -22243,8 +22281,9 @@ function _initBattleVFXPool() {
   const orbGeo = new THREE.IcosahedronGeometry(9.2, 2);
   for (let i = 0; i < 8; i++) {
     const mbMat = _makeBeamShaderMat([1.0, 0.82, 0.20]);
-    mbMat.uniforms.uIntensity.value = 3.5;
-    const mbMesh = _createCrossedBeamMesh(mbMat, 1.0, 22.0);
+    mbMat.uniforms.uIsMega.value = 1.0;
+    mbMat.uniforms.uIntensity.value = 4.35;
+    const mbMesh = _createCrossedBeamMesh(mbMat, 1.0, 26.0);
     vfxGroup.add(mbMesh);
     const orbMat = new THREE.ShaderMaterial({
       uniforms: { uColor: { value: new THREE.Color(0xffe066) } },
@@ -23185,22 +23224,23 @@ function _inspectMountedLoadoutForCombat(unitCtx, base) {
   if (leftNative.some(m => m.visible && /(missile|rocket|microbay)/i.test(m.name || ''))) {
     mods.hasShieldMissiles = true;
   }
-  // Also auto-scan equipped modular aux_shield 3D meshes so ANY custom shield with gun/barrel/beam/missile geometry ALWAYS fires!
+  // Also auto-scan equipped modular aux_shield 3D meshes so ONLY real barrels shoot and blade shields slash!
   const auxShieldCont = unitCtx?.socketRig?.aux_shield?.payloadContainer;
   if (auxShieldCont && auxShieldCont.visible && auxShieldCont.children.length > 0) {
     auxShieldCont.traverse((ch) => {
       if (!ch || !ch.isMesh || !ch.visible) return;
       const cn = (ch.name || '').toLowerCase();
-      if (/(railbarrel|rail_optic|emitter|beam|laser|plasma|railgun|optic)/.test(cn) && !/(shield_core|shield_frame|emblem)/.test(cn)) {
-        mods.hasShieldBeam = true;
-        mods.hasGatlingShield = true;
+      const isPassiveOptic = /(viewport_optic|beacon_optic|visor_optic|pl_opt|shield_core|shield_frame|emblem)/.test(cn);
+      const isBladeMesh = /(scissor_blade|scissor_emitter|beam_blade|saber_blade|blade_|ram_claw|bunker_ram|pile_bunker_hardened_stake|claw_|spike_)/.test(cn);
+      if (isBladeMesh) {
+        mods.hasRamShield = true;
+        mods.hasShieldMelee = true;
+        if (/(scissor|beam|saber|laser|plasma)/.test(cn)) mods.hasShieldEnergyBlade = true;
       }
-      if (/(gatling|rotary|barrel|cannon|gun|vulcan|muzzle|turret|rifle|blaster|autocannon)/.test(cn)) {
+      if (!isPassiveOptic && !isBladeMesh && /(railbarrel|gatling|rotary|_barrel|barrel_|muzzle|gun_|cannon_|vulcan|autocannon|turret_barrel|blaster)/.test(cn)) {
         mods.hasGatlingShield = true;
         if (/(gatling|rotary)/.test(cn)) mods.hasRotaryShield = true;
-      }
-      if (/(missile|rocket|microbay|launcher)/.test(cn)) {
-        mods.hasShieldMissiles = true;
+        if (/(rail|beam|plasma|laser)/.test(cn)) mods.hasShieldBeam = true;
       }
     });
   }
@@ -23217,7 +23257,14 @@ function _inspectMountedLoadoutForCombat(unitCtx, base) {
     if (!part) return;
     mods.mountedCount++;
     const sg = entry.slotGroup || (typeof resolvePartSlotGroup === 'function' ? resolvePartSlotGroup(part) : '');
-    if (sg === 'aux_shield') mods.hasLeftHandMelee = false;
+    if (sg === 'aux_shield') {
+      mods.hasLeftHandMelee = false;
+      const pName = String(part.name || part.part_id || '').toLowerCase();
+      if (/(scissor|beam.?blade|laser.?blade|saber|sword|blade|claw|bunker|pile|ram|spike|knuckle|shears?)/.test(pName)) {
+        mods.hasShieldMelee = true;
+        if (/(scissor|beam|laser|saber|plasma)/.test(pName)) mods.hasShieldEnergyBlade = true;
+      }
+    }
     mods.partNames.push(part.name || part.part_id);
 
     if (typeof evaluatePartTacticalProfile === 'function') {
@@ -31047,7 +31094,14 @@ function _buildISBSwordClip(clipName, style, dur, s, restY, leftHanded = false) 
           mb.orb.position.copy(beamOrigin);
           mb.orb.scale.setScalar((0.36 + (mb.timer / chargeDur) * 0.78) * orbSc);
           mb.orb.rotation.y += dt * 10.0;
-          mb.mesh.visible = false;
+          // Project intense collimated pre-ignition pilot beam while charging so laser sight reads immediately!
+          const chDir = _bV3.copy(mb.fireDir).normalize();
+          const chLen = 2200;
+          mb.mesh.visible = true;
+          mb.mesh.position.copy(beamOrigin).addScaledVector(chDir, chLen * 0.5);
+          mb.mesh.quaternion.setFromUnitVectors(_bZAxis, chDir);
+          mb.mesh.scale.set(0.32 * widSc, 0.32 * widSc, chLen);
+          mb.mat.uniforms.uOpacity.value = 0.75;
           if (mb.timer >= chargeDur) {
             // Freeze firing ray direction (crisp manual aim for Pilot Mode, realistic dispersion for AI!)
             if (!mb.manualDir) {
@@ -34328,17 +34382,26 @@ function updatePilotCombatant(c, dt, elapsed) {
         }
       } else if (rig.armR) {
         c._meleeIdleReset = true;
-        // Seed crisp horizontal aiming pose, then run 3-Pass World-Space Barrel Aim-IK straight onto crosshair aim point!
-        rig.armR.rotation.set(-0.76 - pilotEngine.aimPitch * 0.72, 0, 0);
-        if (rig.forearmR) rig.forearmR.rotation.set(-0.14, 0, 0);
-        if (rig.handR) rig.handR.rotation.set(0, 0, 0);
-        if (rig.handL) rig.handL.rotation.set(0, 0, 0);
-        if (typeof _solveWeaponAimIK === 'function') {
-          const camDir = new THREE.Vector3();
-          camera.getWorldDirection(camDir);
-          const { hitPt } = _computePilotAimWorldPoint(c, camDir);
-          const ikPt = { isPoint: true, x: hitPt.x, y: hitPt.y, z: hitPt.z };
-          _solveWeaponAimIK(c, rig, ikPt, c.fireRecoil || 0, c.mods?.weaponType || 'beam_rifle', 1.0);
+        const activeSlotR = c.pilotSlots?.[c.pilotSlotIdx];
+        const isMountWeaponR = Boolean(activeSlotR && (activeSlotR.zoneTag === 'SHDR' || activeSlotR.zoneTag === 'BACK' || activeSlotR.zoneTag === 'CHST' || activeSlotR.zoneTag === 'HIP' || activeSlotR.zoneTag === 'LEG' || activeSlotR.zoneTag === 'SHLD'));
+        if (isMountWeaponR) {
+          // Keep shoulders & arms level in braced firing stance so over-shoulder / dorsal / shield weapons never twist up into the sky!
+          rig.armR.rotation.set(-0.28, 0, -0.14);
+          if (rig.forearmR) rig.forearmR.rotation.set(-0.46, 0, 0);
+          if (rig.handR) rig.handR.rotation.set(0, 0, 0);
+        } else {
+          // Seed crisp horizontal aiming pose, then run 3-Pass World-Space Barrel Aim-IK straight onto crosshair aim point!
+          rig.armR.rotation.set(-0.76 - pilotEngine.aimPitch * 0.72, 0, 0);
+          if (rig.forearmR) rig.forearmR.rotation.set(-0.14, 0, 0);
+          if (rig.handR) rig.handR.rotation.set(0, 0, 0);
+          if (rig.handL) rig.handL.rotation.set(0, 0, 0);
+          if (typeof _solveWeaponAimIK === 'function') {
+            const camDir = new THREE.Vector3();
+            camera.getWorldDirection(camDir);
+            const { hitPt } = _computePilotAimWorldPoint(c, camDir);
+            const ikPt = { isPoint: true, x: hitPt.x, y: hitPt.y, z: hitPt.z };
+            _solveWeaponAimIK(c, rig, ikPt, c.fireRecoil || 0, c.mods?.weaponType || 'beam_rifle', 1.0);
+          }
         }
       }
       if (rig.torso) {
@@ -35537,21 +35600,36 @@ function _buildDynamic8ZonePilotSlots(c) {
     addSlot({ kind: 'zone_weapon', zoneId: 'hand_rocket_throw', zoneTag: 'R-ARM', label: 'HAND ROCKET', fireRateHz: 0.75, recoil: 0.032, reticle: 'heavy' });
   }
 
-  // 3. LEFT-ARM SHIELD WEAPONS (aux_shield) — STRICT: ONLY shields with REAL offensive barrels or missile bays!
+  // 3. LEFT-ARM SHIELD WEAPONS (aux_shield) — STRICT 1:1 Hardware Fidelity:
+  //    - Barrel shields ("selongsong") fire from real muzzles!
+  //    - Laser/Blade shields ("pedang laser / scissor-beam") slash like Beam Sabers!
   if (c.hasShield) {
     const shNm = _getPilotEquippedPartName(c, 'aux_shield');
+    const shMeshGun = _pilotZoneMeshMatches(c, 'aux_shield', /(railbarrel|gatling|rotary|_barrel|barrel_|muzzle|gun_barrel|cannon_barrel|vulcan|autocannon|turret_barrel|blaster)/i);
+    const shMeshBlade = _pilotZoneMeshMatches(c, 'aux_shield', /(scissor|beam_blade|saber_blade|blade_|ram_claw|bunker_ram|pile_bunker_hardened_stake|claw_|spike_)/i);
+    const shNameBlade = /(scissor|beam.?blade|laser.?blade|saber|\bblade\b|\bram\b|pincer|bunker|pile|claw|spike|knuckle|shears?)/i.test(shNm);
     const shHasRealGun = Boolean(
       mods.hasForearmRailgun ||
       mods.hasRotaryShield ||
-      /(gatling|rotary|gun|cannon|railgun|vulcan|blaster|beam_shield|beam_cannon|autocannon|turret|rifle)/i.test(shNm) ||
-      _pilotZoneMeshMatches(c, 'aux_shield', /(railbarrel|gatling|rotary|gun_barrel|cannon_barrel|vulcan|autocannon|turret|blaster)/i)
+      shMeshGun ||
+      (/\b(gatling|rotary|guns?|cannons?|railguns?|vulcan|blaster|beam[-_\s]?shield|beam[-_\s]?cannon|autocannon|turret|rifle|barrels?)\b/i.test(shNm) && !shNameBlade)
     );
+    const shHasRealBlade = Boolean(mods.hasShieldMelee || mods.hasRamShield || mods.hasShieldEnergyBlade || shMeshBlade || shNameBlade);
     const shHasRealMissile = Boolean(
       mods.hasShieldMissiles && (
         /(missile|rocket|launcher|microbay|barrage)/i.test(shNm) ||
         _pilotZoneMeshMatches(c, 'aux_shield', /(missile|rocket|microbay|launcher)/i)
       )
     );
+    if (shHasRealBlade) {
+      const isEnergyShieldBlade = Boolean(mods.hasShieldEnergyBlade || /(scissor|beam|laser|saber|plasma)/i.test(shNm));
+      addSlot({
+        kind: 'melee', weaponType: 'melee', zoneId: 'aux_shield_melee', zoneTag: 'SHLD',
+        label: isEnergyShieldBlade ? 'SHLD LASER BLADE' : 'SHLD BLADE',
+        handMeshMode: 'shield_melee', useLeft: true, isEnergyShieldBlade,
+        fireRateHz: 2.75, recoil: 0.012, reticle: 'melee'
+      });
+    }
     if (mods.hasForearmRailgun) {
       addSlot({ kind: 'zone_weapon', zoneId: 'aux_shield_rail', zoneTag: 'SHLD', label: 'SHIELD RAILGUN', fireRateHz: 1.8, recoil: 0.022, reticle: 'ranged' });
     } else if (shHasRealGun) {
@@ -36212,6 +36290,7 @@ function _resolvePilotMeleeClass(c) {
   } else if (slot?.handMeshMode === 'native') {
     (c?.unitCtx?.kinematicRig?.nativeRightWeaponMeshes || []).forEach(m => { if (m?.name) txt += m.name.toLowerCase() + ' '; });
   }
+  if (slot?.handMeshMode === 'shield_melee' || slot?.zoneId === 'aux_shield_melee') return { cls: 'saber', useLeft: true, isShieldMelee: true };
   if (slot?.handMeshMode === 'dynamic_saber') return { cls: 'saber', useLeft: false };
   if (wt === 'melee_whip' || /(whip|heat rod|heat_rod)/.test(txt)) return { cls: 'melee_whip', useLeft: false };
   if (sub === 'mace_hammer' || /(mace|hammer|warhammer|maul|club|flail|gada|mace_shaft|mace_head)/.test(txt)) return { cls: 'mace_hammer', useLeft };
@@ -36936,6 +37015,7 @@ function _syncPilotHeldWeaponVisual(c, forceRestore = false) {
 
   if (forceRestore) {
     if (c._pilotDynamicSaber) c._pilotDynamicSaber.visible = false;
+    window._syncPilotShieldLaserBlade?.(c, null, true);
     if (auxCont) auxCont.visible = true;
     nativeRight.forEach(m => {
       if (!m) return;
@@ -36979,7 +37059,7 @@ function _syncPilotHeldWeaponVisual(c, forceRestore = false) {
     const sab = _ensurePilotDynamicBeamSaber(c);
     if (sab) sab.visible = true;
     if (bpR) bpR.visible = false;
-  } else if (mode === 'left_melee') {
+  } else if (mode === 'left_melee' || mode === 'shield_melee') {
     if (auxCont) auxCont.visible = false;
     if (c._pilotDynamicSaber) c._pilotDynamicSaber.visible = false;
     nativeRight.forEach(m => { if (m) { m.userData.hiddenBySwap = true; m.visible = false; } });
@@ -36991,6 +37071,7 @@ function _syncPilotHeldWeaponVisual(c, forceRestore = false) {
     const isAuxMelee = slot?.kind === 'melee';
     if (bpR) bpR.visible = !hasVisibleDorsal && !isAuxMelee;
   }
+  window._syncPilotShieldLaserBlade?.(c, slot, false);
 }
 
 function _firePilotManualMegaBeam(c, originZone, sideSign, aimTarget, tgtIdx, colorRgb, widthScale = 2.2) {
@@ -36998,7 +37079,8 @@ function _firePilotManualMegaBeam(c, originZone, sideSign, aimTarget, tgtIdx, co
   const sides = (sideSign === 0) ? [1, -1] : [sideSign || 1];
   let any = false;
   sides.forEach((sSign, kIdx) => {
-    const mb = megaPool[c.idx * 2 + kIdx] || megaPool.find(m => !m.active);
+    const slotMb = megaPool[c.idx * 2 + kIdx];
+    const mb = (slotMb && !slotMb.active) ? slotMb : megaPool.find(m => !m.active);
     if (!mb || mb.active) return;
     const orig = new THREE.Vector3();
     if (originZone === 'aux_weapon') {
@@ -37008,9 +37090,11 @@ function _firePilotManualMegaBeam(c, originZone, sideSign, aimTarget, tgtIdx, co
     }
     const dir = aimTarget.clone().sub(orig).normalize();
     mb.active = true; mb.phase = 'charge'; mb.timer = 0; mb.tickAcc = 0;
-    mb.chargeDur = 0.16; mb.attackerIdx = c.idx; mb.targetIdx = tgtIdx;
+    mb.chargeDur = 0.10; mb.attackerIdx = c.idx; mb.targetIdx = tgtIdx;
     mb.originZone = originZone; mb.sideSign = sSign; mb.isTwinBeam = (sideSign === 0);
-    mb.manualDir = dir; mb.widthScale = widthScale; mb.powerScale = 1.25;
+    mb.manualDir = dir; mb.widthScale = Math.max(2.15, widthScale); mb.powerScale = 1.25;
+    mb.mat.uniforms.uIsMega.value = 1.0;
+    mb.mat.uniforms.uIntensity.value = 4.65;
     mb.mat.uniforms.uColor.value.set(colorRgb[0], colorRgb[1], colorRgb[2]);
     mb.orb.material.color.setRGB(colorRgb[0], colorRgb[1], colorRgb[2]);
     any = true;
@@ -37034,18 +37118,22 @@ function _firePilotZoneWeapon(c, slot, aimTarget, fallbackTarget, tgtIdx) {
   } else if (z === 'aux_shield_gun') {
     if (c.zoneAnim) c.zoneAnim.aux_shield = 1.0;
     c.pilotShieldFireTimer = 0.35;
-    if (typeof _getShieldAnchor === 'function') _getShieldAnchor(c, pA, pB);
-    const fwd = aimTarget.clone().sub(pA).normalize();
-    pA.addScaledVector(fwd, 12);
-    _spawnBeamBolt?.(c.idx, tgtIdx, pA, aimTarget, { palette: pal, dmg: 112, impact: 11, isRail: true, widthScale: 0.95, lenScale: 1.45, speed: 1280 });
-    for (let i = 0; i < (c.mods?.hasRotaryShield ? 5 : 3); i++) _spawnBallisticTracer?.(c.idx, tgtIdx, pA, aimTarget, 48);
+    const shMuzzles = window._getAllShieldBarrelMuzzles?.(c, aimTarget) || [];
+    const muzzleList = shMuzzles.length > 0 ? shMuzzles : [(typeof _getShieldAnchor === 'function' ? (_getShieldAnchor(c, pA, pB), pA.clone()) : new THREE.Vector3(c.x, c.y + 105, c.z))];
+    muzzleList.forEach(mp => {
+      if (c.mods?.hasShieldBeam && !c.mods?.hasRotaryShield) {
+        _spawnBeamBolt?.(c.idx, tgtIdx, mp, aimTarget, { palette: pal, dmg: 118, impact: 12, isRail: true, widthScale: 1.15, lenScale: 1.55, speed: 1320 });
+      } else {
+        for (let i = 0; i < (c.mods?.hasRotaryShield ? 3 : 2); i++) _spawnBallisticTracer?.(c.idx, tgtIdx, mp, aimTarget, 56);
+      }
+    });
   } else if (z === 'aux_shield_missile') {
     if (c.zoneAnim) c.zoneAnim.aux_shield = 1.0;
     c.pilotShieldFireTimer = 0.45;
     _queueItanoSalvo?.(c.idx, tgtIdx, 'aux_shield', 4, false, aimTarget);
   } else if (z === 'shoulder_heavy') {
     if (c.zoneAnim) c.zoneAnim.shoulder_pods = 1.0;
-    if (!_firePilotManualMegaBeam(c, 'shoulder_pods', 0, aimTarget, tgtIdx, [1.0, 0.72, 0.22], 1.85)) {
+    if (!_firePilotManualMegaBeam(c, 'shoulder_pods', 0, aimTarget, tgtIdx, [1.0, 0.74, 0.22], 2.25)) {
       _getZoneMountPos?.(c, 'shoulder_pods', 1, pA); _getZoneMountPos?.(c, 'shoulder_pods', -1, pB);
       _spawnBeamBolt?.(c.idx, tgtIdx, pA, aimTarget, { palette: 'gold', dmg: 165, impact: 18, isRail: true, widthScale: 1.6, lenScale: 1.65 });
       _spawnBeamBolt?.(c.idx, tgtIdx, pB, aimTarget, { palette: 'gold', dmg: 165, impact: 18, isRail: true, widthScale: 1.6, lenScale: 1.65 });
@@ -37059,7 +37147,7 @@ function _firePilotZoneWeapon(c, slot, aimTarget, fallbackTarget, tgtIdx) {
     for (let i = 0; i < 3; i++) { _spawnBallisticTracer?.(c.idx, tgtIdx, pA, aimTarget, 46); _spawnBallisticTracer?.(c.idx, tgtIdx, pB, aimTarget, 46); }
   } else if (z === 'dorsal_artillery') {
     if (c.zoneAnim) c.zoneAnim.dorsal_pack = 1.0;
-    if (!_firePilotManualMegaBeam(c, 'dorsal_pack', 0, aimTarget, tgtIdx, [1.0, 0.65, 0.18], 2.05)) {
+    if (!_firePilotManualMegaBeam(c, 'dorsal_pack', 0, aimTarget, tgtIdx, [1.0, 0.68, 0.18], 2.45)) {
       _getZoneMountPos?.(c, 'dorsal_pack', 1, pA); _getZoneMountPos?.(c, 'dorsal_pack', -1, pB);
       _spawnBeamBolt?.(c.idx, tgtIdx, pA, aimTarget, { palette: 'gold', dmg: 185, impact: 20, isRail: true, widthScale: 1.75, lenScale: 1.75 });
       _spawnBeamBolt?.(c.idx, tgtIdx, pB, aimTarget, { palette: 'gold', dmg: 185, impact: 20, isRail: true, widthScale: 1.75, lenScale: 1.75 });
@@ -37081,7 +37169,7 @@ function _firePilotZoneWeapon(c, slot, aimTarget, fallbackTarget, tgtIdx) {
     _queueItanoSalvo?.(c.idx, tgtIdx, 'dorsal_pack', 6, false, aimTarget);
   } else if (z === 'chest_beam') {
     if (c.zoneAnim) c.zoneAnim.chest_armor = 1.0;
-    if (!_firePilotManualMegaBeam(c, 'chest_armor', 0, aimTarget, tgtIdx, [1.0, 0.82, 0.25], 2.15)) {
+    if (!_firePilotManualMegaBeam(c, 'chest_armor', 0, aimTarget, tgtIdx, [1.0, 0.82, 0.25], 2.55)) {
       _getZoneMountPos?.(c, 'chest_armor', 0, pA);
       _spawnBeamBolt?.(c.idx, tgtIdx, pA, aimTarget, { palette: 'gold', dmg: 210, impact: 22, isRail: true, widthScale: 1.8, lenScale: 1.8 });
     }
@@ -37331,6 +37419,63 @@ function _updatePilotEnemyBars() {
     }
   }
 }
+
+// =========================================================================
+// SHIELD HARDWARE HELPERS: MULTI-BARREL MUZZLES & SHIELD LASER BLADE MESH
+// =========================================================================
+window._getAllShieldBarrelMuzzles = function (c, aimTarget) {
+  const u = c?.unitCtx;
+  if (!u) return [];
+  if (u.holder) u.holder.updateMatrixWorld(true);
+  const shCont = u.socketRig?.aux_shield?.payloadContainer;
+  const fwd = aimTarget ? _peProjVec.copy(aimTarget).sub(new THREE.Vector3(c.x, c.y + 100 * (u.heightScale || 1), c.z)).normalize()
+    : new THREE.Vector3(Math.sin(c.yaw || 0), 0, Math.cos(c.yaw || 0)).normalize();
+  const out = [];
+  const gunRx = /(railbarrel|gatling|rotary|_barrel|barrel_|muzzle|gun_|cannon_|vulcan|autocannon|turret_barrel|blaster)/i;
+  const pushTip = (mesh) => {
+    if (!mesh || !mesh.visible || !mesh.geometry?.attributes?.position) return;
+    const tp = new THREE.Vector3();
+    if (typeof _extractExactBarrelTip === 'function' && _extractExactBarrelTip(mesh, fwd, tp) && _isAnchorNearCombatant?.(c, tp)) {
+      out.push(tp);
+    }
+  };
+  if (shCont && shCont.visible) shCont.traverse(m => { if (m?.isMesh && gunRx.test(m.name || '')) pushTip(m); });
+  if (out.length === 0) (u.kinematicRig?.nativeLeftHoldMeshes || []).forEach(m => { if (m?.visible && gunRx.test(m.name || '')) pushTip(m); });
+  if (out.length === 0 && typeof _getShieldAnchor === 'function') {
+    const pA = new THREE.Vector3(), pB = new THREE.Vector3();
+    _getShieldAnchor(c, pA, pB);
+    out.push(pA);
+  }
+  return out;
+};
+
+window._syncPilotShieldLaserBlade = function (c, slot, forceHide = false) {
+  const u = c?.unitCtx;
+  const parent = u?.socketRig?.aux_shield?.socketRoot || u?.kinematicRig?.forearmL || u?.kinematicRig?.handL;
+  if (!parent) return;
+  const want = !forceHide && Boolean(slot?.zoneId === 'aux_shield_melee' && slot?.isEnergyShieldBlade);
+  if (!want) {
+    if (c._pilotShieldBlade) c._pilotShieldBlade.visible = false;
+    return;
+  }
+  if (!c._pilotShieldBlade || c._pilotShieldBlade.parent !== parent) {
+    const grp = new THREE.Group();
+    grp.name = 'pilot_shield_laser_blade';
+    const fam = u?.spec?.baseFamily || c?.id || '';
+    const bladeHex = fam === 'enemy_sazabi' ? 0x10b981 : (fam === 'enemy_gouf' ? 0x38bdf8 : (fam === 'enemy_zaku' ? 0xf59e0b : 0xff3d8b));
+    const core = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 1.05, 56, 10), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    core.rotation.x = Math.PI * 0.5; core.position.set(-4, -8, 34);
+    const aura = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.95, 2.35, 59, 12),
+      new THREE.MeshBasicMaterial({ color: bladeHex, transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    aura.rotation.x = Math.PI * 0.5; aura.position.set(-4, -8, 34);
+    grp.add(core, aura);
+    parent.add(grp);
+    c._pilotShieldBlade = grp;
+  }
+  c._pilotShieldBlade.visible = true;
+};
 
 // =========================================================================
 // 09L2A. PILOT P2P BINARY SNAPSHOT CODEC & ADAPTIVE HERMITE NETCODE INTERP
