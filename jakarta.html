@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <link rel="canonical" href="https://myonathanlinkedin.github.io/jakarta.html" />
+  <link rel="icon" type="image/x-icon" href="https://myonathanlinkedin.github.io/favicon.ico" />
+  <link rel="icon" type="image/png" sizes="48x48" href="https://myonathanlinkedin.github.io/assets/favicon-48x48.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="https://myonathanlinkedin.github.io/assets/apple-touch-icon.png" />
+  <title>Mateus Yonathan | Jakarta Spatial Digital Twin — Live 3D Urban Telemetry</title>
+  <meta name="description" content="Interactive 3D Jakarta Spatial Digital Twin by Mateus Yonathan. Blender 5.3 CAD landmarks, 3D Interior Mapping skyscrapers, real KRL &amp; TransJakarta transit simulation, MRT X-Ray tunnels, and live Open-Meteo &amp; BMKG weather/AQI telemetry." />
+  <meta name="author" content="Mateus Yonathan" />
+  <meta name="application-name" content="Mateus Yonathan" />
+  <meta property="og:site_name" content="Mateus Yonathan" />
+  <meta property="og:title" content="Mateus Yonathan | Jakarta Spatial Digital Twin — 3D Urban Telemetry" />
+  <meta property="og:type" content="website" />
+  <style>:root{--bg-void: #060b16;--glass-bg: rgba(9, 15, 29, .78);--glass-border: rgba(56, 189, 248, .28);--text-main: #f1f5f9;--text-dim: #94a3b8;--accent-cyan: #22d3ee;--accent-amber: #f59e0b;--accent-rose: #f43f5e;--accent-emerald: #10b981;--font-ui: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;--font-mono: "JetBrains Mono", "Fira Code", Consolas, monospace}*{box-sizing:border-box;margin:0;padding:0}html,body{width:100%;height:100%;overflow:hidden;background:var(--bg-void);color:var(--text-main);font-family:var(--font-ui);-webkit-font-smoothing:antialiased}#viewport{position:fixed;inset:0;width:100%;height:100%;z-index:1}#jakarta-canvas{display:block;width:100%;height:100%;cursor:grab}#jakarta-canvas:active{cursor:grabbing}#loading-overlay{position:fixed;inset:0;z-index:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 42%,#0f1d38,#050914 78%);transition:opacity .45s ease,visibility .45s ease}#loading-overlay.hidden{opacity:0;visibility:hidden;pointer-events:none}.spinner{width:46px;height:46px;border-radius:50%;border:3px solid rgba(34,211,238,.18);border-top-color:var(--accent-cyan);animation:spin .85s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.loading-text{font-family:var(--font-mono);font-size:12px;letter-spacing:.12em;color:#bae6fd;text-transform:uppercase;text-align:center;padding:0 20px}.glass-hud{background:var(--glass-bg);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--glass-border);box-shadow:0 10px 30px #00000073}#nav-header{position:fixed;top:10px;left:10px;right:10px;z-index:40;display:flex;align-items:center;gap:7px;flex-wrap:nowrap;padding:7px 11px;border-radius:12px;max-width:calc(100vw - 20px)}#nav-header.collapsed{display:none}#btn-restore-top{display:none;position:fixed;top:10px;left:10px;z-index:45;background:var(--glass-bg);color:var(--accent-cyan);border:1px solid var(--glass-border);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer}#btn-restore-top.visible{display:inline-flex;align-items:center;gap:6px}.brand-title{display:inline-flex;align-items:center;gap:7px;text-decoration:none;color:#f8fafc;font-weight:700;font-size:12.5px;letter-spacing:.05em;white-space:nowrap;flex-shrink:0}.brand-title .status-orb{width:8px;height:8px;border-radius:50%;background:var(--accent-emerald);box-shadow:0 0 10px var(--accent-emerald);flex-shrink:0}.brand-title .sep-slash{color:#94a3b88c;margin:0 2px}.brand-title .accent{color:var(--accent-cyan)}.brand-text-short{display:none}.nav-sep{width:1px;height:18px;background:#94a3b83d;flex-shrink:0}.nav-home-btn,.nav-action-pill{display:inline-flex;align-items:center;gap:5px;background:#0f172ab8;color:#e2e8f0;border:1px solid rgba(148,163,184,.28);border-radius:8px;padding:5px 9px;font-size:11.5px;font-weight:600;text-decoration:none;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all .18s ease}.nav-home-btn:hover,.nav-action-pill:hover{border-color:var(--accent-cyan);color:#fff;background:#0e749057}.nav-action-pill.active{border-color:var(--accent-cyan);color:#04131c;background:linear-gradient(120deg,#22d3ee,#38bdf8)}.rec-nav-pill{border-color:#f43f5ea6;color:#fecdd3;background:#be123c38}.rec-nav-pill.recording{background:#e11d48;color:#fff;border-color:#fda4af;box-shadow:0 0 14px #f43f5eb3}.pill-short{display:none}.nav-select{background:#0f172ad9;color:#e0f2fe;border:1px solid rgba(56,189,248,.35);border-radius:8px;padding:5px 8px;font-size:11.5px;font-weight:600;cursor:pointer;outline:none;flex-shrink:0;max-width:195px}.panel-close-x{margin-left:auto;background:#1e293bb8;color:#cbd5e1;border:1px solid rgba(148,163,184,.25);border-radius:7px;width:26px;height:26px;font-size:12px;cursor:pointer;flex-shrink:0}.panel-close-x:hover{color:#fff;border-color:var(--accent-rose)}#right-stack{position:fixed;top:64px;right:12px;z-index:32;width:282px;max-height:calc(100vh - 148px);overflow-y:auto;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}#right-stack.hidden{display:none}.drawer-title-row{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--accent-cyan);text-transform:uppercase}.live-badge{display:flex;flex-direction:column;gap:4px;background:#0f172ad1;border:1px solid rgba(34,211,238,.24);border-radius:10px;padding:9px 10px}.live-row-main{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12.5px;font-weight:700;color:#f8fafc}.live-row-sub{font-family:var(--font-mono);font-size:10.5px;color:var(--text-dim);display:flex;justify-content:space-between;gap:6px}.aqi-pill{padding:2px 7px;border-radius:999px;font-size:10px;font-weight:700;background:#f59e0b38;color:#fcd34d;border:1px solid rgba(245,158,11,.45)}.section-label{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim);margin-bottom:4px}.sim-time-box{background:#0f172ac7;border:1px solid rgba(56,189,248,.24);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}.sim-time-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;font-weight:700;color:#e0f2fe;font-family:var(--font-mono)}#slider-wib-hour{width:100%;accent-color:var(--accent-amber);cursor:pointer;height:5px}.sim-btn-row{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}.weather-row{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.weather-btn{background:#0f172ab8;color:#cbd5e1;border:1px solid rgba(148,163,184,.24);border-radius:7px;padding:5px 4px;font-size:10px;font-weight:600;cursor:pointer;text-align:center}.weather-btn.active{background:#0ea5e94d;border-color:var(--accent-cyan);color:#fff}.mood-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}.mood-btn{background:#0f172ab8;color:#cbd5e1;border:1px solid rgba(148,163,184,.24);border-radius:8px;padding:6px 7px;font-size:11px;font-weight:600;cursor:pointer;text-align:left;transition:all .16s ease}.mood-btn.active{background:#0ea5e947;border-color:var(--accent-cyan);color:#fff}.toggle-list{display:flex;flex-direction:column;gap:5px}.toggle-row{display:flex;align-items:center;justify-content:space-between;background:#0f172a9e;border:1px solid rgba(148,163,184,.18);border-radius:8px;padding:6px 9px;font-size:11.5px;cursor:pointer}.toggle-row input{accent-color:var(--accent-cyan);width:15px;height:15px;cursor:pointer}.quality-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:var(--text-dim)}.quality-row select{background:#0f172ae6;color:#f1f5f9;border:1px solid rgba(148,163,184,.3);border-radius:6px;padding:4px 7px;font-size:11px}#bottom-bar{position:fixed;bottom:12px;left:50%;transform:translate(-50%);z-index:34;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:12px;max-width:calc(100vw - 24px);overflow-x:auto;scrollbar-width:none}#bottom-bar::-webkit-scrollbar{display:none}.jump-pill{background:#0f172ac7;color:#e2e8f0;border:1px solid rgba(148,163,184,.28);border-radius:999px;padding:6px 11px;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all .18s ease}.jump-pill:hover,.jump-pill.active{border-color:var(--accent-cyan);color:#04131c;background:linear-gradient(120deg,#38bdf8,#22d3ee)}#inspector-card{position:fixed;left:12px;bottom:68px;z-index:36;width:288px;border-radius:13px;padding:12px;display:none;flex-direction:column;gap:7px}#inspector-card.visible{display:flex}.insp-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.insp-title{font-size:13.5px;font-weight:700;color:#f8fafc;line-height:1.25}.insp-tag{font-size:10px;font-weight:700;color:var(--accent-cyan);text-transform:uppercase;letter-spacing:.07em}.insp-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;font-size:11px}.insp-kv{background:#0f172ab8;border-radius:7px;padding:5px 7px}.insp-kv span{display:block;font-size:9.5px;color:var(--text-dim);text-transform:uppercase}.insp-kv strong{color:#f1f5f9;font-family:var(--font-mono);font-size:11.5px}.insp-actions{display:flex;gap:6px;margin-top:2px}.insp-btn{flex:1;padding:6px 8px;border-radius:8px;border:1px solid rgba(56,189,248,.45);background:#0e749059;color:#e0f2fe;font-size:11.5px;font-weight:600;cursor:pointer}.insp-btn:hover{background:var(--accent-cyan);color:#04131c}#tour-caption{position:fixed;top:68px;left:50%;transform:translate(-50%);z-index:35;padding:8px 16px;border-radius:999px;font-size:12px;font-weight:600;color:#f8fafc;display:none;text-align:center;max-width:90vw}#tour-caption.visible{display:block}#onboard-toast{position:fixed;bottom:64px;left:50%;transform:translate(-50%);z-index:33;padding:7px 14px;border-radius:999px;font-size:11.5px;color:#bae6fd;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;transition:opacity .4s ease}#onboard-toast.hidden{opacity:0;pointer-events:none}#guide-backdrop{position:fixed;inset:0;z-index:500;background:#020617c7;backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:16px}#guide-backdrop.open{display:flex}#guide-modal{width:min(740px,100%);max-height:86vh;overflow-y:auto;border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;gap:14px}.guide-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.guide-header h2{font-size:17px;color:#f8fafc}.lang-switch{display:inline-flex;gap:4px;background:#0f172ad9;padding:3px;border-radius:9px;border:1px solid rgba(148,163,184,.28)}.lang-btn{border:none;background:transparent;color:#94a3b8;padding:5px 10px;border-radius:6px;font-size:11.5px;font-weight:700;cursor:pointer}.lang-btn.active{background:var(--accent-cyan);color:#04131c}.guide-stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.g-stat{background:#0f172ad1;border:1px solid rgba(56,189,248,.22);border-radius:10px;padding:10px;text-align:center}.g-stat .val{font-family:var(--font-mono);font-size:17px;font-weight:800;color:var(--accent-cyan)}.g-stat .lbl{font-size:10px;color:var(--text-dim);margin-top:2px;text-transform:uppercase}.guide-body p{font-size:12.5px;line-height:1.58;color:#cbd5e1;margin-bottom:8px}.guide-body h3{font-size:12px;color:#7dd3fc;margin:10px 0 6px;text-transform:uppercase;letter-spacing:.06em}.guide-body ul{padding-left:18px;color:#cbd5e1;font-size:12px;line-height:1.55}.guide-sub{font-family:var(--font-mono);font-size:9.8px;color:var(--text-dim);letter-spacing:.06em;margin-top:2px}.guide-card{background:#0f172ab8;border:1px solid rgba(148,163,184,.24);border-radius:10px;padding:11px 13px}.guide-card h4{font-size:11px;color:#38bdf8;letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px}.guide-card p{font-size:11.8px;line-height:1.52;color:#cbd5e1;margin:0}.guide-card.accent-cyan{border-color:#22d3ee6b;background:#22d3ee12}.guide-card.accent-green{border-color:#34d3996b;background:#34d39912}.guide-card.accent-green h4{color:#34d399}.guide-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:8px}.guide-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid rgba(148,163,184,.2);padding-top:10px}.guide-enter-btn{padding:7px 16px;border-radius:8px;font-size:11.5px;font-weight:700;cursor:pointer;border:1px solid var(--accent-cyan);background:#22d3ee38;color:#e0f2fe}.guide-enter-btn:hover{background:var(--accent-cyan);color:#04131c}.guide-attr{font-size:10.5px;color:var(--text-dim);line-height:1.45}.search-box{position:relative}#search-input{width:100%;padding:7px 10px;border-radius:8px;font-size:12px;background:#0f172ae0;color:#f8fafc;border:1px solid rgba(56,189,248,.34);outline:none;font-family:var(--font-ui)}#search-input:focus{border-color:var(--accent-cyan);box-shadow:0 0 0 2px #22d3ee33}.search-results{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:60;max-height:210px;overflow-y:auto;display:none;background:#070d1af5;border:1px solid rgba(56,189,248,.38);border-radius:9px;box-shadow:0 12px 28px #0009}.search-results.open{display:block}.search-item{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;border:none;background:transparent;color:#e2e8f0;padding:7px 10px;font-size:11.5px;cursor:pointer;border-bottom:1px solid rgba(148,163,184,.12)}.search-item:hover{background:#22d3ee29;color:#fff}.search-item small{color:#7dd3fc;font-size:9.5px;text-transform:uppercase;letter-spacing:.05em;flex-shrink:0}.scenario-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}.scenario-btn{padding:6px 8px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;background:#0f172ac7;color:#cbd5e1;border:1px solid rgba(148,163,184,.26);transition:all .15s ease}.scenario-btn:hover{border-color:#22d3eea6;color:#fff}.scenario-btn.active{background:#0ea5e940;color:#e0f2fe;border-color:var(--accent-cyan)}#label-layer{position:fixed;inset:0;z-index:12;pointer-events:none;overflow:hidden}.jkt-lbl{position:absolute;top:0;left:0;will-change:transform;display:none;align-items:center;gap:5px;white-space:nowrap;padding:3px 8px;border-radius:6px;font-size:10.5px;font-weight:700;letter-spacing:.01em;pointer-events:auto;cursor:pointer;box-shadow:0 3px 10px #0000006b;transition:background .15s ease;user-select:none}.jkt-lbl .lbl-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}.jkt-lbl.landmark{background:#080f1ee0;color:#fef3c7;border:1px solid rgba(251,191,36,.65);font-size:11px}.jkt-lbl.landmark .lbl-dot{background:#fbbf24;box-shadow:0 0 6px #f59e0b}.jkt-lbl.building{background:#091121cc;color:#e2e8f0;border:1px solid rgba(148,163,184,.4);font-size:10px}.jkt-lbl.building .lbl-dot{background:#38bdf8}.jkt-lbl.street{background:#0f172ac7;color:#f8fafc;border:1px solid rgba(226,232,240,.36);font-size:9.8px;padding:2px 7px;border-radius:4px;letter-spacing:.02em}.jkt-lbl.street .lbl-dot{background:#cbd5e1;width:4px;height:4px}.jkt-lbl.station{background:#061c2cd6;color:#bae6fd;border:1px solid rgba(34,211,238,.48);font-size:9.8px}.jkt-lbl.station .lbl-dot{background:#22d3ee}.jkt-lbl:hover{background:#0ea5e9eb;color:#04131c;border-color:#fff;z-index:25}</style>
+  <style>@media(max-width:900px){#nav-header{top:6px;left:6px;right:6px;max-width:calc(100vw - 12px);flex-wrap:wrap;gap:5px;padding:6px 8px}.brand-text-full{display:none}.brand-text-short{display:inline;font-size:11px}.nav-sep,.pill-full{display:none}.pill-short{display:inline}.nav-home-btn,.nav-action-pill{padding:4px 7px;font-size:10.5px;border-radius:7px}.nav-select{font-size:10.5px;padding:4px 6px;max-width:148px}#right-stack{top:116px;right:8px;left:8px;width:auto;max-height:calc(100vh - 188px)}#bottom-bar{bottom:8px;left:6px;right:6px;transform:none;max-width:calc(100vw - 12px);padding:5px 7px;gap:5px}.jump-pill{padding:5px 9px;font-size:10.5px}#inspector-card{left:8px;right:8px;width:auto;bottom:58px}#onboard-toast{display:none}.guide-stats-grid{grid-template-columns:repeat(2,1fr)}.guide-grid{grid-template-columns:1fr}}</style>
+</head>
+<body>
+  <div id="loading-overlay">
+    <div class="spinner"></div>
+    <div id="loading-label" class="loading-text">INITIALIZING JAKARTA SPATIAL DIGITAL TWIN...</div>
+  </div>
+  <div id="viewport">
+    <canvas id="jakarta-canvas"></canvas>
+  </div>
+  <div id="label-layer" aria-hidden="true"></div>
+  <button type="button" id="btn-restore-top" title="Show Top Navigation Bar">▼ Show Top Bar</button>
+  
+  <header id="nav-header" class="glass-hud">
+    <a href="https://github.com/myonathanlinkedin" target="_blank" rel="noopener noreferrer" class="brand-title"
+      title="Mateus Yonathan — Jakarta Spatial Digital Twin &amp; 3D Engineering Lab">
+      <span class="status-orb"></span>
+      <span class="brand-text-full">MATEUS YONATHAN <span class="sep-slash">//</span> <span class="accent">JAKARTA TWIN</span></span>
+      <span class="brand-text-short">M.YONATHAN<span class="sep-slash">//</span><span class="accent">JAKARTA</span></span>
+    </a>
+    <span class="nav-sep"></span>
+    <a href="index.html" class="nav-home-btn" title="Return to Main Portfolio Page">🏠 <span class="pill-full">Main Page</span><span class="pill-short">Home</span></a>
+    <select id="nav-3d-pages" class="nav-select" aria-label="Switch 3D Interactive Pages"
+      onchange="if(this.value){window.location.href=this.value;}">
+      <option value="" selected>🌆 3D Jakarta Digital Twin</option>
+      <option value="mecha.html">🤖 3D Agentic Mecha Kits</option>
+      <option value="office.html">🏢 3D Virtual Office (24/7)</option>
+      <option value="constellation.html">🌌 3D Knowledge Constellation</option>
+    </select>
+    <span class="nav-sep"></span>
+    <button type="button" id="btn-auto-tour" class="nav-action-pill" title="Guided Drone Flythrough Across Jakarta (Hotkey: T)">🎬 <span class="pill-full">Auto Tour</span><span class="pill-short">Tour</span></button>
+    <button type="button" id="btn-follow-transit" class="nav-action-pill" title="Attach Drone Camera to Moving KRL / TransJakarta / MRT (Hotkey: F)">🚆 <span class="pill-full">Follow Transit</span><span class="pill-short">Transit</span></button>
+    <button type="button" id="btn-toggle-controls" class="nav-action-pill" title="Toggle Weather, Layers &amp; Quality Panel">🎛️ <span class="pill-full">Controls</span><span class="pill-short">Panel</span></button>
+    <button type="button" id="btn-wallpaper-shot" class="nav-action-pill" title="Capture Zero-HUD HD Wallpaper (Hotkey: P)">📸 <span class="pill-full">Wallpaper</span><span class="pill-short">Shot</span></button>
+    <button type="button" id="btn-open-guide" class="nav-action-pill" title="Bilingual Architecture &amp; Controls Guide (EN / ID)">ℹ️ <span class="pill-full">Guide</span><span class="pill-short">Guide</span></button>
+    <button type="button" id="btn-nav-rec" class="nav-action-pill rec-nav-pill" title="Record Compressed MPEG-4 (.mp4) Video (Hotkey: R)">⏺ <span class="pill-full">Record MP4</span><span class="pill-short">MP4</span></button>
+    <button type="button" id="btn-hide-top" class="panel-close-x" title="Hide Top Navigation Bar">✕</button>
+  </header>
+  <div id="tour-caption" class="glass-hud"></div>
+  
+  <aside id="right-stack" class="glass-hud">
+    <div class="drawer-title-row">
+      <span>Live Urban Telemetry</span>
+      <button type="button" id="btn-close-drawer" class="panel-close-x" title="Close Controls">✕</button>
+    </div>
+    <div class="live-badge">
+      <div class="live-row-main">
+        <span id="live-weather-text">Loading Jakarta Live...</span>
+        <span id="live-aqi-badge" class="aqi-pill">AQI --</span>
+      </div>
+      <div class="live-row-sub">
+        <span id="live-wib-time">--:-- WIB</span>
+        <span id="live-traffic-period">Connecting...</span>
+      </div>
+    </div>
+    <div class="search-box">
+      <input type="text" id="search-input" placeholder="🔍 Find building, street, station..." autocomplete="off" aria-label="Search Jakarta buildings, streets, and stations" />
+      <div id="search-results" class="search-results"></div>
+    </div>
+    <div>
+      <div class="section-label">Exploration Modes</div>
+      <div class="scenario-grid">
+        <button type="button" class="scenario-btn active" data-scenario="maquette">🏙️ Maquette</button>
+        <button type="button" class="scenario-btn" data-scenario="tod">🚆 TOD X-Ray</button>
+        <button type="button" class="scenario-btn" data-scenario="solar">☀️ Solar 24h</button>
+        <button type="button" class="scenario-btn" data-scenario="weather">🌧️ Rain &amp; AQI</button>
+      </div>
+    </div>
+    <div class="sim-time-box">
+      <div class="sim-time-top">
+        <span>☀️ Day–Night Sim</span>
+        <span id="sim-clock-label">17:35 WIB · Sunset</span>
+      </div>
+      <input type="range" id="slider-wib-hour" min="0" max="24" step="0.05" value="17.55" aria-label="Simulate Jakarta Time of Day (WIB)" />
+      <div class="sim-btn-row">
+        <button type="button" id="btn-play-cycle" class="mood-btn">▶ Play 24h Cycle</button>
+        <button type="button" id="btn-sync-live" class="mood-btn">🔴 Sync Live WIB</button>
+      </div>
+      <div class="mood-grid">
+        <button type="button" class="mood-btn" data-mood="morning">🌅 06:45 Morning</button>
+        <button type="button" class="mood-btn" data-mood="day">☀️ 12:30 Noon</button>
+        <button type="button" class="mood-btn active" data-mood="golden">🌇 17:35 Sunset</button>
+        <button type="button" class="mood-btn" data-mood="night">🌃 21:00 Night</button>
+      </div>
+    </div>
+    <div>
+      <div class="section-label">Weather Simulation</div>
+      <div class="weather-row">
+        <button type="button" class="weather-btn" data-weather="live">🔴 Live</button>
+        <button type="button" class="weather-btn active" data-weather="clear">☀️ Clear</button>
+        <button type="button" class="weather-btn" data-weather="rain">🌧️ Rain</button>
+        <button type="button" class="weather-btn" data-weather="storm">⛈️ Storm</button>
+      </div>
+    </div>
+    <div>
+      <div class="section-label">Transit &amp; Spatial Layers</div>
+      <div class="toggle-list">
+        <label class="toggle-row"><span>🏢 Building &amp; Landmark Names</span><input type="checkbox" id="chk-lbl-buildings" checked /></label>
+        <label class="toggle-row"><span>🛣️ Street Names</span><input type="checkbox" id="chk-lbl-streets" checked /></label>
+        <label class="toggle-row"><span>🚉 Station &amp; Halte Names</span><input type="checkbox" id="chk-lbl-stations" checked /></label>
+        <label class="toggle-row"><span>🚌 TransJakarta BRT (Koridor 1 &amp; 9)</span><input type="checkbox" id="chk-tj" checked /></label>
+        <label class="toggle-row"><span>🚆 KRL Commuter Line (8-Car)</span><input type="checkbox" id="chk-krl" checked /></label>
+        <label class="toggle-row"><span>🚇 MRT Underground X-Ray</span><input type="checkbox" id="chk-mrt" /></label>
+        <label class="toggle-row"><span>🚗 Arterial City Traffic</span><input type="checkbox" id="chk-traffic" checked /></label>
+        <label class="toggle-row"><span>🌫️ Air Quality PM2.5 Plume</span><input type="checkbox" id="chk-aqi" /></label>
+      </div>
+    </div>
+    <div class="quality-row">
+      <span>Graphics Preset</span>
+      <select id="sel-quality" aria-label="Graphics Quality Preset">
+        <option value="auto" selected>Auto (Adaptive)</option>
+        <option value="high">High (Bloom + Shadows)</option>
+        <option value="medium">Medium (Balanced)</option>
+        <option value="low">Low (Battery / UHD)</option>
+      </select>
+    </div>
+  </aside>
+  
+  <section id="inspector-card" class="glass-hud" aria-live="polite">
+    <div class="insp-head">
+      <div>
+        <div id="insp-tag" class="insp-tag">LANDMARK</div>
+        <div id="insp-title" class="insp-title">Bundaran HI</div>
+      </div>
+      <button type="button" id="btn-close-insp" class="panel-close-x" title="Close Inspector">✕</button>
+    </div>
+    <div id="insp-grid" class="insp-grid"></div>
+    <div class="insp-actions">
+      <button type="button" id="btn-insp-focus" class="insp-btn">🎯 Focus Camera</button>
+      <button type="button" id="btn-insp-follow" class="insp-btn" style="display:none;">🎥 Follow Vehicle</button>
+    </div>
+  </section>
+  <div id="onboard-toast" class="glass-hud">Drag to orbit · Scroll to zoom · Click any building, KRL train, or TransJakarta bus · Tap Auto Tour</div>
+  
+  <nav id="bottom-bar" class="glass-hud" aria-label="Jakarta Landmark Quick Jump">
+    <button type="button" class="jump-pill active" data-jump="bundaran_hi">⛲ Bundaran HI</button>
+    <button type="button" class="jump-pill" data-jump="dukuh_atas">🚉 Dukuh Atas Hub</button>
+    <button type="button" class="jump-pill" data-jump="monas">🏛️ Monas</button>
+    <button type="button" class="jump-pill" data-jump="istiqlal">🕌 Istiqlal &amp; KRL</button>
+    <button type="button" class="jump-pill" data-jump="semanggi">🛣️ Semanggi &amp; SCBD</button>
+    <button type="button" class="jump-pill" data-jump="gbk">🏟️ GBK Senayan</button>
+    <button type="button" class="jump-pill" data-jump="overview">🗺️ Overview</button>
+  </nav>
+  
+  <div id="guide-backdrop" role="dialog" aria-modal="true" aria-labelledby="guide-heading">
+    <div id="guide-modal" class="glass-hud">
+      <div class="guide-header">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:22px;">🌆</span>
+          <div>
+            <h2 id="guide-heading">Jakarta Spatial Digital Twin — Explorer Guide</h2>
+            <div id="guide-subtitle" class="guide-sub">3D ARCHITECTURAL MAQUETTE • MULTI-MODAL TRANSIT • LIVE URBAN TELEMETRY</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="lang-switch">
+            <button type="button" id="btn-lang-en" class="lang-btn active">🇬🇧 EN</button>
+            <button type="button" id="btn-lang-id" class="lang-btn">🇮🇩 ID</button>
+          </div>
+          <button type="button" id="btn-close-guide" class="panel-close-x" title="Close Guide">✕</button>
+        </div>
+      </div>
+      <div id="guide-stats-grid" class="guide-stats-grid"></div>
+      <div id="guide-body" class="guide-body"></div>
+      <div class="guide-footer">
+        <div id="guide-attr" class="guide-attr" style="flex:1;min-width:220px;"></div>
+        <button type="button" id="btn-dismiss-guide" class="guide-enter-btn">Explore Map</button>
+      </div>
+    </div>
+  </div>
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+  <script type="module">import*as e from"three";import{OrbitControls as At}from"three/addons/controls/OrbitControls.js";import{GLTFLoader as Pt}from"three/addons/loaders/GLTFLoader.js";import"three/addons/environments/RoomEnvironment.js";import{EffectComposer as _t}from"three/addons/postprocessing/EffectComposer.js";import{RenderPass as Rt}from"three/addons/postprocessing/RenderPass.js";import{UnrealBloomPass as Ut}from"three/addons/postprocessing/UnrealBloomPass.js";import{OutputPass as Gt}from"three/addons/postprocessing/OutputPass.js";const pt=["localhost","127.0.0.1",""].includes(window.location.hostname),et=pt?"./assets/jakarta":"https://raw.githubusercontent.com/myonathanlinkedin/jakarta-assets/main",Ft="https://cdn.jsdelivr.net/gh/myonathanlinkedin/jakarta-assets@main",Nt=typeof DecompressionStream=="function";async function zt(n){const o=new DecompressionStream("gzip"),a=new Blob([n]).stream().pipeThrough(o);return await new Response(a).arrayBuffer()}function Dt(n,o){const a=pt?[et]:[et,Ft],t=[];for(const s of a)o&&Nt&&t.push(`${s}/${n}.gz`),t.push(`${s}/${n}`);return t}async function Le(n,o=!0){let a=null;for(const t of Dt(n,o))try{const s=await fetch(t,{cache:"no-cache"});if(!s.ok)continue;const r=await s.arrayBuffer();if(t.endsWith(".gz")){const i=new Uint8Array(r);if(i.length>=2&&i[0]===31&&i[1]===139)return await zt(r)}return r}catch(s){a=s}throw a||new Error(`Failed to fetch binary asset: ${n}`)}async function Ee(n,o=!0){const a=await Le(n,o);return JSON.parse(new TextDecoder("utf-8").decode(a))}const Vt=new Pt;async function ft(n){const o=await Le(n,!0);return await new Promise((a,t)=>{Vt.parse(o,"",a,t)})}const ht=new e.TextureLoader;ht.setCrossOrigin("anonymous");const tt=new Map;function Se(n,o=1,a=1,t=8){const s=`${n}_${o}_${a}`;if(tt.has(s))return tt.get(s);const r=et,i=(M,c)=>{const p=ht.load(`${r}/textures/${n}_${M}.webp`);return p.colorSpace=c?e.SRGBColorSpace:e.NoColorSpace,p.wrapS=e.RepeatWrapping,p.wrapT=e.RepeatWrapping,p.repeat.set(o,a),p.anisotropy=t,p},m={map:i("albedo",!0),normalMap:i("normal",!1),roughnessMap:i("roughness",!1)};return tt.set(s,m),m}const we={bundaran_hi:{pos:[128,86,152],target:[0,24,-10],labelEn:"Bundaran HI · Thamrin CBD & Halte Astra",labelId:"Bundaran HI · CBD Thamrin & Halte Astra"},dukuh_atas:{pos:[140,88,790],target:[-12,14,645],labelEn:"Dukuh Atas · 5-Mode Transit Hub (KRL · MRT · LRT · TransJakarta)",labelId:"Dukuh Atas · Simpul 5 Moda (KRL · MRT · LRT · TransJakarta)"},monas:{pos:[675,165,-1890],target:[458,62,-2179],labelEn:"Monas & Medan Merdeka · Elevated KRL Gambir Corridor",labelId:"Monas & Medan Merdeka · Jalur Layang KRL Gambir"},istiqlal:{pos:[1135,138,-2490],target:[935,36,-2755],labelEn:"Masjid Istiqlal · Jakarta Cathedral & KRL Juanda Viaduct",labelId:"Masjid Istiqlal · Katedral Jakarta & Jalur Layang KRL Juanda"},semanggi:{pos:[-790,175,3260],target:[-1052,22,2945],labelEn:"Simpang Susun Semanggi · SCBD Financial Skyline",labelId:"Simpang Susun Semanggi · Deretan Pencakar Langit SCBD"},gbk:{pos:[-1945,175,2960],target:[-2270,24,2623],labelEn:"Gelora Bung Karno (GBK) Senayan Stadium Complex",labelId:"Kompleks Stadion Utama Gelora Bung Karno (GBK) Senayan"},overview:{pos:[940,560,1280],target:[-120,40,120],labelEn:"Jakarta Golden Spine · 4.8 km Monas–Bundaran HI–SCBD Overview",labelId:"Koridor Emas Jakarta · Panorama 4,8 km Monas–Bundaran HI–SCBD"}},l={mood:"golden",simHour:17.55,cyclePlaying:!1,weatherMode:"clear",quality:"auto",lang:localStorage.getItem("jakarta_guide_lang")==="id"?"id":"en",liveTelemetry:null,stats:null,buildingsMeta:null,transitData:null,layers:{tj:!0,krl:!0,mrt:!0,traffic:!0,aqi:!1},autoTour:{active:!1,idx:0,timer:0},followVehicle:null,selectedItem:null,camAnim:null,wetness:.35,nightFactor:.62,rainIntensity:0,shaderUniforms:{uTime:{value:0},uNightFactor:{value:.62},uWetness:{value:.35}}},ke=document.getElementById("jakarta-canvas"),j=new e.WebGLRenderer({canvas:ke,antialias:!0,powerPreference:"high-performance",preserveDrawingBuffer:!0});j.setSize(window.innerWidth,window.innerHeight),j.setPixelRatio(Math.min(window.devicePixelRatio||1,window.innerWidth<900?1.5:2)),j.toneMapping=e.ACESFilmicToneMapping,j.toneMappingExposure=1.06,j.shadowMap.enabled=!0,j.shadowMap.type=e.PCFSoftShadowMap;const $=new e.Scene;$.background=new e.Color(594726),$.fog=new e.FogExp2(1319483,38e-5);const H=new e.PerspectiveCamera(48,window.innerWidth/window.innerHeight,1.5,11e3);H.position.set(...we.bundaran_hi.pos);const F=new At(H,j.domElement);F.enableDamping=!0,F.dampingFactor=.075,F.maxPolarAngle=Math.PI*.465,F.minPolarAngle=.14,F.minDistance=42,F.maxDistance=2400,F.target.set(...we.bundaran_hi.target),F.update();const Ht=new e.PMREMGenerator(j),gt=new e.Scene,Wt=new e.Mesh(new e.SphereGeometry(50,24,16),new e.ShaderMaterial({side:e.BackSide,vertexShader:"varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",fragmentShader:`
+          varying vec3 vDir;
+          void main() {
+            float y = vDir.y;
+            vec3 sky = mix(vec3(0.82, 0.72, 0.62), vec3(0.28, 0.52, 0.86), smoothstep(0.0, 0.55, max(y, 0.0)));
+            vec3 ground = mix(vec3(0.32, 0.34, 0.38), vec3(0.14, 0.16, 0.20), smoothstep(0.0, 0.6, max(-y, 0.0)));
+            vec3 col = y >= 0.0 ? sky : ground;
+            float sun = max(dot(vDir, normalize(vec3(-0.6, 0.35, -0.55))), 0.0);
+            col += vec3(1.4, 0.95, 0.62) * pow(sun, 24.0);
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `}));gt.add(Wt);const jt=Ht.fromScene(gt,.02).texture;$.environment=jt,$.environmentIntensity=.78;const $t=new e.WebGLRenderTarget(window.innerWidth,window.innerHeight,{type:e.HalfFloatType,samples:window.innerWidth<900?0:4}),me=new _t(j,$t);me.setPixelRatio(j.getPixelRatio()),me.setSize(window.innerWidth,window.innerHeight);const Ot=new Rt($,H),Ae=new Ut(new e.Vector2(window.innerWidth,window.innerHeight),.26,.42,1.04),Kt=new Gt;me.addPass(Ot),me.addPass(Ae),me.addPass(Kt);const pe={uTopColor:{value:new e.Color(726576)},uMidColor:{value:new e.Color(3812169)},uHorizonColor:{value:new e.Color(14250562)},uSunDir:{value:new e.Vector3(-.62,.22,-.75).normalize()},uNightAmount:{value:.55},uTime:l.shaderUniforms.uTime},qt=new e.Mesh(new e.SphereGeometry(7200,32,20),new e.ShaderMaterial({side:e.BackSide,depthWrite:!1,uniforms:pe,vertexShader:`
+          varying vec3 vWorldPos;
+          void main() {
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vWorldPos = wp.xyz;
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,fragmentShader:`
+          uniform vec3 uTopColor;
+          uniform vec3 uMidColor;
+          uniform vec3 uHorizonColor;
+          uniform vec3 uSunDir;
+          uniform float uNightAmount;
+          varying vec3 vWorldPos;
+          float hash21(vec2 p) {
+            p = fract(p * vec2(123.34, 456.21));
+            p += dot(p, p + 45.32);
+            return fract(p.x * p.y);
+          }
+          void main() {
+            vec3 dir = normalize(vWorldPos);
+            float h = clamp(dir.y, 0.0, 1.0);
+            vec3 col = mix(uHorizonColor, uMidColor, smoothstep(0.0, 0.24, h));
+            col = mix(col, uTopColor, smoothstep(0.18, 0.78, h));
+            float sunAmt = max(dot(dir, normalize(uSunDir)), 0.0);
+            col += vec3(1.0, 0.58, 0.26) * pow(sunAmt, 14.0) * (1.0 - uNightAmount * 0.85) * 0.72;
+            col += vec3(1.0, 0.86, 0.65) * pow(sunAmt, 180.0) * (1.0 - uNightAmount * 0.95) * 1.4;
+            if (uNightAmount > 0.35 && h > 0.14) {
+              vec2 starGrid = floor(dir.xz / max(dir.y, 0.12) * 180.0);
+              float s = step(0.9965, hash21(starGrid));
+              col += vec3(0.85, 0.92, 1.0) * s * smoothstep(0.35, 0.9, uNightAmount) * smoothstep(0.14, 0.45, h) * 0.75;
+            }
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `}));$.add(qt);const Fe=new e.HemisphereLight(8959206,1778744,.72);$.add(Fe);const K=new e.DirectionalLight(16757876,2.25);K.position.set(-480,290,-520),K.castShadow=!0,K.shadow.mapSize.set(2048,2048),K.shadow.camera.near=60,K.shadow.camera.far=2200;const Ne=480;K.shadow.camera.left=-Ne,K.shadow.camera.right=Ne,K.shadow.camera.top=Ne,K.shadow.camera.bottom=-Ne,K.shadow.bias=-.0012,K.shadow.normalBias=.55,$.add(K),$.add(K.target);const vt=new e.DirectionalLight(3718648,.55);vt.position.set(420,220,480),$.add(vt);const Pe=new e.Group;Pe.visible=!1;const ot={uTime:l.shaderUniforms.uTime,uColor:{value:new e.Color(16096779)},uIntensity:{value:.42}},Jt=new e.ShaderMaterial({transparent:!0,depthWrite:!1,blending:e.AdditiveBlending,side:e.DoubleSide,uniforms:ot,vertexShader:`
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,fragmentShader:`
+        uniform float uTime;
+        uniform vec3 uColor;
+        uniform float uIntensity;
+        varying vec2 vUv;
+        void main() {
+          float wave = 0.5 + 0.5 * sin(vUv.x * 14.0 + uTime * 0.4) * cos(vUv.y * 10.0 - uTime * 0.28);
+          float rad = length((vUv - 0.5) * 2.0);
+          float ring = smoothstep(1.0, 0.25, rad);
+          float alpha = ring * (0.04 + 0.08 * wave) * uIntensity;
+          gl_FragColor = vec4(uColor, alpha);
+        }
+      `}),Xt=[[0,0,260],[-12,645,220],[458,-2179,240],[-1052,2945,280]];for(const[n,o,a]of Xt){const t=new e.Mesh(new e.PlaneGeometry(a*2.4,a*2.4),Jt);t.rotation.x=-Math.PI/2,t.position.set(n,195,o),Pe.add(t);const s=new e.Mesh(new e.TorusGeometry(a*.55,1.4,8,36),new e.MeshBasicMaterial({color:16096779,transparent:!0,opacity:.65}));s.rotation.x=Math.PI/2,s.position.set(n,185,o),Pe.add(s)}$.add(Pe);const nt=2200,ye=new Float32Array(nt*6);for(let n=0;n<nt;n++){const o=(Math.random()-.5)*900,a=Math.random()*260,t=(Math.random()-.5)*900,s=n*6;ye[s]=o,ye[s+1]=a,ye[s+2]=t,ye[s+3]=o-.8,ye[s+4]=a-8.5,ye[s+5]=t-.4}const ze=new e.BufferGeometry;ze.setAttribute("position",new e.BufferAttribute(ye,3));const _e=new e.LineSegments(ze,new e.LineBasicMaterial({color:10868991,transparent:!0,opacity:.34}));_e.visible=!1,$.add(_e);const Yt=new e.Color(1924031),Qt=new e.Color(1583958),Zt=new e.Color(264470),eo=new e.Color(7320306),to=new e.Color(6701154),oo=new e.Color(858934),no=new e.Color(14150396),ao=new e.Color(15107148),so=new e.Color(1518413),ro=new e.Color(11850732),io=new e.Color(3813965),co=new e.Color(726312),De=new e.Color(1780544),lo=new e.Color(16774628),uo=new e.Color(16752473),mo=new e.Color(8171775);function po(n){const o=(n%24+24)%24,a=Math.floor(o),t=Math.floor((o-a)*60);let s="Night";return o>=5.2&&o<7.2?s="Sunrise":o>=7.2&&o<11?s="Morning":o>=11&&o<15.5?s="Midday":o>=15.5&&o<17?s="Afternoon":o>=17&&o<18.4?s="Sunset":o>=18.4&&o<19.3&&(s="Blue Hour"),`${String(a).padStart(2,"0")}:${String(t).padStart(2,"0")} WIB · ${s}`}function ee(n,o=l.weatherMode){const a=(n%24+24)%24;l.simHour=a,l.weatherMode=o;const t=l.liveTelemetry,s=t&&t.air_quality?.haze_factor||.28;let r=o;o==="live"&&(r=t?.weather?.condition||"clear");const i=r==="rain",m=r==="storm",M=(a-6)/12,c=Math.sin(M*Math.PI)*(Math.PI*.43),p=Math.sin(c),f=(M-.5)*Math.PI*.92,v=e.MathUtils.smoothstep(p,.02,.42),d=Math.exp(-Math.pow((p-.07)/.14,2)),u=e.MathUtils.clamp(1-e.MathUtils.smoothstep(p,-.06,.24),0,1),I=Zt.clone().lerp(Yt,v).lerp(Qt,d*.65),k=oo.clone().lerp(eo,v).lerp(to,d*.78),h=so.clone().lerp(no,v).lerp(ao,d*.92),b=co.clone().lerp(ro,v).lerp(io,d*.78);if(i||m){const A=m?.75:.52;I.lerp(De,A),k.lerp(De,A),h.lerp(De,A),b.lerp(De,A)}pe.uTopColor.value.copy(I),pe.uMidColor.value.copy(k),pe.uHorizonColor.value.copy(h),pe.uNightAmount.value=u,$.fog.color.copy(b),$.fog.density=(m?55e-5:i?44e-5:24e-5)+s*14e-5;const w=Math.max(.16,Math.abs(p)),B=-Math.sin(f)*Math.cos(Math.asin(Math.min(.98,w)));pe.uSunDir.value.set(B,w,-.38).normalize();const T=mo.clone().lerp(lo,v).lerp(uo,d*.92);K.color.copy(T);const C=m?.42:i?.62:1;if(K.intensity=e.MathUtils.lerp(.62,2.85,v)*C+d*.55*C,Fe.color.copy(k).lerp(new e.Color(14412542),.35),Fe.groundColor.setHex(u>.6?1450035:4674921),Fe.intensity=e.MathUtils.lerp(.48,1.05,v)*(m?.75:1),$.environmentIntensity=e.MathUtils.lerp(.55,.85,v),Ae.strength=e.MathUtils.lerp(.12,.34,u)+(i||m?.12:0),l.nightFactor=u,l.rainIntensity=m?1:i?.65:0,l.wetness=m?.96:i?.82:.08,l.shaderUniforms.uNightFactor.value=u,l.shaderUniforms.uWetness.value=l.wetness,_e.visible=l.rainIntensity>.1,t?.air_quality){const A=t.air_quality.us_aqi||100;ot.uIntensity.value=Math.min(.85,Math.max(.25,A/170)),ot.uColor.value.setHex(A>150?16007006:A>100?16096779:3718648)}const U=document.getElementById("sim-clock-label");U&&(U.textContent=po(a));const z=document.getElementById("slider-wib-hour");z&&Math.abs(parseFloat(z.value)-a)>.04&&(z.value=a.toFixed(2)),document.querySelectorAll(".weather-btn").forEach(A=>{A.classList.toggle("active",A.dataset.weather===o)})}function Ve(n){l.mood=n,l.cyclePlaying=!1;const o=document.getElementById("btn-play-cycle");o&&(o.classList.remove("active"),o.textContent="▶ Play 24h Cycle");const a=l.liveTelemetry;if(n==="live"){const t=a&&typeof a.wib_hour=="number"?a.wib_hour:17.55;ee(t,"live")}else n==="morning"?ee(6.75,l.weatherMode):n==="day"?ee(12.5,l.weatherMode):n==="night"?ee(21,l.weatherMode):n==="rain"?ee(19.5,"rain"):ee(17.55,l.weatherMode);document.querySelectorAll(".mood-btn[data-mood]").forEach(t=>{t.classList.toggle("active",t.dataset.mood===n)})}function wt(n){l.quality=n;const o=window.innerWidth<900;let a=n==="auto"?o?"medium":"high":n;a==="low"?(j.setPixelRatio(1),j.shadowMap.enabled=!1,Ae.enabled=!1):a==="medium"?(j.setPixelRatio(Math.min(window.devicePixelRatio||1,1.4)),j.shadowMap.enabled=!0,Ae.enabled=!0):(j.setPixelRatio(Math.min(window.devicePixelRatio||1,2)),j.shadowMap.enabled=!0,Ae.enabled=!0),me.setSize(window.innerWidth,window.innerHeight)}const Ce=Math.min(8,j.capabilities.getMaxAnisotropy?j.capabilities.getMaxAnisotropy():4);function yt(n=!1){const o=new e.MeshStandardMaterial({color:n?7110808:4021116,roughness:n?.3:.16,metalness:n?.54:.8});return o.onBeforeCompile=a=>{a.uniforms.uNightFactor=l.shaderUniforms.uNightFactor,a.uniforms.uTime=l.shaderUniforms.uTime,a.vertexShader=a.vertexShader.replace("#include <common>",`#include <common>
+             attribute vec4 aBuildMeta; // x=width, y=height, z=depth, w=seed
+             varying vec3 vWorldPosIM;
+             varying vec3 vWorldNormIM;
+             varying vec3 vLocalNormIM;
+             varying vec3 vLocalPosIM;
+             varying vec4 vBuildMetaIM;`).replace("#include <begin_vertex>",`#include <begin_vertex>
+             vLocalPosIM = position;
+             vLocalNormIM = abs(objectNormal);
+             vBuildMetaIM = aBuildMeta;`).replace("#include <worldpos_vertex>",`#include <worldpos_vertex>
+             vec4 wpIM = vec4(transformed, 1.0);
+             #ifdef USE_INSTANCING
+               wpIM = instanceMatrix * wpIM;
+             #endif
+             wpIM = modelMatrix * wpIM;
+             vWorldPosIM = wpIM.xyz;
+             vec3 wnIM = objectNormal;
+             #ifdef USE_INSTANCING
+               wnIM = mat3(instanceMatrix) * wnIM;
+             #endif
+             vWorldNormIM = normalize(mat3(modelMatrix) * wnIM);`),a.fragmentShader=a.fragmentShader.replace("#include <common>",`#include <common>
+             uniform float uNightFactor;
+             uniform float uTime;
+             varying vec3 vWorldPosIM;
+             varying vec3 vWorldNormIM;
+             varying vec3 vLocalNormIM;
+             varying vec3 vLocalPosIM;
+             varying vec4 vBuildMetaIM;
+
+             float imHash(vec2 p) {
+               p = fract(p * vec2(127.1, 311.7));
+               p += dot(p, p + 34.5);
+               return fract(p.x * p.y);
+             }`).replace("#include <color_fragment>",`#include <color_fragment>
+             // Use LOCAL normal (vLocalNormIM) so rotated buildings map UVs along true facade width on ALL 4 sides!
+             bool isRoof = vLocalNormIM.y > 0.65;
+             float bSeed = vBuildMetaIM.w;
+
+             // Subtle per-tower architectural glass tint (emerald/sapphire/slate/bronze)
+             vec3 glassTint = mix(vec3(0.16, 0.28, 0.42), vec3(0.24, 0.38, 0.48), fract(bSeed * 7.13));
+             if (bSeed > 0.72) glassTint = mix(glassTint, vec3(0.36, 0.34, 0.30), 0.55);
+
+             if (isRoof) {
+               vec2 ruv = fract((vLocalPosIM.xz + 0.5) * 4.0);
+               float edgeMask = step(0.08, ruv.x) * step(ruv.x, 0.92) * step(0.08, ruv.y) * step(ruv.y, 0.92);
+               diffuseColor.rgb = mix(vec3(0.14, 0.16, 0.20), vec3(0.24, 0.27, 0.32), edgeMask);
+             } else {
+               float faceU = (vLocalNormIM.x > vLocalNormIM.z)
+                 ? (vLocalPosIM.z + 0.5) * vBuildMetaIM.z
+                 : (vLocalPosIM.x + 0.5) * vBuildMetaIM.x;
+               float faceV = (vLocalPosIM.y + 0.5) * vBuildMetaIM.y;
+
+               vec2 cellCoord = vec2(faceU / 4.6, faceV / 3.9);
+               vec2 cellId = floor(cellCoord);
+               vec2 cellUv = fract(cellCoord);
+
+               // Anti-aliased smooth structural mullions & floor spandrel bands
+               float mX = smoothstep(0.06, 0.13, cellUv.x) * (1.0 - smoothstep(0.87, 0.94, cellUv.x));
+               float mY = smoothstep(0.16, 0.24, cellUv.y) * (1.0 - smoothstep(0.86, 0.93, cellUv.y));
+               float isGlass = mX * mY;
+               float isLobby = 1.0 - smoothstep(4.5, 6.4, faceV);
+
+               // Clean analytical 3D Interior Mapping parallax room depth
+               vec3 viewVec = normalize(vWorldPosIM - cameraPosition);
+               vec3 nF = normalize(vWorldNormIM);
+               vec3 tF = normalize(cross(vec3(0.0, 1.0, 0.0), nF) + vec3(0.0001));
+               vec3 bF = cross(nF, tF);
+               float vx = dot(viewVec, tF);
+               float vy = dot(viewVec, bF);
+               float vz = max(0.32, abs(dot(viewVec, nF)));
+               float roomDepth = 0.55 + 0.35 * imHash(cellId + vec2(bSeed * 19.3, 3.1));
+
+               vec2 backUv = cellUv + vec2(vx, vy) * (roomDepth / vz) * 0.32;
+               float inBackWall = smoothstep(0.0, 0.15, backUv.x) * (1.0 - smoothstep(0.85, 1.0, backUv.x));
+               float ceilingBand = smoothstep(0.68, 0.92, backUv.y);
+               float floorShade = smoothstep(0.08, 0.36, backUv.y);
+
+               float rRand = imHash(cellId + vec2(floor(bSeed * 197.0), floor(bSeed * 43.0)));
+               float floorBand = imHash(vec2(cellId.y, floor(bSeed * 89.0)));
+               float litProb = mix(0.08, 0.48, uNightFactor) * (0.45 + 0.85 * floorBand);
+               float roomLit = step(1.0 - litProb, rRand);
+
+               vec3 warmOffice = vec3(1.00, 0.78, 0.46);
+               vec3 coolOffice = vec3(0.68, 0.88, 1.00);
+               vec3 officeHue = mix(warmOffice, coolOffice, step(0.64, imHash(cellId + vec2(7.3, bSeed * 29.0))));
+               vec3 roomCol = officeHue * (0.42 + 0.36 * floorShade + 0.55 * ceilingBand) * (0.72 + 0.28 * inBackWall);
+
+               vec3 mullionCol = mix(vec3(0.11, 0.14, 0.19), vec3(0.20, 0.23, 0.28), fract(bSeed * 3.7));
+               float fresnel = pow(1.0 - clamp(abs(dot(viewVec, nF)), 0.0, 1.0), 2.5);
+               vec3 skyRefl = mix(vec3(0.66, 0.74, 0.86), vec3(0.20, 0.42, 0.68), uNightFactor);
+               vec3 darkGlass = mix(glassTint * 0.78, skyRefl, fresnel * 0.48);
+               vec3 windowCombined = mix(darkGlass, roomCol * (0.48 + 0.78 * uNightFactor), roomLit * (0.28 + 0.68 * uNightFactor));
+
+               float groundAo = smoothstep(0.0, 14.0, faceV) * 0.40 + 0.60;
+               vec3 facadeCol = mix(mullionCol, windowCombined, isGlass) * groundAo;
+               facadeCol = mix(facadeCol, vec3(1.0, 0.80, 0.48) * (0.50 + 0.65 * uNightFactor), isLobby * isGlass * 0.70);
+
+               diffuseColor.rgb = facadeCol;
+             }`).replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
+             if (vLocalNormIM.y <= 0.65) {
+               float faceU2 = (vLocalNormIM.x > vLocalNormIM.z)
+                 ? (vLocalPosIM.z + 0.5) * vBuildMetaIM.z
+                 : (vLocalPosIM.x + 0.5) * vBuildMetaIM.x;
+               float faceV2 = (vLocalPosIM.y + 0.5) * vBuildMetaIM.y;
+               vec2 cId2 = floor(vec2(faceU2 / 4.6, faceV2 / 3.9));
+               vec2 cUv2 = fract(vec2(faceU2 / 4.6, faceV2 / 3.9));
+               float winMask = smoothstep(0.08, 0.15, cUv2.x) * (1.0 - smoothstep(0.85, 0.92, cUv2.x))
+                             * smoothstep(0.18, 0.25, cUv2.y) * (1.0 - smoothstep(0.85, 0.92, cUv2.y));
+               float r2 = imHash(cId2 + vec2(floor(vBuildMetaIM.w * 197.0), floor(vBuildMetaIM.w * 43.0)));
+               float f2 = imHash(vec2(cId2.y, floor(vBuildMetaIM.w * 89.0)));
+               float lit2 = step(1.0 - mix(0.05, 0.44, uNightFactor) * (0.45 + 0.85 * f2), r2);
+               vec3 glowHue = mix(vec3(1.0, 0.72, 0.36), vec3(0.58, 0.84, 1.0), step(0.64, imHash(cId2 + vec2(7.3, vBuildMetaIM.w * 29.0))));
+               float lobbyGlow = (1.0 - smoothstep(4.5, 6.4, faceV2)) * 0.60;
+               float crownLine = smoothstep(vBuildMetaIM.y - 2.4, vBuildMetaIM.y - 0.5, faceV2) * step(55.0, vBuildMetaIM.y);
+               vec3 crownHue = mix(vec3(0.22, 0.82, 1.0), vec3(1.0, 0.78, 0.32), step(0.5, vBuildMetaIM.w));
+               totalEmissiveRadiance += glowHue * winMask * max(lit2, lobbyGlow) * uNightFactor * 1.15;
+               totalEmissiveRadiance += crownHue * crownLine * (0.28 + 1.05 * uNightFactor);
+             }`)},o}function fo(){const n=Se("terracotta",3,3,Ce),o=new e.MeshStandardMaterial({color:14273464,normalMap:n.normalMap,normalScale:new e.Vector2(.55,.55),roughnessMap:n.roughnessMap,roughness:1,metalness:.04});return o.onBeforeCompile=a=>{a.uniforms.uNightFactor=l.shaderUniforms.uNightFactor,a.vertexShader=a.vertexShader.replace("#include <common>",`#include <common>
+attribute vec4 aBuildMeta;
+varying vec3 vNormTK;
+varying vec4 vMetaTK;
+varying vec3 vLocalTK;`).replace("#include <begin_vertex>",`#include <begin_vertex>
+vLocalTK = position;
+vMetaTK = aBuildMeta;`).replace("#include <worldpos_vertex>",`#include <worldpos_vertex>
+vec3 wnTK = objectNormal;
+#ifdef USE_INSTANCING
+wnTK = mat3(instanceMatrix)*wnTK;
+#endif
+vNormTK = normalize(mat3(modelMatrix)*wnTK);`),a.fragmentShader=a.fragmentShader.replace("#include <common>",`#include <common>
+uniform float uNightFactor;
+varying vec3 vNormTK;
+varying vec4 vMetaTK;
+varying vec3 vLocalTK;`).replace("#include <color_fragment>",`#include <color_fragment>
+             float s = vMetaTK.w;
+             if (vNormTK.y > 0.35 || vLocalTK.y > 0.15) {
+               vec3 tileA = vec3(0.68, 0.27, 0.15);
+               vec3 tileB = vec3(0.50, 0.20, 0.12);
+               vec3 tileC = vec3(0.36, 0.39, 0.43);
+               vec3 roofCol = mix(tileA, tileB, fract(s * 5.3));
+               if (s > 0.80) roofCol = tileC;
+               float ridge = 0.86 + 0.14 * sin(vLocalTK.z * 28.0);
+               diffuseColor.rgb = roofCol * ridge;
+             } else {
+               vec3 wallCol = mix(vec3(0.76, 0.72, 0.67), vec3(0.62, 0.65, 0.69), fract(s * 3.7));
+               float groundAo = 0.60 + 0.40 * (vLocalTK.y + 0.5);
+               diffuseColor.rgb = wallCol * groundAo;
+             }`).replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
+             if (abs(vNormTK.y) <= 0.6 && vLocalTK.y < 0.1 && fract(vMetaTK.w * 17.3) > 0.48) {
+               totalEmissiveRadiance += vec3(1.0, 0.74, 0.36) * uNightFactor * 0.34;
+             }`)},o}function ho(){const n=Se("concrete",1,1,Ce),o=new e.MeshStandardMaterial({color:16777215,roughness:.36,metalness:.34,normalMap:n.normalMap,normalScale:new e.Vector2(.18,.18)});return o.onBeforeCompile=a=>{a.uniforms.uNightFactor=l.shaderUniforms.uNightFactor,a.vertexShader=a.vertexShader.replace("#include <common>",`#include <common>
+             attribute vec4 aPolyMeta; // x=styleCode (0=glass,1=concrete,2=civic,8=roof,9=parapet), y=totalH, z=seed, w=vertAO
+             varying vec3 vPolyWorldPos;
+             varying vec3 vPolyWorldNorm;
+             varying vec2 vPolyUv;
+             varying vec4 vPolyMeta;`).replace("#include <begin_vertex>",`#include <begin_vertex>
+             vPolyUv = uv;
+             vPolyMeta = aPolyMeta;`).replace("#include <worldpos_vertex>",`#include <worldpos_vertex>
+             vec4 wpPoly = modelMatrix * vec4(transformed, 1.0);
+             vPolyWorldPos = wpPoly.xyz;
+             vPolyWorldNorm = normalize(mat3(modelMatrix) * objectNormal);`),a.fragmentShader=a.fragmentShader.replace("#include <common>",`#include <common>
+             uniform float uNightFactor;
+             varying vec3 vPolyWorldPos;
+             varying vec3 vPolyWorldNorm;
+             varying vec2 vPolyUv;
+             varying vec4 vPolyMeta;
+
+             float pmHash(vec2 p) {
+               p = fract(p * vec2(127.1, 311.7));
+               p += dot(p, p + 34.5);
+               return fract(p.x * p.y);
+             }`).replace("#include <color_fragment>",`#include <color_fragment>
+             float st = vPolyMeta.x;
+             float totH = vPolyMeta.y;
+             float sd = vPolyMeta.z;
+             float vAo = vPolyMeta.w;
+
+             if (st > 8.5) {
+               // Inner recessed rooftop parapet wall (clean light architectural concrete!)
+               diffuseColor.rgb = vec3(0.56, 0.60, 0.66) * vAo;
+             } else if (st > 7.5) {
+               // Clean Architectural Maquette Rooftop Deck (NO black boxes — light concrete slab + subtle grid)
+               vec2 rg = fract(vPolyUv * 0.08);
+               float seam = smoothstep(0.0, 0.04, rg.x) * smoothstep(0.0, 0.04, rg.y);
+               vec3 roofBase = mix(vec3(0.64, 0.67, 0.71), vec3(0.74, 0.76, 0.79), fract(sd * 5.7));
+               diffuseColor.rgb = roofBase * (0.90 + 0.10 * seam) * vAo;
+             } else {
+               // True meter-scale wall coordinates (immune to polygon angle!)
+               float fU = vPolyUv.x;
+               float fV = vPolyUv.y;
+               float isParapetBand = smoothstep(totH - 0.15, totH + 0.15, fV);
+               float isLobby = 1.0 - smoothstep(4.2, 6.2, fV);
+               float groundAo = mix(0.54, 1.0, smoothstep(0.0, 15.0, fV)) * (0.72 + 0.28 * vAo);
+
+               if (st < 0.5) {
+                 // Style 0: Modern Curtain-Wall Glass Skyscraper (3D Interior Mapping + crisp vertical mullions)
+                 vec2 cCoord = vec2(fU / 4.4, fV / 3.8);
+                 vec2 cId = floor(cCoord);
+                 vec2 cUv = fract(cCoord);
+                 float mX = smoothstep(0.06, 0.12, cUv.x) * (1.0 - smoothstep(0.88, 0.94, cUv.x));
+                 float mY = smoothstep(0.16, 0.23, cUv.y) * (1.0 - smoothstep(0.87, 0.93, cUv.y));
+                 float isGlass = mX * mY;
+
+                 vec3 viewV = normalize(vPolyWorldPos - cameraPosition);
+                 vec3 nF = normalize(vPolyWorldNorm);
+                 vec3 tF = normalize(cross(vec3(0.0, 1.0, 0.0), nF) + vec3(0.0001));
+                 vec3 bF = cross(nF, tF);
+                 float vz = max(0.32, abs(dot(viewV, nF)));
+                 float rDepth = 0.55 + 0.35 * pmHash(cId + vec2(sd * 19.3, 3.1));
+                 vec2 backUv = cUv + vec2(dot(viewV, tF), dot(viewV, bF)) * (rDepth / vz) * 0.30;
+                 float ceilingBand = smoothstep(0.68, 0.92, backUv.y);
+                 float floorShade = smoothstep(0.08, 0.36, backUv.y);
+
+                 float rRand = pmHash(cId + vec2(floor(sd * 197.0), floor(sd * 43.0)));
+                 float fBand = pmHash(vec2(cId.y, floor(sd * 89.0)));
+                 float roomLit = step(1.0 - mix(0.08, 0.48, uNightFactor) * (0.45 + 0.85 * fBand), rRand);
+
+                 vec3 glassTint = mix(vec3(0.24, 0.38, 0.52), vec3(0.34, 0.47, 0.56), fract(sd * 7.13));
+                 if (sd > 0.65) glassTint = mix(glassTint, vec3(0.46, 0.44, 0.40), 0.50);
+                 vec3 officeHue = mix(vec3(1.0, 0.78, 0.46), vec3(0.70, 0.88, 1.0), step(0.64, pmHash(cId + vec2(7.3, sd * 29.0))));
+                 vec3 roomCol = officeHue * (0.44 + 0.34 * floorShade + 0.50 * ceilingBand);
+
+                 float fresnel = pow(1.0 - clamp(abs(dot(viewV, nF)), 0.0, 1.0), 2.4);
+                 vec3 skyRefl = mix(vec3(0.74, 0.82, 0.92), vec3(0.22, 0.42, 0.66), uNightFactor);
+                 vec3 mullionCol = mix(vec3(0.24, 0.28, 0.34), vec3(0.42, 0.46, 0.52), fract(sd * 3.7));
+                 vec3 paneCol = mix(mix(glassTint, skyRefl, fresnel * 0.44), roomCol * (0.50 + 0.75 * uNightFactor), roomLit * (0.28 + 0.68 * uNightFactor));
+
+                 vec3 col = mix(mullionCol, paneCol, isGlass);
+                 col = mix(col, vec3(0.72, 0.75, 0.80), isParapetBand);
+                 col = mix(col, vec3(1.0, 0.82, 0.54) * (0.55 + 0.60 * uNightFactor), isLobby * isGlass * 0.62);
+                 diffuseColor.rgb = col * groundAo;
+               } else if (st < 1.5) {
+                 // Style 1: Architectural Ribbed Concrete & Limestone Tower (classic Jakarta Sudirman-Thamrin maquette!)
+                 vec2 cCoord = vec2(fU / 3.6, fV / 3.6);
+                 vec2 cId = floor(cCoord);
+                 vec2 cUv = fract(cCoord);
+                 float ribWin = smoothstep(0.22, 0.28, cUv.x) * (1.0 - smoothstep(0.72, 0.78, cUv.x))
+                              * smoothstep(0.24, 0.32, cUv.y) * (1.0 - smoothstep(0.78, 0.85, cUv.y));
+                 vec3 stoneBase = mix(vec3(0.76, 0.75, 0.72), vec3(0.60, 0.64, 0.69), fract(sd * 6.3));
+                 // Subtle floor-slab overhang shadow right below each horizontal spandrel
+                 float ledgeShadow = 0.86 + 0.14 * smoothstep(0.0, 0.22, cUv.y);
+                 float rLit = step(1.0 - mix(0.05, 0.38, uNightFactor), pmHash(cId + vec2(sd * 113.0, 5.1)));
+                 vec3 winCol = mix(vec3(0.18, 0.26, 0.34), vec3(1.0, 0.80, 0.48), rLit * (0.25 + 0.70 * uNightFactor));
+                 vec3 col = mix(stoneBase * ledgeShadow, winCol, ribWin);
+                 col = mix(col, stoneBase * 1.06, isParapetBand);
+                 diffuseColor.rgb = col * groundAo;
+               } else {
+                 // Style 2: Warm Heritage / Civic Travertine Stone Complex
+                 vec2 cCoord = vec2(fU / 4.2, fV / 4.0);
+                 vec2 cUv = fract(cCoord);
+                 float winBay = smoothstep(0.24, 0.30, cUv.x) * (1.0 - smoothstep(0.70, 0.76, cUv.x))
+                              * smoothstep(0.22, 0.30, cUv.y) * (1.0 - smoothstep(0.76, 0.84, cUv.y));
+                 vec3 travertine = mix(vec3(0.80, 0.77, 0.71), vec3(0.70, 0.72, 0.74), fract(sd * 4.1));
+                 vec3 col = mix(travertine, vec3(0.22, 0.30, 0.38), winBay * 0.82);
+                 col = mix(col, travertine * 1.08, isParapetBand);
+                 diffuseColor.rgb = col * groundAo;
+               }
+             }`).replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
+             if (vPolyMeta.x < 1.5) {
+               float fU2 = vPolyUv.x;
+               float fV2 = vPolyUv.y;
+               float spX = (vPolyMeta.x < 0.5) ? 4.4 : 3.6;
+               float spY = (vPolyMeta.x < 0.5) ? 3.8 : 3.6;
+               vec2 cId2 = floor(vec2(fU2 / spX, fV2 / spY));
+               vec2 cUv2 = fract(vec2(fU2 / spX, fV2 / spY));
+               float winM = smoothstep(0.14, 0.22, cUv2.x) * (1.0 - smoothstep(0.78, 0.86, cUv2.x))
+                          * smoothstep(0.20, 0.28, cUv2.y) * (1.0 - smoothstep(0.80, 0.88, cUv2.y));
+               float r2 = pmHash(cId2 + vec2(floor(vPolyMeta.z * 197.0), floor(vPolyMeta.z * 43.0)));
+               float f2 = pmHash(vec2(cId2.y, floor(vPolyMeta.z * 89.0)));
+               float lit2 = step(1.0 - mix(0.05, 0.44, uNightFactor) * (0.45 + 0.85 * f2), r2);
+               vec3 glowHue = mix(vec3(1.0, 0.74, 0.40), vec3(0.62, 0.86, 1.0), step(0.64, pmHash(cId2 + vec2(7.3, vPolyMeta.z * 29.0))));
+               float lobbyGlow = (1.0 - smoothstep(4.2, 6.0, fV2)) * 0.55;
+               float crownLine = smoothstep(vPolyMeta.y - 1.2, vPolyMeta.y + 0.4, fV2) * step(65.0, vPolyMeta.y);
+               vec3 crownHue = mix(vec3(0.32, 0.84, 1.0), vec3(1.0, 0.80, 0.42), step(0.5, vPolyMeta.z));
+               totalEmissiveRadiance += glowHue * winM * max(lit2, lobbyGlow) * uNightFactor * 1.12;
+               totalEmissiveRadiance += crownHue * crownLine * (0.15 + 0.85 * uNightFactor);
+             }`)},o}function go(){const n=Se("concrete",320,320,Ce),o=new e.MeshStandardMaterial({color:12762806,map:n.map,normalMap:n.normalMap,normalScale:new e.Vector2(.4,.4),roughness:.94,metalness:.01});return o.onBeforeCompile=a=>{a.uniforms.uWetness=l.shaderUniforms.uWetness,a.uniforms.uNightFactor=l.shaderUniforms.uNightFactor,a.vertexShader=a.vertexShader.replace("#include <common>",`#include <common>
+varying vec3 vGroundWPos;`).replace("#include <worldpos_vertex>",`#include <worldpos_vertex>
+vGroundWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`),a.fragmentShader=a.fragmentShader.replace("#include <common>",`#include <common>
+uniform float uWetness;
+uniform float uNightFactor;
+varying vec3 vGroundWPos;`).replace("#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>
+             roughnessFactor = mix(0.94, 0.28, uWetness * 0.70);`).replace("#include <color_fragment>",`#include <color_fragment>
+             // Subtle architectural sidewalk paving tile grid (clearly distinguishes non-road urban blocks from dark smooth asphalt!)
+             vec2 tileUv = fract(vGroundWPos.xz / 4.5);
+             float tileGroove = smoothstep(0.0, 0.05, tileUv.x) * smoothstep(0.0, 0.05, tileUv.y);
+             diffuseColor.rgb *= (0.91 + 0.09 * tileGroove) * mix(1.0, 0.74, uWetness);`).replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
+             // Gentle ambient urban spill light on sidewalks at night so road vs non-road contrast stays legible!
+             totalEmissiveRadiance += vec3(0.055, 0.062, 0.078) * uNightFactor;`)},o}function vo(){const n=Se("grass",38,38,Ce);return new e.MeshStandardMaterial({color:6062166,map:n.map,normalMap:n.normalMap,normalScale:new e.Vector2(.55,.55),roughness:.96,metalness:0})}function at(n=1,o=1){const a=Se("asphalt",n,o,Ce),t=new e.MeshStandardMaterial({color:3883340,map:a.map,normalMap:a.normalMap,normalScale:new e.Vector2(.75,.75),roughnessMap:a.roughnessMap,roughness:1,metalness:.08});return t.onBeforeCompile=s=>{s.uniforms.uWetness=l.shaderUniforms.uWetness,s.uniforms.uTime=l.shaderUniforms.uTime,s.vertexShader=s.vertexShader.replace("#include <common>",`#include <common>
+varying vec3 vRoadWorld;`).replace("#include <worldpos_vertex>",`#include <worldpos_vertex>
+vRoadWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;`),s.fragmentShader=s.fragmentShader.replace("#include <common>",`#include <common>
+uniform float uWetness;
+uniform float uTime;
+varying vec3 vRoadWorld;`).replace("#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>
+             float p1 = sin(vRoadWorld.x * 0.075) * cos(vRoadWorld.z * 0.065);
+             float p2 = sin(vRoadWorld.x * 0.19 + vRoadWorld.z * 0.14);
+             float puddle = smoothstep(0.15, 0.68, p1 * 0.6 + p2 * 0.4);
+             float dryRough = clamp(roughnessFactor, 0.68, 0.92);
+             roughnessFactor = mix(dryRough, 0.08, clamp(uWetness * (0.45 + 0.55 * puddle), 0.0, 0.95));`).replace("#include <color_fragment>",`#include <color_fragment>
+             diffuseColor.rgb *= mix(1.0, 0.62, uWetness);`)},t}const st=new Map,He=Se("concrete",3,3,Ce);function Mt(n){const o=(n||"").toLowerCase();let a="concrete";if(o.includes("emissive")?a="emissive":o.includes("gold")?a="gold":o.includes("glass")?a="glass":o.includes("cyan")?a="cyan":o.includes("crimson")?a="crimson":o.includes("blue")?a="blue":o.includes("white")?a="white":o.includes("grass")?a="grass":o.includes("steel")?a="steel":o.includes("stone")?a="stone":o.includes("dark")&&(a="dark"),st.has(a))return st.get(a);const t={concrete:{color:10134706,roughness:.92,metalness:.05,normalMap:He.normalMap,normalScale:new e.Vector2(.45,.45),roughnessMap:He.roughnessMap},stone:{color:14275783,roughness:.86,metalness:.04,normalMap:He.normalMap,normalScale:new e.Vector2(.35,.35)},steel:{color:10135221,roughness:.42,metalness:.72},dark:{color:2370619,roughness:.56,metalness:.38},gold:{color:14264138,roughness:.26,metalness:.88,emissive:3350532,emissiveIntensity:.18},glass:{color:2377314,roughness:.1,metalness:.86,transparent:!1,opacity:1},cyan:{color:1473942,roughness:.08,metalness:.48,emissive:407109,emissiveIntensity:.16},crimson:{color:12131356,roughness:.4,metalness:.16,emissive:3344392,emissiveIntensity:.14},blue:{color:1928872,roughness:.42,metalness:.18},white:{color:14473940,roughness:.68,metalness:.06},grass:{color:3826745,roughness:.96,metalness:0},emissive:{color:16774097,roughness:.22,metalness:.08,emissive:16764784,emissiveIntensity:1.15}},s=t[a]||t.concrete,r=new e.MeshStandardMaterial({...s,vertexColors:!0});return st.set(a,r),r}function xt(n,o=null){n.traverse(a=>{if(!a.isMesh)return;const t=a.geometry.attributes.color;if(t){const r=t.array,i=t.itemSize,m=r instanceof Uint16Array?65535:r instanceof Uint8Array?255:1,M=new Float32Array(r.length/i*3);for(let c=0,p=0;c<r.length;c+=i,p+=3){const f=r[c]/m,v=r[c+1]/m,d=r[c+2]/m,u=Math.min(1.06,Math.max(.32,f*(1-d*.22)+v*.12));M[p]=u,M[p+1]=u,M[p+2]=u}a.geometry.setAttribute("color",new e.BufferAttribute(M,3))}const s=Mt(a.name);if(o&&a.name.toLowerCase().includes("emissive")){const r=s.clone();r.emissive.setHex(o),a.material=r}else a.material=s;a.castShadow=!0,a.receiveShadow=!0})}const G=new e.Group;$.add(G);const bt=new e.Group;$.add(bt);const Re=new e.Group;Re.visible=!1,$.add(Re);const We=[],It=[],rt=[],St=[];let je=null,$e=null,Te=null,te=null;const wo=go(),Oe=new e.Mesh(new e.PlaneGeometry(16e3,16e3),wo);Oe.rotation.x=-Math.PI/2,Oe.position.y=-.14,Oe.receiveShadow=!0,G.add(Oe);function yo(){const n=vo(),o=[[458,-2179,840,840],[-2265,2620,720,820],[-1052,2945,240,240],[520,-25,210,260]];for(const[d,u,I,k]of o){const h=new e.Mesh(new e.PlaneGeometry(I,k),n);h.rotation.x=-Math.PI/2,h.position.set(d,-.04,u),h.receiveShadow=!0,G.add(h)}const a=[new e.Vector3(-1200,-.05,520),new e.Vector3(-320,-.05,760),new e.Vector3(380,-.05,710),new e.Vector3(1200,-.05,960)],t=new e.CatmullRomCurve3(a),s=new e.MeshStandardMaterial({color:1002603,roughness:.14,metalness:.58}),r=new e.Mesh(Me(t,26,42,.25),s);r.position.y=-.04,G.add(r);const i=new e.MeshStandardMaterial({color:8160657,roughness:.88,metalness:.04});for(const d of[-1,1]){const u=[];for(let h=0;h<=24;h++){const b=h/24,w=t.getPointAt(b),B=t.getTangentAt(b).normalize(),P=new e.Vector3().crossVectors(B,new e.Vector3(0,1,0)).normalize();u.push(w.clone().addScaledVector(P,d*14.2).setY(.55))}const I=new e.CatmullRomCurve3(u),k=new e.Mesh(Me(I,2.2,32,.72),i);k.receiveShadow=!0,G.add(k)}const m=28,M=14,c=m*M+64,p=new Float32Array(c*3);te=new Float32Array(c*4);let f=0;for(let d=0;d<m;d++){const u=d/m*Math.PI*2,I=d%2===0,k=I?24.5:15.5,h=I?15.5:10.2;for(let b=0;b<M;b++){const w=b/M;te[f*4]=u,te[f*4+1]=k,te[f*4+2]=h,te[f*4+3]=w+d*.17%1,f++}}for(let d=0;d<64;d++){const u=d/64*Math.PI*2;te[f*4]=u,te[f*4+1]=11.8+d%3*.6,te[f*4+2]=11.2,te[f*4+3]=d*.31%1,f++}Te=new e.BufferGeometry,Te.setAttribute("position",new e.BufferAttribute(p,3));const v=new e.PointsMaterial({color:15792639,size:1.85,transparent:!0,opacity:.78,depthWrite:!1});G.add(new e.Points(Te,v))}function Mo(n){if(!Te||!te)return;const o=Te.attributes.position.array,a=o.length/3;for(let t=0;t<a;t++){const s=te[t*4],r=te[t*4+1],i=te[t*4+2],m=(te[t*4+3]+n*.52)%1,M=r+(i-r)*m,p=.8+4*(r>20?5.6:r>14?4.4:6.4)*m*(1-m);o[t*3]=Math.cos(s)*M,o[t*3+1]=p,o[t*3+2]=Math.sin(s)*M}Te.attributes.position.needsUpdate=!0}function xo(n){if(!n||n.byteLength<20)return;const o=new Float32Array(n),a=Math.floor(o.length/5),t=[15.5,9.4,5.4],s=[.052,.04,.028],r=[[],[],[]],i=[[],[],[]],m=[[],[],[]],M=[0,0,0],c=[],p=[];let f=0;const v=[],d=[];let u=0;for(let h=0;h<a;h++){const b=h*5,w=o[b],B=o[b+1],P=o[b+2],T=o[b+3],C=Math.min(2,Math.max(0,Math.round(o[b+4]))),U=P-w,z=T-B,A=Math.hypot(U,z);if(A<1.2)continue;const _=U/A,O=z/A,J=C<=1?.85:.45,oe=w-_*J,re=B-O*J,ie=P+_*J,ce=T+O*J,X=t[C]*.5,he=-O*X,de=_*X,ue=s[C],R=M[C];r[C].push(oe+he,ue,re+de,oe-he,ue,re-de,ie+he,ue,ce+de,ie-he,ue,ce-de);const g=t[C]/12,y=(A+J*2)/12;if(i[C].push(0,0,g,0,0,y,g,y),m[C].push(R,R+2,R+1,R+1,R+2,R+3),M[C]+=4,C<=1){const S=X+(C===0?1.85:1.15),x=-O*S,L=_*S,E=C===0?.018:.012;c.push(oe+x,E,re+L,oe-x,E,re-L,ie+x,E,ce+L,ie-x,E,ce-L),p.push(f,f+2,f+1,f+1,f+2,f+3),f+=4}if(C===0&&A>=9){const S=-O*.24,x=_*.24,L=11;for(let E=1.5;E+4.5<A;E+=L){const W=w+_*E,D=B+O*E,V=w+_*(E+4.5),q=B+O*(E+4.5);v.push(W+S,.074,D+x,W-S,.074,D-x,V+S,.074,q+x,V-S,.074,q-x),d.push(u,u+2,u+1,u+1,u+2,u+3),u+=4}for(const E of[-1,1]){const W=E*(X-.55),D=w-O*W,V=B+_*W,q=P-O*W,ne=T+_*W,ae=-O*.16,Z=_*.16;v.push(D+ae,.072,V+Z,D-ae,.072,V-Z,q+ae,.072,ne+Z,q-ae,.072,ne-Z),d.push(u,u+2,u+1,u+1,u+2,u+3),u+=4}}}if(c.length){const h=new e.BufferGeometry;h.setAttribute("position",new e.Float32BufferAttribute(c,3)),h.setIndex(p),h.computeVertexNormals();const b=new e.MeshStandardMaterial({color:14212323,roughness:.86,metalness:.02,emissive:2502978,emissiveIntensity:.35}),w=new e.Mesh(h,b);w.receiveShadow=!0,G.add(w)}const I=at(1,1);I.color.setHex(2106412);const k=at(1,1);k.color.setHex(2962238);for(let h=0;h<3;h++){if(!r[h].length)continue;const b=new e.BufferGeometry;b.setAttribute("position",new e.Float32BufferAttribute(r[h],3)),b.setAttribute("uv",new e.Float32BufferAttribute(i[h],2)),b.setIndex(m[h]),b.computeVertexNormals();const w=new e.Mesh(b,h===2?k:I);w.receiveShadow=!0,G.add(w)}if(v.length){const h=new e.BufferGeometry;h.setAttribute("position",new e.Float32BufferAttribute(v,3)),h.setIndex(d),h.computeVertexNormals();const b=new e.Mesh(h,new e.MeshBasicMaterial({color:14870768,transparent:!0,opacity:.44}));G.add(b)}}function bo(n){const o=at(4,4);o.color.setHex(2633013);const a=new e.MeshStandardMaterial({color:1913927,roughness:.54,metalness:.14}),t=new e.MeshBasicMaterial({color:3718648,transparent:!0,opacity:.45}),s=Mt("concrete"),r=new e.MeshStandardMaterial({color:6450298,roughness:.88,metalness:.06}),i=new e.Mesh(new e.RingGeometry(33,56.5,48),o);i.rotation.x=-Math.PI/2,i.position.set(0,.052,0),i.receiveShadow=!0,G.add(i);const m=new e.MeshBasicMaterial({color:14870768,transparent:!0,opacity:.48});for(const d of[39.5,46,52]){const u=new e.Mesh(new e.RingGeometry(d-.18,d+.18,48),m);u.rotation.x=-Math.PI/2,u.position.set(0,.072,0),G.add(u)}const M=new e.MeshBasicMaterial({color:14870768,transparent:!0,opacity:.52}),c=new e.Object3D,p=new e.InstancedMesh(new e.PlaneGeometry(1.1,4.8),M,36);let f=0;const v=[[0,-61.5,0],[0,61.5,0],[61.5,0,Math.PI/2],[-61.5,0,Math.PI/2]];for(const[d,u,I]of v)for(let k=-4;k<=4;k++){const h=Math.cos(I)*(k*2.4),b=-Math.sin(I)*(k*2.4);c.position.set(d+h,.078,u+b),c.rotation.set(-Math.PI/2,0,I),c.updateMatrix(),p.setMatrixAt(f++,c.matrix)}G.add(p);for(const d of n.routes||[]){const u=d.points.map(h=>new e.Vector3(h[0],d.elevation_m,h[2])),I=new e.CatmullRomCurve3(u),k=d.id==="tj_corridor_1"?220:Math.max(48,u.length*10);if(d.mode==="transjakarta"){const h=new e.Mesh(Me(I,5.2,k,.02),a);h.position.y=-.1,h.receiveShadow=!0,G.add(h);const b=new e.Mesh(Me(I,.35,k,.01),t);b.position.y=-.075,G.add(b);for(const w of d.stops){if(w.name.toLowerCase().includes("bundaran hi"))continue;const B=new e.Mesh(new e.BoxGeometry(5.6,3.6,20),new e.MeshStandardMaterial({color:3359061,roughness:.38,metalness:.55,emissive:165063,emissiveIntensity:.22}));B.position.set(w.pos[0],1.8,w.pos[2]),B.castShadow=!0,B.receiveShadow=!0,B.userData.inspect={tag:"TRANSJAKARTA HALTE",name:w.name,fields:[["Route",d.name],["Mode","BRT Dedicated Lane"],["Dwell",`${d.dwell_sec}s`],["Source","OSM / Jakarta Transit"]],pos:new e.Vector3(w.pos[0],4,w.pos[2])},G.add(B),We.push(B)}}else if(d.mode==="krl"&&d.elevation_m>3){const h=new e.Mesh(Me(I,11.2,k,1.35),s);h.position.y=-.7,h.castShadow=!0,h.receiveShadow=!0,G.add(h);const b=42,w=new e.CylinderGeometry(1.15,1.35,d.elevation_m-.6,8),B=new e.InstancedMesh(w,r,b),P=new e.Object3D;for(let T=0;T<b;T++){const C=I.getPointAt(T/(b-1));P.position.set(C.x,(d.elevation_m-.6)*.5,C.z),P.updateMatrix(),B.setMatrixAt(T,P.matrix)}G.add(B)}else if(d.mode==="krl"){const h=new e.Mesh(Me(I,9.6,k,.35),new e.MeshStandardMaterial({color:3880498,roughness:.92}));h.position.y=-.2,G.add(h)}else if(d.mode==="lrt"){const h=new e.Mesh(Me(I,9.4,k,1.4),s);h.position.y=-.75,G.add(h)}else if(d.mode==="mrt"){const h=new e.Mesh(new e.TubeGeometry(I,64,4.4,10,!1),new e.MeshBasicMaterial({color:2282478,transparent:!0,opacity:.24,wireframe:!1,depthTest:!1})),b=new e.Mesh(new e.TubeGeometry(I,48,4.6,8,!1),new e.MeshBasicMaterial({color:3718648,transparent:!0,opacity:.42,wireframe:!0,depthTest:!1}));Re.add(h,b);for(const w of d.stops){const B=new e.Mesh(new e.TorusGeometry(9.5,.75,8,24),new e.MeshBasicMaterial({color:2282478,transparent:!0,opacity:.75,depthTest:!1}));B.rotation.x=Math.PI/2,B.position.set(w.pos[0],d.elevation_m+3,w.pos[2]),Re.add(B)}}}}function Me(n,o,a,t){const s=[],r=[],i=[],m=[],M=new e.Vector3(0,1,0),c=o*.5,p=n.getLength();for(let v=0;v<=a;v++){const d=v/a,u=n.getPointAt(d),I=n.getTangentAt(d).normalize(),k=new e.Vector3().crossVectors(I,M).normalize(),h=u.clone().addScaledVector(k,-c),b=u.clone().addScaledVector(k,c),w=h.clone();w.y-=t;const B=b.clone();B.y-=t,s.push(h.x,h.y,h.z,b.x,b.y,b.z,w.x,w.y,w.z,B.x,B.y,B.z);const P=d*p/14;if(r.push(0,P,o/14,P,0,P,o/14,P),i.push(0,1,0,0,1,0,0,-1,0,0,-1,0),v<a){const T=v*4,C=(v+1)*4;m.push(T,T+1,C,T+1,C+1,C),m.push(T,C,T+2,C,C+2,T+2),m.push(T+1,T+3,C+1,C+1,T+3,C+3)}}const f=new e.BufferGeometry;return f.setAttribute("position",new e.Float32BufferAttribute(s,3)),f.setAttribute("uv",new e.Float32BufferAttribute(r,2)),f.setAttribute("normal",new e.Float32BufferAttribute(i,3)),f.setIndex(m),f.computeVertexNormals(),f}function Io(n){if(!n||n.byteLength<8)return!1;const o=new DataView(n),a=o.getUint32(0,!0);let t=4;const s=[[],[],[]],r=[[],[],[]],i=[[],[],[]],m=[[],[],[]],M=[[],[],[]],c=[0,0,0];for(let f=0;f<a&&!(t+20>n.byteLength);f++){const v=Math.min(2,o.getUint8(t)),d=o.getUint8(t+1),u=o.getUint16(t+2,!0),I=o.getFloat32(t+4,!0),k=o.getFloat32(t+8,!0),h=o.getFloat32(t+12,!0),b=o.getFloat32(t+16,!0);t+=20;const w=Math.floor(b/10),B=b-w*10,P=B>=1?1:0,T=Math.max(0,Math.min(1,(B-P)/.95)),C=P?.9:0,U=k+C,z=I<1?.48:.74,A=new Float32Array(d),_=new Float32Array(d);for(let R=0;R<d;R++)A[R]=o.getFloat32(t,!0),_[R]=o.getFloat32(t+4,!0),t+=8;const O=s[v],J=r[v],oe=i[v],re=m[v],ie=M[v];let ce=0;for(let R=0;R<d;R++){const g=(R+1)%d,y=A[R],S=_[R],x=A[g],L=_[g],E=x-y,W=L-S,D=Math.hypot(E,W);if(D<.2)continue;const V=-W/D,q=E/D,ne=c[v],ae=ce,Z=ce+D;if(ce=Z,O.push(y,I,S,x,I,L,x,U,L,y,U,S),J.push(V,0,q,V,0,q,V,0,q,V,0,q),oe.push(ae,I,Z,I,Z,U,ae,U),re.push(w,h,T,z,w,h,T,z,w,h,T,1,w,h,T,1),ie.push(ne,ne+1,ne+2,ne,ne+2,ne+3),c[v]+=4,C>0){const ge=c[v];O.push(x,k,L,y,k,S,y,U,S,x,U,L),J.push(-V,0,-q,-V,0,-q,-V,0,-q,-V,0,-q),oe.push(Z,k,ae,k,ae,U,Z,U),re.push(9,h,T,.72,9,h,T,.72,9,h,T,.94,9,h,T,.94),ie.push(ge,ge+1,ge+2,ge,ge+2,ge+3),c[v]+=4}}const X=c[v],he=A[0],de=_[0],ue=P?.88:.96;for(let R=0;R<d;R++)O.push(A[R],k,_[R]),J.push(0,1,0),oe.push(A[R]-he,_[R]-de),re.push(8,h,T,ue);c[v]+=d;for(let R=0;R<u;R++){const g=o.getUint8(t),y=o.getUint8(t+1),S=o.getUint8(t+2);t+=3,ie.push(X+g,X+y,X+S)}}const p=ho();for(let f=0;f<3;f++){if(!s[f].length)continue;const v=new e.BufferGeometry;v.setAttribute("position",new e.Float32BufferAttribute(s[f],3)),v.setAttribute("normal",new e.Float32BufferAttribute(r[f],3)),v.setAttribute("uv",new e.Float32BufferAttribute(i[f],2)),v.setAttribute("aPolyMeta",new e.Float32BufferAttribute(m[f],4)),v.setIndex(M[f]),v.computeBoundingSphere();const d=new e.Mesh(v,p);d.castShadow=f<=1,d.receiveShadow=f>=1,G.add(d),rt.push(d)}return!0}function kt(n="rgba(8, 12, 20, 0.56)"){const o=document.createElement("canvas");o.width=64,o.height=64;const a=o.getContext("2d"),t=a.createRadialGradient(32,32,8,32,32,31);t.addColorStop(0,n),t.addColorStop(.65,n.replace(/[\d.]+\)$/,"0.26)")),t.addColorStop(1,"rgba(0,0,0,0)"),a.fillStyle=t,a.fillRect(0,0,64,64);const s=new e.CanvasTexture(o);return s.colorSpace=e.SRGBColorSpace,s}function So(){const n=document.createElement("canvas");n.width=128,n.height=128;const o=n.getContext("2d");o.fillStyle="#334155",o.beginPath(),o.arc(64,64,58,0,Math.PI*2),o.fill(),o.strokeStyle="#fbbf24",o.lineWidth=7,o.beginPath(),o.arc(64,64,48,0,Math.PI*2),o.stroke(),o.fillStyle="#f8fafc",o.fillRect(42,34,10,60),o.fillRect(76,34,10,60),o.fillRect(42,59,44,10);const a=new e.CanvasTexture(n);return a.colorSpace=e.SRGBColorSpace,a}function ko(n,o,a=!1){const t=new Float32Array(n),s=o.stride_floats||8,r=Math.floor(t.length/s),i=[[],[],[],[]],m=[],M=[],c=new e.Object3D;for(let g=0;g<r;g++){const y=g*s,S=t[y],x=t[y+1],L=t[y+2],E=t[y+3],W=t[y+4],D=t[y+5],V=Math.min(3,Math.max(0,Math.round(t[y+6])));i[V].push(g),V<=2&&W>=16&&(c.position.set(S,.024,x),c.rotation.set(-Math.PI/2,0,D),c.scale.set(L*1.48,E*1.48,1),c.updateMatrix(),m.push(c.matrix.clone())),V===0&&W>=120&&M.push([S,W+2.2,x])}const p=[yt(!1),yt(!0),new e.MeshStandardMaterial({color:9279398,roughness:.78,metalness:.16,normalMap:He.normalMap,normalScale:new e.Vector2(.35,.35)}),fo()];function f(){const g=new e.Shape;g.moveTo(-.5,-.5),g.lineTo(.5,-.5),g.lineTo(.5,.16),g.lineTo(0,.5),g.lineTo(-.5,.16),g.closePath();const y=new e.ExtrudeGeometry(g,{depth:1,bevelEnabled:!1,steps:1});return y.translate(0,0,-.5),y.computeVertexNormals(),y}const v=a?3:0;for(let g=v;g<4;g++){const y=i[g];if(!y.length)continue;const S=g===3?f():new e.BoxGeometry(1,1,1),x=new Float32Array(y.length*4),L=new e.InstancedMesh(S,p[g],y.length);L.castShadow=g<=1,L.receiveShadow=g>=2;for(let E=0;E<y.length;E++){const D=y[E]*s,V=t[D],q=t[D+1],ne=t[D+2],ae=t[D+3],Z=t[D+4],ge=t[D+5],Et=t[D+7];c.position.set(V,Z*.5,q),c.rotation.set(0,ge,0),c.scale.set(ne,Z,ae),c.updateMatrix(),L.setMatrixAt(E,c.matrix),x[E*4]=ne,x[E*4+1]=Z,x[E*4+2]=ae,x[E*4+3]=Et}S.setAttribute("aBuildMeta",new e.InstancedBufferAttribute(x,4)),L.instanceMatrix.needsUpdate=!0,G.add(L),It.push({mesh:L,indices:y,f32:t,stride:s})}if(m.length){const g=new e.MeshBasicMaterial({map:kt("rgba(6, 10, 18, 0.52)"),transparent:!0,depthWrite:!1,opacity:.72}),y=new e.InstancedMesh(new e.PlaneGeometry(1,1),g,m.length);m.forEach((S,x)=>y.setMatrixAt(x,S)),G.add(y)}const d=o?.helipads||[];if(d.length){const g=new e.MeshStandardMaterial({map:So(),roughness:.72,metalness:.1,transparent:!0}),y=new e.InstancedMesh(new e.CircleGeometry(1,20),g,d.length);d.forEach(([S,x,L,E],W)=>{c.position.set(S,x,L),c.rotation.set(-Math.PI/2,0,0),c.scale.set(E,E,1),c.updateMatrix(),y.setMatrixAt(W,c.matrix)}),G.add(y)}if(M.length){const g=new e.MeshBasicMaterial({color:16722507}),y=new e.InstancedMesh(new e.SphereGeometry(1.3,6,6),g,M.length);M.forEach((S,x)=>{c.position.set(S[0],S[1],S[2]),c.rotation.set(0,0,0),c.scale.set(1,1,1),c.updateMatrix(),y.setMatrixAt(x,c.matrix)}),G.add(y),St.push(g)}function u(){const g=document.createElement("canvas");g.width=128,g.height=128;const y=g.getContext("2d");y.clearRect(0,0,128,128);const S=["#1e4625","#2a5c30","#366f38","#1b3d20","#447f3d"];for(let L=0;L<95;L++){const E=L*2.39996,W=Math.sqrt(L/95)*44,D=64+Math.cos(E)*W*1.08,V=66+Math.sin(E)*W*.88-(W<20?6:0);y.fillStyle=S[L%S.length],y.beginPath(),y.ellipse(D,V,9+L%5,6+L%4,E,0,Math.PI*2),y.fill()}const x=new e.CanvasTexture(g);return x.colorSpace=e.SRGBColorSpace,x}const I=[];for(let g=0;g<820;g++){let y,S;if(g<340){const x=g/340*Math.PI*2,L=130+g*73%260;y=458+Math.cos(x)*L,S=-2179+Math.sin(x)*L}else if(g<560){const x=(g-340)/220*Math.PI*2,L=165+g*59%195;y=-2270+Math.cos(x)*L,S=2623+Math.sin(x)*L}else{const x=(g-560)/260,L=(g%2===0?1:-1)*24.5;if(y=(1-x)*180+x*-1050+L,S=(1-x)*-1600+x*2900,Math.hypot(y,S)<86)continue}I.push([y,S])}const k=I.length,h=u(),b=new e.MeshStandardMaterial({map:h,alphaTest:.42,side:e.DoubleSide,roughness:.92,metalness:0}),w=new e.PlaneGeometry(9.2,7.6),B=new e.PlaneGeometry(9.2,7.6);B.rotateY(Math.PI/3);const P=new e.PlaneGeometry(9.2,7.6);P.rotateY(-Math.PI/3);const T=new e.PlaneGeometry(8.8,8.8);T.rotateX(-Math.PI/2),T.translate(0,1.4,0);const C=[w,B,P,T],U=[],z=[],A=[],_=[];let O=0;for(const g of C){U.push(...g.attributes.position.array),z.push(...g.attributes.normal.array),A.push(...g.attributes.uv.array);for(const y of g.index.array)_.push(y+O);O+=g.attributes.position.count}const J=new e.BufferGeometry;J.setAttribute("position",new e.Float32BufferAttribute(U,3)),J.setAttribute("normal",new e.Float32BufferAttribute(z,3)),J.setAttribute("uv",new e.Float32BufferAttribute(A,2)),J.setIndex(_);const oe=new e.InstancedMesh(J,b,k),re=new e.InstancedMesh(new e.CylinderGeometry(.32,.52,5.2,5),new e.MeshStandardMaterial({color:3877922,roughness:.94}),k),ie=[13428424,14216656,12114356,14741717,12771256],ce=new e.Color;for(let g=0;g<k;g++){const[y,S]=I[g],x=.78+g*19%10*.065;ce.setHex(ie[g%ie.length]),c.position.set(y,6.2*x,S),c.scale.set(x,x,x),c.rotation.set(0,g*.85,0),c.updateMatrix(),oe.setMatrixAt(g,c.matrix),oe.setColorAt(g,ce),c.position.set(y,2.5*x,S),c.scale.set(x,x,x),c.rotation.set(0,0,0),c.updateMatrix(),re.setMatrixAt(g,c.matrix)}oe.instanceColor.needsUpdate=!0,G.add(oe,re);const X=[];for(let g=0;g<80;g++){const y=g/79,S=(1-y)*175+y*-1050,x=(1-y)*-1550+y*2850;Math.hypot(S,x)<88||(X.push([S-17.5,x]),X.push([S+17.5,x]))}const he=new e.MeshStandardMaterial({color:3359061,roughness:.45,metalness:.75});je=new e.MeshStandardMaterial({color:16774100,emissive:16762475,emissiveIntensity:.25,roughness:.2}),$e=new e.MeshBasicMaterial({map:kt("rgba(255, 200, 110, 0.58)"),transparent:!0,depthWrite:!1,blending:e.AdditiveBlending,opacity:.12});const de=new e.InstancedMesh(new e.CylinderGeometry(.18,.24,9.5,5),he,X.length),ue=new e.InstancedMesh(new e.BoxGeometry(1.4,.35,.65),je,X.length),R=new e.InstancedMesh(new e.PlaneGeometry(16,16),$e,X.length);X.forEach(([g,y],S)=>{c.position.set(g,4.75,y),c.rotation.set(0,0,0),c.scale.set(1,1,1),c.updateMatrix(),de.setMatrixAt(S,c.matrix),c.position.set(g,9.6,y),c.updateMatrix(),ue.setMatrixAt(S,c.matrix),c.position.set(g,.085,y),c.rotation.set(-Math.PI/2,0,0),c.updateMatrix(),R.setMatrixAt(S,c.matrix)}),G.add(de,ue,R)}async function Co(n){const o=n?.hero_landmarks||[];for(const a of o)try{const s=(await ft(`models/landmarks/${a.id}.glb`)).scene;xt(s),s.position.set(a.x,0,a.z),s.userData.inspect={tag:"BLENDER 5.3 HERO LANDMARK",name:a.name,fields:[["District",a.district],["GPS Lat",a.lat.toFixed(5)],["GPS Lon",a.lon.toFixed(5)],["Status","Architectural Maquette"]],pos:new e.Vector3(a.x,28,a.z)},s.traverse(r=>{r.isMesh&&(r.userData.inspect=s.userData.inspect,We.push(r))}),bt.add(s)}catch{}}const se={transjakarta:new e.Group,krl:new e.Group,mrt:new e.Group,lrt:new e.Group,traffic:new e.Group};Object.values(se).forEach(n=>$.add(n)),se.mrt.visible=!1;const Ue=[];let xe=null,Ke=null,qe=null;const it=[];async function To(n){const o={},a={krl:"models/transit/krl_commuter_car.glb",transjakarta:"models/transit/transjakarta_brt_bus.glb",mrt:"models/transit/mrt_jakarta_car.glb",lrt:"models/transit/lrt_jabodebek_car.glb"};for(const[p,f]of Object.entries(a)){const d=(await ft(f)).scene;xt(d,p==="mrt"?2282478:p==="krl"?16765565:16770204),o[p]=d}const t=new e.Vector3(0,1,0);for(const p of n.routes||[]){const f=o[p.mode];if(!f)continue;const v=p.points.map(w=>new e.Vector3(w[0],p.elevation_m,w[2])),d=new e.CatmullRomCurve3(v),u=d.getLength(),I=(p.stops||[]).map(w=>{const B=new e.Vector3(w.pos[0],p.elevation_m,w.pos[2]);let P=0,T=1e12;for(let C=0;C<=120;C++){const U=C/120,z=d.getPointAt(U).distanceToSquared(B);z<T&&(T=z,P=U)}return{name:w.name,dist:P*u}}),k=p.unit_count||4,h=p.cars_per_unit||1,b=p.mode==="lrt"?17.6:20.1;for(let w=0;w<k;w++){const B=w%2===0?1:-1,P=(w+.35)/k*u,T=new e.Group,C=[],U={id:`${p.id}_u${w+1}`,mode:p.mode,routeName:p.name,group:T,cars:C,curve:d,length:u,dist:P,dir:B,baseSpeed:p.base_speed_mps||14,curSpeed:p.base_speed_mps||14,dwellSec:p.dwell_sec||3.5,dwellTimer:0,lastStopIdx:-1,stops:I,nextStopName:I[0]?.name||p.name,laneOffset:(p.lane_offset_m||2.5)*B,carSpacing:b,headPos:new e.Vector3,headForward:new e.Vector3(0,0,-1)};for(let z=0;z<h;z++){const A=f.clone(!0);p.mode==="mrt"&&A.traverse(_=>{_.isMesh&&(_.material=_.material.clone(),_.material.depthTest=!1,_.renderOrder=25)}),A.traverse(_=>{_.isMesh&&(_.userData.transitUnit=U,We.push(_))}),T.add(A),C.push(A)}se[p.mode].add(T),Ue.push(U)}}const s=(n.arterials||[]).map(p=>{const f=new e.CatmullRomCurve3(p.points.map(v=>new e.Vector3(v[0],p.elevation_m,v[2])));return{curve:f,len:f.getLength(),laneOff:p.lane_offset_m||8}}),r=160,i=new e.BoxGeometry(1.9,1.35,4.4),m=new e.MeshStandardMaterial({color:14870768,roughness:.35,metalness:.65});xe=new e.InstancedMesh(i,m,r),Ke=new e.InstancedMesh(new e.BoxGeometry(1.6,.35,.25),new e.MeshBasicMaterial({color:16774870}),r),qe=new e.InstancedMesh(new e.BoxGeometry(1.6,.32,.25),new e.MeshBasicMaterial({color:16721476}),r);const M=[16317180,165063,1976635,9741240,14427686,3359061,16096779],c=new e.Color;for(let p=0;p<r;p++){const f=s[p%s.length],v=p%2===0?1:-1,d=(p%3-1)*2.6;it.push({curve:f.curve,len:f.len,dist:p*37.3%f.len,dir:v,laneOff:(f.laneOff+d)*v,speed:9.5+p%7*1.35}),c.setHex(M[p%M.length]),xe.setColorAt(p,c)}xe.instanceColor.needsUpdate=!0,se.traffic.add(xe,Ke,qe)}const ct=new e.Vector3(0,1,0),Y=new e.Vector3,Q=new e.Vector3,Je=new e.Vector3,le=new e.Object3D;function Bo(n){const o=l.liveTelemetry?.traffic?.speed_multiplier||.85,a=l.rainIntensity>.2?.78:1;for(const t of Ue)if(se[t.mode].visible){if(t.dwellTimer>0)t.dwellTimer-=n,t.curSpeed=0;else{const s=t.mode==="transjakarta"?.85+o*.15:1;t.curSpeed=t.baseSpeed*s;const r=t.dist;t.dist+=t.curSpeed*n*t.dir,t.dist>t.length-25?(t.dist=25,t.lastStopIdx=-1):t.dist<25&&(t.dist=t.length-25,t.lastStopIdx=-1);for(let i=0;i<t.stops.length;i++){const m=t.stops[i].dist;if((t.dir>0?r<=m&&t.dist>=m:r>=m&&t.dist<=m)&&i!==t.lastStopIdx){t.dist=m,t.dwellTimer=t.dwellSec,t.lastStopIdx=i;const c=(i+t.dir+t.stops.length)%t.stops.length;t.nextStopName=t.stops[c].name;break}}}for(let s=0;s<t.cars.length;s++){let r=t.dist-s*t.carSpacing*t.dir;r=Math.max(2,Math.min(t.length-2,r));const i=r/t.length;t.curve.getPointAt(i,Y),t.curve.getTangentAt(i,Q).normalize(),t.dir<0&&Q.negate(),Je.crossVectors(Q,ct).normalize(),Y.addScaledVector(Je,t.laneOffset);const m=t.cars[s];m.position.copy(Y),m.rotation.set(0,Math.atan2(-Q.x,-Q.z),0),s===0&&(t.headPos.copy(Y),t.headForward.copy(Q))}}if(xe&&se.traffic.visible){for(let t=0;t<it.length;t++){const s=it[t];s.dist+=s.speed*o*a*n*s.dir,s.dist>s.len-8?s.dist=8:s.dist<8&&(s.dist=s.len-8);const r=s.dist/s.len;s.curve.getPointAt(r,Y),s.curve.getTangentAt(r,Q).normalize(),s.dir<0&&Q.negate(),Je.crossVectors(Q,ct).normalize(),Y.addScaledVector(Je,s.laneOff);const i=Math.atan2(Q.x,Q.z);le.position.set(Y.x,Y.y+.72,Y.z),le.rotation.set(0,i,0),le.scale.set(1,1,1),le.updateMatrix(),xe.setMatrixAt(t,le.matrix),le.position.set(Y.x+Q.x*2.25,Y.y+.62,Y.z+Q.z*2.25),le.updateMatrix(),Ke.setMatrixAt(t,le.matrix),le.position.set(Y.x-Q.x*2.25,Y.y+.68,Y.z-Q.z*2.25),le.updateMatrix(),qe.setMatrixAt(t,le.matrix)}xe.instanceMatrix.needsUpdate=!0,Ke.instanceMatrix.needsUpdate=!0,qe.instanceMatrix.needsUpdate=!0}}const N={items:[],pool:[],showBuildings:!0,showStreets:!0,showStations:!0,visibleRects:[],frameSkip:0},ve=new e.Vector3;function Lo(n){const o=document.getElementById("label-layer");if(!o||!n)return;const a=[];for(const s of n.landmarks||[])a.push({...s,prio:100,vec:new e.Vector3(...s.pos)});for(const s of n.streets||[])a.push({...s,prio:s.tier===1?82:52,vec:new e.Vector3(...s.pos)});for(const s of n.buildings||[])a.push({...s,prio:s.tier===1?76:44,vec:new e.Vector3(...s.pos)});for(const s of n.stations||[])a.push({...s,prio:58,vec:new e.Vector3(...s.pos)});N.items=a;const t=window.innerWidth<=900?22:46;o.innerHTML="",N.pool=[];for(let s=0;s<t;s++){const r=document.createElement("div");r.className="jkt-lbl",r.innerHTML='<span class="lbl-dot"></span><span class="lbl-txt"></span>',r.addEventListener("click",i=>{i.stopPropagation();const m=r._item;m&&Ct(m)}),o.appendChild(r),N.pool.push({el:r,txtEl:r.querySelector(".lbl-txt"),w:120,h:22})}Eo()}function Ct(n){if(!n)return;be(!1),l.followVehicle=null,document.getElementById("btn-follow-transit")?.classList.remove("active");const o=n.vec,a=n.kind==="street"?190:n.kind==="landmark"?155:135,t=n.kind==="street"?4:Math.min(n.pos[1]*.55,55);l.camAnim={startPos:H.position.clone(),endPos:new e.Vector3(o.x+a*.72,Math.max(58,t+a*.52),o.z+a*.72),startTarget:F.target.clone(),endTarget:new e.Vector3(o.x,t,o.z),t:0,dur:1.25};const s={landmark:"JAKARTA LANDMARK",building:"NAMED BUILDING",street:"JAKARTA STREET",station:"TRANSIT STATION / HALTE"},r=[["District",n.district||"Central Jakarta"]];n.height_m&&r.push(["Height",`${n.height_m} m`]),n.floors&&r.push(["Floors",`${n.floors} Lantai`]),n.mode&&r.push(["Mode",n.mode.toUpperCase()]),r.push(["Source",n.kind==="station"?"Jakarta Transit":"Overture Maps"]),Ge(s[n.kind]||"LOCATION",n.name,r,o.clone(),null)}function Be(n=!1){if(!N.pool.length||!N.items.length||(N.frameSkip=(N.frameSkip+1)%2,!n&&N.frameSkip!==0))return;const o=window.innerWidth,a=window.innerHeight,t=o<=900?112:66,s=a-64,r=o>900&&!document.getElementById("right-stack")?.classList.contains("hidden")?o-324:o-16,i=14,m=H.position.distanceTo(F.target),M=[];for(let d=0;d<N.items.length;d++){const u=N.items[d];if((u.kind==="building"||u.kind==="landmark")&&!N.showBuildings||u.kind==="street"&&!N.showStreets||u.kind==="station"&&!N.showStations)continue;const I=H.position.distanceTo(u.vec);if(u.kind==="building"&&u.tier>=2&&(I>780||m>650)||u.kind==="building"&&u.tier===1&&I>2100||u.kind==="street"&&u.tier>=2&&(I>820||m>680)||u.kind==="street"&&u.tier===1&&I>2400||u.kind==="station"&&I>950||u.kind==="landmark"&&I>4200||(ve.copy(u.vec),u.kind==="building"&&I<550&&(ve.y=Math.min(ve.y,Math.max(46,H.position.y+18))),ve.project(H),ve.z<-1||ve.z>1))continue;const k=(ve.x*.5+.5)*o,h=(-ve.y*.5+.5)*a;if(k<i+30||k>r-30||h<t||h>s)continue;const b=u.kind==="building"&&I<480?2800:u.kind==="street"&&I>750?-2200:0,w=u.prio*100+b-I*.12;M.push({it:u,sx:k,sy:h,score:w})}M.sort((d,u)=>u.score-d.score);const c=[],p=new Set,f=8;let v=0;for(let d=0;d<M.length&&v<N.pool.length;d++){const u=M[d];if(p.has(u.it.name))continue;const I=u.it.height_m&&u.it.tier===1&&u.it.kind==="building"?`${u.it.name} · ${Math.round(u.it.height_m)}m`:u.it.name,k=Math.min(230,Math.max(66,I.length*6.3+22)),h=22,b=u.sx-k*.5,w=u.sy-h*.5,B=b+k,P=w+h;if(b<i||B>r||w<t||P>s)continue;let T=!1;for(let U=0;U<c.length;U++){const z=c[U];if(!(B+f<z.x0||b-f>z.x1||P+f<z.y0||w-f>z.y1)){T=!0;break}}if(T)continue;p.add(u.it.name);const C=N.pool[v++];C.el._item=u.it,C.el.className=`jkt-lbl ${u.it.kind}`,C.txtEl.textContent!==I&&(C.txtEl.textContent=I),C.el.style.display="inline-flex",C.el.style.transform=`translate3d(${Math.round(b)}px, ${Math.round(w)}px, 0)`,c.push({x0:b,y0:w,x1:B,y1:P,name:u.it.name,kind:u.it.kind})}for(let d=v;d<N.pool.length;d++)N.pool[d].el.style.display="none";N.visibleRects=c}function Eo(){const n=document.getElementById("search-input"),o=document.getElementById("search-results");if(!n||!o)return;const a=t=>{const s=(t||"").trim().toLowerCase();if(!s){o.classList.remove("open"),o.innerHTML="";return}const r=N.items.filter(i=>i.name.toLowerCase().includes(s)||(i.district||"").toLowerCase().includes(s)).sort((i,m)=>m.prio-i.prio).slice(0,8);if(!r.length){o.innerHTML='<div class="search-item"><span>No match in corridor</span></div>',o.classList.add("open");return}o.innerHTML="";for(const i of r){const m=document.createElement("button");m.type="button",m.className="search-item",m.innerHTML=`<span>${i.name}</span><small>${i.kind}</small>`,m.addEventListener("click",()=>{Ct(i),n.value=i.name,o.classList.remove("open")}),o.appendChild(m)}o.classList.add("open")};n.addEventListener("input",t=>a(t.target.value)),n.addEventListener("keydown",t=>{if(t.key==="Enter"){const s=o.querySelector(".search-item");s&&s.click()}else t.key==="Escape"&&o.classList.remove("open")}),document.addEventListener("click",t=>{t.target.closest(".search-box")||o.classList.remove("open")})}function Ao(){let n=0;const o=N.visibleRects;for(let a=0;a<o.length;a++)for(let t=a+1;t<o.length;t++){const s=o[a],r=o[t];s.x1<=r.x0||s.x0>=r.x1||s.y1<=r.y0||s.y0>=r.y1||n++}return{total_catalog:N.items.length,visible_count:o.length,visible_overlaps:n,sample_visible:o.slice(0,10).map(a=>`${a.kind}:${a.name}`)}}function fe(n,o=1.65){const a=we[n];a&&(l.followVehicle=null,document.getElementById("btn-follow-transit")?.classList.remove("active"),l.camAnim={startPos:H.position.clone(),endPos:new e.Vector3(...a.pos),startTarget:F.target.clone(),endTarget:new e.Vector3(...a.target),t:0,dur:o},document.querySelectorAll(".jump-pill").forEach(t=>{t.classList.toggle("active",t.dataset.jump===n)}))}const Xe=["bundaran_hi","dukuh_atas","monas","istiqlal","semanggi","gbk","overview"];function be(n){l.autoTour.active=n;const o=document.getElementById("btn-auto-tour"),a=document.getElementById("tour-caption");if(o?.classList.toggle("active",n),n){l.followVehicle=null,document.getElementById("btn-follow-transit")?.classList.remove("active"),l.autoTour.idx=0,l.autoTour.timer=0;const t=Xe[0];fe(t,1.5),a&&(a.textContent=l.lang==="id"?we[t].labelId:we[t].labelEn,a.classList.add("visible"))}else a?.classList.remove("visible")}let Tt=0;function Ye(n=null){if(Ue.length){if(be(!1),n)l.followVehicle=n;else{const o=Ue.filter(s=>se[s.mode]?.visible);if(!o.length)return;const a=["krl","transjakarta","mrt","lrt"],t=a[Tt%a.length];Tt++,l.followVehicle=o.find(s=>s.mode===t)||o[0]}document.getElementById("btn-follow-transit")?.classList.add("active"),Bt(l.followVehicle)}}function Ge(n,o,a,t,s=null){const r=document.getElementById("inspector-card");document.getElementById("insp-tag").textContent=n,document.getElementById("insp-title").textContent=o;const i=document.getElementById("insp-grid");i.innerHTML=a.map(([M,c])=>`<div class="insp-kv"><span>${M}</span><strong>${c}</strong></div>`).join(""),l.selectedItem={focusPos:t,followUnit:s};const m=document.getElementById("btn-insp-follow");m.style.display=s?"inline-block":"none",r.classList.add("visible")}function Bt(n){const o=Math.round(n.curSpeed*3.6),a=n.dwellTimer>0?"Boarding at Stop":`${o} km/h`;Ge(`LIVE ${n.mode.toUpperCase()} TRANSIT`,n.routeName,[["Status",a],["Next Stop",n.nextStopName],["Formation",`${n.cars.length} Car${n.cars.length>1?"s":""}`],["Elevation",`${n.headPos.y.toFixed(1)} m`]],n.headPos.clone(),n)}function lt(){const n=l.liveTelemetry,o=document.getElementById("live-weather-text"),a=document.getElementById("live-aqi-badge"),t=document.getElementById("live-wib-time"),s=document.getElementById("live-traffic-period");if(!n){o.textContent="28°C · Offline Fallback",a.textContent="AQI --",t.textContent="WIB Local",s.textContent="Standard Flow";return}const r=l.lang==="id"?n.weather.desc_id:n.weather.desc_en;o.textContent=`${n.weather.temp_c}°C · ${r}`,a.textContent=`AQI ${n.air_quality.us_aqi} (PM2.5 ${n.air_quality.pm2_5})`,t.textContent=n.updated_wib||"-- WIB",s.textContent=l.lang==="id"?n.traffic.period_id:n.traffic.period_en}function Qe(){const n=l.lang,o=l.stats||{},a=l.liveTelemetry||{};document.getElementById("btn-lang-en").classList.toggle("active",n==="en"),document.getElementById("btn-lang-id").classList.toggle("active",n==="id");const t=(o.corridor_buildings||0).toLocaleString(),s=(o.road_segments||0).toLocaleString(),r=o.hero_landmarks||8,i=o.transit_lines||6,m=o.transit_stops||28,M=a.weather?.temp_c!==void 0?`${a.weather.temp_c}°C`:"N/A",c=a.air_quality?.us_aqi!==void 0?`AQI ${a.air_quality.us_aqi}`:"N/A",p=a.updated_wib||o.updated_wib||"Live Sync";if(document.getElementById("guide-stats-grid").innerHTML=`
+        <div class="g-stat"><div class="val">${t}</div><div class="lbl">${n==="id"?"Gedung Koridor":"Corridor Buildings"}</div></div>
+        <div class="g-stat"><div class="val">${s}</div><div class="lbl">${n==="id"?"Segmen Jalan Overture":"Overture Road Edges"}</div></div>
+        <div class="g-stat"><div class="val">${r} · ${i}/${m}</div><div class="lbl">${n==="id"?"Landmark · Rute/Halte":"Landmarks · Lines/Stops"}</div></div>
+        <div class="g-stat"><div class="val">${M} · ${c}</div><div class="lbl">${p}</div></div>
+      `,n==="id"){document.getElementById("guide-heading").textContent="Jakarta Spatial Digital Twin — Panduan Eksplorasi";const f=document.getElementById("guide-subtitle");f&&(f.textContent="MAKET ARSITEKTUR 3D • TRANSIT MULTI-MODA • TELEMETRI CUACA & AQI LIVE");const v=document.getElementById("btn-dismiss-guide");v&&(v.textContent="Mulai Eksplorasi"),document.getElementById("guide-body").innerHTML=`
+          <p><strong>Jakarta Spatial Digital Twin</strong> adalah maket digital 3D interaktif Koridor Emas Jakarta (<strong>Monas → Istiqlal → Bundaran HI → Dukuh Atas → Simpang Semanggi → SCBD &amp; GBK</strong>) berbasis data geospasial terbuka tanpa instalasi untuk Desktop maupun Mobile.</p>
+          <div class="guide-card accent-green" style="margin-bottom:8px;">
+            <h4>🎯 Kegunaan Praktis &amp; Studi Kasus</h4>
+            <p>Dirancang untuk <strong>orientasi tata ruang &amp; properti</strong> (mengecek posisi, tinggi, lantai, dan nama gedung/jalan nyata), <strong>evaluasi integrasi transit TOD</strong> (keterhubungan fisik TransJakarta, KRL, LRT, dan MRT bawah tanah di Dukuh Atas), serta <strong>simulasi bayangan matahari 24 jam, hujan, dan polusi PM2.5</strong> langsung di browser.</p>
+          </div>
+          <div class="guide-grid">
+            <div class="guide-card">
+              <h4>🏙️ Maket 3D &amp; Pencarian Cepat</h4>
+              <p>Telusuri <strong>${t}</strong> bangunan dan <strong>${s}</strong> ruas jalan nyata dengan label nama gedung, landmark, dan jalan otomatis anti-tumpuk. Gunakan kolom <strong>Find building, street, station</strong> di panel kanan untuk terbang langsung ke tujuan.</p>
+            </div>
+            <div class="guide-card">
+              <h4>🚆 Jaringan Transit &amp; MRT X-Ray</h4>
+              <p>Amati <strong>TransJakarta Koridor 1 &amp; 9</strong>, <strong>KRL Layang Gambir–Juanda</strong> &amp; <strong>Sudirman</strong>, <strong>LRT Dukuh Atas</strong>, serta nyalakan <strong>MRT Underground X-Ray</strong> untuk melihat terowongan bawah tanah. Klik kereta/bus untuk mode <em>Follow Vehicle</em>.</p>
+            </div>
+            <div class="guide-card">
+              <h4>☀️ Simulasi 24 Jam WIB &amp; Cuaca</h4>
+              <p>Geser slider <code>00:00–24:00 WIB</code> atau klik <strong>Play 24h Cycle</strong> untuk melihat pergerakan matahari dan bayangan gedung, ganti kondisi <strong>Clear / Rain / Storm</strong>, atau sinkronkan ke data live <strong>Sync Live WIB</strong>.</p>
+            </div>
+            <div class="guide-card">
+              <h4>🎮 Kontrol &amp; Pintasan Keyboard</h4>
+              <p><strong>Geser / Scroll / Pinch:</strong> Orbit &amp; zoom drone · <strong>Klik Label / Gedung / Kereta:</strong> Inspeksi info · <code>T</code> Auto Tour · <code>F</code> Follow Transit · <code>M</code> MRT X-Ray · <code>P</code> Wallpaper HD · <code>R</code> Rekam MP4 · <code>1–7</code> Lompat Landmark.</p>
+            </div>
+          </div>
+        `}else{document.getElementById("guide-heading").textContent="Jakarta Spatial Digital Twin — Explorer Guide";const f=document.getElementById("guide-subtitle");f&&(f.textContent="3D ARCHITECTURAL MAQUETTE • MULTI-MODAL TRANSIT • LIVE URBAN TELEMETRY");const v=document.getElementById("btn-dismiss-guide");v&&(v.textContent="Explore Map"),document.getElementById("guide-body").innerHTML=`
+          <p><strong>Jakarta Spatial Digital Twin</strong> is a browser-native interactive 3D architectural maquette of Jakarta's Golden Spine (<strong>Monas → Istiqlal → Bundaran HI → Dukuh Atas → Semanggi → SCBD &amp; GBK</strong>) powered by open geospatial data for Desktop and Mobile with zero installation.</p>
+          <div class="guide-card accent-green" style="margin-bottom:8px;">
+            <h4>🎯 Practical Use Cases</h4>
+            <p>Built for <strong>urban &amp; site orientation</strong> (inspecting real building silhouettes, heights, floors, and street names), <strong>TOD transit connectivity review</strong> (visualizing grade-separated TransJakarta, KRL, LRT, and underground MRT links at Dukuh Atas), and <strong>24-hour solar shadow, rain, and PM2.5 air-quality simulation</strong> directly in WebGL.</p>
+          </div>
+          <div class="guide-grid">
+            <div class="guide-card">
+              <h4>🏙️ 3D Maquette &amp; Instant Search</h4>
+              <p>Explore <strong>${t}</strong> corridor buildings and <strong>${s}</strong> real street segments with collision-free building, landmark, and avenue labels. Use <strong>Find building, street, station</strong> in the side panel to jump straight to any target.</p>
+            </div>
+            <div class="guide-card">
+              <h4>🚆 Multi-Modal Transit &amp; MRT X-Ray</h4>
+              <p>Track <strong>TransJakarta BRT (Koridor 1 &amp; 9)</strong>, elevated &amp; surface <strong>KRL Commuter Line</strong> trains, <strong>LRT Dukuh Atas</strong>, and toggle <strong>MRT Underground X-Ray</strong> to reveal subterranean tunnels. Click any unit to attach <em>Follow Vehicle</em>.</p>
+            </div>
+            <div class="guide-card">
+              <h4>☀️ 24-Hour WIB Solar &amp; Weather</h4>
+              <p>Scrub the <code>00:00–24:00 WIB</code> slider or press <strong>Play 24h Cycle</strong> to inspect real shadow sweeps, toggle <strong>Clear / Rain / Storm</strong> wet reflections, or press <strong>Sync Live WIB</strong> for current Jakarta telemetry.</p>
+            </div>
+            <div class="guide-card">
+              <h4>🎮 Controls &amp; Keyboard Shortcuts</h4>
+              <p><strong>Drag / Scroll / Pinch:</strong> Smooth aerial orbit &amp; zoom · <strong>Click Label / Building / Train:</strong> Inspect metadata · <code>T</code> Auto Tour · <code>F</code> Follow Transit · <code>M</code> MRT X-Ray · <code>P</code> HD Wallpaper · <code>R</code> Record MP4 · <code>1–7</code> Landmark Jump.</p>
+            </div>
+          </div>
+        `}document.getElementById("guide-attr").textContent=`Open Data & CC0 Attributions: © OpenStreetMap contributors (ODbL) · Overture Maps Foundation (${o.overture_release||"2026-11-18.0"}) · Poly Haven CC0 PBR Textures · Open-Meteo Weather & Air Quality · BMKG.`}function Po(){const n=document.getElementById("right-stack");window.innerWidth<=900&&n.classList.add("hidden"),document.getElementById("btn-toggle-controls").addEventListener("click",()=>{if(window.innerWidth<=900){const r=document.getElementById("nav-header").getBoundingClientRect();n.style.top=`${Math.ceil(r.bottom)+6}px`}n.classList.toggle("hidden")}),document.getElementById("btn-close-drawer").addEventListener("click",()=>{n.classList.add("hidden")}),document.getElementById("btn-hide-top").addEventListener("click",()=>{document.getElementById("nav-header").classList.add("collapsed"),document.getElementById("btn-restore-top").classList.add("visible")}),document.getElementById("btn-restore-top").addEventListener("click",()=>{document.getElementById("nav-header").classList.remove("collapsed"),document.getElementById("btn-restore-top").classList.remove("visible")}),document.getElementById("btn-auto-tour").addEventListener("click",()=>{be(!l.autoTour.active)}),document.getElementById("btn-follow-transit").addEventListener("click",()=>{l.followVehicle?(l.followVehicle=null,document.getElementById("btn-follow-transit").classList.remove("active")):Ye()}),document.querySelectorAll(".jump-pill").forEach(r=>{r.addEventListener("click",()=>{be(!1),fe(r.dataset.jump)})}),document.querySelectorAll(".mood-btn[data-mood]").forEach(r=>{r.addEventListener("click",()=>{l.cyclePlaying=!1;const i=document.getElementById("btn-play-cycle");i&&(i.classList.remove("active"),i.textContent="▶ Play 24h Cycle"),Ve(r.dataset.mood)})});const o=document.getElementById("slider-wib-hour");o&&o.addEventListener("input",r=>{l.cyclePlaying=!1;const i=document.getElementById("btn-play-cycle");i&&(i.classList.remove("active"),i.textContent="▶ Play 24h Cycle"),ee(parseFloat(r.target.value))});const a=document.getElementById("btn-play-cycle");a&&a.addEventListener("click",()=>{l.cyclePlaying=!l.cyclePlaying,a.classList.toggle("active",l.cyclePlaying),a.textContent=l.cyclePlaying?"⏸ Pause 24h":"▶ Play 24h Cycle"});const t=document.getElementById("btn-sync-live");t&&t.addEventListener("click",()=>{l.cyclePlaying=!1,a&&(a.classList.remove("active"),a.textContent="▶ Play 24h Cycle"),Ve("live")}),document.querySelectorAll(".weather-btn").forEach(r=>{r.addEventListener("click",()=>{ee(l.simHour,r.dataset.weather)})}),document.querySelectorAll(".scenario-btn").forEach(r=>{r.addEventListener("click",()=>{document.querySelectorAll(".scenario-btn").forEach(p=>p.classList.toggle("active",p===r));const i=r.dataset.scenario,m=document.getElementById("chk-mrt"),M=document.getElementById("chk-aqi"),c=document.getElementById("btn-play-cycle");i==="maquette"?(l.cyclePlaying=!1,c&&(c.classList.remove("active"),c.textContent="▶ Play 24h Cycle"),m&&(m.checked=!1,m.dispatchEvent(new Event("change"))),M&&(M.checked=!1,M.dispatchEvent(new Event("change"))),ee(16.8,"clear"),fe("bundaran_hi",1.2)):i==="tod"?(l.cyclePlaying=!1,m&&(m.checked=!0,m.dispatchEvent(new Event("change"))),ee(17.6,"clear"),fe("dukuh_atas",1.3)):i==="solar"?(l.cyclePlaying=!0,c&&(c.classList.add("active"),c.textContent="⏸ Pause 24h"),ee(7.2,"clear"),fe("overview",1.4)):i==="weather"&&(l.cyclePlaying=!1,M&&(M.checked=!0,M.dispatchEvent(new Event("change"))),ee(18.6,"rain"),fe("bundaran_hi",1.2))})}),document.getElementById("chk-lbl-buildings")?.addEventListener("change",r=>{N.showBuildings=r.target.checked,Be(!0)}),document.getElementById("chk-lbl-streets")?.addEventListener("change",r=>{N.showStreets=r.target.checked,Be(!0)}),document.getElementById("chk-lbl-stations")?.addEventListener("change",r=>{N.showStations=r.target.checked,Be(!0)}),document.getElementById("chk-tj").addEventListener("change",r=>{se.transjakarta.visible=r.target.checked}),document.getElementById("chk-krl").addEventListener("change",r=>{se.krl.visible=r.target.checked,se.lrt.visible=r.target.checked}),document.getElementById("chk-mrt").addEventListener("change",r=>{se.mrt.visible=r.target.checked,Re.visible=r.target.checked}),document.getElementById("chk-traffic").addEventListener("change",r=>{se.traffic.visible=r.target.checked}),document.getElementById("chk-aqi").addEventListener("change",r=>{Pe.visible=r.target.checked}),document.getElementById("sel-quality").addEventListener("change",r=>{wt(r.target.value)});const s=document.getElementById("guide-backdrop");document.getElementById("btn-open-guide").addEventListener("click",()=>{Qe(),s.classList.add("open")}),document.getElementById("btn-close-guide").addEventListener("click",()=>s.classList.remove("open")),document.getElementById("btn-dismiss-guide")?.addEventListener("click",()=>s.classList.remove("open")),s.addEventListener("click",r=>{r.target===s&&s.classList.remove("open")}),document.getElementById("btn-lang-en").addEventListener("click",()=>{l.lang="en",localStorage.setItem("jakarta_guide_lang","en"),Qe(),lt()}),document.getElementById("btn-lang-id").addEventListener("click",()=>{l.lang="id",localStorage.setItem("jakarta_guide_lang","id"),Qe(),lt()}),document.getElementById("btn-close-insp").addEventListener("click",()=>{document.getElementById("inspector-card").classList.remove("visible")}),document.getElementById("btn-insp-focus").addEventListener("click",()=>{const r=l.selectedItem;if(!r?.focusPos)return;l.followVehicle=null;const i=r.focusPos;l.camAnim={startPos:H.position.clone(),endPos:new e.Vector3(i.x+85,Math.max(48,i.y+52),i.z+95),startTarget:F.target.clone(),endTarget:i.clone(),t:0,dur:1.25}}),document.getElementById("btn-insp-follow").addEventListener("click",()=>{l.selectedItem?.followUnit&&Ye(l.selectedItem.followUnit)}),F.addEventListener("start",()=>{document.getElementById("onboard-toast")?.classList.add("hidden"),l.autoTour.active&&be(!1),l.camAnim=null}),setTimeout(()=>document.getElementById("onboard-toast")?.classList.add("hidden"),6500),window.addEventListener("keydown",r=>{if(r.target&&["INPUT","TEXTAREA","SELECT"].includes(r.target.tagName))return;const i=r.key.toLowerCase();if(i==="t")be(!l.autoTour.active);else if(i==="f")Ye();else if(i==="m"){const m=document.getElementById("chk-mrt");m.checked=!m.checked,m.dispatchEvent(new Event("change"))}else i==="p"?document.getElementById("btn-wallpaper-shot").click():i==="r"?document.getElementById("btn-nav-rec").click():i>="1"&&i<="7"&&(be(!1),fe(Xe[Number(i)-1]))})}const Ze=new e.Raycaster,dt=new e.Vector2;let ut=[0,0];ke.addEventListener("pointerdown",n=>{ut=[n.clientX,n.clientY]}),ke.addEventListener("pointerup",n=>{if(Math.hypot(n.clientX-ut[0],n.clientY-ut[1])>6)return;const o=ke.getBoundingClientRect();dt.x=(n.clientX-o.left)/o.width*2-1,dt.y=-((n.clientY-o.top)/o.height)*2+1,Ze.setFromCamera(dt,H);const a=Ze.intersectObjects(We,!1);if(a.length){const t=a[0].object;if(t.userData.transitUnit){Bt(t.userData.transitUnit);return}if(t.userData.inspect){const s=t.userData.inspect;Ge(s.tag,s.name,s.fields,s.pos,null);return}}if(rt.length){const t=Ze.intersectObjects(rt,!1);if(t.length){const s=t[0].point,r=l.buildingsMeta?.inspectable||[];let i=null,m=5625;for(let M=0;M<r.length;M++){const c=r[M],p=(c.cx-s.x)**2+(c.cz-s.z)**2;p<m&&(m=p,i=c)}if(i){Ge(i.type.toUpperCase(),i.name,[["Height",`${i.height_m} m`],["Floors",`${i.floors} Lantai`],["District",i.district],["Source",i.source]],new e.Vector3(i.cx,i.height_m*.55,i.cz),null);return}}}for(const t of It){const s=Ze.intersectObject(t.mesh,!1);if(s.length&&s[0].instanceId!==void 0){const r=t.indices[s[0].instanceId],i=r*t.stride,m=t.f32[i],M=t.f32[i+1],c=t.f32[i+4],p=l.buildingsMeta?._byIdx,f=p?p.get(r):null;Ge(f?f.type.toUpperCase():"CORRIDOR BUILDING",f?f.name:`Jakarta Building #${r+1}`,[["Height",`${(f?f.height_m:c).toFixed(1)} m`],["Floors",`${f?f.floors:Math.max(1,Math.round(c/3.7))} Lantai`],["District",f?f.district:"Golden Spine"],["Source",f?f.source:"Overture Maps"]],new e.Vector3(m,c*.55,M),null);return}}}),document.getElementById("btn-wallpaper-shot").addEventListener("click",()=>{me.render();const n=document.createElement("a");n.download=`jakarta-digital-twin-${l.mood}.png`,n.href=ke.toDataURL("image/png"),n.click()});let Ie=null,mt=[];document.getElementById("btn-nav-rec").addEventListener("click",()=>{const n=document.getElementById("btn-nav-rec");if(Ie&&Ie.state==="recording"){Ie.stop(),n.classList.remove("recording");return}try{const o=ke.captureStream(30),a=MediaRecorder.isTypeSupported("video/mp4")?"video/mp4":MediaRecorder.isTypeSupported("video/webm;codecs=vp9")?"video/webm;codecs=vp9":"video/webm";mt=[],Ie=new MediaRecorder(o,{mimeType:a,videoBitsPerSecond:45e5}),Ie.ondataavailable=t=>{t.data.size>0&&mt.push(t.data)},Ie.onstop=()=>{const t=a.includes("mp4")?"mp4":"webm",s=new Blob(mt,{type:a}),r=URL.createObjectURL(s),i=document.createElement("a");i.href=r,i.download=`jakarta-digital-twin-capture.${t}`,i.click(),setTimeout(()=>URL.revokeObjectURL(r),4e3)},Ie.start(),n.classList.add("recording")}catch{n.classList.remove("recording")}}),window.addEventListener("resize",()=>{H.aspect=window.innerWidth/window.innerHeight,H.updateProjectionMatrix(),j.setSize(window.innerWidth,window.innerHeight),me.setSize(window.innerWidth,window.innerHeight)});const _o=new e.Clock;function Lt(){requestAnimationFrame(Lt);const n=Math.min(.05,_o.getDelta());l.shaderUniforms.uTime.value+=n;const o=l.shaderUniforms.uTime.value;l.cyclePlaying&&(l.simHour=(l.simHour+n*1.15)%24,ee(l.simHour)),je&&(je.emissiveIntensity=.08+l.nightFactor*2.15),$e&&($e.opacity=.04+l.nightFactor*.55);const a=.55+.45*Math.sin(o*3.2);for(const t of St)t.color.setRGB(a,.08*a,.16*a);if(Mo(o),_e.visible){_e.position.set(H.position.x,0,H.position.z);const t=ze.attributes.position.array;for(let s=0;s<nt;s++){const r=s*6;if(t[r+1]-=145*n,t[r+4]-=145*n,t[r+1]<0){const i=220+s%45;t[r+1]=i,t[r+4]=i-8.5}}ze.attributes.position.needsUpdate=!0}if(l.camAnim){const t=l.camAnim;t.t+=n/t.dur;const s=Math.min(1,t.t),r=s<.5?4*s*s*s:1-Math.pow(-2*s+2,3)/2;H.position.lerpVectors(t.startPos,t.endPos,r),F.target.lerpVectors(t.startTarget,t.endTarget,r),s>=1&&(l.camAnim=null)}if(l.autoTour.active&&!l.camAnim){l.autoTour.timer+=n;const t=H.position.clone().sub(F.target);if(t.applyAxisAngle(ct,n*.12),H.position.copy(F.target).add(t),l.autoTour.timer>=5.5){l.autoTour.timer=0,l.autoTour.idx=(l.autoTour.idx+1)%Xe.length;const s=Xe[l.autoTour.idx];fe(s,1.8);const r=document.getElementById("tour-caption");r&&(r.textContent=l.lang==="id"?we[s].labelId:we[s].labelEn)}}if(Bo(n),l.followVehicle){const t=l.followVehicle,s=t.headPos.clone(),r=t.headPos.clone().addScaledVector(t.headForward,-46).add(new e.Vector3(26,Math.max(46,50-t.headPos.y),26));F.target.lerp(s,Math.min(1,n*6)),H.position.lerp(r,Math.min(1,n*4.5))}K.target.position.set(F.target.x,0,F.target.z),K.position.set(F.target.x+pe.uSunDir.value.x*650,Math.max(180,pe.uSunDir.value.y*650),F.target.z+pe.uSunDir.value.z*650),F.update(),H.position.y<28&&(H.position.y=28),F.target.y<-14&&(F.target.y=-14),me.render(),Be(!1)}async function Ro(){const n=document.getElementById("loading-label");Po(),wt("auto"),yo();try{n.textContent="STREAMING GZIP MAQUETTE POLYGONS, ROADS & LABELS...";const[o,a,t,s,r,i,m]=await Promise.all([Le("data/jakarta_buildings.bin",!0),Le("data/jakarta_poly_buildings.bin",!0).catch(()=>null),Le("data/jakarta_roads.bin",!0).catch(()=>null),Ee("data/jakarta_buildings_meta.json",!0),Ee("data/jakarta_labels.json",!0).catch(()=>null),Ee("data/jakarta_transit_routes.json",!0),Ee("data/jakarta_stats.json",!1).catch(()=>null)]),M=await Ee("data/jakarta_live_state.json",!1).catch(()=>null);l.liveTelemetry=M,l.stats=m,s._byIdx=new Map;for(const p of s.inspectable||[])s._byIdx.set(p.idx,p);l.buildingsMeta=s,l.transitData=i,n.textContent="CONSTRUCTING ARCHITECTURAL MAQUETTE, STREETS & TRANSIT...",t&&xo(t),bo(i);const c=a?Io(a):!1;ko(o,s,c),r&&Lo(r),n.textContent="LOADING BLENDER 5.3 LANDMARKS & ROLLING STOCK...",await Promise.all([Co(s),To(i)]),lt(),Qe(),Ve("golden"),Be(!0)}catch(o){console.error("Jakarta Digital Twin bootstrap error:",o)}finally{document.getElementById("loading-overlay").classList.add("hidden"),window.__JAKARTA_DEBUG__={state:l,camera:H,controls:F,activeTransitUnits:Ue,flyCameraToPreset:fe,applyAtmosphereMood:Ve,updateTimeOfDayLighting:ee,cycleFollowTransit:Ye,getVisibleLabelStats:Ao,updateWayfindingLabels:Be},Lt()}}Ro();</script>
+</body>
+</html>
