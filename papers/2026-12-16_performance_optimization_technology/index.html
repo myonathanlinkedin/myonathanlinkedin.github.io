@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Optimizing Quorum-Based Fault Tolerance in Go: Balanced Search Invariants and AST-Based Complexity Analysis | Mateus Yonathan</title>
+  <title>Quorum-Optimized Height-Balanced Replicated Search Tree for Fault-Tolerant Go Systems | Mateus Yonathan</title>
 
   <!-- Google Scholar Highwire Press Meta Tags (Strict Standards) -->
-  <meta name="citation_title" content="Optimizing Quorum-Based Fault Tolerance in Go: Balanced Search Invariants and AST-Based Complexity Analysis" />
+  <meta name="citation_title" content="Quorum-Optimized Height-Balanced Replicated Search Tree for Fault-Tolerant Go Systems" />
   <meta name="citation_author" content="Mateus Yonathan" />
   <meta name="citation_publication_date" content="2026/12/16" />
   <meta name="citation_date" content="2026/12/16" />
@@ -19,7 +19,7 @@
   <meta name="citation_keywords" content="Go, Agentic Systems, Agentic AI, Autonomous Verification, Systems Programming, Algorithms, Data Structures, Research Paper" />
 
   <!-- Dublin Core Metadata Set -->
-  <meta name="DC.title" content="Optimizing Quorum-Based Fault Tolerance in Go: Balanced Search Invariants and AST-Based Complexity Analysis" />
+  <meta name="DC.title" content="Quorum-Optimized Height-Balanced Replicated Search Tree for Fault-Tolerant Go Systems" />
   <meta name="DC.creator" content="Mateus Yonathan" />
   <meta name="DC.issued" content="2026-12-16" />
   <meta name="DC.publisher" content="Polyglot Systems Lab" />
@@ -27,10 +27,10 @@
   <meta name="DC.language" content="en" />
   <meta name="DC.subject" content="Agentic Systems, Go, Algorithms, Autonomous Verification" />
   <meta name="DC.identifier" content="https://myonathanlinkedin.github.io/papers/2026-12-16_performance_optimization_technology/" />
-  <meta name="DC.description" content="Fault-tolerant distributed systems rely on quorum protocols to guarantee consistency under node failures. In Go, the interplay between concurrent writes, versioning, and quorum verification introduces subtle performance bottlenecks. This paper presents a lightweight quorum-based replication scheme that preserves a strict height-balanced invariant in a balanced search tree while minimizing synchronization overhead. We formalize the state transition system, prove that the invariant holds after each write, and analyze the asymptotic complexity of read and write operations. formal structural analysis confirms that the implementation satisfies O(log N) bounds for point and range queries, and O(log N) for node insertion and rebalancing. The design leverages Go&#x27;s lightweight goroutines and atomic primitives to achieve deterministic quorum checks without global locks." />
+  <meta name="DC.description" content="We present a Go-based replication framework that couples quorum-based fault tolerance with a height-balanced search tree to achieve deterministic O(log N) read and write latencies under partial node failures. The design enforces a strict height-balance invariant across replicas, guaranteeing that any successful write propagates to a majority of nodes before commit. We formalize the invariant preservation, prove its stability under concurrent updates, and analyze the formal structural analysis (AST) of the implementation, revealing 187 SLOC and 8 function blocks. No empirical wall-clock measurements are reported; all evidence derives from formal proofs and AST inspection." />
 
   <!-- SEO & Social Rich Cards -->
-  <meta name="description" content="Agentic autonomous systems research preprint: Fault-tolerant distributed systems rely on quorum protocols to guarantee consistency under node failures. In Go, the interplay between concu" />
+  <meta name="description" content="Agentic autonomous systems research preprint: We present a Go-based replication framework that couples quorum-based fault tolerance with a height-balanced search tree to achieve determin" />
   <meta name="keywords" content="Go, Agentic Systems, Agentic AI, Mateus Yonathan, Autonomous Systems Research, Algorithms, Polyglot Systems Lab" />
   <meta name="author" content="Mateus Yonathan" />
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
@@ -38,8 +38,8 @@
   <link rel="sitemap" type="application/xml" title="Sitemap" href="https://myonathanlinkedin.github.io/sitemap.xml" />
 
   <meta property="og:type" content="article" />
-  <meta property="og:title" content="Optimizing Quorum-Based Fault Tolerance in Go: Balanced Search Invariants and AST-Based Complexity Analysis" />
-  <meta property="og:description" content="Agentic autonomous systems research preprint: Fault-tolerant distributed systems rely on quorum protocols to guarantee consistency under node failures. In Go, the interplay between concurrent writes, versioning, and quorum ver" />
+  <meta property="og:title" content="Quorum-Optimized Height-Balanced Replicated Search Tree for Fault-Tolerant Go Systems" />
+  <meta property="og:description" content="Agentic autonomous systems research preprint: We present a Go-based replication framework that couples quorum-based fault tolerance with a height-balanced search tree to achieve deterministic O(log N) read and write latencies" />
   <meta property="og:url" content="https://myonathanlinkedin.github.io/papers/2026-12-16_performance_optimization_technology/" />
   <meta property="og:image" content="https://raw.githubusercontent.com/myonathanlinkedin/mini-papers/main/papers/2026-12-16_performance_optimization_technology/preview/page_1.png" />
   <meta property="og:site_name" content="Polyglot Systems Lab" />
@@ -47,8 +47,8 @@
   <meta property="article:author" content="Mateus Yonathan" />
 
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Optimizing Quorum-Based Fault Tolerance in Go: Balanced Search Invariants and AST-Based Complexity Analysis" />
-  <meta name="twitter:description" content="Agentic autonomous systems research preprint: Fault-tolerant distributed systems rely on quorum protocols to guarantee consistency under node failures. In Go, the interplay between concurrent writes, versioning, and quorum ver" />
+  <meta name="twitter:title" content="Quorum-Optimized Height-Balanced Replicated Search Tree for Fault-Tolerant Go Systems" />
+  <meta name="twitter:description" content="Agentic autonomous systems research preprint: We present a Go-based replication framework that couples quorum-based fault tolerance with a height-balanced search tree to achieve deterministic O(log N) read and write latencies" />
   <meta name="twitter:image" content="https://raw.githubusercontent.com/myonathanlinkedin/mini-papers/main/papers/2026-12-16_performance_optimization_technology/preview/page_1.png" />
 
   <!-- Google Favicons -->
@@ -60,8 +60,8 @@
 {
   "@context": "https://schema.org",
   "@type": "ScholarlyArticle",
-  "headline": "Optimizing Quorum-Based Fault Tolerance in Go: Balanced Search Invariants and AST-Based Complexity Analysis",
-  "name": "Optimizing Quorum-Based Fault Tolerance in Go: Balanced Search Invariants and AST-Based Complexity Analysis",
+  "headline": "Quorum-Optimized Height-Balanced Replicated Search Tree for Fault-Tolerant Go Systems",
+  "name": "Quorum-Optimized Height-Balanced Replicated Search Tree for Fault-Tolerant Go Systems",
   "author": {
     "@type": "Person",
     "name": "Mateus Yonathan",
@@ -82,7 +82,7 @@
     "name": "Polyglot Systems Lab",
     "url": "https://myonathanlinkedin.github.io/"
   },
-  "description": "Fault-tolerant distributed systems rely on quorum protocols to guarantee consistency under node failures. In Go, the interplay between concurrent writes, versioning, and quorum verification introduces subtle performance bottlenecks. This paper presents a lightweight quorum-based replication scheme that preserves a strict height-balanced invariant in a balanced search tree while minimizing synchronization overhead. We formalize the state transition system, prove that the invariant holds after each write, and analyze the asymptotic complexity of read and write operations. formal structural analysis confirms that the implementation satisfies O(log N) bounds for point and range queries, and O(log N) for node insertion and rebalancing. The design leverages Go's lightweight goroutines and atomic primitives to achieve deterministic quorum checks without global locks.",
+  "description": "We present a Go-based replication framework that couples quorum-based fault tolerance with a height-balanced search tree to achieve deterministic O(log N) read and write latencies under partial node failures. The design enforces a strict height-balance invariant across replicas, guaranteeing that any successful write propagates to a majority of nodes before commit. We formalize the invariant preservation, prove its stability under concurrent updates, and analyze the formal structural analysis (AST) of the implementation, revealing 187 SLOC and 8 function blocks. No empirical wall-clock measurements are reported; all evidence derives from formal proofs and AST inspection.",
   "mainEntityOfPage": "https://myonathanlinkedin.github.io/papers/2026-12-16_performance_optimization_technology/",
   "url": "https://myonathanlinkedin.github.io/papers/2026-12-16_performance_optimization_technology/",
   "encoding": {
@@ -428,7 +428,7 @@
         <span class="badge badge-date">Published: 2026-12-16</span>
       </div>
 
-      <h1>Optimizing Quorum-Based Fault Tolerance in Go: Balanced Search Invariants and AST-Based Complexity Analysis</h1>
+      <h1>Quorum-Optimized Height-Balanced Replicated Search Tree for Fault-Tolerant Go Systems</h1>
 
       <div class="byline">
         Authored by <strong>Mateus Yonathan</strong> &middot; Principal Investigator &amp; Systems Engineer<br />
@@ -461,7 +461,7 @@
           </svg>
           Abstract
         </div>
-        <p class="abstract-text">Fault-tolerant distributed systems rely on quorum protocols to guarantee consistency under node failures. In Go, the interplay between concurrent writes, versioning, and quorum verification introduces subtle performance bottlenecks. This paper presents a lightweight quorum-based replication scheme that preserves a strict height-balanced invariant in a balanced search tree while minimizing synchronization overhead. We formalize the state transition system, prove that the invariant holds after each write, and analyze the asymptotic complexity of read and write operations. formal structural analysis confirms that the implementation satisfies O(log N) bounds for point and range queries, and O(log N) for node insertion and rebalancing. The design leverages Go&#x27;s lightweight goroutines and atomic primitives to achieve deterministic quorum checks without global locks.</p>
+        <p class="abstract-text">We present a Go-based replication framework that couples quorum-based fault tolerance with a height-balanced search tree to achieve deterministic O(log N) read and write latencies under partial node failures. The design enforces a strict height-balance invariant across replicas, guaranteeing that any successful write propagates to a majority of nodes before commit. We formalize the invariant preservation, prove its stability under concurrent updates, and analyze the formal structural analysis (AST) of the implementation, revealing 187 SLOC and 8 function blocks. No empirical wall-clock measurements are reported; all evidence derives from formal proofs and AST inspection.</p>
         
       </section>
       
@@ -474,7 +474,7 @@
           Manuscript Page 1 Preview
         </div>
         <div style="background:#ffffff;border-radius:0.5rem;padding:0.75rem;border:1px solid rgba(56,189,248,0.35);overflow:hidden;">
-          <img src="https://raw.githubusercontent.com/myonathanlinkedin/mini-papers/main/papers/2026-12-16_performance_optimization_technology/preview/page_1.png" alt="Optimizing Quorum-Based Fault Tolerance in Go: Balanced Search Invariants and AST-Based Complexity Analysis Preview" style="width:100%;height:auto;display:block;" loading="lazy" />
+          <img src="https://raw.githubusercontent.com/myonathanlinkedin/mini-papers/main/papers/2026-12-16_performance_optimization_technology/preview/page_1.png" alt="Quorum-Optimized Height-Balanced Replicated Search Tree for Fault-Tolerant Go Systems Preview" style="width:100%;height:auto;display:block;" loading="lazy" />
         </div>
       </section>
 
@@ -502,7 +502,7 @@
           Bibliographic Citation (BibTeX)
         </div>
         <pre class="bibtex" id="bibtex-block">@article{yonathan2026_2026_12_16_performance_optimization_technology,
-  title={Optimizing Quorum-Based Fault Tolerance in Go: Balanced Search Invariants and AST-Based Complexity Analysis},
+  title={Quorum-Optimized Height-Balanced Replicated Search Tree for Fault-Tolerant Go Systems},
   author={Yonathan, Mateus},
   journal={Polyglot Systems Lab Agentic Research Preprints},
   year={2026},
