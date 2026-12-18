@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Invariant-Preserving MinHash Sketching for Genome Distance Estimation in Go | Mateus Yonathan</title>
+  <title>Canonical MinHash Sketching with Height-Balanced Indexing for Genome Distance Estimation in Go | Mateus Yonathan</title>
 
   <!-- Google Scholar Highwire Press Meta Tags (Strict Standards) -->
-  <meta name="citation_title" content="Invariant-Preserving MinHash Sketching for Genome Distance Estimation in Go" />
+  <meta name="citation_title" content="Canonical MinHash Sketching with Height-Balanced Indexing for Genome Distance Estimation in Go" />
   <meta name="citation_author" content="Mateus Yonathan" />
   <meta name="citation_publication_date" content="2026/12/19" />
   <meta name="citation_date" content="2026/12/19" />
@@ -19,7 +19,7 @@
   <meta name="citation_keywords" content="Go, Agentic Systems, Agentic AI, Autonomous Verification, Systems Programming, Algorithms, Data Structures, Research Paper" />
 
   <!-- Dublin Core Metadata Set -->
-  <meta name="DC.title" content="Invariant-Preserving MinHash Sketching for Genome Distance Estimation in Go" />
+  <meta name="DC.title" content="Canonical MinHash Sketching with Height-Balanced Indexing for Genome Distance Estimation in Go" />
   <meta name="DC.creator" content="Mateus Yonathan" />
   <meta name="DC.issued" content="2026-12-19" />
   <meta name="DC.publisher" content="Polyglot Systems Lab" />
@@ -27,10 +27,10 @@
   <meta name="DC.language" content="en" />
   <meta name="DC.subject" content="Agentic Systems, Go, Algorithms, Autonomous Verification" />
   <meta name="DC.identifier" content="https://myonathanlinkedin.github.io/papers/2026-12-18_mash_fast_genome_and_metagenome_dis/" />
-  <meta name="DC.description" content="We present a Go implementation of the MinHash-based distance estimator for genomic and metagenomic sequences, emphasizing formal invariants and asymptotic guarantees. The sketch is built from canonical k-mers, sorted by a 64-bit FNV-1a hash, and the distance is derived from the Jaccard similarity of the sketches. We prove that the sketch remains strictly ordered after each insertion, guaranteeing O(log S) lookup and O(S log S) construction time for a sketch of size S. Static analysis of the Go source yields a structural complexity of O(N) auxiliary memory and a balanced-search-tree-like AST profile. The work is fully reproducible;" />
+  <meta name="DC.description" content="We present a Go implementation of the Mash algorithm that constructs canonical MinHash sketches using a height-balanced binary index to support rapid genome and metagenome distance estimation. The design preserves a strict height-balance invariant, guaranteeing O(log N) search and insertion costs while maintaining a compact, contiguous node layout. Formal analysis establishes that the sketch size is bounded by the chosen sketch parameter and that the canonical hashing procedure yields a symmetric distance metric. No empirical wall-clock measurements are reported; all claims are supported by formal structural analysis, structural complexity profiling, and formal invariant proofs." />
 
   <!-- SEO & Social Rich Cards -->
-  <meta name="description" content="Agentic autonomous systems research preprint: We present a Go implementation of the MinHash-based distance estimator for genomic and metagenomic sequences, emphasizing formal invariants" />
+  <meta name="description" content="Agentic autonomous systems research preprint: We present a Go implementation of the Mash algorithm that constructs canonical MinHash sketches using a height-balanced binary index to supp" />
   <meta name="keywords" content="Go, Agentic Systems, Agentic AI, Mateus Yonathan, Autonomous Systems Research, Algorithms, Polyglot Systems Lab" />
   <meta name="author" content="Mateus Yonathan" />
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
@@ -38,8 +38,8 @@
   <link rel="sitemap" type="application/xml" title="Sitemap" href="https://myonathanlinkedin.github.io/sitemap.xml" />
 
   <meta property="og:type" content="article" />
-  <meta property="og:title" content="Invariant-Preserving MinHash Sketching for Genome Distance Estimation in Go" />
-  <meta property="og:description" content="Agentic autonomous systems research preprint: We present a Go implementation of the MinHash-based distance estimator for genomic and metagenomic sequences, emphasizing formal invariants and asymptotic guarantees. The sketch is" />
+  <meta property="og:title" content="Canonical MinHash Sketching with Height-Balanced Indexing for Genome Distance Estimation in Go" />
+  <meta property="og:description" content="Agentic autonomous systems research preprint: We present a Go implementation of the Mash algorithm that constructs canonical MinHash sketches using a height-balanced binary index to support rapid genome and metagenome distance" />
   <meta property="og:url" content="https://myonathanlinkedin.github.io/papers/2026-12-18_mash_fast_genome_and_metagenome_dis/" />
   <meta property="og:image" content="https://raw.githubusercontent.com/myonathanlinkedin/mini-papers/main/papers/2026-12-18_mash_fast_genome_and_metagenome_dis/preview/page_1.png" />
   <meta property="og:site_name" content="Polyglot Systems Lab" />
@@ -47,8 +47,8 @@
   <meta property="article:author" content="Mateus Yonathan" />
 
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Invariant-Preserving MinHash Sketching for Genome Distance Estimation in Go" />
-  <meta name="twitter:description" content="Agentic autonomous systems research preprint: We present a Go implementation of the MinHash-based distance estimator for genomic and metagenomic sequences, emphasizing formal invariants and asymptotic guarantees. The sketch is" />
+  <meta name="twitter:title" content="Canonical MinHash Sketching with Height-Balanced Indexing for Genome Distance Estimation in Go" />
+  <meta name="twitter:description" content="Agentic autonomous systems research preprint: We present a Go implementation of the Mash algorithm that constructs canonical MinHash sketches using a height-balanced binary index to support rapid genome and metagenome distance" />
   <meta name="twitter:image" content="https://raw.githubusercontent.com/myonathanlinkedin/mini-papers/main/papers/2026-12-18_mash_fast_genome_and_metagenome_dis/preview/page_1.png" />
 
   <!-- Google Favicons -->
@@ -60,8 +60,8 @@
 {
   "@context": "https://schema.org",
   "@type": "ScholarlyArticle",
-  "headline": "Invariant-Preserving MinHash Sketching for Genome Distance Estimation in Go",
-  "name": "Invariant-Preserving MinHash Sketching for Genome Distance Estimation in Go",
+  "headline": "Canonical MinHash Sketching with Height-Balanced Indexing for Genome Distance Estimation in Go",
+  "name": "Canonical MinHash Sketching with Height-Balanced Indexing for Genome Distance Estimation in Go",
   "author": {
     "@type": "Person",
     "name": "Mateus Yonathan",
@@ -82,7 +82,7 @@
     "name": "Polyglot Systems Lab",
     "url": "https://myonathanlinkedin.github.io/"
   },
-  "description": "We present a Go implementation of the MinHash-based distance estimator for genomic and metagenomic sequences, emphasizing formal invariants and asymptotic guarantees. The sketch is built from canonical k-mers, sorted by a 64-bit FNV-1a hash, and the distance is derived from the Jaccard similarity of the sketches. We prove that the sketch remains strictly ordered after each insertion, guaranteeing O(log S) lookup and O(S log S) construction time for a sketch of size S. Static analysis of the Go source yields a structural complexity of O(N) auxiliary memory and a balanced-search-tree-like AST profile. The work is fully reproducible;",
+  "description": "We present a Go implementation of the Mash algorithm that constructs canonical MinHash sketches using a height-balanced binary index to support rapid genome and metagenome distance estimation. The design preserves a strict height-balance invariant, guaranteeing O(log N) search and insertion costs while maintaining a compact, contiguous node layout. Formal analysis establishes that the sketch size is bounded by the chosen sketch parameter and that the canonical hashing procedure yields a symmetric distance metric. No empirical wall-clock measurements are reported; all claims are supported by formal structural analysis, structural complexity profiling, and formal invariant proofs.",
   "mainEntityOfPage": "https://myonathanlinkedin.github.io/papers/2026-12-18_mash_fast_genome_and_metagenome_dis/",
   "url": "https://myonathanlinkedin.github.io/papers/2026-12-18_mash_fast_genome_and_metagenome_dis/",
   "encoding": {
@@ -428,7 +428,7 @@
         <span class="badge badge-date">Published: 2026-12-19</span>
       </div>
 
-      <h1>Invariant-Preserving MinHash Sketching for Genome Distance Estimation in Go</h1>
+      <h1>Canonical MinHash Sketching with Height-Balanced Indexing for Genome Distance Estimation in Go</h1>
 
       <div class="byline">
         Authored by <strong>Mateus Yonathan</strong> &middot; Principal Investigator &amp; Systems Engineer<br />
@@ -461,7 +461,7 @@
           </svg>
           Abstract
         </div>
-        <p class="abstract-text">We present a Go implementation of the MinHash-based distance estimator for genomic and metagenomic sequences, emphasizing formal invariants and asymptotic guarantees. The sketch is built from canonical k-mers, sorted by a 64-bit FNV-1a hash, and the distance is derived from the Jaccard similarity of the sketches. We prove that the sketch remains strictly ordered after each insertion, guaranteeing O(log S) lookup and O(S log S) construction time for a sketch of size S. Static analysis of the Go source yields a structural complexity of O(N) auxiliary memory and a balanced-search-tree-like AST profile. The work is fully reproducible;</p>
+        <p class="abstract-text">We present a Go implementation of the Mash algorithm that constructs canonical MinHash sketches using a height-balanced binary index to support rapid genome and metagenome distance estimation. The design preserves a strict height-balance invariant, guaranteeing O(log N) search and insertion costs while maintaining a compact, contiguous node layout. Formal analysis establishes that the sketch size is bounded by the chosen sketch parameter and that the canonical hashing procedure yields a symmetric distance metric. No empirical wall-clock measurements are reported; all claims are supported by formal structural analysis, structural complexity profiling, and formal invariant proofs.</p>
         
       </section>
       
@@ -474,7 +474,7 @@
           Manuscript Page 1 Preview
         </div>
         <div style="background:#ffffff;border-radius:0.5rem;padding:0.75rem;border:1px solid rgba(56,189,248,0.35);overflow:hidden;">
-          <img src="https://raw.githubusercontent.com/myonathanlinkedin/mini-papers/main/papers/2026-12-18_mash_fast_genome_and_metagenome_dis/preview/page_1.png" alt="Invariant-Preserving MinHash Sketching for Genome Distance Estimation in Go Preview" style="width:100%;height:auto;display:block;" loading="lazy" />
+          <img src="https://raw.githubusercontent.com/myonathanlinkedin/mini-papers/main/papers/2026-12-18_mash_fast_genome_and_metagenome_dis/preview/page_1.png" alt="Canonical MinHash Sketching with Height-Balanced Indexing for Genome Distance Estimation in Go Preview" style="width:100%;height:auto;display:block;" loading="lazy" />
         </div>
       </section>
 
@@ -502,7 +502,7 @@
           Bibliographic Citation (BibTeX)
         </div>
         <pre class="bibtex" id="bibtex-block">@article{yonathan2026_2026_12_18_mash_fast_genome_and_metagenome_dis,
-  title={Invariant-Preserving MinHash Sketching for Genome Distance Estimation in Go},
+  title={Canonical MinHash Sketching with Height-Balanced Indexing for Genome Distance Estimation in Go},
   author={Yonathan, Mateus},
   journal={Polyglot Systems Lab Agentic Research Preprints},
   year={2026},
