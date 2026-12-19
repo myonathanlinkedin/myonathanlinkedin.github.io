@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DeciTrain: Height-Balanced Decision Tree Scheduler for Decentralized LLM Training | Mateus Yonathan</title>
+  <title>Load-Balancing Invariants and Amortized Assignment Bounds in a Haskell-Based Decentralized LLM Training Scheduler | Mateus Yonathan</title>
 
   <!-- Google Scholar Highwire Press Meta Tags (Strict Standards) -->
-  <meta name="citation_title" content="DeciTrain: Height-Balanced Decision Tree Scheduler for Decentralized LLM Training" />
+  <meta name="citation_title" content="Load-Balancing Invariants and Amortized Assignment Bounds in a Haskell-Based Decentralized LLM Training Scheduler" />
   <meta name="citation_author" content="Mateus Yonathan" />
   <meta name="citation_publication_date" content="2026/12/20" />
   <meta name="citation_date" content="2026/12/20" />
@@ -19,7 +19,7 @@
   <meta name="citation_keywords" content="Haskell, Agentic Systems, Agentic AI, Autonomous Verification, Systems Programming, Algorithms, Data Structures, Research Paper" />
 
   <!-- Dublin Core Metadata Set -->
-  <meta name="DC.title" content="DeciTrain: Height-Balanced Decision Tree Scheduler for Decentralized LLM Training" />
+  <meta name="DC.title" content="Load-Balancing Invariants and Amortized Assignment Bounds in a Haskell-Based Decentralized LLM Training Scheduler" />
   <meta name="DC.creator" content="Mateus Yonathan" />
   <meta name="DC.issued" content="2026-12-20" />
   <meta name="DC.publisher" content="Polyglot Systems Lab" />
@@ -27,10 +27,10 @@
   <meta name="DC.language" content="en" />
   <meta name="DC.subject" content="Agentic Systems, Haskell, Algorithms, Autonomous Verification" />
   <meta name="DC.identifier" content="https://myonathanlinkedin.github.io/papers/2026-12-19_decitrain_scheduling_decentralized_/" />
-  <meta name="DC.description" content="DeciTrain addresses the challenge of allocating large-language-model (LLM) training tasks across a decentralized pool of heterogeneous workers. The scheduler is implemented in Haskell and organizes tasks in a height-balanced decision tree that preserves a key-ordered invariant. Each insertion or reassignment triggers a local rebalancing that guarantees O(log N) amortized complexity for point and range queries, as established by the tree&#x27;s structural properties . Formal invariants are proven using a lightweight AST inspection framework, and the entire codebase is verified to maintain the height-balance invariant after every update. No empirical wall-clock measurements are reported; the analysis is purely theoretical and static." />
+  <meta name="DC.description" content="Decentralized Large Language Model (LLM) training requires scheduling algorithms that maintain strict load-balancing invariants across heterogeneous worker nodes while minimizing structural complexity. This paper presents HelixScheduler, a pure functional scheduling engine implemented in Haskell, which utilizes a specialized decision model to assign compute-intensive training tasks to worker nodes. We formalize the state transitions of the scheduler and prove the preservation of the capacity invariant and the monotonicity of load distribution. By leveraging a balanced search structure for worker indexing, the system achieves O(log N) complexity for task assignment and worker rebalancing operations. We verify these theoretical bounds through formal structural analysis (AST) inspection and formal invariant proofs, avoiding reliance on volatile runtime benchmarks. The implementation demonstrates that pure functional data structures can enforce rigorous scheduling constraints without mutable state hazards. This work contributes a reproducible, formally verified scheduling primitive for decentralized GPU clusters." />
 
   <!-- SEO & Social Rich Cards -->
-  <meta name="description" content="Agentic autonomous systems research preprint: DeciTrain addresses the challenge of allocating large-language-model (LLM) training tasks across a decentralized pool of heterogeneous worke" />
+  <meta name="description" content="Agentic autonomous systems research preprint: Decentralized Large Language Model (LLM) training requires scheduling algorithms that maintain strict load-balancing invariants across heter" />
   <meta name="keywords" content="Haskell, Agentic Systems, Agentic AI, Mateus Yonathan, Autonomous Systems Research, Algorithms, Polyglot Systems Lab" />
   <meta name="author" content="Mateus Yonathan" />
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
@@ -38,8 +38,8 @@
   <link rel="sitemap" type="application/xml" title="Sitemap" href="https://myonathanlinkedin.github.io/sitemap.xml" />
 
   <meta property="og:type" content="article" />
-  <meta property="og:title" content="DeciTrain: Height-Balanced Decision Tree Scheduler for Decentralized LLM Training" />
-  <meta property="og:description" content="Agentic autonomous systems research preprint: DeciTrain addresses the challenge of allocating large-language-model (LLM) training tasks across a decentralized pool of heterogeneous workers. The scheduler is implemented in Hask" />
+  <meta property="og:title" content="Load-Balancing Invariants and Amortized Assignment Bounds in a Haskell-Based Decentralized LLM Training Scheduler" />
+  <meta property="og:description" content="Agentic autonomous systems research preprint: Decentralized Large Language Model (LLM) training requires scheduling algorithms that maintain strict load-balancing invariants across heterogeneous worker nodes while minimizing s" />
   <meta property="og:url" content="https://myonathanlinkedin.github.io/papers/2026-12-19_decitrain_scheduling_decentralized_/" />
   <meta property="og:image" content="https://raw.githubusercontent.com/myonathanlinkedin/mini-papers/main/papers/2026-12-19_decitrain_scheduling_decentralized_/preview/page_1.png" />
   <meta property="og:site_name" content="Polyglot Systems Lab" />
@@ -47,8 +47,8 @@
   <meta property="article:author" content="Mateus Yonathan" />
 
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="DeciTrain: Height-Balanced Decision Tree Scheduler for Decentralized LLM Training" />
-  <meta name="twitter:description" content="Agentic autonomous systems research preprint: DeciTrain addresses the challenge of allocating large-language-model (LLM) training tasks across a decentralized pool of heterogeneous workers. The scheduler is implemented in Hask" />
+  <meta name="twitter:title" content="Load-Balancing Invariants and Amortized Assignment Bounds in a Haskell-Based Decentralized LLM Training Scheduler" />
+  <meta name="twitter:description" content="Agentic autonomous systems research preprint: Decentralized Large Language Model (LLM) training requires scheduling algorithms that maintain strict load-balancing invariants across heterogeneous worker nodes while minimizing s" />
   <meta name="twitter:image" content="https://raw.githubusercontent.com/myonathanlinkedin/mini-papers/main/papers/2026-12-19_decitrain_scheduling_decentralized_/preview/page_1.png" />
 
   <!-- Google Favicons -->
@@ -60,8 +60,8 @@
 {
   "@context": "https://schema.org",
   "@type": "ScholarlyArticle",
-  "headline": "DeciTrain: Height-Balanced Decision Tree Scheduler for Decentralized LLM Training",
-  "name": "DeciTrain: Height-Balanced Decision Tree Scheduler for Decentralized LLM Training",
+  "headline": "Load-Balancing Invariants and Amortized Assignment Bounds in a Haskell-Based Decentralized LLM Training Scheduler",
+  "name": "Load-Balancing Invariants and Amortized Assignment Bounds in a Haskell-Based Decentralized LLM Training Scheduler",
   "author": {
     "@type": "Person",
     "name": "Mateus Yonathan",
@@ -82,7 +82,7 @@
     "name": "Polyglot Systems Lab",
     "url": "https://myonathanlinkedin.github.io/"
   },
-  "description": "DeciTrain addresses the challenge of allocating large-language-model (LLM) training tasks across a decentralized pool of heterogeneous workers. The scheduler is implemented in Haskell and organizes tasks in a height-balanced decision tree that preserves a key-ordered invariant. Each insertion or reassignment triggers a local rebalancing that guarantees O(log N) amortized complexity for point and range queries, as established by the tree's structural properties . Formal invariants are proven using a lightweight AST inspection framework, and the entire codebase is verified to maintain the height-balance invariant after every update. No empirical wall-clock measurements are reported; the analysis is purely theoretical and static.",
+  "description": "Decentralized Large Language Model (LLM) training requires scheduling algorithms that maintain strict load-balancing invariants across heterogeneous worker nodes while minimizing structural complexity. This paper presents HelixScheduler, a pure functional scheduling engine implemented in Haskell, which utilizes a specialized decision model to assign compute-intensive training tasks to worker nodes. We formalize the state transitions of the scheduler and prove the preservation of the capacity invariant and the monotonicity of load distribution. By leveraging a balanced search structure for worker indexing, the system achieves O(log N) complexity for task assignment and worker rebalancing operations. We verify these theoretical bounds through formal structural analysis (AST) inspection and formal invariant proofs, avoiding reliance on volatile runtime benchmarks. The implementation demonstrates that pure functional data structures can enforce rigorous scheduling constraints without mutable state hazards. This work contributes a reproducible, formally verified scheduling primitive for decentralized GPU clusters.",
   "mainEntityOfPage": "https://myonathanlinkedin.github.io/papers/2026-12-19_decitrain_scheduling_decentralized_/",
   "url": "https://myonathanlinkedin.github.io/papers/2026-12-19_decitrain_scheduling_decentralized_/",
   "encoding": {
@@ -428,7 +428,7 @@
         <span class="badge badge-date">Published: 2026-12-20</span>
       </div>
 
-      <h1>DeciTrain: Height-Balanced Decision Tree Scheduler for Decentralized LLM Training</h1>
+      <h1>Load-Balancing Invariants and Amortized Assignment Bounds in a Haskell-Based Decentralized LLM Training Scheduler</h1>
 
       <div class="byline">
         Authored by <strong>Mateus Yonathan</strong> &middot; Principal Investigator &amp; Systems Engineer<br />
@@ -461,7 +461,7 @@
           </svg>
           Abstract
         </div>
-        <p class="abstract-text">DeciTrain addresses the challenge of allocating large-language-model (LLM) training tasks across a decentralized pool of heterogeneous workers. The scheduler is implemented in Haskell and organizes tasks in a height-balanced decision tree that preserves a key-ordered invariant. Each insertion or reassignment triggers a local rebalancing that guarantees O(log N) amortized complexity for point and range queries, as established by the tree&#x27;s structural properties . Formal invariants are proven using a lightweight AST inspection framework, and the entire codebase is verified to maintain the height-balance invariant after every update. No empirical wall-clock measurements are reported; the analysis is purely theoretical and static.</p>
+        <p class="abstract-text">Decentralized Large Language Model (LLM) training requires scheduling algorithms that maintain strict load-balancing invariants across heterogeneous worker nodes while minimizing structural complexity. This paper presents HelixScheduler, a pure functional scheduling engine implemented in Haskell, which utilizes a specialized decision model to assign compute-intensive training tasks to worker nodes. We formalize the state transitions of the scheduler and prove the preservation of the capacity invariant and the monotonicity of load distribution. By leveraging a balanced search structure for worker indexing, the system achieves O(log N) complexity for task assignment and worker rebalancing operations. We verify these theoretical bounds through formal structural analysis (AST) inspection and formal invariant proofs, avoiding reliance on volatile runtime benchmarks. The implementation demonstrates that pure functional data structures can enforce rigorous scheduling constraints without mutable state hazards. This work contributes a reproducible, formally verified scheduling primitive for decentralized GPU clusters.</p>
         
       </section>
       
@@ -474,7 +474,7 @@
           Manuscript Page 1 Preview
         </div>
         <div style="background:#ffffff;border-radius:0.5rem;padding:0.75rem;border:1px solid rgba(56,189,248,0.35);overflow:hidden;">
-          <img src="https://raw.githubusercontent.com/myonathanlinkedin/mini-papers/main/papers/2026-12-19_decitrain_scheduling_decentralized_/preview/page_1.png" alt="DeciTrain: Height-Balanced Decision Tree Scheduler for Decentralized LLM Training Preview" style="width:100%;height:auto;display:block;" loading="lazy" />
+          <img src="https://raw.githubusercontent.com/myonathanlinkedin/mini-papers/main/papers/2026-12-19_decitrain_scheduling_decentralized_/preview/page_1.png" alt="Load-Balancing Invariants and Amortized Assignment Bounds in a Haskell-Based Decentralized LLM Training Scheduler Preview" style="width:100%;height:auto;display:block;" loading="lazy" />
         </div>
       </section>
 
@@ -502,7 +502,7 @@
           Bibliographic Citation (BibTeX)
         </div>
         <pre class="bibtex" id="bibtex-block">@article{yonathan2026_2026_12_19_decitrain_scheduling_decentralized_,
-  title={DeciTrain: Height-Balanced Decision Tree Scheduler for Decentralized LLM Training},
+  title={Load-Balancing Invariants and Amortized Assignment Bounds in a Haskell-Based Decentralized LLM Training Scheduler},
   author={Yonathan, Mateus},
   journal={Polyglot Systems Lab Agentic Research Preprints},
   year={2026},
